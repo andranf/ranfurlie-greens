@@ -1104,5 +1104,28 @@
   ],
   "why": "Sheet notes order. Label: strainer out before it goes in. You're at {before} L.",
   "src": "Floratine tech sheet · <a href=\"https://cdn.specialistsales.com.au/wp-content/uploads/2021/02/09103254/Knife_Plus_Biostimulant_TechSheet.pdf\" target=\"_blank\" rel=\"noopener\">tech sheet</a>"
+ },
+ "aquapro": {
+  "name": "TPW Aquapro",
+  "gk_name": "TPW Aquapro",
+  "sig": "No label on file",
+  "sigc": "",
+  "form": "Liquid soil wetting agent",
+  "what": "Soil wetting agent (TurfCare, 1,000 L IBC)",
+  "haz": "No label or SDS on file: treat as an eye and skin irritant.",
+  "soft": true,
+  "hazFull": "TPW Aquapro soil wetting agent, bought from TurfCare as a 1,000 L IBC (Oct 2026). No label or SDS in Turf Data and none found online. Read the IBC label before use; until then handle it as a wetting agent concentrate: gloves and goggles when decanting. GreenKeeper default rate 20 L/ha.",
+  "ppe": [
+   "gloves",
+   "goggles"
+  ],
+  "how": [
+   "Read the IBC label first",
+   "Measure {amt}",
+   "Pour slowly into moving water so it doesn't foam",
+   "Rinse the jug into the tank"
+  ],
+  "why": "Wetting agents go in last, with most of the water in, so the tank doesn't foam. You're at {before} L.",
+  "src": "TurfCare invoice Oct 2026 (Turf Data stock records) · no label or SDS found"
  }
 }
