@@ -1,0 +1,187 @@
+{
+  "slug": "2026-11-30-greens-fairy-ring-pythium",
+  "title": "Fairy Ring + Pythium, Greens",
+  "sheet_name": "5800 600L/Ha - Fairy Ring + Pythium (Evolution Advance + Chino) + Wetting Agent to Greens",
+  "sprayer": "Toro 5800",
+  "applicator": [
+    "Ben Hartley",
+    "U06NBNSR9LG"
+  ],
+  "date": "Mon 30 Nov",
+  "date_long": "Mon 30 Nov 2026",
+  "date_iso": "2026-11-30",
+  "area_ha": 1.25,
+  "rate_lha": 600,
+  "mix_l": 750,
+  "tank_cap_l": 1200,
+  "fill_l": 500,
+  "nozzles": "Blue AIC",
+  "speed": "7.8 km/h",
+  "pressure": "3 bar",
+  "facts": [
+    "Toro 5800 · Blue AIC · 7.8 km/h · 3 bar",
+    "600 L/ha",
+    "All greens (1.25 ha) in this 750 L",
+    "Water each green in on #24 straight after, 2 runs"
+  ],
+  "last_load": "Firepower to the rough and driving range, Thu 26 Nov (also 18 and 23 Nov). Firepower kills bent: tank cleaner and a triple rinse first unless Andy says it's done",
+  "site_check": "Spray signs out on every green. Greens mown, clippings off",
+  "weather": "Delta T 2–8 · wind 3–20 km/h · gusts under 30 · no rain for 48 h",
+  "extra_checks": [
+    [
+      "decon",
+      "5800 clean of the Firepower tanks",
+      "Firepower (haloxyfop) kills bentgrass. The last three tanks through the 5800 were Firepower (18, 23 and 26 Nov). Tank cleaner and a triple rinse through tank, boom, filters and nozzles before you fill. A water flush is not enough. Not sure it's been done? Call Andy before you fill"
+    ],
+    [
+      "jar",
+      "Jar test done",
+      "Two suspensions and two wetting agents in this tank: mix a jar in tank order first. Curdles, gels or separates? Stop and call Andy"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 3 bar",
+      "About 3.95 L. If it's well out, call Andy before you fill"
+    ],
+    [
+      "prog24",
+      "Program #24 open on the phone",
+      "Each green goes on #24 the moment it's sprayed"
+    ]
+  ],
+  "products": [
+    {
+      "id": "buffit",
+      "rate": "0.9 L/ha",
+      "rate_lha": 0.9,
+      "unit": "mL",
+      "sheet": 1,
+      "why": "Buffering agents go in first so the water is conditioned before the fungicides go in. You're at {before} L."
+    },
+    {
+      "id": "evoadv",
+      "rate": "2.2 L/ha",
+      "rate_lha": 2.2,
+      "unit": "mL",
+      "sheet": 2,
+      "why": "A suspension concentrate goes in before the wetting agents so it disperses properly. You're at {before} L."
+    },
+    {
+      "id": "chino",
+      "rate": "1.0 L/ha",
+      "rate_lha": 1.0,
+      "unit": "mL",
+      "sheet": 3,
+      "why": "A suspension: add it with the tank at least half full and the agitator running, before the wetting agents. You're at {before} L."
+    },
+    {
+      "id": "pervade",
+      "rate": "5.0 L/ha",
+      "rate_lha": 5.0,
+      "unit": "L",
+      "sheet": 4,
+      "why": "Penetrant goes in after the fungicides. Pour slowly. You're at {before} L."
+    },
+    {
+      "id": "aquapro",
+      "rate": "20 L/ha",
+      "rate_lha": 20.0,
+      "unit": "L",
+      "sheet": 5,
+      "fill_to": 700,
+      "note": "Goes in last and slowly, with most of the water in."
+    }
+  ],
+  "ppe_note": "Evolution Advance and Chino: overalls buttoned to neck and wrist, elbow gloves. Goggles when pouring the wetting agents and Buff-It. Aquapro and Buff-It have no SDS on file: read the drum label.",
+  "spray_ppe": [
+    "overalls",
+    "gloves"
+  ],
+  "spray_rules": [
+    "Box out each green first, then fill in. Every part of every green, right to the edges",
+    "Left side of 14 and any diseased area: boom down, full coverage. If the boom has to lift, go back over it",
+    "Water in as you go: Ben starts each green on #24 the moment it is sprayed (about 3 mm). It must not dry on the leaf. Second run later so every green gets 6 mm",
+    "Best window 6 to 9 am: Delta T 3.1 at 6, 4.7 at 9. SW 11 to 17 km/h, 19 by 10 am. Stop if the wind is over 20 km/h",
+    "Play starts off the 10th: never spray near golfers. Keep people off each green until it's watered in"
+  ],
+  "spray_more": "Evolution Advance label: wind 3–20 km/h, medium droplets or coarser, no spraying in an inversion, don't apply if rain is expected within 48 h. Root diseases: irrigate with 6–10 mm starting within 1 hour. Chino: medium droplets or coarser, wind 3–20 km/h.",
+  "post_checks": [
+    [
+      "waterin",
+      "Every green started on #24 as soon as it was sprayed",
+      "About 3 mm. It must not dry on the leaf"
+    ],
+    [
+      "run2",
+      "Second #24 run done or lined up for tonight",
+      "6 mm in total on every green. #24 must be enabled for the 8 pm run"
+    ],
+    [
+      "heads",
+      "Heads that didn't run properly written down",
+      "Flagged on by hand until that area had its full amount"
+    ]
+  ],
+  "flags": [
+    {
+      "c": "red",
+      "t": "5800's last three tanks were Firepower: clean it out first",
+      "d": "GreenKeeper shows Firepower 900 (haloxyfop) + Hasten through the 5800 on 18, 23 and 26 Nov (rough and driving range). Haloxyfop kills bentgrass. Tank cleaner and a triple rinse through tank, boom, filters and nozzles before this tank goes in. A water flush is not enough.",
+      "s": "GreenKeeper applied applications, read 29 Nov"
+    },
+    {
+      "c": "",
+      "t": "Wash-in: two runs of #24 for 6 mm",
+      "d": "Evolution Advance's root-disease rows want 6–10 mm starting within 1 hour. Program #24 now puts on about 3 mm a run (greens 2.7–3.4 mm by head, surround and approach heads 3.0 mm), so every green needs two runs. #24 is disabled: it needs enabling for the 8:00 pm run, or run 2 is done by day. The 4th green is on the Lynx: about 11 min a head, twice.",
+      "s": "APVMA 93144 label · Cirrus Pro program #24, set 29 Nov"
+    },
+    {
+      "c": "",
+      "t": "600 L/ha is under label volume for the root rows",
+      "d": "The label's root-disease use is about 1000 L/ha. At 600 L/ha the washing in does the carrying: start on each green as soon as it's sprayed and don't let it dry.",
+      "s": "APVMA 93144 label"
+    },
+    {
+      "c": "",
+      "t": "Two wetting agents and a DMI in one tank",
+      "d": "Pervade 5 L/ha is the top of Floratine's range and Aquapro goes in at 20 L/ha, with tebuconazole in the tank. Envu's guidance is to keep wetting agents two weeks clear of DMI fungicides. A cool day (16 °C) and watering in straight behind keeps it off the leaf. Jar test first.",
+      "s": "Floratine Pervade sheet · Turf Data reference notes"
+    },
+    {
+      "c": "",
+      "t": "No label or SDS on file for TPW Aquapro",
+      "d": "Nothing in Turf Data and nothing found online. 20 L/ha is the GreenKeeper default, not checked against a label. Read the IBC label before it goes in.",
+      "s": "Turf Data stock records · GreenKeeper"
+    },
+    {
+      "c": "",
+      "t": "Evolution Advance: second of three for the season",
+      "d": "Label: fairy ring 1.6–2.2 L/ha, Pythium root dysfunction 1.6–2.2 L/ha, take-all patch 1–2.2 L/ha. Max 2 consecutive sprays, 3 a season. Last on greens 19–20 Oct (41 days). The next root pass should be another group.",
+      "s": "APVMA 93144 label · coverage ledger"
+    },
+    {
+      "c": "info",
+      "t": "Chino 1.0 L/ha: a second mode of action on Pythium",
+      "d": "Cyazofamid, Group 21. Pythium root dysfunction at 1.0 L/ha, about 21 days between sprays. Last on greens 4 Nov (26 days). GreenKeeper shows 1.95 L on the shelf; this tank takes 1.25 L.",
+      "s": "Campbell Chino 400SC label (fungicide library) · GreenKeeper inventory 29 Nov"
+    },
+    {
+      "c": "info",
+      "t": "No leaf cover from this pass",
+      "d": "Watered in, this is a root-zone pass. Evolution Advance's dollar spot, brown patch and anthracnose claims are leaf uses left on the leaf. Tuesday's foliar tank carries the leaf cover.",
+      "s": "APVMA 93144 label · GreenKeeper plan"
+    },
+    {
+      "c": "info",
+      "t": "Boom setup checks out: about 600 L/ha",
+      "d": "Toro's Multi Pro nozzles use Toro's own colour code: Blue is the 1.0 gpm size (AIC part 120-0705). At 3 bar that's 3.95 L/min a nozzle; on 50 cm spacing at 7.8 km/h it's about 608 L/ha. Keep the speed steady at 7.8.",
+      "s": "Toro Multi Pro Spray Nozzle Selection Guide (metric, 50 cm spacing)"
+    },
+    {
+      "c": "info",
+      "t": "Sprayer hand not named yet",
+      "d": "Ben is mixing and watering in. Whoever is on the 5800 gets tagged in #spraying once Andy names them.",
+      "s": "Andy, 29 Nov"
+    }
+  ]
+}
