@@ -1,14 +1,14 @@
 {
- "build_label": "week of 29 November 2026",
- "built": "2026-11-29T06:53+1100",
- "asof": "2026-11-28",
- "asof_label": "Sat 28 Nov",
- "asof_long": "Saturday 28 November 2026",
+ "build_label": "week of 30 November 2026",
+ "built": "2026-11-30T06:20+1100",
+ "asof": "2026-11-29",
+ "asof_label": "Sun 29 Nov",
+ "asof_long": "Sunday 29 November 2026",
  "latest": {
-  "t": 18.4,
-  "cool": 0.959,
-  "warm": 0.1979,
-  "label": "Sat 28 Nov"
+  "t": 15.5,
+  "cool": 0.716,
+  "warm": 0.0862,
+  "label": "Sun 29 Nov"
  },
  "model": {
   "cool_opt": 20.0,
@@ -18,13 +18,6 @@
   "crossover": 24.84
  },
  "hist": [
-  {
-   "d": "2026-10-30",
-   "lab": "30 Oct",
-   "t": 17.5,
-   "c": 0.902,
-   "w": 0.1557
-  },
   {
    "d": "2026-10-31",
    "lab": "31 Oct",
@@ -227,114 +220,121 @@
    "t": 18.4,
    "c": 0.959,
    "w": 0.1979
+  },
+  {
+   "d": "2026-11-29",
+   "lab": "29 Nov",
+   "t": 15.5,
+   "c": 0.716,
+   "w": 0.0862
   }
  ],
  "stats": {
-  "cool14": 0.824,
-  "cool14_prev": 0.656,
-  "warm14": 0.19331064141155213,
-  "warm14_prev": 0.08585532573799606,
-  "clip14": 3.91,
-  "gvx21": 16.0
+  "cool14": 0.846,
+  "cool14_prev": 0.628,
+  "warm14": 0.19712199285499285,
+  "warm14_prev": 0.08008433457436812,
+  "clip14": 4.69,
+  "gvx21": 14.3
  },
  "headline_hist": "Greens GP has <em>climbed</em> with the warmth",
  "forecast": {
   "source": "Open-Meteo",
   "days": [
    {
-    "d": "2026-11-29",
-    "dow": "Sun",
-    "lab": "29 Nov",
-    "tmax": 17.3,
-    "tmin": 12.1,
-    "t": 14.7,
-    "c": 0.6286,
-    "w": 0.0665,
-    "hot": false
-   },
-   {
     "d": "2026-11-30",
     "dow": "Mon",
     "lab": "30 Nov",
-    "tmax": 16.5,
-    "tmin": 10.8,
-    "t": 13.7,
-    "c": 0.5135,
-    "w": 0.0463,
+    "tmax": 16.4,
+    "tmin": 11.1,
+    "t": 13.8,
+    "c": 0.5243,
+    "w": 0.048,
     "hot": false
    },
    {
     "d": "2026-12-01",
     "dow": "Tue",
     "lab": "1 Dec",
-    "tmax": 23.4,
-    "tmin": 8.9,
-    "t": 16.1,
-    "c": 0.7827,
-    "w": 0.1054,
+    "tmax": 24.5,
+    "tmin": 8.8,
+    "t": 16.6,
+    "c": 0.8307,
+    "w": 0.1223,
     "hot": false
    },
    {
     "d": "2026-12-02",
     "dow": "Wed",
     "lab": "2 Dec",
-    "tmax": 28.5,
-    "tmin": 15.2,
-    "t": 21.9,
-    "c": 0.945,
-    "w": 0.4256,
+    "tmax": 28.0,
+    "tmin": 15.3,
+    "t": 21.6,
+    "c": 0.956,
+    "w": 0.4098,
     "hot": false
    },
    {
     "d": "2026-12-03",
     "dow": "Thu",
     "lab": "3 Dec",
-    "tmax": 27.4,
-    "tmin": 13.1,
-    "t": 20.2,
-    "c": 0.999,
-    "w": 0.3075,
+    "tmax": 28.7,
+    "tmin": 13.0,
+    "t": 20.9,
+    "c": 0.9881,
+    "w": 0.3495,
     "hot": false
    },
    {
     "d": "2026-12-04",
     "dow": "Fri",
     "lab": "4 Dec",
-    "tmax": 20.8,
-    "tmin": 12.3,
-    "t": 16.6,
-    "c": 0.8214,
-    "w": 0.1188,
+    "tmax": 21.2,
+    "tmin": 13.0,
+    "t": 17.1,
+    "c": 0.8702,
+    "w": 0.1392,
     "hot": false
    },
    {
     "d": "2026-12-05",
     "dow": "Sat",
     "lab": "5 Dec",
-    "tmax": 21.9,
-    "tmin": 11.9,
-    "t": 16.9,
-    "c": 0.8531,
-    "w": 0.1315,
+    "tmax": 22.5,
+    "tmin": 10.8,
+    "t": 16.6,
+    "c": 0.8307,
+    "w": 0.1223,
+    "hot": false
+   },
+   {
+    "d": "2026-12-06",
+    "dow": "Sun",
+    "lab": "6 Dec",
+    "tmax": 25.3,
+    "tmin": 11.1,
+    "t": 18.2,
+    "c": 0.9479,
+    "w": 0.1879,
     "hot": false
    }
   ]
  },
  "fc_band": [
-  13.7,
-  21.9
+  13.8,
+  21.6
  ],
- "headline_fc": "Slow start, then <em>warming</em> from Tue",
+ "headline_fc": "Close to <em>ideal</em> growing weather for the greens",
  "takeaways": [
   {
    "tone": "cool",
-   "head": "Greens: slow to Mon, picking up from Tue",
-   "detail": "Bent and Poa GP averages 57% Sun to Mon, then 88% from Tue."
+   "head": "Greens: near peak growth",
+   "detail": "Bent and Poa GP averages 85% this week. Expect strong clip yields and quick recovery."
   },
   {
    "tone": "warm",
    "head": "Couch: still slow",
-   "detail": "Warm-season GP averages 17%, best on Wed at 43%. Couch recovers best once GP holds above 50%."
+   "detail": "Warm-season GP averages 20%, best on Wed at 41%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
