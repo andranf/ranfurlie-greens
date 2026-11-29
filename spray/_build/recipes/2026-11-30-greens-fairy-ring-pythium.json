@@ -1,6 +1,6 @@
 {
   "slug": "2026-11-30-greens-fairy-ring-pythium",
-  "title": "Fairy Ring + Pythium, Greens",
+  "title": "Fairy Ring + Pythium + Insecticide, Greens and Surrounds",
   "sheet_name": "5800 600L/Ha - Fairy Ring + Pythium (Evolution Advance + Chino) + Wetting Agent to Greens",
   "sprayer": "Toro 5800",
   "applicator": [
@@ -10,18 +10,18 @@
   "date": "Mon 30 Nov",
   "date_long": "Mon 30 Nov 2026",
   "date_iso": "2026-11-30",
-  "area_ha": 1.25,
+  "area_ha": 2.0,
   "rate_lha": 600,
-  "mix_l": 750,
+  "mix_l": 1200,
   "tank_cap_l": 1200,
-  "fill_l": 500,
+  "fill_l": 600,
   "nozzles": "Blue AIC",
   "speed": "7.8 km/h",
   "pressure": "3 bar",
   "facts": [
     "Toro 5800 · Blue AIC · 7.8 km/h · 3 bar",
     "600 L/ha",
-    "All greens (1.25 ha) in this 750 L",
+    "Greens, collars and out to the bunker edges (2.0 ha) in this 1,200 L",
     "Water each green in on #24 straight after, 2 runs"
   ],
   "last_load": "Firepower to the rough and driving range, Thu 26 Nov (also 18 and 23 Nov). Firepower kills bent: tank cleaner and a triple rinse first unless Andy says it's done",
@@ -34,9 +34,14 @@
       "Firepower (haloxyfop) kills bentgrass. The last three tanks through the 5800 were Firepower (18, 23 and 26 Nov). Tank cleaner and a triple rinse through tank, boom, filters and nozzles before you fill. A water flush is not enough. Not sure it's been done? Call Andy before you fill"
     ],
     [
+      "stock",
+      "Everything on the bench before you start",
+      "Evolution Advance 4.4 L, Chino 2.0 L, HydroForce Ultra 25 L, Contrado 3.0 L. Short on anything? Call Andy before you fill"
+    ],
+    [
       "jar",
-      "Jar test done",
-      "Two suspensions and two wetting agents in this tank: mix a jar in tank order first. Curdles, gels or separates? Stop and call Andy"
+      "Jar test done, in tank order",
+      "Four suspensions, Remediator and a wetting agent in this tank. Mix a jar in tank order and let it stand 10 minutes. Curdles, gels, flakes or separates? Stop and call Andy"
     ],
     [
       "catch",
@@ -54,57 +59,77 @@
       "id": "buffit",
       "rate": "0.9 L/ha",
       "rate_lha": 0.9,
-      "unit": "mL",
+      "unit": "L",
       "sheet": 1,
-      "why": "Buffering agents go in first so the water is conditioned before the fungicides go in. You're at {before} L."
+      "why": "Buffering agents go in first so the water is conditioned before the pesticides go in. You're at {before} L."
     },
     {
       "id": "evoadv",
       "rate": "2.2 L/ha",
       "rate_lha": 2.2,
-      "unit": "mL",
+      "unit": "L",
       "sheet": 2,
-      "why": "A suspension concentrate goes in before the wetting agents so it disperses properly. You're at {before} L."
+      "why": "A suspension concentrate goes in before the Remediator and the wetting agent so it disperses properly. You're at {before} L."
     },
     {
       "id": "chino",
       "rate": "1.0 L/ha",
       "rate_lha": 1.0,
-      "unit": "mL",
+      "unit": "L",
       "sheet": 3,
-      "why": "A suspension: add it with the tank at least half full and the agitator running, before the wetting agents. You're at {before} L."
+      "why": "A suspension: add it with the tank at least half full and the agitator running, before the Remediator and the wetting agent. You're at {before} L."
     },
     {
-      "id": "pervade",
-      "rate": "5.0 L/ha",
-      "rate_lha": 5.0,
+      "id": "contrado",
+      "rate": "1.5 L/ha",
+      "rate_lha": 1.5,
+      "unit": "L",
+      "sheet": 6,
+      "note": "Goes in 4th, with the other suspensions (sheet had it 6th)."
+    },
+    {
+      "id": "alphascud",
+      "rate": "300 mL/ha",
+      "rate_lha": 0.3,
+      "unit": "mL",
+      "sheet": 7,
+      "note": "Goes in 5th, before the Remediator (sheet had it last)."
+    },
+    {
+      "id": "remediator",
+      "rate": "25 L/ha",
+      "rate_lha": 25.0,
       "unit": "L",
       "sheet": 4,
-      "why": "Penetrant goes in after the fungicides. Pour slowly. You're at {before} L."
+      "fill_to": 1100,
+      "note": "Goes in after the suspensions, with most of the water in."
     },
     {
-      "id": "aquapro",
-      "rate": "20 L/ha",
-      "rate_lha": 20.0,
+      "id": "hydroforce",
+      "rate": "12.5 L/ha",
+      "rate_lha": 12.5,
       "unit": "L",
       "sheet": 5,
-      "fill_to": 700,
-      "note": "Goes in last and slowly, with most of the water in."
+      "note": "Goes in last and slowly. It can foam."
     }
   ],
-  "ppe_note": "Evolution Advance and Chino: overalls buttoned to neck and wrist, elbow gloves. Goggles when pouring the wetting agents and Buff-It. Aquapro and Buff-It have no SDS on file: read the drum label.",
+  "ppe_note": "Alpha-Scud is a POISON: overalls buttoned to neck and wrist, washable hat, elbow-length PVC gloves and goggles to mix and to spray. Remediator and Contrado irritate the eyes: goggles when pouring. Buff-It has no SDS on file: read the drum label.",
   "spray_ppe": [
     "overalls",
-    "gloves"
+    "hat",
+    "gloves",
+    "goggles"
   ],
   "spray_rules": [
     "Box out each green to the edges of the bunkers and pick up the collars, then fill in. Every part of every green, right to the edges",
     "Left side of 14 and any diseased area: boom down, full coverage. If the boom has to lift, go back over it",
+    "Alpha-Scud is dangerous to bees and fish: nothing in flower with bees on it, and stay 10 m back from water on the downwind side",
     "Water in as you go: Ben starts each green on #24 the moment it is sprayed (about 3 mm). It must not dry on the leaf. Second run later so every green gets 6 mm",
     "Best window 6 to 9 am: Delta T 3.1 at 6, 4.7 at 9. SW 11 to 17 km/h, 19 by 10 am. Stop if the wind is over 20 km/h",
-    "Play starts off the 10th: never spray near golfers. Keep people off each green until it's watered in"
+    "Play starts off the 10th: never spray near golfers. Keep people off each green until it's watered in",
+    "Spray the whole tank out today: Contrado must not sit in the tank overnight"
   ],
-  "spray_more": "Evolution Advance label: wind 3–20 km/h, medium droplets or coarser, no spraying in an inversion, don't apply if rain is expected within 48 h. Root diseases: irrigate with 6–10 mm starting within 1 hour. Chino: medium droplets or coarser, wind 3–20 km/h.",
+  "spray_more": "Evolution Advance label: wind 3–20 km/h, medium droplets or coarser, no spraying in an inversion, don't apply if rain is expected within 48 h. Root diseases: irrigate with 6–10 mm starting within 1 hour. Contrado label: wind 3–20 km/h, extremely coarse droplets, 10 m downwind buffer to natural water, about 6 mm of irrigation straight after, no heavy rain or storms forecast within 3 days. Alpha-Scud label: dangerous to bees and fish, no rain expected within 6 hours. Chino: medium droplets or coarser, wind 3–20 km/h.",
   "post_checks": [
     [
       "waterin",
@@ -130,10 +155,52 @@
       "s": "GreenKeeper applied applications, read 29 Nov"
     },
     {
+      "c": "red",
+      "t": "Alpha-Scud 300 mL/ha is above its label maximum",
+      "d": "Alpha-Scud 300 SC has no turf uses on its label. The highest rate anywhere on the label is 170 mL/ha (cotton); pasture tops out at 110 mL/ha. Off-label use in Victoria depends on staying at or below the label maximum, and 300 mL/ha is above it.",
+      "s": "ADAMA Alpha-Scud 300 SC label APVMA 82944"
+    },
+    {
+      "c": "red",
+      "t": "Contrado: this takes greens to 3.0 L/ha for the year, label max is 2.8",
+      "d": "Greens had Contrado at 1.5 L/ha on 18 Sep. Label: do not apply more than 2.8 L/ha a year in broadcast applications. 1.3 L/ha would keep greens on the cap. GreenKeeper has no Contrado on the surrounds this year.",
+      "s": "ADAMA Contrado label APVMA 93477 · GreenKeeper applications"
+    },
+    {
+      "c": "",
+      "t": "Contrado label: not on saturated soil",
+      "d": "Label: DO NOT apply when the soil is saturated with water. 50 mm has just gone through and the moisture map has greens at the top of its range. The label also asks for extremely coarse droplets: check the Blue AIC at 3 bar against Toro's chart.",
+      "s": "ADAMA Contrado label APVMA 93477 · moisture map 29 Nov"
+    },
+    {
+      "c": "",
+      "t": "Alpha-Scud is being washed straight in",
+      "d": "Contrado's soil-pest uses want about 6 mm straight after, which suits this tank. Alpha-Scud is a contact pyrethroid with no turf directions: washing it in within the hour takes it off the leaf, so expect less from it on surface feeders.",
+      "s": "ADAMA Contrado label · ADAMA Alpha-Scud 300 SC label"
+    },
+    {
+      "c": "",
+      "t": "Stock to check before the morning",
+      "d": "Chino: GreenKeeper shows 1.95 L, the tank needs 2.0 L. Evolution Advance: GreenKeeper shows 9 L but the 26 Oct stocktake counted 4.1 L, the tank needs 4.4 L. HydroForce Ultra: GreenKeeper shows 0 L, the tank needs 25 L.",
+      "s": "GreenKeeper inventory 29 Nov · stocktake 26 Oct"
+    },
+    {
+      "c": "",
+      "t": "Remediator with four suspensions: jar test matters",
+      "d": "Remediator is 25% calcium chloride with polyacrylamide, and its label says NOT compatible with products containing sulfates or phosphates. Buff-It has no label on file: check its drum for phosphate. 25 L/ha is the label maintenance rate (30-day intervals, at least 3 mm of irrigation). Last on all greens 4 Nov.",
+      "s": "AQUA-AID Remediator Liquid label"
+    },
+    {
+      "c": "",
+      "t": "1,200 L is a brim-full 5800",
+      "d": "Toro lists the Multi Pro 5800 tank at 1,136 L (300 US gal). This tank carries 75 L of Remediator and wetting agent and will foam near the top. Anti-foam on hand, or split it into two 600 L tanks.",
+      "s": "Machinery dashboard (Toro Multi Pro 5800) · sheet volume"
+    },
+    {
       "c": "",
       "t": "Wash-in: two runs of #24 for 6 mm",
-      "d": "Evolution Advance's root-disease rows want 6–10 mm starting within 1 hour. Program #24 now puts on about 3 mm a run (greens 2.7–3.4 mm by head, surround and approach heads 3.0 mm), so every green needs two runs. #24 is disabled: it needs enabling for the 8:00 pm run, or run 2 is done by day. The 4th green is on the Lynx: about 11 min a head, twice.",
-      "s": "APVMA 93144 label · Cirrus Pro program #24, set 29 Nov"
+      "d": "Evolution Advance's root-disease rows want 6–10 mm starting within 1 hour, Contrado about 6 mm straight after, Remediator at least 3 mm. Program #24 now puts on about 3 mm a run (greens 2.7–3.4 mm by head, surround and approach heads 3.0 mm), so every green needs two runs. #24 is disabled: it needs enabling for the 8:00 pm run, or run 2 is done by day. The 4th green is on the Lynx: about 11 min a head, twice.",
+      "s": "APVMA 93144 label · Contrado label · Remediator label · Cirrus Pro program #24, set 29 Nov"
     },
     {
       "c": "",
@@ -143,15 +210,9 @@
     },
     {
       "c": "",
-      "t": "Two wetting agents and a DMI in one tank",
-      "d": "Pervade 5 L/ha is the top of Floratine's range and Aquapro goes in at 20 L/ha, with tebuconazole in the tank. Envu's guidance is to keep wetting agents two weeks clear of DMI fungicides. A cool day (16 °C) and watering in straight behind keeps it off the leaf. Jar test first.",
-      "s": "Floratine Pervade sheet · Turf Data reference notes"
-    },
-    {
-      "c": "",
-      "t": "No label or SDS on file for TPW Aquapro",
-      "d": "Nothing in Turf Data and nothing found online. 20 L/ha is the GreenKeeper default, not checked against a label. Read the IBC label before it goes in.",
-      "s": "Turf Data stock records · GreenKeeper"
+      "t": "Wetting agent and a DMI in one tank",
+      "d": "HydroForce Ultra 12.5 L/ha and Remediator 25 L/ha go in with tebuconazole. Envu's guidance is to keep wetting agents two weeks clear of DMI fungicides. A cool day (16 °C) and watering in straight behind keeps it off the leaf.",
+      "s": "Indigo HydroForce Ultra tech sheet · Turf Data reference notes"
     },
     {
       "c": "",
@@ -162,8 +223,8 @@
     {
       "c": "info",
       "t": "Chino 1.0 L/ha: a second mode of action on Pythium",
-      "d": "Cyazofamid, Group 21. Pythium root dysfunction at 1.0 L/ha, about 21 days between sprays. Last on greens 4 Nov (26 days). GreenKeeper shows 1.95 L on the shelf; this tank takes 1.25 L.",
-      "s": "Campbell Chino 400SC label (fungicide library) · GreenKeeper inventory 29 Nov"
+      "d": "Cyazofamid, Group 21. Pythium root dysfunction at 1.0 L/ha, about 21 days between sprays. Last on greens 4 Nov (26 days).",
+      "s": "Campbell Chino 400SC label (fungicide library)"
     },
     {
       "c": "info",
