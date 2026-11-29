@@ -574,27 +574,25 @@
  "remediator": {
   "name": "Remediator",
   "gk_name": "Remediator",
-  "sig": "No label on file",
+  "sig": "WARNING",
   "sigc": "",
-  "form": "Liquid soil flush",
-  "what": "Soil flush / profile reset product. No ingredient record in GreenKeeper",
-  "haz": "No label or SDS on file: treat it as hazardous.",
+  "form": "Liquid soil flush (calcium chloride 25%, polyacrylamide, surfactant)",
+  "what": "AQUA-AID Remediator: calcium and surfactant flush for sodium, salt and drainage",
+  "haz": "Causes serious eye irritation.",
   "soft": true,
-  "hazFull": "No label or SDS in Turf Data and none found online. Read the drum label for rate, mixing and PPE before use. Until then: goggles, elbow-length gloves and apron when pouring, eyewash on the rig.",
+  "hazFull": "AQUA-AID label: WARNING. Causes serious eye irritation. Wear gloves, protective clothing and eye protection. Maintenance 25 L/ha in 800 L of water at 30-day intervals; curative 50–100 L/ha in 1,200 L. Irrigate with at least 3 mm. NOT compatible with products containing sulfates or phosphates.",
   "ppe": [
    "overalls",
    "gloves",
-   "goggles",
-   "apron"
+   "goggles"
   ],
   "how": [
-   "Read the drum label first",
    "Shake or agitate the drums",
    "Pour {amt}, agitator on",
    "Rinse the drums into the tank"
   ],
-  "why": "Big volume, goes in second as on the sheet, after the Companion. You're at {before} L.",
-  "src": "Turf Data shed products (unverified) · no label or SDS found"
+  "why": "Big volume: goes in after the pesticides, before the wetting agent. You're at {before} L.",
+  "src": "AQUA-AID Remediator Liquid label · <a href=\"https://eadn-wc04-16653178.nxedge.io/wp-content/uploads/2025/11/Remediator_Liquid-label.pdf\" target=\"_blank\" rel=\"noopener\">label</a>"
  },
  "chino": {
   "name": "Chino 400 SC",
@@ -1127,5 +1125,53 @@
   ],
   "why": "Wetting agents go in last, with most of the water in, so the tank doesn't foam. You're at {before} L.",
   "src": "TurfCare invoice Oct 2026 (Turf Data stock records) · no label or SDS found"
+ },
+ "contrado": {
+  "name": "Contrado",
+  "gk_name": "Contrado",
+  "sig": "WARNING",
+  "sigc": "",
+  "form": "Suspension concentrate (SC)",
+  "what": "Insecticide: chlorantraniliprole 200 g/L (Group 28)",
+  "haz": "Irritates eyes and skin. Very toxic to aquatic life.",
+  "soft": true,
+  "hazFull": "SDS: WARNING. Causes skin irritation and serious eye irritation. Very toxic to aquatic life. Gloves, goggles and covered skin when pouring. Label APVMA 93477: turf 750 mL to 1.5 L/ha in at least 400 L/ha of water; irrigate with about 6 mm straight after (caterpillars: no irrigation or mowing for 24 h). No more than 2.8 L/ha a year. DO NOT apply when the soil is saturated, or if heavy rain or storms are forecast within 3 days. Wind 3–20 km/h, extremely coarse droplets, 10 m downwind buffer to natural water. Don't let the mix sit overnight.",
+  "ppe": [
+   "overalls",
+   "gloves",
+   "goggles"
+  ],
+  "how": [
+   "Shake the drum well",
+   "Measure {amt}",
+   "Pour straight into the tank, agitator on",
+   "Rinse the jug 3 times into the tank"
+  ],
+  "why": "A suspension: label says add it with the tank a quarter to half full and the agitator running. Goes in before the wetting agents. You're at {before} L.",
+  "src": "ADAMA Contrado label APVMA 93477 · <a href=\"https://www.adama.com/australia/en/media/9896/download?attachment\" target=\"_blank\" rel=\"noopener\">label</a> · <a href=\"https://www.adama.com/australia/en/media/9891/download?attachment\" target=\"_blank\" rel=\"noopener\">SDS</a>"
+ },
+ "alphascud": {
+  "name": "Alpha-Scud 300 SC",
+  "gk_name": "Alpha-Scud®  300 SC",
+  "sig": "POISON",
+  "sigc": "poison",
+  "form": "Suspension concentrate (SC)",
+  "what": "Insecticide: alpha-cypermethrin 300 g/L (Group 3A pyrethroid)",
+  "haz": "POISON. Harmful if inhaled. Irritates eyes. Dangerous to bees and fish.",
+  "hazFull": "Label APVMA 82944: POISON. Harmful if inhaled. Will irritate the eyes. Avoid contact with eyes and skin. Do not inhale spray mist. Opening, mixing and spraying: cotton overalls buttoned to the neck and wrist, washable hat, elbow-length PVC gloves and goggles. Dangerous to bees: do not spray plants in flower while bees are foraging. Dangerous to fish and aquatic life. Don't apply if rain is expected within 6 hours. No turf uses on the label; the highest rate anywhere on it is 170 mL/ha.",
+  "ppe": [
+   "overalls",
+   "hat",
+   "gloves",
+   "goggles"
+  ],
+  "how": [
+   "Shake the drum well",
+   "Measure {amt}",
+   "Pour into the tank, agitator on",
+   "Rinse the jug 3 times into the tank"
+  ],
+  "why": "A suspension: goes in before the wetting agents. You're at {before} L.",
+  "src": "ADAMA Alpha-Scud 300 SC label APVMA 82944 · <a href=\"https://adama.com/australia/en/media/3961/download\" target=\"_blank\" rel=\"noopener\">label</a>"
  }
 }
