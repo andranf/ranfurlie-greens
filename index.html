@@ -585,7 +585,7 @@ html,body{background:#f2f2f7}
   --gl-cl-a:#28302c;--gl-cl-b:#151a18;--gl-cl-line:rgba(255,255,255,.085);
   --gl-cl-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 1px rgba(255,255,255,.05),0 1px 1px rgba(10,20,15,.25),0 16px 30px -14px rgba(10,20,15,.5),0 38px 64px -36px rgba(10,20,15,.65);
   --gl-red1:#e9392e;--gl-red2:#d0271c;--gl-amb1:#ffc53d;--gl-amb2:#ffab0a;--gl-amb-ink:#3a2500;
-  --color-bg:var(--gl-fill2);--color-panel:var(--gl-card);--color-fg:#16201b;--color-fg-muted:#5f6964;--color-border-line:rgba(60,60,67,.14);
+  --color-bg:var(--gl-fill2);--color-panel:var(--gl-card);--color-fg:#16201b;--gl-on-fg:#ffffff;--color-fg-muted:#5f6964;--color-border-line:rgba(60,60,67,.14);
   --color-ok:#28a745;--color-warn:#e08600;--color-bad:#ff3b30;
   --cds-chart-grid:rgba(60,60,67,.09);--cds-chart-axis:rgba(60,60,67,.22);--cds-chart-reference:#8e8e93;--cds-chart-muted:#d1d1d6;--cds-chart-status-critical:#ff3b30;
   --cds-surface-popover:rgba(255,255,255,.94);--cds-border:rgba(60,60,67,.12);--cds-shadow-popover:0 10px 34px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06);--cds-text-secondary:#5f6964;
@@ -605,7 +605,7 @@ html,body{background:#f2f2f7}
   --gl-wash1:rgba(48,209,88,.14);--gl-wash2:rgba(10,132,255,.16);
   --gl-cl-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08),0 24px 50px -30px #000;
   --gl-red1:#ff5247;--gl-red2:#e8362b;
-  --color-panel:var(--gl-card);--color-fg:#f4f7f5;--color-fg-muted:#9aa29e;--color-border-line:rgba(84,84,88,.55);
+  --color-panel:var(--gl-card);--color-fg:#f4f7f5;--gl-on-fg:#16201b;--color-fg-muted:#9aa29e;--color-border-line:rgba(84,84,88,.55);
   --color-ok:#30d158;--color-warn:#ff9f0a;--color-bad:#ff453a;
   --cds-chart-grid:rgba(84,84,88,.4);--cds-chart-axis:rgba(235,235,245,.22);--cds-chart-muted:#48484a;--cds-chart-status-critical:#ff453a;
   --cds-surface-popover:rgba(44,44,46,.94);--cds-border:rgba(84,84,88,.5);--cds-shadow-popover:0 10px 34px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);--cds-text-secondary:#9aa29e;
@@ -722,6 +722,8 @@ html,body{background:#f2f2f7}
   #dash-root .rg-card{border-radius:18px}
 }
 @media (prefers-reduced-motion:reduce){#dash-root .rg-live i{animation:none}#dash-root .rg-anom li.go:hover{transform:none}}
+/* 30 Nov 2026: selected pills written as color:var(--color-bg) (Soil water-site picker, video "more" buttons) had an invisible label, because this skin makes --color-bg a see-through fill. --gl-on-fg is the solid text colour to use on a --color-fg background. */
+html #card-wsites .ws-btns button[aria-pressed="true"],html #dash-root .rg-vid-more button[aria-pressed="true"]{color:var(--gl-on-fg,#fff)}
 </style>
 <div class="pub-foot">Public copy of the Ranfurlie Greens Live dashboard · <span id="pub-built">rebuilt each morning by the 6am turf run</span> · read-only</div>
 </div><script>
