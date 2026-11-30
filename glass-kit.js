@@ -70,6 +70,7 @@
     F('A') + '.rg-kpi{' + CHROME + 'border-radius:24px!important;color:var(--gx-ink)!important}' +
     // the Greens tiles were written for a dark panel (white text): on white glass every label and number has to turn ink
     F('A') + '.rg-kpi-v{color:var(--gx-ink)!important;text-shadow:none!important}' + F('A') + '.rg-kpi-l,' + F('A') + '.rg-kpi-s,' + F('A') + '.rg-delta,' + F('A') + '.rg-kpi span:not(.rg-kpi-v){color:rgba(var(--gx-ink-rgb),.7)!important}' +
+    F('A') + '.rg-delta b{color:var(--gx-ink)!important}' + F('A') + '.rg-delta.up b{color:#12854a!important}' + F('A') + '.rg-delta.down b{color:#c22516!important}' +
     F('A') + '.rg-kpi text{fill:rgba(var(--gx-ink-rgb),.72)!important}' + F('A') + '.rg-kpi .rg-dial line{stroke:var(--gx-ink)!important}' + F('A') + '.rg-kpi .rg-dial circle{fill:var(--gx-ink)!important}' +
     F('A') + '.rg-kpi .rg-fbar{background-color:rgba(var(--gx-ink-rgb),.12)!important}' + F('A') + '.rg-kpi::before,' + F('A') + '.rg-kpi::after{display:none!important}' +
     F('A') + '.rg-tabs{background:rgba(255,255,255,.55)!important;border-radius:999px!important;box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.55),0 18px 36px -24px rgba(var(--gx-ink-rgb),.5)!important;-webkit-backdrop-filter:blur(22px) saturate(165%);backdrop-filter:blur(22px) saturate(165%)}' +
