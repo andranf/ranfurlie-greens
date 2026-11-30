@@ -1,0 +1,157 @@
+{
+  "slug": "2026-12-01-himalayan-pythium-lexicon-proplant",
+  "title": "Pythium Blight Spot Spray, Himalayan Green",
+  "sheet_name": "JD 600L/Ha - Himalayan - Pythium blight (Lexicon + Proplant) + Pigment",
+  "sprayer": "JD HD200",
+  "applicator": [
+    "Brodie Macdonald",
+    "U0839HLQA8G"
+  ],
+  "date": "Tue 1 Dec",
+  "date_long": "Tue 1 Dec 2026",
+  "date_iso": "2026-12-01",
+  "area_ha": 0.2,
+  "rate_lha": 600,
+  "mix_l": 120,
+  "tank_cap_l": 757,
+  "fill_l": 60,
+  "nozzles": "White Wilger SR110-08",
+  "speed": "4.9 km/h",
+  "pressure": "4.1 bar",
+  "facts": [
+    "JD HD200 · White Wilger SR110-08 · 4.9 km/h · 4.1 bar",
+    "600 L/ha",
+    "Affected patches on the Himalayan plus a buffer (about 2,000 m²) in this 120 L",
+    "Leave it on the leaf: DO NOT water in"
+  ],
+  "last_load": "This morning's greens foliar fert tank: rinse the tank, boom and filters with clean water first (Proplant isn't compatible with foliar nutrients)",
+  "site_check": "Affected patches marked out with a buffer around each. Nobody on the Himalayan while you spray",
+  "weather": "Delta T 2–8 · wind under 15 km/h · dry leaf",
+  "extra_checks": [
+    [
+      "rinse",
+      "Tank, boom and filters rinsed with clean water first",
+      "This morning's foliar fert tank was in it, and Proplant's label says it isn't compatible with foliar nutrients"
+    ],
+    [
+      "nozzles",
+      "White nozzles on (SR110-08), not the greys from this morning",
+      "Grey nozzles at this speed would only put out about 285 L/ha"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4.1 bar",
+      "About 3.7 L. If it's well out, call Andy before you fill"
+    ],
+    [
+      "jar",
+      "Jar test before you fill",
+      "Tank water in a clear jar with each product in order at the sheet ratio. Shake, wait 10 min. Curdling, lumps or a layer on the bottom: stop and call Andy"
+    ],
+    [
+      "lexstock",
+      "300 mL of Lexicon in the shed",
+      "GreenKeeper shows 334 mL. Short? Call Andy before you fill"
+    ]
+  ],
+  "products": [
+    {
+      "id": "lexicon",
+      "rate": "1.5 L/ha",
+      "rate_lha": 1.5,
+      "unit": "mL",
+      "sheet": 1,
+      "why": "Suspension concentrate first, into moving water, so it disperses. You're at {before} L."
+    },
+    {
+      "id": "proplant",
+      "rate": "65 mL/100 m² (6.5 L/ha)",
+      "rate_lha": 6.5,
+      "unit": "L",
+      "sheet": 2
+    },
+    {
+      "id": "ambient",
+      "rate": "1.3 L/ha",
+      "rate_lha": 1.3,
+      "unit": "mL",
+      "sheet": 3,
+      "fill_to": 110,
+      "why": "Pigment last, with most of the water in, so you can see where you've been. You're at {before} L."
+    }
+  ],
+  "ppe_note": "Ambient Plus causes serious eye damage: goggles when you pour it. Lexicon and Proplant: elbow-length chemical gloves to open and mix.",
+  "spray_ppe": [
+    "overalls",
+    "gloves"
+  ],
+  "spray_rules": [
+    "Affected patches on the Himalayan only, with a buffer of a couple of metres around each. The pigment shows where you've been",
+    "Leave it on the leaf: DO NOT water in. No irrigation or hand watering on the Himalayan until tomorrow morning, and never to the point of runoff for 3 days (Lexicon label)",
+    "Spray now: Delta T 4.2 at 10, 5.2 at 11, 6.1 at noon. WNW 11–13 km/h, gusts under 25. Finish by 1 pm",
+    "Keep people off the Himalayan until it's dry",
+    "Rinse the JD out with clean water straight after: Proplant is corrosive to metal"
+  ],
+  "spray_more": "Lexicon label: keep people off until dry, don't irrigate to the point of runoff for 3 days, not if heavy rain or storms are forecast within 3 days. Proplant label: not compatible with foliar nutrients, corrosive to metals, wash the system out straight after use. Ambient Plus: shake well, eye protection.",
+  "post_checks": [
+    [
+      "washout",
+      "JD tank, boom and filters washed out with clean water",
+      "Proplant is corrosive to metal"
+    ],
+    [
+      "noirrig",
+      "No irrigation or hand watering on the Himalayan until tomorrow morning",
+      "It has to stay on the leaf"
+    ],
+    [
+      "mowlast",
+      "Himalayan mown last tomorrow, mower washed down after",
+      "Stops mycelium being carried to other greens"
+    ]
+  ],
+  "flags": [
+    {
+      "c": "",
+      "t": "Third Group 11 on the greens in a row",
+      "d": "Lexicon (pyraclostrobin) on 18 Nov, Evolution Advance (azoxystrobin) on 30 Nov, and Lexicon again now. Mixing it with Proplant (Group 28) is the resistance cover. Lexicon allows 2 consecutive sprays for Pythium; this is the 2nd. Fluxapyroxad (Group 7) in Lexicon does nothing for Pythium.",
+      "s": "Lexicon label (Apr 2023) · GreenKeeper applications"
+    },
+    {
+      "c": "",
+      "t": "Proplant: off its label claim, and an early repeat",
+      "d": "Proplant's only turf claim is damping-off (Pythium), not blight. 65 mL/100 m² is its top, curative rate. Its interval is 3–4 weeks; the last greens dose was 20 Nov, 11 days ago.",
+      "s": "Campbell Proplant label APVMA 51322"
+    },
+    {
+      "c": "",
+      "t": "Storms Thursday: inside Lexicon's 3-day restraint",
+      "d": "Lexicon label: don't apply if heavy rain or storms are forecast within 3 days. Thursday afternoon: thunderstorm 33%, about 1 mm. Light totals, but it's a label condition.",
+      "s": "Lexicon label · AccuWeather Botanic Ridge daily, 1 Dec"
+    },
+    {
+      "c": "info",
+      "t": "Stock",
+      "d": "Lexicon 300 mL needed, GreenKeeper shows 334 mL. Proplant 1.3 L of 2 L. Ambient Plus 260 mL of 3.9 L. The whole Himalayan (6,018 m² on the Cirrus Pro map) would need 900 mL of Lexicon and 3.9 L of Proplant.",
+      "s": "GreenKeeper inventory · Cirrus Pro areas"
+    },
+    {
+      "c": "info",
+      "t": "Phosphite already on",
+      "d": "This morning's greens tank had Phoz Fight 5 L/ha (phosphite), a third mode against Pythium, if the Himalayan was sprayed.",
+      "s": "1 Dec greens sheet"
+    },
+    {
+      "c": "info",
+      "t": "Ambient Plus 1.3 L/ha",
+      "d": "Label: 16 fl oz/acre (about 1.2 L/ha) up to 48 fl oz/acre, in at least 420 L/ha. Label says it can go with any spray.",
+      "s": "Simplot Ambient Plus label"
+    },
+    {
+      "c": "info",
+      "t": "Boom setup checks out: about 600 L/ha",
+      "d": "White Wilger SR110-08 is rated 0.8 US gpm at 2.8 bar, so about 3.7 L/min at 4.1 bar. On 75 cm spacing at 4.9 km/h that's about 600 L/ha.",
+      "s": "Wilger rated flows · GreenKeeper JD 600 L/ha White config"
+    }
+  ]
+}
