@@ -1076,6 +1076,205 @@ details.mx-iv[open]>*:not(summary){animation:mxDown .3s ease-out;}
 }
 
 html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{background:#000}}</style>
+<!-- GLASS OVER THE FAIRWAY v1 (30 Nov 2026): delete these two lines to go back to the Apple look -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Figtree:wght@400..800&display=swap">
+<style>
+/* GLASS OVER THE FAIRWAY v1 (30 Nov 2026, machinery only). Andy: "a complete design / UI overhaul. Clean, glass, good trendy
+   colours ... not a typical Claude dashboard." References pulled from Instagram (liquid-glass and glassmorphism dashboards):
+   thick frosted panels floating over something real, capsule docks, tall light numerals, one hot accent.
+   The real thing here is mown turf, so the canvas is a striped fairway at first light (dusk in dark mode) and everything
+   sits on it as glass. Type: Bricolage Grotesque (headlines, numerals) + Figtree (text). Accent: chartreuse; pin-flag red and
+   marigold carry status. This file only re-skins: it loads after apple-skin.css and wins by order.
+   Delete its <link> tag (and the fonts link above it) to go back to the Apple look. */
+#dash-root .mx{
+  --gx-ink:#0e2a1f;--gx-ink2:rgba(14,42,31,.7);--gx-ink3:rgba(14,42,31,.46);
+  --gx-on:#f4fbf6;--gx-on2:rgba(244,251,246,.8);
+  --gx-lime:#c9f24f;--gx-lime-ink:#1b2a05;
+  --gx-red:#ff4b3a;--gx-red-t:#c22516;--gx-amber:#ffb02e;--gx-amber-t:#8a5200;--gx-green:#17a35a;--gx-green-t:#0d7740;
+  --gx-glass:rgba(244,251,246,.82);--gx-glass2:rgba(244,251,246,.6);--gx-chrome:rgba(236,250,241,.24);
+  --gx-rim:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.34);
+  --gx-rim-c:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.16);
+  --gx-drop:0 24px 46px -26px rgba(3,26,15,.6),0 2px 6px rgba(3,26,15,.08);
+  --gx-blur:blur(22px) saturate(165%);
+  --gx-a:#1a5c35;--gx-b:#26763e;--gx-sun:rgba(255,212,148,.62);--gx-shade:rgba(3,26,16,.5);
+  --gx-text:"Figtree",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --gx-display:"Bricolage Grotesque","Figtree",-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",Roboto,sans-serif;
+  --ios-font:var(--gx-text);--ios-display:var(--gx-display);--ios-rounded:var(--gx-display);
+  --ios-bg:#e4f0e8;--ios-card:var(--gx-glass);--ios-card2:rgba(255,255,255,.5);--ios-label:var(--gx-ink);--ios-label2:var(--gx-ink2);--ios-label3:var(--gx-ink3);
+  --ios-sep:rgba(14,42,31,.13);--ios-fill:rgba(14,42,31,.08);--ios-fill2:rgba(14,42,31,.06);--ios-fill3:rgba(14,42,31,.04);
+  --ios-blue:#1b7a44;--ios-blue-t:#135f36;--ios-green:var(--gx-green);--ios-green-t:var(--gx-green-t);--ios-orange:var(--gx-amber);--ios-orange-t:var(--gx-amber-t);
+  --ios-red:var(--gx-red);--ios-red-t:var(--gx-red-t);--ios-teal:#0f9e9a;--ios-indigo:#4f5bd5;--ios-purple:#8a55d9;--ios-mint:#12b5a0;
+  --ios-bar:transparent;--ios-glass:var(--gx-glass2);--ios-glass-rim:rgba(255,255,255,.6);--ios-pop:rgba(246,252,248,.96);--ios-sheet:rgba(238,247,241,.9);
+  --ios-field:rgba(255,255,255,.72);--ios-thumb:#ffffff;--ios-card-shadow:var(--gx-rim),var(--gx-drop);--ios-float:0 26px 60px -20px rgba(3,26,15,.55),0 2px 8px rgba(3,26,15,.12);
+  --color-ok:var(--gx-green);--color-warn:var(--gx-amber-t);--color-bad:var(--gx-red-t);
+  --cds-chart-grid:rgba(14,42,31,.09);--cds-chart-axis:rgba(14,42,31,.24);--cds-chart-muted:rgba(14,42,31,.22);
+}
+@media (prefers-color-scheme:dark){#dash-root .mx{
+  --gx-ink:#ecf7f0;--gx-ink2:rgba(236,247,240,.72);--gx-ink3:rgba(236,247,240,.46);
+  --gx-red-t:#ff8b7e;--gx-amber-t:#ffc86a;--gx-green:#3ad17f;--gx-green-t:#62e39c;
+  --gx-glass:rgba(9,24,17,.68);--gx-glass2:rgba(9,24,17,.52);--gx-chrome:rgba(9,24,17,.3);
+  --gx-rim:inset 0 1px 0 rgba(255,255,255,.17),inset 0 0 0 1px rgba(255,255,255,.07);--gx-rim-c:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.08);
+  --gx-drop:0 24px 46px -22px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.3);
+  --gx-a:#0a2216;--gx-b:#0f301f;--gx-sun:rgba(118,96,255,.4);--gx-shade:rgba(0,8,4,.6);
+  --ios-bg:#0a1e14;--ios-card2:rgba(255,255,255,.06);--ios-sep:rgba(236,247,240,.14);--ios-fill:rgba(236,247,240,.11);--ios-fill2:rgba(236,247,240,.08);--ios-fill3:rgba(236,247,240,.05);
+  --ios-blue:#7fe3a6;--ios-blue-t:#9aedb9;--ios-pop:rgba(12,30,22,.96);--ios-sheet:rgba(10,26,19,.9);--ios-field:rgba(255,255,255,.08);--ios-thumb:#f4fbf6;
+  --cds-chart-grid:rgba(236,247,240,.1);--cds-chart-axis:rgba(236,247,240,.26);--cds-chart-muted:rgba(236,247,240,.22);
+}}
+:where([data-mode=dark]) #dash-root .mx{
+  --gx-ink:#ecf7f0;--gx-ink2:rgba(236,247,240,.72);--gx-ink3:rgba(236,247,240,.46);--gx-red-t:#ff8b7e;--gx-amber-t:#ffc86a;--gx-green:#3ad17f;--gx-green-t:#62e39c;
+  --gx-glass:rgba(9,24,17,.68);--gx-glass2:rgba(9,24,17,.52);--gx-chrome:rgba(9,24,17,.3);
+  --gx-rim:inset 0 1px 0 rgba(255,255,255,.17),inset 0 0 0 1px rgba(255,255,255,.07);--gx-rim-c:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.08);
+  --gx-drop:0 24px 46px -22px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.3);--gx-a:#0a2216;--gx-b:#0f301f;--gx-sun:rgba(118,96,255,.4);--gx-shade:rgba(0,8,4,.6);
+  --ios-bg:#0a1e14;--ios-card2:rgba(255,255,255,.06);--ios-sep:rgba(236,247,240,.14);--ios-fill:rgba(236,247,240,.11);--ios-fill2:rgba(236,247,240,.08);--ios-fill3:rgba(236,247,240,.05);
+  --ios-blue:#7fe3a6;--ios-blue-t:#9aedb9;--ios-pop:rgba(12,30,22,.96);--ios-sheet:rgba(10,26,19,.9);--ios-field:rgba(255,255,255,.08);--ios-thumb:#f4fbf6;
+}
+
+/* ---- the fairway: mowing stripes, low sun from the top right, shade in the near corner */
+#dash-root .mx::before{content:"";display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1;filter:none;background:
+  radial-gradient(75% 60% at 90% -10%,var(--gx-sun),transparent 62%),
+  radial-gradient(70% 55% at -5% 105%,var(--gx-shade),transparent 70%),
+  linear-gradient(180deg,rgba(3,26,16,.34),transparent 38%),
+  repeating-linear-gradient(101deg,var(--gx-a) 0 118px,var(--gx-b) 134px 252px,var(--gx-a) 268px);background-repeat:no-repeat,no-repeat,no-repeat,repeat}
+#dash-root .pub-foot{position:relative;z-index:1;color:rgba(244,251,246,.72);border-top-color:rgba(255,255,255,.18)}
+
+/* ---- type */
+#dash-root .mx{font-family:var(--gx-text);font-size:15.5px;line-height:1.45;color:var(--gx-ink);gap:18px}
+#dash-root .mx h1,#dash-root .mx h2,#dash-root .mx h3,#dash-root .mx h4{font-family:var(--gx-display);letter-spacing:-.015em}
+#dash-root .mx :focus-visible{outline:3px solid var(--gx-lime);outline-offset:2px}
+
+/* ---- header: the news is the headline; the name is a quiet wordmark. Sits straight on the turf. */
+#dash-root .mx .mx-head{padding:26px 0 6px;color:var(--gx-on)}
+#dash-root .mx .mx-title{font-family:var(--gx-display);font-weight:600;font-size:16px;line-height:1.2;letter-spacing:0;color:var(--gx-on2)}
+#dash-root .mx .mx-take{font-family:var(--gx-display);font-weight:400;font-size:clamp(25px,3.3vw,44px);line-height:1.1;letter-spacing:-.028em;color:var(--gx-on);max-width:27ch;margin-top:14px;text-wrap:balance}
+#dash-root .mx .mx-take b{font-weight:700;color:inherit}
+#dash-root .mx .mx-asof{color:var(--gx-on2);font-size:13px;line-height:1.45;max-width:72ch;margin-top:14px}
+#dash-root .mx .mx-live{background:rgba(201,242,79,.2);color:var(--gx-lime);box-shadow:inset 0 0 0 1px rgba(201,242,79,.45);font-family:var(--gx-text)}
+#dash-root .mx .mx-live i{background:var(--gx-lime)}
+
+/* ---- the dock: one liquid-glass capsule for the six sections, a slimmer one under it for the pages inside */
+#dash-root .mx .ios-bar,#dash-root .mx .ios-bar.stuck{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-block:10px}
+#dash-root .mx .ios-bar-in{gap:8px}
+#dash-root .mx .mxg-row{padding:5px;gap:2px;border-radius:999px;background:rgba(8,42,26,.46);justify-content:safe center;-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur);box-shadow:var(--gx-rim-c),var(--gx-drop);flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#dash-root .mx .mxg-b{font-family:var(--gx-text);font-size:14.5px;font-weight:600;letter-spacing:0;color:var(--gx-on);padding:.56rem 1.1rem;border-radius:999px;white-space:nowrap;transition:background-color .2s,color .2s}
+#dash-root .mx .mxg-b:hover{background:rgba(255,255,255,.14)}
+#dash-root .mx .mxg-b[aria-selected="true"]{background:var(--gx-lime);color:var(--gx-lime-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 6px rgba(92,130,0,.22),0 8px 18px -8px rgba(150,205,20,.75)}
+#dash-root .mx .mx-tabs{background:rgba(8,42,26,.4);box-shadow:var(--gx-rim-c);-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur)}
+#dash-root .mx .mx-tab{font-family:var(--gx-text);color:var(--gx-on);font-weight:550}
+#dash-root .mx .mx-tab:hover{color:var(--gx-on)}
+#dash-root .mx .mx-tabs .mx-ind{display:none}
+#dash-root .mx .mx-tabs .mx-tab[aria-selected="true"],#dash-root .mx .mx-tabs:not(.ind) .mx-tab[aria-selected="true"]{color:#0e2a1f;background:#f4fbf6;box-shadow:0 4px 12px -4px rgba(3,26,15,.45),inset 0 1px 0 #fff}
+
+/* ---- glass panels. Real blur on screens with the horsepower; a clean tint on phones. */
+#dash-root .mx .mx-card,#dash-root .mx .x3-view,#dash-root .mx .x3-panel,#dash-root .mx .x3-listbox,#dash-root .mx .mxb-card,#dash-root .mx .mxl-strip{
+  background:var(--gx-glass);border:0;border-radius:26px;box-shadow:var(--gx-rim),var(--gx-drop);color:var(--gx-ink)}
+@media (min-width:900px) and (hover:hover){
+  #dash-root .mx .mx-card,#dash-root .mx .mxb-card,#dash-root .mx .mxl-strip,#dash-root .mx .mx-wc{-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%)}}
+#dash-root .mx .mx-card h3,#dash-root .mx .mxb-card h3{font-family:var(--gx-display);font-weight:650;font-size:19px;letter-spacing:-.02em}
+#dash-root .mx .mx-card > .mx-ctl,#dash-root .mx .mx-card > .mx-chart{background:rgba(255,255,255,.34);box-shadow:inset 0 0 0 1px var(--ios-sep);border-radius:18px}
+#dash-root .mx .mx-note,#dash-root .mx .mx-sub{color:var(--gx-ink2)}
+
+/* ---- the six readings: clear glass on the turf, tall light numerals, a light bar when something is wrong */
+#dash-root .mx .mx-kpis{background:transparent;box-shadow:none;border-radius:0;gap:12px;padding:0;overflow:visible}
+#dash-root .mx .mx-kpis::after{content:none}
+#dash-root .mx .mx-kpi{background:var(--gx-chrome);-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur);border:0;border-radius:28px;box-shadow:var(--gx-rim-c),var(--gx-drop);color:var(--gx-on);overflow:hidden}
+#dash-root .mx .mx-kpi:hover{background:var(--gx-chrome);box-shadow:var(--gx-rim-c),var(--gx-drop)}
+#dash-root .mx .mx-kpi::before,#dash-root .mx .mx-kpi::after{content:none;animation:none}
+#dash-root .mx .mx-kpi-l,#dash-root .mx #k3 .mx-kpi-l{color:var(--gx-on2);font-family:var(--gx-text);font-size:13.5px;font-weight:600;text-transform:none;letter-spacing:0}
+#dash-root .mx .mx-kpi .pv-ic{color:var(--gx-on2)}
+#dash-root .mx .mx-kpi-v,#dash-root .mx .pv-odo{font-family:var(--gx-display);font-weight:300;font-size:clamp(40px,3.7vw,56px);line-height:1.05;letter-spacing:-.045em;color:var(--gx-on);text-shadow:none}
+#dash-root .mx .mx-kpi.bad .mx-kpi-v,#dash-root .mx .mx-kpi.bad .pv-odo,#dash-root .mx .mx-kpi.warn .mx-kpi-v,#dash-root .mx .mx-kpi.warn .pv-odo{color:var(--gx-on)}
+#dash-root .mx .mx-kpi.pv-off .mx-kpi-v,#dash-root .mx .mx-kpi.pv-off .pv-odo{color:var(--gx-on2)}
+#dash-root .mx .mx-kpi-s{color:var(--gx-on2);font-size:12.5px}
+#dash-root .mx .mx-kpi.bad{box-shadow:var(--gx-rim-c),var(--gx-drop),inset 0 -5px 0 var(--gx-red)}
+#dash-root .mx .mx-kpi.warn{box-shadow:var(--gx-rim-c),var(--gx-drop),inset 0 -5px 0 var(--gx-amber)}
+#dash-root .mx .mx-kpi.pv-off{box-shadow:var(--gx-rim-c),var(--gx-drop)}
+
+/* ---- "Do first": the pin flag */
+#dash-root .mx .mx-do{background:linear-gradient(118deg,rgba(255,66,48,.93),rgba(255,122,66,.86));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.16),0 26px 48px -24px rgba(170,30,10,.75);border-radius:30px;color:#fff;-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur)}
+#dash-root .mx .mx-do::after{content:none;animation:none}
+#dash-root .mx .mx-do .mx-sec,#dash-root .mx .mx-do .mx-note,#dash-root .mx .mx-do #dofirst-why{color:rgba(255,255,255,.86)}
+#dash-root .mx .mx-do-t{font-family:var(--gx-display);font-weight:650;letter-spacing:-.02em;color:#fff}
+#dash-root .mx .mx-do.pv-clear{background:linear-gradient(118deg,rgba(201,242,79,.92),rgba(150,226,120,.84));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 26px 48px -24px rgba(60,120,10,.6);color:var(--gx-lime-ink)}
+#dash-root .mx .mx-do.pv-clear .mx-sec,#dash-root .mx .mx-do.pv-clear .mx-do-t{color:var(--gx-lime-ink)}
+
+/* ---- worklist tiles */
+#dash-root .mx .mx-wc,#dash-root .mx .mx-wc.fault,#dash-root .mx .mx-wc.service,#dash-root .mx .mx-wc.safety,#dash-root .mx .mx-wc.reading{background:var(--gx-glass);box-shadow:var(--gx-rim),var(--gx-drop);border:0;border-radius:22px;color:var(--gx-ink)}
+#dash-root .mx .mx-wc::after{background:none}
+#dash-root .mx .mx-wc:hover{box-shadow:var(--gx-rim),0 30px 54px -26px rgba(3,26,15,.7),0 2px 6px rgba(3,26,15,.1)}
+#dash-root .mx .mx-wc.safety{box-shadow:var(--gx-rim),var(--gx-drop),inset 5px 0 0 var(--gx-red)}
+#dash-root .mx .mx-wc-n,#dash-root .mx .mx-wc.service .mx-wc-n{background:var(--gx-ink);color:var(--ios-bg);box-shadow:none;font-family:var(--gx-display);font-weight:600}
+#dash-root .mx .mx-wc.fault .mx-wc-n{background:var(--gx-red);color:#fff}
+#dash-root .mx .mx-wc.reading .mx-wc-n{background:var(--gx-lime);color:var(--gx-lime-ink)}
+#dash-root .mx .mx-wc-m{font-family:var(--gx-display);font-weight:650;letter-spacing:-.018em;color:var(--gx-ink)}
+#dash-root .mx .mx-wc-mo,#dash-root .mx .mx-wc-p{color:var(--gx-ink2)}
+#dash-root .mx .mx-bad{color:var(--gx-red-t)}#dash-root .mx .mx-warn{color:var(--gx-amber-t)}
+#dash-root .mx .mx-wc-d>summary{color:var(--gx-ink2)}
+
+/* ---- buttons: the main action is a chartreuse liquid pill; everything else is clear glass */
+#dash-root .mx .mx-ubtn,#dash-root .mx .mx-dlg .acts .go,#dash-root .mx .x3-btn.pri,#dash-root .mx .mxb-b.pri,#dash-root .mx .mx-wc .mx-ubtn,#dash-root .mx .mx-ubtn.sm{
+  background-color:var(--gx-lime);background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 58%);color:var(--gx-lime-ink);border:0;font-family:var(--gx-text);font-weight:700;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 6px rgba(92,130,0,.22),0 10px 20px -10px rgba(130,185,10,.85)}
+#dash-root .mx .mx-ubtn:hover,#dash-root .mx .mx-wc .mx-ubtn:hover,#dash-root .mx .mx-ubtn.sm:hover,#dash-root .mx .mxb-b.pri:hover{background-color:#d6fa68;color:var(--gx-lime-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -3px 6px rgba(92,130,0,.22),0 14px 26px -10px rgba(130,185,10,.95)}
+#dash-root .mx .mxb-b{border-radius:999px;border:0;background:var(--ios-fill);color:var(--gx-ink);box-shadow:inset 0 0 0 1px var(--ios-sep);font-family:var(--gx-text);padding:.45rem .85rem}
+#dash-root .mx .mx-xlink{color:var(--ios-blue-t)}
+
+/* ---- chips, pills, fields */
+#dash-root .mx .mxb-chip{border:0;background:var(--gx-glass);color:var(--gx-ink);box-shadow:var(--gx-rim),0 10px 20px -14px rgba(3,26,15,.6);font-family:var(--gx-text)}
+#dash-root .mx .mxb-chip[aria-pressed="true"]{background:var(--gx-lime);color:var(--gx-lime-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 8px 18px -8px rgba(150,205,20,.75)}
+#dash-root .mx .mx-chip[aria-pressed="true"]{background:var(--gx-ink);color:var(--ios-bg);box-shadow:none}
+#dash-root .mx .mx-pill{font-family:var(--gx-text);font-weight:650;text-transform:none;letter-spacing:0}
+#dash-root .mx .mx-pill.overdue,#dash-root .mx .mx-pill.Overdue,#dash-root .mx .mx-pill.Fault{background:var(--gx-red);color:#fff;box-shadow:none}
+#dash-root .mx .mx-pill.overdue i,#dash-root .mx .mx-pill.Overdue i,#dash-root .mx .mx-pill.Fault i{background:#fff}
+#dash-root .mx .mx-pill.due,#dash-root .mx .mx-pill.Due{background:var(--gx-amber);color:#3a2300;box-shadow:none}
+#dash-root .mx .mx-pill.due i,#dash-root .mx .mx-pill.Due i{background:#3a2300}
+#dash-root .mx .mx-pill.soon,#dash-root .mx .mx-pill.Soon{background:var(--ios-fill);color:var(--gx-ink2)}
+#dash-root .mx .mx-pill.ok,#dash-root .mx .mx-pill.OK{background:color-mix(in srgb,var(--gx-green) 20%,transparent);color:var(--gx-green-t)}
+#dash-root .mx .mx-in,#dash-root .mx .mx-sel,#dash-root .mx .mxb-row select,#dash-root .mx .mxb-row input[type=text],#dash-root .mx .mxb-row input[type=number],#dash-root .mx .mxl-r input,#dash-root .mx .mxl-f input{
+  background:var(--ios-field);border:1px solid var(--ios-sep);border-radius:14px;color:var(--gx-ink);font-family:var(--gx-text)}
+#dash-root .mx .mx-upd{border-radius:14px}
+
+/* ---- tables: sentence-case headings, hairlines, no boxes */
+#dash-root .mx .mx-table th,#dash-root .mx .mxb-tbl th{text-transform:none;letter-spacing:0;font-family:var(--gx-text);font-size:12.5px;font-weight:650;color:var(--gx-ink2)}
+#dash-root .mx .mx-table tbody tr:hover td{background:var(--ios-fill3)}
+#dash-root .mx .mxb-card h4{text-transform:none;letter-spacing:0;font-family:var(--gx-display);font-size:14.5px;font-weight:650;color:var(--gx-ink)}
+#dash-root .mx .mxb-tag,#dash-root .mx .mx-hc,#dash-root .mx .mxb-st{text-transform:none;letter-spacing:0;font-size:.72rem;border-radius:999px;padding:.08rem .5rem}
+#dash-root .mx .mxb-big{font-family:var(--gx-display);font-weight:300;font-size:clamp(2.4rem,5vw,3.6rem);letter-spacing:-.04em}
+#dash-root .mx .mxb-svg{background:rgba(14,42,31,.06);border-radius:20px}
+#dash-root .mx .mxb-note{background:color-mix(in srgb,var(--gx-amber) 16%,transparent);border-left-color:var(--gx-amber)}
+#dash-root .mx .mxl-feed{background:color-mix(in srgb,var(--gx-lime) 38%,var(--gx-glass));border:0;box-shadow:var(--gx-rim),var(--gx-drop);border-radius:20px;color:var(--gx-ink)}
+#dash-root .mx .mxl-strip{border-radius:22px}
+
+/* ---- sheets and dialogs: heavy frosted glass */
+#dash-root .mx .mx-dlg,#dash-root .mx .ios-sheet,.mxl-box{background:var(--ios-sheet);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:var(--gx-rim),var(--ios-float);border-radius:30px}
+.mxl-dlg{background:rgba(3,26,15,.5)}
+.mxl-box{color:var(--gx-ink,#0e2a1f);font-family:var(--gx-text,inherit)}
+.mxl-h h2{font-family:var(--gx-display,inherit);letter-spacing:-.02em}
+.mxl-g{background:transparent;text-transform:none;letter-spacing:0;font-weight:650;font-size:.8rem}
+
+/* ---- phone: glass dock at the thumb, quiet bar at the top */
+#dash-root .mx.ios-phone .ios-tabbar{background:rgba(8,34,22,.58);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1),0 18px 40px -14px rgba(0,0,0,.6);border:0}
+#dash-root .mx .ios-tabbar button{color:rgba(244,251,246,.8);font-family:var(--gx-text)}
+#dash-root .mx .ios-tabbar button[aria-current="page"]{color:var(--gx-lime-ink);background:var(--gx-lime)}
+#dash-root .mx.ios-phone .ios-nav{background:rgba(8,34,22,.5);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);color:var(--gx-on);box-shadow:none;border:0}
+#dash-root .mx.ios-phone .ios-nav b,#dash-root .mx.ios-phone .ios-nav span{color:var(--gx-on)}
+@media (max-width:600px){
+  #dash-root .mx .mxg-row{justify-content:flex-start}
+  #dash-root .mx .mx-head{padding-top:18px}
+  #dash-root .mx .mx-take{font-size:25px;max-width:none}
+  #dash-root .mx .mx-kpi{border-radius:22px}
+  #dash-root .mx .mx-card,#dash-root .mx .mxb-card{border-radius:22px}
+}
+
+/* ---- people who ask for less transparency or more contrast get solid panels */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  #dash-root .mx{--gx-glass:#eef7f1;--gx-glass2:#eef7f1;--gx-chrome:rgba(10,44,28,.92)}
+  #dash-root .mx .mx-kpi,#dash-root .mx .mxg-row,#dash-root .mx .mx-tabs{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-color-scheme:dark) and (prefers-reduced-transparency:reduce),(prefers-color-scheme:dark) and (prefers-contrast:more){
+  #dash-root .mx{--gx-glass:#0c2118;--gx-glass2:#0c2118;--gx-chrome:rgba(6,20,14,.94)}
+}
+
+html,body{background:#1a5c35}@media (prefers-color-scheme:dark){html,body{background:#0a2216}}</style>
 
 
 <div class="mx">
