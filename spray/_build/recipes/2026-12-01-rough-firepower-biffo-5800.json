@@ -1,0 +1,175 @@
+{
+  "slug": "2026-12-01-rough-firepower-biffo-5800",
+  "title": "Grass Pass: Firepower + Biffo, Rough",
+  "sheet_name": "5800 300L/Ha - Rough - Firepower + Glufosinate - GPS (TENTATIVE)",
+  "sprayer": "Toro 5800",
+  "applicator": [
+    "Mitch Mahoney",
+    "U08K55E3QJU"
+  ],
+  "date": "Tue 1 Dec",
+  "date_long": "Tue 1 Dec 2026",
+  "date_iso": "2026-12-01",
+  "area_ha": 2.0,
+  "rate_lha": 300,
+  "mix_l": 600,
+  "tank_cap_l": 1200,
+  "fill_l": 300,
+  "nozzles": "Red AIC",
+  "speed": "6.9 km/h",
+  "pressure": "4 bar",
+  "facts": [
+    "Toro 5800 · Red AIC · 6.9 km/h · 4 bar",
+    "300 L/ha",
+    "2.0 ha in this 600 L (part tank)",
+    "Thick ryegrass, couch and kikuyu patches only"
+  ],
+  "last_load": "Greens fairy ring + insecticide tank, Mon 30 Nov: rinse it out with clean water first",
+  "site_check": "Section control ON with the rough boundaries loaded. No overlap onto fairways, tees, surrounds or greens",
+  "weather": "Delta T 2–8 · wind 3–20 km/h · dew off · no rain for 6 h",
+  "extra_checks": [
+    [
+      "lastload",
+      "5800 rinsed out after yesterday's greens tank",
+      "Clean water through tank, boom and filters before you fill"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4 bar",
+      "About 1.8 L. If it's well out, call Andy before you fill"
+    ],
+    [
+      "gps",
+      "Section control ON, rough boundaries loaded",
+      "Biffo burns everything green and Firepower kills couch and bent: nothing on fairways, tees, surrounds or greens"
+    ],
+    [
+      "patches",
+      "Thick patches only",
+      "Boom off over clean fescue and anything seeded this season"
+    ],
+    [
+      "dew",
+      "Dew gone from the rough before you start",
+      "Biffo label: not on dew, fog or mist"
+    ]
+  ],
+  "products": [
+    {
+      "id": "buffit",
+      "rate": "600 mL/ha",
+      "rate_lha": 0.6,
+      "unit": "mL",
+      "sheet": 1
+    },
+    {
+      "id": "firepower",
+      "rate": "250 mL/ha",
+      "rate_lha": 0.25,
+      "unit": "mL",
+      "sheet": 2,
+      "why": "An EC: goes in after the Buff-It and before the Biffo. You're at {before} L."
+    },
+    {
+      "id": "biffo",
+      "rate": "600 mL/ha",
+      "rate_lha": 0.6,
+      "unit": "mL",
+      "sheet": 3
+    },
+    {
+      "id": "hasten",
+      "rate": "1.0 L/ha",
+      "rate_lha": 1.0,
+      "unit": "L",
+      "sheet": 4,
+      "fill_to": 550,
+      "note": "Goes in last, with most of the water in."
+    }
+  ],
+  "ppe_note": "Firepower 900 is a Schedule 6 poison: impervious elbow gloves and a face shield when you pour it. Biffo: elbow-length PVC gloves, washable hat, and goggles or a face shield to mix and to spray. Buff-It has no SDS on file: goggles.",
+  "spray_ppe": [
+    "overalls",
+    "gloves",
+    "goggles",
+    "hat"
+  ],
+  "spray_rules": [
+    "Thick ryegrass, couch and kikuyu patches only, inside the rough boundaries. Boom off over clean fescue and anything seeded this season",
+    "BIFFO IS NON-SELECTIVE: it burns fescue, couch and bent. Section control ON: no overlap or drift onto fairways, tees, surrounds or greens",
+    "Start once the dew has lifted, about 9 am (Biffo label: not on dew, fog or mist). Delta T 3.2 at 9, 4.2 at 10, 6.1 at noon, 7.7 by 2 pm: finish by 1 pm",
+    "NW 11 to 13 km/h, gusts 17 to 24, so drift goes south-east. Boom off when a fairway, tee or green is on the south-east side of the patch",
+    "Never spray near golfers: work in the gaps behind groups. Keep people off sprayed areas until dry",
+    "No irrigation on the rough for at least 6 h (Biffo label): none tonight. No mowing the sprayed rough for 2 days, and don't collect clippings from the first 3 mows",
+    "Log the areas sprayed",
+    "Decontaminate the 5800 after: tank cleaner and a triple rinse through tank, boom and filters before it goes on fairways, tees or greens"
+  ],
+  "spray_more": "Firepower 900: Schedule 6, impervious elbow gloves and eye or face protection. Biffo label: not on dew, fog or mist; no rain within 6 h and no irrigation for 6 h after; wind 3–20 km/h; keep people out until it's dry. Hasten: add last and keep agitating until it's sprayed out.",
+  "post_checks": [
+    [
+      "decon",
+      "5800 decontaminated before anything else goes in it",
+      "Tank cleaner, then triple rinse through tank, boom and filters. Firepower and Biffo residue kill couch and bent"
+    ],
+    [
+      "log",
+      "Areas sprayed logged",
+      ""
+    ],
+    [
+      "irrig",
+      "No irrigation on the rough tonight",
+      "Biffo: none for at least 6 h"
+    ]
+  ],
+  "flags": [
+    {
+      "c": "red",
+      "t": "Decontaminate the 5800 before anything else goes in it",
+      "d": "Firepower and Biffo residue both kill couch and bent, and the 5800 sprayed the greens yesterday. Tank cleaner and a triple rinse through tank, boom and filters. It's on the post-application checklist.",
+      "s": "Firepower 900 and Biffo labels"
+    },
+    {
+      "c": "",
+      "t": "Glufosinate can weaken the Firepower",
+      "d": "Research on glufosinate tank-mixed with Group 1 grass herbicides (clethodim) found poorer grass control than the Group 1 product alone: the fast burn limits how much of it gets into the plant. Firepower first and Biffo as a separate pass later avoids it.",
+      "s": "Weed Technology 35:1 (2021) · University of Delaware Weekly Crop Update"
+    },
+    {
+      "c": "",
+      "t": "Sheet table is 600 L for 2.0 ha; the notes say 900 L for 3 ha",
+      "d": "This page follows GreenKeeper's 600 L table: Buff-It 1.2 L, Firepower 500 mL, Biffo 1.2 L, Hasten 2 L. The sheet is still marked TENTATIVE.",
+      "s": "Sheet"
+    },
+    {
+      "c": "",
+      "t": "Firepower 250 mL/ha is 225 g/ha haloxyfop",
+      "d": "About the bottom of the haloxyfop 520 labels' rate for established couch (400–800 mL/ha of the 520 = 208–416 g/ha). Glasshouse work halved tall fescue regrowth at about 4 g/ha and red fescue at about 40 g/ha, so keep it on the thick patches.",
+      "s": "Genfarm Haloxyfop 520 label · Stoltenberg et al. 1989, Weed Science 37:512"
+    },
+    {
+      "c": "info",
+      "t": "Biffo 600 mL/ha is under its label rates",
+      "d": "Biffo label: 1–5 L/ha for grass weeds, 2.5–5 L/ha for couch, boom 300–500 L/ha. 600 mL/ha is a light burn, not a label kill rate.",
+      "s": "Nufarm Biffo label APVMA 62489"
+    },
+    {
+      "c": "info",
+      "t": "Off-label: neither product is registered for turf",
+      "d": "Firepower 900 is registered for forestry and industrial grass control. Biffo's situations include commercial, industrial, rights-of-way, non-agricultural and forestry areas, but not turf. Neither lists fescue as tolerant.",
+      "s": "Firepower 900 label · Nufarm Biffo label APVMA 62489"
+    },
+    {
+      "c": "info",
+      "t": "Boom setup: about 317 L/ha at 4 bar",
+      "d": "Toro's own colour code: Red is the 0.4 gpm size (1.51 L/min at 2.76 bar). At 4 bar that's about 1.82 L/min a nozzle; on 50 cm spacing at 6.9 km/h it's about 317 L/ha. The rate controller holds 300 near 3.6 bar.",
+      "s": "Toro Multi Pro nozzle guide"
+    },
+    {
+      "c": "info",
+      "t": "Buff-It: no label or SDS on file",
+      "d": "Goggles and gloves when pouring.",
+      "s": "products.json"
+    }
+  ]
+}
