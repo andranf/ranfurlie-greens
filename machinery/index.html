@@ -1083,21 +1083,23 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
   <div class="mx-head-text">
     <h1 class="mx-title">Ranfurlie Machinery <span class="mx-live"><i></i>Live</span></h1>
     <p class="mx-take dash-skeleton" id="takeaway" data-source="m_summary">—</p>
-    <div class="mx-asof">Updated <span data-source="m_summary" data-field="built_label" data-row="0">—</span> · refreshed every hour from Toro Intelli360, the #machinery fault log and the service log · hours marked ~ are estimated from use since the last reading</div>
+    <div class="mx-asof">Updated <span data-source="m_summary" data-field="built_label" data-row="0">—</span> · rebuilt through the day from Toro Intelli360, the #machinery fault log and the service log · updates and hour readings sent from the shared link show straight away · hours marked ~ are estimates until the meter is read</div>
   </div>
 </header>
 
 <nav class="mx-tabs" role="tablist" aria-label="Dashboard pages">
-  <button class="mx-tab" role="tab" id="tab-today" data-page="today" aria-selected="true">Today</button>
-  <button class="mx-tab" role="tab" id="tab-plan" data-page="plan" aria-selected="false">Service plan</button>
-  <button class="mx-tab" role="tab" id="tab-fleet" data-page="fleet" aria-selected="false">Fleet</button>
-  <button class="mx-tab" role="tab" id="tab-usage" data-page="usage" aria-selected="false">Usage</button>
-  <button class="mx-tab" role="tab" id="tab-cutting" data-page="cutting" aria-selected="false">Cutting units</button>
-  <button class="mx-tab" role="tab" id="tab-parts" data-page="parts" aria-selected="false">Parts</button>
-  <button class="mx-tab" role="tab" id="tab-explore" data-page="explore" aria-selected="false">Parts explorer</button>
-  <button class="mx-tab" role="tab" id="tab-costs" data-page="costs" aria-selected="false">Costs</button>
-  <button class="mx-tab" role="tab" id="tab-history" data-page="history" aria-selected="false">History</button>
-  <button class="mx-tab" role="tab" id="tab-checks" data-page="checks" aria-selected="false">Checks &amp; sources</button>
+  <button class="mx-tab" role="tab" id="tab-today" data-page="today" data-group="today" aria-selected="true">Today</button>
+  <button class="mx-tab" role="tab" id="tab-plan" data-page="plan" data-group="service" aria-selected="false">Service plan</button>
+  <button class="mx-tab" role="tab" id="tab-fleet" data-page="fleet" data-group="machines" aria-selected="false">Fleet</button>
+  <button class="mx-tab" role="tab" id="tab-usage" data-page="usage" data-group="machines" aria-selected="false">Usage</button>
+  <button class="mx-tab" role="tab" id="tab-cutting" data-page="cutting" data-group="service" aria-selected="false">Cutting units</button>
+  <button class="mx-tab" role="tab" id="tab-parts" data-page="parts" data-group="parts" aria-selected="false">Parts</button>
+  <button class="mx-tab" role="tab" id="tab-explore" data-page="explore" data-group="parts" aria-selected="false">Parts explorer</button>
+  <button class="mx-tab" role="tab" id="tab-workshop" data-page="workshop" data-group="workshop" aria-selected="false">Workshop</button>
+  <button class="mx-tab" role="tab" id="tab-leases" data-page="leases" data-group="office" aria-selected="false">Leases &amp; CapEx</button>
+  <button class="mx-tab" role="tab" id="tab-costs" data-page="costs" data-group="office" aria-selected="false">Costs</button>
+  <button class="mx-tab" role="tab" id="tab-history" data-page="history" data-group="service" aria-selected="false">History</button>
+  <button class="mx-tab" role="tab" id="tab-checks" data-page="checks" data-group="office" aria-selected="false">Checks &amp; sources</button>
 </nav>
 
 <!-- TODAY -->
@@ -1471,6 +1473,10 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
 </section>
 
 <!-- COSTS -->
+<!-- WORKSHOP + LEASES (30 Nov 2026): drawn by mx-bible.js -->
+<section class="mx-page" id="workshop" role="tabpanel" aria-labelledby="tab-workshop" hidden><div id="mxb-workshop"></div></section>
+<section class="mx-page" id="leases" role="tabpanel" aria-labelledby="tab-leases" hidden><div id="mxb-leases"></div></section>
+
 <section class="mx-page" id="costs" role="tabpanel" aria-labelledby="tab-costs" hidden>
   <div class="mx-kpis">
     <div class="mx-kpi"><span class="mx-kpi-l">Machinery leases per month</span><span class="mx-kpi-v">$<span data-source="m_summary" data-field="lease_month" data-row="0">—</span></span><span class="mx-kpi-s">ex GST · $<span data-source="m_summary" data-field="lease_year" data-row="0">—</span> a year</span></div>
@@ -1555,7 +1561,7 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
 <script>
 (function () {
   'use strict';
-  var PAGES = ['today', 'plan', 'fleet', 'usage', 'cutting', 'parts', 'explore', 'costs', 'history', 'checks'];
+  var PAGES = ['today', 'plan', 'fleet', 'usage', 'cutting', 'parts', 'explore', 'workshop', 'leases', 'costs', 'history', 'checks'];
   var state = { page: 'today', planSt: 'act', planCat: '', planKind: '', planQ: '', item: null, fleetCat: '', fleetSt: 'live', fleetQ: '', machine: null,
                 catModel: '', catKind: '', catQ: '', histQ: '', sev: 'check', stQ: '', stGrp: '', stHave: true, sorts: {} };
   var f0 = d3.format(',.0f'), f1 = d3.format(',.1f'), f2 = d3.format(',.2f'), pct = d3.format('.0%');
@@ -1793,12 +1799,15 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
 
   // ---------- job updates (shared link only: contractors and staff press Update; the hook posts to #machinery + Notion)
   var UPDURL = (window.MX_UPDATE && window.MX_UPDATE.url) || null;
-  var SENT = {};
+  var SENT = {};   // 30 Nov 2026: remembered on this device for 36 h, so a job you marked does not look untouched after a reload
+  try { var _s0 = JSON.parse(window.localStorage.getItem('mx_sent') || '{}'), _now = Date.now(); Object.keys(_s0).forEach(function (k) { if (_s0[k] && _now - _s0[k].at < 36 * 3600e3) SENT[k] = _s0[k]; }); } catch (e) {}
+  function sentSave() { try { window.localStorage.setItem('mx_sent', JSON.stringify(SENT)); } catch (e) {} }
+  function liveUpd(job) { try { return window.MXL && job ? MXL.updFor(job) : null; } catch (e) { return null; } }
   var USTAT = [['done', 'Done'], ['in_progress', 'In progress'], ['waiting_parts', 'Waiting on parts'], ['needs_approval', 'Needs approval'], ['note', 'Note only']];
   var UCLS = { 'Done': 'done', 'In progress': 'prog', 'Waiting on parts': 'wait', 'Needs approval': 'appr', 'Note': 'note' };
   function store(k, v) { try { if (v === undefined) return window.localStorage.getItem(k) || ''; window.localStorage.setItem(k, v); } catch (e) { return ''; } return ''; }
   function updChip(u, key) {
-    if (key && SENT[key]) return el('div', 'mx-upd sent', 'Sent: ' + SENT[key] + '. It shows here within the hour.');
+    if (key && SENT[key] && !(u && u.live)) { var sv = SENT[key]; return el('div', 'mx-upd sent' + (sv.ok ? ' ok' : ''), 'Sent: ' + sv.lab + (sv.ok ? ' · saved' : '') + '. The list re-sorts at the next refresh.'); }
     if (!u) return null;
     var c = el('div', 'mx-upd ' + (UCLS[u.status] || 'note'));
     c.appendChild(el('b', null, u.status));
@@ -1814,6 +1823,7 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
     return b;
   }
   function updFoot(u, job, key) {
+    var lv = liveUpd(job); if (lv) u = lv;
     var chip = updChip(u, key), btn = updButton(job, key);
     if (!chip && !btn) return null;
     var f = el('div', 'mx-ufoot'); if (chip) f.appendChild(chip); else f.appendChild(el('span')); if (btn) f.appendChild(btn); return f;
@@ -1872,7 +1882,7 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
     fetch(UPDURL, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
       store('mx_upd_name', name); store('mx_upd_co', UM._co.value.trim());
       var lab = USTAT.filter(function (s) { return s[0] === USEL; })[0][1];
-      SENT[UKEY] = lab; UM._go.classList.remove('busy'); UM._msg.className = 'mx-umsg ok'; UM._msg.textContent = 'Sent. Thanks.'; FX.burst(UM._go);
+      SENT[UKEY] = { lab: lab, at: Date.now(), ref: UJOB.ref, kind: UJOB.kind }; sentSave(); if (window.MXL) MXL.sent(UKEY, UJOB); UM._go.classList.remove('busy'); UM._msg.className = 'mx-umsg ok'; UM._msg.textContent = 'Sent. Thanks.'; FX.burst(UM._go);
       setTimeout(function () { closeUpd(); FX.open(900); draw(); }, 900);
     }).catch(function () { UM._go.disabled = false; UM._go.classList.remove('busy'); bad('Could not send. Check your signal and try again.'); });
   }
@@ -2036,15 +2046,27 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
         var j = el('p', 'mx-wc-j', c.job); li.appendChild(j);
         var w = el('div', 'mx-wc-w ' + (c.kind === 'fault' ? 'mx-bad' : (/overdue/.test(c.why) ? 'mx-bad' : 'mx-warn')), c.why + ((c.flags || []).indexOf('safety') >= 0 ? ' · safety' : ''));
         li.appendChild(w);
-        if (c.note) li.appendChild(el('div', 'mx-wc-p', noRef(c.note)));
-        if (c.tasks && c.tasks.length) { var ul = el('ul'); c.tasks.slice(0, 4).forEach(function (t) { ul.appendChild(el('li', null, t)); }); li.appendChild(ul); }
-        if (c.parts && c.parts.length) li.appendChild(el('div', 'mx-wc-p', 'Parts: ' + c.parts.join('; ')));
-        if (c.stock && c.stock.length) { var sk = el('div', 'mx-wc-s'); sk.appendChild(el('b', null, 'In the workshop')); c.stock.forEach(function (x) { sk.appendChild(el('div', null, x)); }); li.appendChild(sk); }
-        var meta = []; if (c.labour_h) meta.push('Labour ~' + c.labour_h + ' h'); if (c.hours_now) meta.push('hours ~' + f0(c.hours_now)); if (c.ref) meta.push(c.ref);
-        if (meta.length) li.appendChild(el('div', 'mx-wc-p', meta.join(' · ')));
+        if ((c.flags || []).indexOf('est') >= 0) li.appendChild(el('div', 'mx-wc-est', 'Hours are an estimate: read the meter before starting.'));
+        if (c.kind === 'reading') {
+          li.appendChild(el('div', 'mx-wc-p', (c.tasks || []).length + ' machines. Two minutes each: key on, read the hour meter, type it in.'));
+          if (window.MXL && MXL.canSend()) { var rb = el('button', 'mx-ubtn', 'Enter readings'); rb.type = 'button'; rb.addEventListener('click', function () { MXL.openMeters(); }); var rf = el('div', 'mx-ufoot'); rf.appendChild(el('span')); rf.appendChild(rb); li.appendChild(rf); }
+          var dr = document.createElement('details'); dr.className = 'mx-wc-d'; dr.appendChild(el('summary', null, 'Which machines')); var ulr = el('ul'); (c.tasks || []).forEach(function (t) { ulr.appendChild(el('li', null, t)); }); dr.appendChild(ulr); li.appendChild(dr);
+          ol.appendChild(li); return;
+        }
+        var det = document.createElement('details'); det.className = 'mx-wc-d'; var nd = 0;
+        if (c.note) { det.appendChild(el('div', 'mx-wc-p', noRef(c.note))); nd++; }
+        if (c.tasks && c.tasks.length) { var ul = el('ul'); c.tasks.forEach(function (t) { ul.appendChild(el('li', null, t)); }); det.appendChild(ul); nd++; }
+        if (c.parts && c.parts.length) { det.appendChild(el('div', 'mx-wc-p', 'Parts: ' + c.parts.join('; '))); nd++; }
+        if (c.stock && c.stock.length) { var sk = el('div', 'mx-wc-s'); sk.appendChild(el('b', null, 'In the workshop')); c.stock.forEach(function (x) { sk.appendChild(el('div', null, x)); }); det.appendChild(sk); nd++; }
+        var meta = []; if (c.labour_h) meta.push('Labour ~' + c.labour_h + ' h'); if (c.hours_now) meta.push('hours ' + ((c.flags || []).indexOf('est') >= 0 ? '~' : '') + f0(c.hours_now)); if (c.ref) meta.push(c.ref);
+        if (meta.length) det.appendChild(el('div', 'mx-wc-p', meta.join(' · ')));
         var xfl = (c.machines && c.machines[0]) || c.machine, xr = FBY[xfl];
-        if (xr && xHas(xr.slug)) li.appendChild(xBtn('mx-xlink', 'See it in the parts explorer', { slug: xr.slug, fleet: xr.fleet, item: (c.items && c.items[0] && c.items[0].id) || null }));
-        var job = jobFromCard(c); var uf = updFoot(c.upd, job, 'wl:' + (c.ref || job.ref)); if (uf) li.appendChild(uf);
+        if (xr && xHas(xr.slug)) det.appendChild(xBtn('mx-xlink', 'See it in the parts explorer', { slug: xr.slug, fleet: xr.fleet, item: (c.items && c.items[0] && c.items[0].id) || null }));
+        if (window.MXB && xr && MXB.hasGuide(xr.slug, c)) { var gb = el('button', 'mx-xlink', 'How to do it'); gb.type = 'button'; gb.addEventListener('click', function (e) { e.stopPropagation(); MXB.openGuide(xr.slug, c); }); det.appendChild(gb); }
+        var sm = el('summary', null, 'Steps, parts and details'); det.insertBefore(sm, det.firstChild);
+        if (nd || meta.length) li.appendChild(det);
+        var job = jobFromCard(c); var lvu = liveUpd(job); if (lvu && lvu.status === 'Done') li.classList.add('mx-wc-done');
+        var uf = updFoot(c.upd, job, 'wl:' + (c.ref || job.ref)); if (uf) li.appendChild(uf);
         ol.appendChild(li);
       });
       if (!wl.length && D('m_worklist').status === 'ok') ol.appendChild(el('li', 'mx-empty', 'Nothing on the list.'));
@@ -2209,7 +2231,11 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
     table('t-fleet', rows, {
       model: function (r) { return r.make + ' ' + r.model; },
       state: function (r) { return pill(r.state, r.state); },
-      hours: function (r) { return r.km ? f0(r.km) + ' km' : (r.hours == null ? '' : (r.hours_est ? '~' : '') + f1(r.hours)); },
+      hours: function (r, td) { if (r.km) return f0(r.km) + ' km'; if (r.hours == null) return r.has_meter ? 'read it' : '';
+        var lr = window.MXL && MXL.reading(r.fleet); if (lr) { var w0 = el('span', null, f1(lr.hours) + ' '); w0.appendChild(el('span', 'mx-hc live', 'read today')); return w0; }
+        var w = el('span', null, (r.hours_est ? '~' : '') + f1(r.hours) + ' '); var hc = r.hours_conf;
+        if (hc === 'live') w.appendChild(el('span', 'mx-hc live', 'live')); else if (hc === 'read') w.appendChild(el('span', 'mx-hc read', 'read')); else if (hc === 'stale' || r.needs_reading) w.appendChild(el('span', 'mx-hc stale', 'needs reading')); else if (hc === 'est') w.appendChild(el('span', 'mx-hc est', 'est'));
+        return w; },
       rate_week: function (r) { return r.rate_week ? f1(r.rate_week) : ''; },
       next_label: function (r, td) { td.className = 'wrap'; return r.next_label || ''; },
       next_to_go_h: function (r) { return r.next_to_go_h == null ? '' : f1(r.next_to_go_h); },
@@ -2228,7 +2254,7 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
     box.appendChild(hd);
     box.appendChild(el('p', 'mx-note', r.make + ' ' + r.model + (r.engine ? ' · ' + r.engine : '')));
     var dl = el('dl', 'mx-dl'); var add = function (k, v) { if (v == null || v === '' || v === false) return; var d = el('div'); d.appendChild(el('dt', null, k)); d.appendChild(el('dd', null, String(v))); dl.appendChild(d); };
-    add('Hours', r.km ? f0(r.km) + ' km (odometer)' : (r.hours != null ? (r.hours_est ? '~' : '') + f1(r.hours) : 'no reading'));
+    add('Hours', r.km ? f0(r.km) + ' km (odometer)' : (r.hours != null ? (r.hours_est ? '~' : '') + f1(r.hours) + ({ live: ' (live from Intelli360)', read: ' (hour meter read' + (r.last_trusted && r.last_trusted.date ? ' ' + fmtDs(r.last_trusted.date) : '') + ')', est: ' (estimate; last read ' + (r.last_trusted && r.last_trusted.date ? fmtDs(r.last_trusted.date) : 'not on file') + ')', stale: ' (estimate; NEEDS A READING' + (r.last_trusted && r.last_trusted.date ? ', last read ' + fmtDs(r.last_trusted.date) : '') + ')', proxy: ' (no hour meter: job-board hours)' }[r.hours_conf] || '') : (r.has_meter ? 'no reading on file: read the meter' : 'no hour meter')));
     add('Last reading', r.last_reading ? f1(r.last_reading.hours) + ' h · ' + fmtD(r.last_reading.date) + ' · ' + r.last_reading.source : '');
     add('Use', r.rate_week ? f1(r.rate_week) + ' h/week (' + r.rate_src + ')' : 'no recent use');
     add('Intelli360', r.tele ? (r.intelli_hours != null ? f1(r.intelli_hours) + ' h' : 'yes') + (r.intelli_serial ? ' · s/n ' + r.intelli_serial : '') : '');
@@ -2477,16 +2503,18 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
   $$('#card-checks .mx-chip').forEach(function (b) { b.addEventListener('click', function () { state.sev = b.dataset.sev; $$('#card-checks .mx-chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); drawChecks(); }); });
 
   // ---------- draw loop
-  var DRAW = { today: drawToday, plan: drawPlan, fleet: drawFleet, usage: drawUsage, cutting: drawCutting, parts: drawParts, explore: function () {}, costs: drawCosts, history: drawHistory, checks: drawChecks };
+  var DRAW = { today: drawToday, plan: drawPlan, fleet: drawFleet, usage: drawUsage, cutting: drawCutting, parts: drawParts, explore: function () {}, workshop: function () {}, leases: function () {}, costs: drawCosts, history: drawHistory, checks: drawChecks };
   function draw() {
     try { drawHeader(); } catch (e) { console.error(e); }
     try { DRAW[state.page](); } catch (e) { console.error(e); }
     try { if (window.MXV) MXV.draw(state.page); } catch (e) { console.error(e); }   // extra graphics (mx-viz.js)
-    var pb = document.getElementById('pub-built'); var s = R('m_summary')[0]; if (pb && s) pb.textContent = 'updated ' + s.built_label + ', refreshed hourly';
+    try { if (window.MXB) MXB.draw(state.page); } catch (e) { console.error(e); }   // Workshop + Leases pages, tab groups (mx-bible.js)
+    try { if (window.MXL) MXL.draw(state.page); } catch (e) { console.error(e); }   // live layer (mx-live.js)
+    var pb = document.getElementById('pub-built'); var s = R('m_summary')[0]; if (pb && s) pb.textContent = 'updated ' + s.built_label + ', rebuilt through the day';
   }
   var first = true;
   // hooks the parts explorer uses (its script follows this one)
-  window.MXH = { show: show, openMachine: openMachine, openLJ: UPDURL ? openLJ : null, updButton: updButton, updChip: updChip, jobFromItem: jobFromItem, jobFromFault: jobFromFault, state: state, redraw: function () { draw(); }, R: R, pill: pill,
+  window.MXH = { show: show, openMachine: openMachine, openLJ: UPDURL ? openLJ : null, updButton: updButton, updChip: updChip, jobFromItem: jobFromItem, jobFromFault: jobFromFault, state: state, redraw: function () { draw(); }, R: R, pill: pill, D: D, el: el, store: store, updUrl: UPDURL, f0: f0, f1: f1, fmtD: fmtD, fmtDs: fmtDs, sentMark: function (k, ok) { if (SENT[k]) { SENT[k].ok = !!ok; sentSave(); } },
     openItem: function (id) { state.item = id; if (state.page !== 'plan') show('plan'); else drawPlan(); var d = document.getElementById('item-detail'); if (d) d.scrollIntoView({ block: 'nearest' }); } };
   FX.intro();
   dash.onData(function () {
@@ -3678,6 +3706,648 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   try { if (H.redraw) H.redraw(); } catch (e) {}
 })();
 </script>
+<script>
+/* MX BIBLE v1 (30 Nov 2026): Workshop and Leases pages, plus the six tab groups.
+   Andy: "I really want this machinery dashboard to become our Bible ... not whack you over the head with information ...
+   interactive animations of how to tension reels, both John Deere and Toro ... grease points ... lithium audit ... leasing".
+   Numbers come from the maker manuals already read into machinery/models/*.json (shown with their source). Anything that is
+   trade practice and not from a manual is labelled "practice". Delete the script tag and the two tabs to go back. */
+(function () {
+  'use strict';
+  var H = window.MXH; if (!H) return;
+  var el = H.el, R = H.R, f0 = H.f0, f1 = H.f1;
+  var NS = 'http://www.w3.org/2000/svg';
+  function S(tag, at, kids) { var e = document.createElementNS(NS, tag); if (at) Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); (kids || []).forEach(function (k) { e.appendChild(k); }); return e; }
+  function T(x, y, txt, at) { var t = S('text', Object.assign({ x: x, y: y }, at || {})); t.textContent = txt; return t; }
+  function btn(cls, txt, fn) { var b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function mem(k, v) { try { if (v === undefined) return localStorage.getItem('mxb_' + k) || ''; localStorage.setItem('mxb_' + k, v); } catch (e) {} return ''; }
+  function money(v) { return v == null ? '' : (v < 0 ? '-$' : '$') + f0(Math.abs(v)); }
+  function src(t) { return el('div', 'mxb-src', t); }
+  function card(title, sub) { var c = el('section', 'mxb-card'); if (title) c.appendChild(el('h3', null, title)); if (sub) c.appendChild(el('p', 'mxb-lead', sub)); return c; }
+  function list(items, cls) { var ul = el('ul', cls || 'mxb-ul'); items.forEach(function (t) { ul.appendChild(el('li', null, t)); }); return ul; }
+  function steps(items) { var ol = el('ol', 'mxb-steps'); items.forEach(function (t) { var li = el('li'); if (Array.isArray(t)) { li.appendChild(el('b', null, t[0])); li.appendChild(document.createTextNode(' ' + t[1])); } else li.textContent = t; ol.appendChild(li); }); return ol; }
+  function tag(kind) { return el('span', 'mxb-tag ' + kind, kind === 'manual' ? 'from the manual' : 'practice'); }
+
+  var CSS = '.mxg-row{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}' +
+    '.mxg-b{appearance:none;border:0;background:transparent;color:var(--color-fg-muted);font:inherit;font-size:.82rem;font-weight:600;letter-spacing:.02em;padding:.3rem .8rem;border-radius:999px;cursor:pointer}' +
+    '.mxg-b[aria-selected="true"]{background:var(--color-fg);color:var(--color-bg)}' +
+    '.mx .ios-bar-in{flex-direction:column;align-items:center;gap:6px}.mx .mx-tab.mxg-off{display:none!important}.mx .mx-tabs.mxg-solo{display:none!important}' +
+    '.mx-wc-d{font-size:var(--cds-font-size-caption,.8rem)}.mx-wc-d>summary{cursor:pointer;color:var(--color-fg-muted);font-weight:600;list-style:none;padding:.15rem 0}.mx-wc-d>summary::-webkit-details-marker{display:none}' +
+    '.mx-wc-d>summary:before{content:"+";display:inline-block;width:1.1em;font-weight:700}.mx-wc-d[open]>summary:before{content:"\\2212"}.mx-wc-d>*+*{margin-top:.35rem}' +
+    '.mx-wc-est{font-size:.76rem;font-weight:600;color:var(--color-warn)}.mx-wc.mx-wc-done{opacity:.55}.mx-wc.mx-wc-done .mx-wc-j{text-decoration:line-through}' +
+    '.mx-upd.sent.ok{border-color:var(--color-ok)}' +
+    '.mx-hc{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:.05rem .35rem;border-radius:5px;vertical-align:1px;border:1px solid currentColor;white-space:nowrap}' +
+    '.mx-hc.live,.mx-hc.read{color:var(--color-ok)}.mx-hc.est{color:var(--color-fg-muted)}.mx-hc.stale{color:var(--color-warn)}' +
+    '.mxb-sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 1rem}.mxb-chip{appearance:none;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:.86rem;font-weight:600;padding:.4rem .8rem;border-radius:999px;cursor:pointer}' +
+    '.mxb-chip[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}' +
+    '.mxb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;align-items:start}' +
+    '.mxb-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:16px;padding:1rem 1.1rem;min-width:0}.mxb-card.wide{grid-column:1/-1}' +
+    '.mxb-card h3{margin:0 0 .35rem;font-size:1.02rem}.mxb-card h4{margin:.9rem 0 .3rem;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-fg-muted)}' +
+    '.mxb-lead{margin:0 0 .6rem;font-size:.9rem;line-height:1.45;color:var(--color-fg-muted)}.mxb-ul,.mxb-steps{margin:.2rem 0 .2rem;padding-left:1.15rem;font-size:.9rem;line-height:1.5}.mxb-steps li{margin:.2rem 0}.mxb-steps b{font-weight:650}' +
+    '.mxb-src{font-size:.74rem;color:var(--color-fg-muted);margin-top:.5rem;line-height:1.35}.mxb-tag{display:inline-block;font-size:.64rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:.05rem .35rem;margin-left:.4rem;vertical-align:2px;border:1px solid currentColor}' +
+    '.mxb-tag.manual{color:var(--color-ok)}.mxb-tag.practice{color:var(--color-fg-muted)}' +
+    '.mxb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:.5rem 0}.mxb-row select,.mxb-row input[type=text],.mxb-row input[type=number]{font:inherit;font-size:.9rem;padding:.4rem .5rem;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);max-width:100%}' +
+    '.mxb-b{appearance:none;font:inherit;font-size:.84rem;font-weight:600;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);border-radius:10px;padding:.4rem .7rem;cursor:pointer}.mxb-b.pri{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}.mxb-b:disabled{opacity:.45;cursor:default}' +
+    '.mxb-svg{width:100%;max-width:780px;margin-inline:auto;height:auto;display:block;border-radius:12px;background:color-mix(in srgb,var(--color-fg) 4%,var(--color-panel))}.mxb-svg text{font-family:inherit;fill:var(--color-fg)}.mxb-svg .mu{fill:var(--color-fg-muted)}' +
+    '.mxb-read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:.6rem 0}.mxb-read>div{border:1px solid var(--color-border-line);border-radius:12px;padding:.5rem .6rem}.mxb-read small{display:block;font-size:.72rem;color:var(--color-fg-muted)}.mxb-read b{font-size:1.15rem;font-variant-numeric:tabular-nums}' +
+    '.mxb-state{font-weight:650;font-size:.92rem;margin:.3rem 0;min-height:1.4em}.mxb-state.ok{color:var(--color-ok)}.mxb-state.warn{color:var(--color-warn)}.mxb-state.bad{color:var(--color-bad)}' +
+    '.mxb-pts{display:flex;flex-wrap:wrap;gap:6px;margin:.4rem 0}.mxb-pt{border:1px solid var(--color-border-line);border-radius:10px;padding:.3rem .55rem;font-size:.84rem;background:var(--color-bg);cursor:pointer;user-select:none}.mxb-pt b{font-variant-numeric:tabular-nums}.mxb-pt.on{border-color:var(--color-ok);background:color-mix(in srgb,var(--color-ok) 14%,var(--color-panel))}.mxb-pt.on:before{content:"\\2713  ";color:var(--color-ok);font-weight:700}' +
+    '.mxb-tbl{width:100%;border-collapse:collapse;font-size:.86rem}.mxb-tbl th{font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--color-fg-muted);text-align:left;font-weight:600;padding:.35rem .5rem;border-bottom:1px solid var(--color-border-line);white-space:nowrap}.mxb-tbl td{padding:.45rem .5rem;border-bottom:1px solid var(--color-border-line);vertical-align:top}.mxb-tbl td.n,.mxb-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}' +
+    '.mxb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.mxb-big{font-size:2rem;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums}.mxb-big small{font-size:.9rem;font-weight:500;color:var(--color-fg-muted)}' +
+    '.mxb-bar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--color-ok) 22%,var(--color-panel));margin:.25rem 0}.mxb-bar i{display:block;height:100%}.mxb-bar .c{background:var(--color-fg)}.mxb-bar .a{background:var(--color-warn)}.mxb-bar .p{background:repeating-linear-gradient(45deg,var(--color-fg-muted) 0 4px,transparent 4px 8px)}.mxb-bar.over{outline:2px solid var(--color-bad)}' +
+    '.mxb-fy{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.84rem;margin:.2rem 0}.mxb-fy b{font-variant-numeric:tabular-nums}.mxb-key{display:flex;gap:12px;flex-wrap:wrap;font-size:.74rem;color:var(--color-fg-muted);margin:.4rem 0}.mxb-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}' +
+    '.mxb-note{border-left:3px solid var(--color-warn);padding:.4rem .7rem;margin:.6rem 0;font-size:.86rem;line-height:1.45;background:color-mix(in srgb,var(--color-warn) 8%,var(--color-panel));border-radius:0 10px 10px 0}' +
+    '.mxb-st{font-size:.72rem;font-weight:700;border-radius:6px;padding:.1rem .4rem;border:1px solid currentColor;white-space:nowrap}.mxb-st.ok{color:var(--color-ok)}.mxb-st.warn{color:var(--color-warn)}.mxb-st.bad{color:var(--color-bad)}.mxb-st.mu{color:var(--color-fg-muted)}' +
+    '@keyframes mxb-spin{to{transform:rotate(360deg)}}.mxb-spin{transform-box:fill-box;transform-origin:center;animation:mxb-spin 6s linear infinite}.mxb-spin.slow{animation-duration:14s}.mxb-spin.stop{animation-play-state:paused}' +
+    '@media (prefers-reduced-motion:reduce){.mxb-spin{animation:none}}';
+  (function () { var st = document.createElement('style'); st.id = 'mxb-css'; st.textContent = CSS; document.head.appendChild(st); })();
+
+  // ------------------------------------------------------------------ six tab groups over the existing tabs
+  var GROUPS = [['today', 'Today'], ['machines', 'Machines'], ['service', 'Service'], ['parts', 'Parts'], ['workshop', 'Workshop'], ['office', 'Office']];
+  function groups() {
+    var nav = document.querySelector('.mx .mx-tabs'); if (!nav || nav._mxg) return;
+    if (document.readyState !== 'complete' && !(nav.closest && nav.closest('.ios-bar'))) return;
+    nav._mxg = true; var tabs = Array.prototype.slice.call(nav.querySelectorAll('.mx-tab')), last = {};
+    var row = el('div', 'mxg-row'); row.setAttribute('role', 'tablist'); row.setAttribute('aria-label', 'Sections');
+    GROUPS.forEach(function (g) { row.appendChild(btn('mxg-b', g[1], function () { var t = tabs.filter(function (x) { return x.dataset.group === g[0]; }); var want = t.filter(function (x) { return x.dataset.page === last[g[0]]; })[0] || t[0]; if (want) want.click(); })).dataset.g = g[0]; });
+    nav.parentNode.insertBefore(row, nav);
+    function sync() { var cur = nav.querySelector('.mx-tab[aria-selected="true"]'), g = cur ? cur.dataset.group : 'today', n = 0; if (cur) last[g] = cur.dataset.page;
+      tabs.forEach(function (t) { var on = t.dataset.group === g; if (t.classList.contains('mxg-off') === on) t.classList.toggle('mxg-off', !on); if (on) n++; });
+      if (nav.classList.contains('mxg-solo') !== (n < 2)) nav.classList.toggle('mxg-solo', n < 2);
+      Array.prototype.forEach.call(row.children, function (b) { var v = b.dataset.g === g ? 'true' : 'false'; if (b.getAttribute('aria-selected') !== v) b.setAttribute('aria-selected', v); }); }
+    if (window.MutationObserver) new MutationObserver(sync).observe(nav, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] }); sync();
+  }
+  window.addEventListener('load', groups);
+
+  // ------------------------------------------------------------------ models helper
+  function models() { return R('m_models').filter(function (m) { return (m.units || []).length; }); }
+  function modelName(m) { return (m.make ? m.make + ' ' : '') + String(m.model || m.slug).split('(')[0].trim(); }
+  var REEL = { toro_etriflex_3370: 'toro', toro_flex_2120: 'toro', toro_greensmaster_3150: 'toro', toro_reelmaster_5010h: 'toro', jd_2550_precisioncut: 'jd', jd_8000a: 'jd' };
+  function reelModels() { return models().filter(function (m) { return REEL[m.slug]; }); }
+  function modelPick(arr, cur, on, label) { var s = document.createElement('select'); s.setAttribute('aria-label', label || 'Machine');
+    arr.forEach(function (m) { var o = document.createElement('option'); o.value = m.slug; o.textContent = modelName(m) + ' (' + (m.units || []).length + ')'; s.appendChild(o); });
+    if (cur) s.value = cur; s.addEventListener('change', function () { on(s.value); }); return s; }
+
+  // ------------------------------------------------------------------ reel-to-bedknife simulator
+  var SPEC = {
+    toro: { name: 'Toro DPA (click adjusters)', step: 0.018, unit: 'click', start: 0.05, lo: -0.013, hi: 0.004, max: 0.2, min: -0.06,
+      target: 'Light contact along the whole knife', src: 'Toro cutting-unit manuals in the bible: 1 click = 0.018 mm; after a grind or a new knife: 0.05 mm shim at each end, then 3 clicks closer, then paper test (eTriFlex 3370 OM 3481-521).',
+      how: [['Make it safe.', 'Engine off, key out, park brake on. eTriFlex: pull the main-power connectors apart first. Gloves on: turn the reel backwards by hand only.'],
+        ['After a grind or new knife:', 'slide a 0.05 mm shim between reel and knife at each end and bring each adjuster in until the shim just drags.'],
+        ['Take the shims out,', 'then turn BOTH adjusters 3 clicks closer. Same number of clicks each end keeps the knife parallel.'],
+        ['Paper test', 'at the left, centre and right. It should cut clean the full length with only a light whisper as the reel turns.'],
+        ['Daily:', 'check contact first. If it will not cut paper, go 1 click at a time, both ends, and test again. Never wind it in to fix a blunt reel: backlap or grind.']] },
+    jd: { name: 'John Deere QA5 (adjuster flats)', step: 0.0125, unit: 'flat', start: 0.1, lo: 0.025, hi: 0.05, max: 0.25, min: -0.03,
+      target: 'Clearance 0.025 to 0.050 mm, no contact', src: 'John Deere 2550 and 8000A manuals in the bible: bedknife-to-reel 0.025-0.050 mm; adjust one flat at a time, alternating sides, finishing by pulling the knife away from the reel. The distance per flat is not in the bible: the simulator step is for illustration, so measure with the feeler gauge.',
+      how: [['Make it safe.', 'Engine off, key out, park brake on, reels disengaged. Gloves on: turn the reel backwards by hand only.'],
+        ['Measure first.', 'Feeler gauge between reel and knife at each end. Target 0.025 to 0.050 mm.'],
+        ['One flat at a time,', 'alternating sides. Re-measure after each flat. Do not chase one end.'],
+        ['Finish every adjustment', 'by pulling the knife AWAY from the reel, so the adjuster is loaded the right way and holds its setting.'],
+        ['Paper test', 'left, centre and right. For backlapping the 8000A the manual opens the ends to about 0.076 mm; re-set the clearance afterwards.']] }
+  };
+  function reelSim(host, kind) {
+    var P = SPEC[kind], g = { l: P.start, r: P.start, clicks: { l: 0, r: 0 } };
+    var svg = S('svg', { viewBox: '0 0 640 250', class: 'mxb-svg', role: 'img', 'aria-label': 'Reel and bedknife, gap exaggerated' });
+    svg.appendChild(T(20, 22, 'END VIEW', { 'font-size': 10, class: 'mu', 'letter-spacing': 1 })); svg.appendChild(T(330, 22, 'FRONT VIEW, GAP EXAGGERATED', { 'font-size': 10, class: 'mu', 'letter-spacing': 1 }));
+    var reel = S('g', { class: 'mxb-spin' }); reel.appendChild(S('circle', { cx: 150, cy: 112, r: 74, fill: 'none', stroke: 'var(--color-border-line)', 'stroke-width': 1, 'stroke-dasharray': '3 4' }));
+    for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4; reel.appendChild(S('line', { x1: 150 + 22 * Math.cos(a), y1: 112 + 22 * Math.sin(a), x2: 150 + 74 * Math.cos(a + 0.22), y2: 112 + 74 * Math.sin(a + 0.22), stroke: 'var(--color-fg)', 'stroke-width': 4, 'stroke-linecap': 'round' })); }
+    reel.appendChild(S('circle', { cx: 150, cy: 112, r: 22, fill: 'var(--color-panel)', stroke: 'var(--color-fg)', 'stroke-width': 3 }));
+    svg.appendChild(reel);
+    var knife = S('g'); knife.appendChild(S('path', { d: 'M150 0 L232 6 L236 18 L164 20 Z', fill: 'var(--color-fg-muted)' })); knife.appendChild(S('rect', { x: 176, y: 18, width: 62, height: 16, rx: 3, fill: 'var(--color-border-line)' }));
+    svg.appendChild(knife);
+    var gapLbl = T(150, 236, '', { 'font-size': 12, 'text-anchor': 'middle' }); svg.appendChild(gapLbl);
+    svg.appendChild(S('rect', { x: 330, y: 62, width: 290, height: 16, rx: 8, fill: 'var(--color-fg)' })); svg.appendChild(T(475, 52, 'reel', { 'font-size': 11, 'text-anchor': 'middle', class: 'mu' }));
+    var fk = S('polygon', { fill: 'var(--color-fg-muted)' }); svg.appendChild(fk);
+    var band = S('polygon', { fill: 'var(--color-ok)', opacity: .5 }); svg.appendChild(band);
+    var tl = T(330, 150, '', { 'font-size': 12 }), tr = T(620, 150, '', { 'font-size': 12, 'text-anchor': 'end' }); svg.appendChild(tl); svg.appendChild(tr);
+    var paper = S('g'); svg.appendChild(paper);
+    host.appendChild(svg);
+    var read = el('div', 'mxb-read'), st = el('div', 'mxb-state'), pt = el('div', 'mxb-lead');
+    function cls(v) { return v > P.hi ? 'warn' : v < P.lo ? 'bad' : 'ok'; }
+    function word(v) { return v > P.hi ? 'too open' : v < P.lo ? (kind === 'jd' && v > 0 ? 'too close' : 'too tight') : 'in spec'; }
+    function col(c) { return c === 'ok' ? 'var(--color-ok)' : c === 'warn' ? 'var(--color-warn)' : 'var(--color-bad)'; }
+    function px(v) { return Math.max(0, v) * 500 - 2; }   // 0 = knife on the reel
+    function draw() {
+      var m = (g.l + g.r) / 2, yL = 80 + px(g.l), yR = 80 + px(g.r), y0 = 80 + px(0);
+      knife.setAttribute('transform', 'translate(0,' + (186 + Math.max(0, m) * 170) + ')');
+      fk.setAttribute('points', '330,' + yL + ' 620,' + yR + ' 620,' + (yR + 14) + ' 330,' + (yL + 14));
+      var b0 = 80 + px(Math.max(0, P.lo)), b1 = Math.max(b0 + 3, 80 + px(P.hi)); band.setAttribute('points', '322,' + b0 + ' 628,' + b0 + ' 628,' + b1 + ' 322,' + b1);
+      fk.setAttribute('fill', col(cls(g.l) === 'ok' && cls(g.r) === 'ok' ? 'ok' : (cls(g.l) === 'bad' || cls(g.r) === 'bad' ? 'bad' : 'warn')));
+      tl.textContent = 'left ' + (g.l <= 0 ? 'contact' : g.l.toFixed(3) + ' mm'); tr.textContent = 'right ' + (g.r <= 0 ? 'contact' : g.r.toFixed(3) + ' mm'); tl.setAttribute('y', Math.max(yL, yR) + 34); tr.setAttribute('y', Math.max(yL, yR) + 34);
+      gapLbl.textContent = m <= 0 ? 'knife touching the reel' : 'gap ' + m.toFixed(3) + ' mm';
+      reel.classList.toggle('stop', g.l < P.lo - 0.02 || g.r < P.lo - 0.02); reel.classList.toggle('slow', g.l < P.lo || g.r < P.lo);
+      read.replaceChildren(); [['Left end', g.l, g.clicks.l], ['Right end', g.r, g.clicks.r]].forEach(function (x) { var d = el('div'); d.appendChild(el('small', null, x[0] + ' · ' + Math.abs(x[2]) + ' ' + P.unit + (Math.abs(x[2]) === 1 ? '' : (P.unit === 'click' ? 's' : 's')) + (x[2] > 0 ? ' closer' : x[2] < 0 ? ' backed off' : ''))); var b = el('b', null, x[1] <= 0 && kind === 'toro' ? (x[1] < P.lo ? 'tight' : 'light contact') : x[1].toFixed(3) + ' mm'); b.style.color = col(cls(x[1])); d.appendChild(b); read.appendChild(d); });
+      var uneven = Math.abs(g.l - g.r) > P.step * 1.5, c = cls(g.l) === 'ok' && cls(g.r) === 'ok' ? 'ok' : (cls(g.l) === 'bad' || cls(g.r) === 'bad') ? 'bad' : 'warn';
+      st.className = 'mxb-state ' + (uneven && c === 'ok' ? 'warn' : c);
+      st.textContent = c === 'ok' ? (uneven ? 'In spec, but the ends are uneven: the knife is not parallel.' : 'In spec: ' + P.target.toLowerCase() + '.') : c === 'warn' ? 'Too open at ' + (cls(g.l) === 'warn' && cls(g.r) === 'warn' ? 'both ends' : cls(g.l) === 'warn' ? 'the left end' : 'the right end') + ': it will fold paper and tear grass.' : (kind === 'jd' ? 'Too close: the QA5 runs with clearance, not contact.' : 'Too tight: heat, fast wear, and on the electric mowers a flat battery. Back off.');
+      paper.replaceChildren(); pt.textContent = '';
+    }
+    function move(end, dir) { var n = g[end] - dir * P.step; if (n > P.max || n < P.min) return; g[end] = Math.round(n * 1e4) / 1e4; g.clicks[end] += dir; draw(); }
+    function test() {
+      paper.replaceChildren(); var res = [];
+      [[345, g.l, 'left'], [475, (g.l + g.r) / 2, 'centre'], [605, g.r, 'right']].forEach(function (p, i) {
+        var v = p[1], ok = v <= (kind === 'jd' ? P.hi : P.hi) && v >= P.lo, y = 80 + px(v) - 2;
+        var pg = S('g'); pg.appendChild(S('rect', { x: p[0] - 9, y: 26, width: 18, height: ok ? 38 : 30, fill: '#fff', stroke: '#999', 'stroke-width': .7, transform: ok ? '' : 'rotate(' + (v > P.hi ? 14 : -6) + ' ' + p[0] + ' 60)' }));
+        if (ok) pg.appendChild(S('rect', { x: p[0] - 9, y: y + 22, width: 18, height: 14, fill: '#fff', stroke: '#999', 'stroke-width': .7, transform: 'rotate(18 ' + p[0] + ' ' + (y + 28) + ')' }));
+        pg.appendChild(T(p[0], 205 + 0, ok ? 'cuts' : v > P.hi ? 'folds' : 'drags', { 'font-size': 11, 'text-anchor': 'middle', fill: col(ok ? 'ok' : v > P.hi ? 'warn' : 'bad'), 'font-weight': 700 }));
+        paper.appendChild(pg); res.push(p[2] + ': ' + (ok ? 'cuts clean' : v > P.hi ? 'folds, no cut' : 'drags, too tight'));
+      });
+      pt.textContent = 'Paper test. ' + res.join(' · ') + '.';
+    }
+    host.appendChild(read); host.appendChild(st);
+    var c1 = el('div', 'mxb-row'); c1.appendChild(el('span', null, 'Left:')); c1.appendChild(btn('mxb-b', '1 ' + P.unit + ' closer', function () { move('l', 1); })); c1.appendChild(btn('mxb-b', 'back off', function () { move('l', -1); }));
+    var c2 = el('div', 'mxb-row'); c2.appendChild(el('span', null, 'Right:')); c2.appendChild(btn('mxb-b', '1 ' + P.unit + ' closer', function () { move('r', 1); })); c2.appendChild(btn('mxb-b', 'back off', function () { move('r', -1); }));
+    var c3 = el('div', 'mxb-row'); c3.appendChild(btn('mxb-b pri', 'Paper test', test)); c3.appendChild(btn('mxb-b', 'Both ends 1 closer', function () { move('l', 1); move('r', 1); }));
+    c3.appendChild(btn('mxb-b', 'Start again', function () { g = { l: P.start, r: P.start, clicks: { l: 0, r: 0 } }; draw(); }));
+    host.appendChild(c1); host.appendChild(c2); host.appendChild(c3); host.appendChild(pt); draw();
+  }
+
+  // ------------------------------------------------------------------ grind angles
+  var ANG = [
+    { k: 'Toro greens (eTriFlex 3370)', front: 15, top: 0, relief: 30, land: 0.8, note: 'Bedknife front angle 13-17 deg. Reel: 30 deg relief to a 0.8 mm land; relief-grind when the land is over 3 mm. Scrap the reel at 114.3 mm or more than 0.25 mm taper.' },
+    { k: 'Toro tees (Greensmaster 3150)', front: 15, top: 0, relief: 30, land: 1.0, note: 'Reel: relief 30 deg (28-32), land 0.8-1.2 mm, relief-grind when the land is over 3 mm. Reel new 128.5 mm, limit 114.3 mm, max taper 0.25 mm. Front angle shown is the 3370 figure: check the 3150 cutting-unit manual.' },
+    { k: 'Toro fairways (Reelmaster 5010-H)', front: 15, top: 0, relief: 30, land: 1.3, note: 'Reel: 30 deg relief to a 1.3 mm land when the land is over 3 mm; end-to-end diameter difference under 0.25 mm. Front angle shown is the 3370 figure: check the cutting-unit manual.' },
+    { k: 'John Deere 2550 (QA5)', front: 15, top: 6.5, relief: 0, land: 1.0, note: 'Bedknife ground with its support: 6.5 deg top relief, 15 deg front relief. Reel relief angle and land are not in the bible for this unit: use the John Deere manual.' },
+    { k: 'John Deere 8000A (QA5)', front: 5, top: 6.5, relief: 0, land: 1.0, note: 'Bedknife 6.5 deg top, 5 deg front relief. Relief-grind the reels after spin grinding, then backlap. Reel relief angle and land are not in the bible: use the John Deere manual.' }];
+  function angleViz(host) {
+    var a = Object.assign({}, ANG[0]);
+    var svg = S('svg', { viewBox: '0 0 640 230', class: 'mxb-svg', role: 'img', 'aria-label': 'Bedknife and reel blade angles' }); host.appendChild(svg);
+    var info = el('div', 'mxb-lead'), st = el('div', 'mxb-state');
+    function rad(d) { return d * Math.PI / 180; }
+    function draw() {
+      svg.replaceChildren();
+      svg.appendChild(T(20, 22, 'BEDKNIFE (side on)', { 'font-size': 10, class: 'mu', 'letter-spacing': 1 })); svg.appendChild(T(350, 22, 'REEL BLADE TIP (side on)', { 'font-size': 10, class: 'mu', 'letter-spacing': 1 }));
+      var x0 = 60, y0 = 110, w = 220, h = 46, dt = Math.tan(rad(a.top)) * w, df = Math.tan(rad(a.front)) * h;
+      svg.appendChild(S('path', { d: 'M' + x0 + ' ' + y0 + ' L' + (x0 + w) + ' ' + (y0 + dt) + ' L' + (x0 + w) + ' ' + (y0 + h + 10) + ' L' + (x0 + df) + ' ' + (y0 + h) + ' Z', fill: 'var(--color-fg-muted)' }));
+      svg.appendChild(S('line', { x1: x0, y1: y0, x2: x0 + w, y2: y0, stroke: 'var(--color-fg)', 'stroke-dasharray': '4 4', 'stroke-width': 1 })); svg.appendChild(S('line', { x1: x0, y1: y0, x2: x0, y2: y0 + h + 6, stroke: 'var(--color-fg)', 'stroke-dasharray': '4 4', 'stroke-width': 1 }));
+      svg.appendChild(S('circle', { cx: x0, cy: y0, r: 4, fill: 'var(--color-bad)' })); svg.appendChild(T(x0 - 4, y0 - 10, 'cutting edge', { 'font-size': 11, class: 'mu' }));
+      svg.appendChild(T(x0 + w - 4, y0 - 8, 'top face ' + a.top + '°', { 'font-size': 12, 'text-anchor': 'end' })); svg.appendChild(T(x0 + 14, y0 + h + 30, 'front face ' + a.front + '°', { 'font-size': 12 }));
+      var bx = 420, by = 60, len = 130, land = a.land * 22, rl = Math.tan(rad(a.relief)) * 60;
+      svg.appendChild(S('path', { d: 'M' + bx + ' ' + by + ' L' + (bx + 46) + ' ' + by + ' L' + (bx + 46) + ' ' + (by + len - rl) + ' L' + (bx + land) + ' ' + (by + len) + ' L' + bx + ' ' + (by + len) + ' Z', fill: 'var(--color-fg-muted)' }));
+      svg.appendChild(S('line', { x1: bx, y1: by + len + 5, x2: bx + land, y2: by + len + 5, stroke: a.land > 3 ? 'var(--color-bad)' : 'var(--color-ok)', 'stroke-width': 4 }));
+      svg.appendChild(T(bx, by + len + 24, 'land ' + a.land.toFixed(1) + ' mm', { 'font-size': 12, fill: a.land > 3 ? 'var(--color-bad)' : 'var(--color-fg)' }));
+      if (a.relief) svg.appendChild(T(bx + 56, by + len - rl / 2 + 4, 'relief ' + a.relief + '°', { 'font-size': 12 }));
+      svg.appendChild(T(bx - 14, by + 50, 'rotation', { 'font-size': 10, class: 'mu', 'text-anchor': 'end' })); svg.appendChild(S('path', { d: 'M' + (bx - 40) + ' ' + (by + 60) + ' l26 0 m-7 -5 l7 5 l-7 5', fill: 'none', stroke: 'var(--color-fg-muted)', 'stroke-width': 1.5 }));
+      st.className = 'mxb-state ' + (a.land > 3 ? 'bad' : 'ok'); st.textContent = a.land > 3 ? 'Land over 3 mm: relief grind is due (Toro spec). A wide land drags, heats and blunts fast.' : 'Land inside the Toro window: spin grind / backlap only.';
+      info.textContent = a.note;
+    }
+    var pick = document.createElement('select'); pick.setAttribute('aria-label', 'Cutting unit'); ANG.forEach(function (x, i) { var o = document.createElement('option'); o.value = i; o.textContent = x.k; pick.appendChild(o); });
+    var rng = document.createElement('input'); rng.type = 'range'; rng.min = 0.5; rng.max = 4; rng.step = 0.1; rng.value = a.land; rng.setAttribute('aria-label', 'Measured land width in mm'); rng.style.flex = '1'; rng.style.minWidth = '140px';
+    pick.addEventListener('change', function () { a = Object.assign({}, ANG[+pick.value]); rng.value = a.land; draw(); }); rng.addEventListener('input', function () { a.land = +rng.value; draw(); });
+    var r1 = el('div', 'mxb-row'); r1.appendChild(pick); var r2 = el('div', 'mxb-row'); r2.appendChild(el('span', null, 'Land you measure:')); r2.appendChild(rng);
+    host.insertBefore(r1, svg); host.appendChild(r2); host.appendChild(st); host.appendChild(info); draw();
+  }
+
+  // ------------------------------------------------------------------ how to grease a fitting (stepper)
+  var GSTEPS = [['Wipe the nipple.', 'Dirt on the nipple gets pumped straight into the bearing.'], ['Coupler on square.', 'Push until it clicks. If it sits crooked, grease squirts past and the bearing gets none.'],
+    ['Pump slowly.', 'Count the strokes. Stop when clean grease shows at the seal or the relief valve.'], ['Stop there.', 'More is not better: over-pumping blows seals. A nipple that will not take grease is a fault: log it, do not force it.'],
+    ['Twist off, wipe up.', 'Tilt and twist the coupler off. Wipe the excess so it does not collect grit or end up on the turf.']];
+  function greaseViz(host) {
+    var step = 0, timer = null;
+    var svg = S('svg', { viewBox: '0 0 640 220', class: 'mxb-svg', role: 'img', 'aria-label': 'Greasing a fitting' }); host.appendChild(svg);
+    var cap = el('div', 'mxb-state ok'), sub = el('div', 'mxb-lead');
+    function draw() {
+      svg.replaceChildren();
+      svg.appendChild(S('rect', { x: 250, y: 120, width: 300, height: 70, rx: 10, fill: 'var(--color-border-line)' })); svg.appendChild(S('circle', { cx: 400, cy: 155, r: 26, fill: 'var(--color-panel)', stroke: 'var(--color-fg-muted)', 'stroke-width': 3 }));
+      var fill = step < 2 ? 0.25 : step === 2 ? 0.75 : 1; svg.appendChild(S('circle', { cx: 400, cy: 155, r: 26 * fill, fill: step >= 2 ? '#d9a441' : '#6b5a3a', opacity: .9 }));
+      svg.appendChild(S('circle', { cx: 400, cy: 155, r: 9, fill: 'var(--color-fg)' })); svg.appendChild(T(400, 208, 'bearing', { 'font-size': 11, 'text-anchor': 'middle', class: 'mu' }));
+      svg.appendChild(S('path', { d: 'M392 120 L392 104 L396 96 L404 96 L408 104 L408 120 Z', fill: 'var(--color-fg)' })); svg.appendChild(S('circle', { cx: 400, cy: 94, r: 4, fill: step === 0 ? '#7a5c2e' : 'var(--color-fg-muted)' }));
+      if (step === 0) { svg.appendChild(S('rect', { x: 372, y: 70, width: 56, height: 22, rx: 6, fill: '#e8e8e8', stroke: '#aaa', transform: 'rotate(-12 400 80)' })); svg.appendChild(T(440, 78, 'rag', { 'font-size': 11, class: 'mu' })); }
+      if (step >= 1 && step <= 3) { var up = step === 3 ? 0 : 0; svg.appendChild(S('rect', { x: 389, y: 66 + up, width: 22, height: 30, rx: 4, fill: 'var(--color-fg-muted)' })); svg.appendChild(S('path', { d: 'M400 66 C400 30 330 30 250 40 L120 56', fill: 'none', stroke: 'var(--color-fg)', 'stroke-width': 7, 'stroke-linecap': 'round' }));
+        svg.appendChild(S('rect', { x: 40, y: 40, width: 90, height: 34, rx: 8, fill: 'var(--color-fg)' })); svg.appendChild(S('line', { x1: 60, y1: 74, x2: step === 2 ? 92 : 70, y2: 118, stroke: 'var(--color-fg)', 'stroke-width': 7, 'stroke-linecap': 'round' })); svg.appendChild(T(85, 30, 'grease gun', { 'font-size': 11, 'text-anchor': 'middle', class: 'mu' })); }
+      if (step >= 2 && step <= 3) { svg.appendChild(S('path', { d: 'M426 150 q18 -4 26 6 q-10 10 -26 2 Z', fill: step === 2 ? '#5b4a2b' : '#d9a441' })); svg.appendChild(T(458, 150, step === 2 ? 'old grease pushing out' : 'clean grease showing: stop', { 'font-size': 11, fill: step === 2 ? 'var(--color-fg)' : 'var(--color-ok)', 'font-weight': 600 })); }
+      if (step === 4) { svg.appendChild(S('rect', { x: 420, y: 132, width: 50, height: 20, rx: 6, fill: '#e8e8e8', stroke: '#aaa', transform: 'rotate(10 445 142)' })); svg.appendChild(T(478, 140, 'wipe the excess', { 'font-size': 11, class: 'mu' })); }
+      svg.appendChild(T(20, 22, 'STEP ' + (step + 1) + ' OF ' + GSTEPS.length, { 'font-size': 10, class: 'mu', 'letter-spacing': 1 }));
+      cap.textContent = GSTEPS[step][0]; sub.textContent = GSTEPS[step][1];
+    }
+    function go(n) { step = (n + GSTEPS.length) % GSTEPS.length; draw(); }
+    var row = el('div', 'mxb-row'); row.appendChild(btn('mxb-b', 'Back', function () { stop(); go(step - 1); })); var play = btn('mxb-b pri', 'Play', function () { if (timer) stop(); else { timer = setInterval(function () { if (step === GSTEPS.length - 1) { stop(); return; } go(step + 1); }, 2600); play.textContent = 'Pause'; if (step === GSTEPS.length - 1) go(0); } });
+    function stop() { clearInterval(timer); timer = null; play.textContent = 'Play'; }
+    row.appendChild(play); row.appendChild(btn('mxb-b', 'Next', function () { stop(); go(step + 1); }));
+    host.appendChild(cap); host.appendChild(sub); host.appendChild(row); draw();
+  }
+
+  // ------------------------------------------------------------------ grease points per model (parsed from the manual schedule in the bible)
+  function greaseOf(m) {
+    var out = [];
+    (m.intervals || []).forEach(function (iv) { (iv.tasks || []).forEach(function (t) { if (!/greas/i.test(t) || /batter/i.test(t) || /don't grease|no grease|sealed/i.test(t) && !/\(\d/.test(t)) return;
+      var body = String(t), parts = [], depth = 0, cur = '';
+      for (var i = 0; i < body.length; i++) { var ch = body.charAt(i); if (ch === '(') depth++; if (ch === ')') depth = Math.max(0, depth - 1); if ((ch === ',' || ch === ';' || ch === ':') && depth === 0) { parts.push(cur); cur = ''; } else cur += ch; }
+      parts.push(cur);
+      var pts = parts.map(function (s) { return s.trim().replace(/\.$/, ''); }).map(function (s) { var x = /^(.{3,60}?)\s*\((\d+)\s*([^)]*)\)\s*$/.exec(s); return x ? { name: x[1].replace(/^(and|then)\s+/i, ''), n: +x[2], extra: x[3].replace(/^[,\s]+/, '').trim() } : null; }).filter(Boolean);
+      if (pts.length < 2) { pts = []; body.split(/,|;| - |: /).forEach(function (s) { var y = /^\s*(\d+)\s+([a-z][a-z \-]{2,40}?)\s*$/i.exec(s); if (y && !/fittings? each/i.test(y[2])) pts.push({ name: y[2], n: +y[1], extra: /each/i.test(body) ? 'per unit' : '' }); }); if (pts.length < 2) pts = []; }
+      out.push({ label: iv.label, hours: iv.hours, months: iv.months, text: t, source: iv.source, pts: pts }); }); });
+    return out;
+  }
+  function greaseModels() { return models().filter(function (m) { return greaseOf(m).length; }); }
+
+  // ------------------------------------------------------------------ WORKSHOP page
+  var SUBS = [['start', 'Start here'], ['reel', 'Reel set-up'], ['grind', 'Grinding'], ['grease', 'Grease'], ['pm', 'After use'], ['batt', 'Batteries'], ['tools', 'Tools']];
+  var wst = { sub: mem('sub') || 'start', reel: mem('reel') || 'toro', reelModel: '', greaseModel: mem('gm') || '', pmModel: mem('pm') || '', drawn: '' };
+  function goSub(k, extra) { wst.sub = k; mem('sub', k); if (extra) Object.assign(wst, extra); wst.drawn = ''; drawWorkshop(); }
+  function drawWorkshop() {
+    var host = document.getElementById('mxb-workshop'); if (!host) return;
+    var sig = wst.sub + '|' + R('m_models').length + '|' + R('m_tools').length + '|' + wst.reel + '|' + wst.greaseModel + '|' + wst.pmModel + '|' + wst.reelModel;
+    if (wst.drawn === sig && host.firstChild) return; wst.drawn = sig;
+    host.replaceChildren();
+    var sub = el('div', 'mxb-sub'); SUBS.forEach(function (s) { var b = btn('mxb-chip', s[1], function () { goSub(s[0]); }); b.setAttribute('aria-pressed', wst.sub === s[0] ? 'true' : 'false'); sub.appendChild(b); }); host.appendChild(sub);
+    var grid = el('div', 'mxb-grid'); host.appendChild(grid);
+    ({ start: wStart, reel: wReel, grind: wGrind, grease: wGrease, pm: wPM, batt: wBatt, tools: wTools }[wst.sub] || wStart)(grid);
+  }
+  function wStart(grid) {
+    var c = card('New to golf machinery? Start here', 'Six short pages. Each one is something you can try on the bench the same day.'); c.classList.add('wide');
+    var ol = el('ol', 'mxb-steps');
+    [['reel', 'Reel set-up.', 'Why a reel mower is a pair of scissors, and how to set the gap on a Toro and on a John Deere. Move the adjusters yourself.'],
+     ['grind', 'Grinding.', 'When to backlap, when to grind, the angles for each unit, and how to work the Bernhard grinders.'],
+     ['grease', 'Grease.', 'Every grease point per machine, straight from the manuals, and the right way to grease a fitting.'],
+     ['pm', 'After use.', 'Mow, wash, grease: the 10 minutes that saves a breakdown.'],
+     ['batt', 'Batteries.', 'Storage and charging rules for the Toro lithium machines and the hand-tool packs, plus the monthly audit.'],
+     ['tools', 'Tools.', 'The tool and small-gear register. Tick things off as you find them.']].forEach(function (x) {
+      var li = el('li'); var a = btn('mxb-b', x[1].replace('.', ''), function () { goSub(x[0]); }); li.appendChild(a); li.appendChild(document.createTextNode(' ' + x[2])); ol.appendChild(li); });
+    c.appendChild(ol); grid.appendChild(c);
+    var d = card('Where everything else is');
+    d.appendChild(list(['Today: the mechanic worklist. Press Update on a job when it is done, with the hour-meter reading.', 'Service > Service plan: every service item for every machine, with the manual page it came from.', 'Service > Cutting units: which bedknife suits each mower at its current height.',
+      'Parts > Parts explorer: photo blow-ups. Tap a part to get its number.', 'Machines > Fleet: one page per machine: hours, faults, history, fluids.', 'Office > Leases: hours on every leased machine.'])); grid.appendChild(d);
+    var e = card('House rules');
+    e.appendChild(list(['Every job gets logged: Update on the list, or Log a job for anything not on it. If it is not logged it did not happen.', 'Read the hour meter whenever you touch a machine and type it in. Service dates are worked out from real readings.', 'Not sure? The manual page is quoted on every service item. Ask before guessing a torque or a fluid.',
+      'Safety items come first. A machine with a safety fault is parked and tagged.'])); e.appendChild(src('Club practice.')); grid.appendChild(e);
+  }
+  function wReel(grid) {
+    var c = card('Set the reel to the bedknife', 'A reel mower cuts like scissors: the spinning reel blade meets the fixed bedknife. Too far apart and it tears; too tight and it heats, wears and drags. The gap below is drawn about 300 times bigger than life.'); c.classList.add('wide');
+    var row = el('div', 'mxb-row'); [['toro', 'Toro'], ['jd', 'John Deere']].forEach(function (k) { var b = btn('mxb-chip', k[1], function () { wst.reel = k[0]; mem('reel', k[0]); wst.reelModel = ''; wst.drawn = ''; drawWorkshop(); }); b.setAttribute('aria-pressed', wst.reel === k[0] ? 'true' : 'false'); row.appendChild(b); });
+    c.appendChild(row); var sim = el('div'); c.appendChild(sim); reelSim(sim, wst.reel); c.appendChild(src(SPEC[wst.reel].src)); grid.appendChild(c);
+    var h = card(SPEC[wst.reel].name + ': the sequence'); h.appendChild(tag('manual')); h.appendChild(steps(SPEC[wst.reel].how)); grid.appendChild(h);
+    var ms = reelModels().filter(function (m) { return REEL[m.slug] === wst.reel; });
+    if (ms.length) { var cur = ms.filter(function (m) { return m.slug === wst.reelModel; })[0] || ms[0];
+      var g = card('This machine', null); var r2 = el('div', 'mxb-row'); r2.appendChild(modelPick(ms, cur.slug, function (v) { wst.reelModel = v; wst.drawn = ''; drawWorkshop(); })); g.appendChild(r2);
+      g.appendChild(el('p', 'mxb-lead', (cur.units || []).join(', ')));
+      var txt = (cur.reel && cur.reel.guidance) || ''; g.appendChild(list(txt.replace(/([.;])\s+(?=[A-Z0-9])/g, '$1\n').split('\n').filter(function (x) { return x.trim().length > 3; })));
+      g.appendChild(src('Bible entry for ' + modelName(cur) + ' (from its operator and cutting-unit manuals).'));
+      var rr = el('div', 'mxb-row'); rr.appendChild(btn('mxb-b', 'Which bedknife at this height', function () { H.show('cutting'); })); if (H.openLJ) rr.appendChild(btn('mxb-b pri', 'Log a reel set-up', function () { H.openLJ((cur.units || [])[0] || ''); })); g.appendChild(rr); grid.appendChild(g); }
+    var t = card('Reading the cut'); t.appendChild(tag('practice'));
+    t.appendChild(list(['Paper folds at one end only: the knife is not parallel. Bring that end in, not both.', 'Cuts paper but turf looks white or frayed a day later: edges are blunt. Backlap, or grind if the land is wide.', 'Streaks or a ridge in one line: a nick in the reel or knife, or a stone caught. Stop and look before adjusting.',
+      'Had to add clicks every day this week: something is wearing or loose. Check reel bearings and the bedbar bolts.', 'Washboard marks: mowing too fast for the clip, or a roller bearing. Not a gap problem.'])); grid.appendChild(t);
+  }
+  function wGrind(grid) {
+    var a = card('Backlap, spin grind or relief grind?'); a.appendChild(tag('manual'));
+    a.appendChild(steps([['Will not cut paper after adjusting, edges look dull, no damage:', 'backlap, then re-set the gap.'], ['Nicks, rifling, a cone (one end smaller), or backlapping no longer brings it back:', 'spin grind the reel and grind the bedknife as a pair.'],
+      ['Land wider than 3 mm (Toro):', 'relief grind back to the unit’s land: 0.8 mm greens, 0.8-1.2 mm tees, 1.3 mm fairways.'], ['Reel at 114.3 mm (Toro greens and tees units) or more than 0.25 mm taper that will not grind out:', 'replace the reel.']]));
+    a.appendChild(src('Toro cutting-unit manuals in the bible (3370, 3150, Flex 2120, 5010-H). John Deere: relief-grind after spin grinding, then backlap (8000A).')); grid.appendChild(a);
+    var b = card('The angles', 'Pick the unit. Slide the land to what you measure on the reel.'); b.classList.add('wide'); var v = el('div'); b.appendChild(v); angleViz(v); grid.appendChild(b);
+    var c = card('The Bernhard grinders'); c.appendChild(tag('practice'));
+    c.appendChild(el('p', 'mxb-lead', 'A Bernhard reel grinder (Express Dual) spin-grinds the reel while it is still in the cutting unit. The bedknife grinder (Anglemaster) grinds the knife on its bedbar. The board paper lists the Express Dual 5500 and Anglemaster 4500: confirm on the model plates. Bernhard describe the 5500 as having laser survey and measurement and RFID set-up recall.'));
+    c.appendChild(steps([['Clean and dry the unit.', 'Grit on the table or the reel ruins the stone and the measurement.'], ['Check before you grind.', 'Reel bearings (no end play, no rumble), rollers, bedbar pivots. A grind cannot fix a loose bearing.'],
+      ['Mount and let it measure.', 'Let the machine survey the reel first. It finds the cone. Grind to remove it: Toro’s limit is 0.25 mm end to end.'], ['Light cuts.', 'Let each pass spark out before feeding in again. Heavy infeed blues the edge and it will not hold.'],
+      ['Bedknife every time.', 'Reel and knife are a matched pair. Grind the knife to the angles for that unit (The angles, above).'], ['Relief when the land calls for it.', 'If there is not enough reel left for relief, say so in the job note and plan the reel. Scott logged exactly that on the Tees Mower on 16 Nov.'],
+      ['Finish.', 'Deburr, set the gap (Reel set-up), paper test the full length, set the height of cut with the gauge.'], ['Log it.', 'Reel diameter at both ends, land width, which knife is fitted, hours. That record is what forecasts the next reel.']]));
+    c.appendChild(el('div', 'mxb-note', 'The sequence above is trade practice. Feed rates, stone speed, clamping and the on-screen cycles are specific to these machines: follow the prompts and the Bernhard operator’s manual, and book the installer’s hands-on training for Dale during the handover.'));
+    if (H.openLJ) { var r = el('div', 'mxb-row'); r.appendChild(btn('mxb-b pri', 'Log a grind', function () { H.openLJ(''); })); c.appendChild(r); }
+    c.appendChild(src('Bernhard and Company product description of the Express Dual 5500 and Anglemaster 4500; club board paper, July 2025.')); grid.appendChild(c);
+    var d = card('How often here'); d.appendChild(tag('practice'));
+    var pr = R('m_items').filter(function (i) { return /backlap|grind/i.test(i.label || '') && i.unit_status === 'Active'; }), seen = {}, rows = [];
+    pr.forEach(function (i) { var k = i.fleet + '|' + i.label; if (seen[k]) return; seen[k] = 1; rows.push(i); });
+    if (rows.length) { var tb = el('table', 'mxb-tbl'), hd = el('tr'); ['Machine', 'Job', 'Every', 'Status'].forEach(function (x) { hd.appendChild(el('th', null, x)); }); tb.appendChild(hd);
+      rows.slice(0, 14).forEach(function (i) { var tr = el('tr'); tr.appendChild(el('td', null, i.fleet)); tr.appendChild(el('td', null, i.label)); tr.appendChild(el('td', null, (i.interval_h ? i.interval_h + ' h' : '') + (i.interval_days ? (i.interval_h ? ' or ' : '') + i.interval_days + ' d' : ''))); var td = el('td'); td.appendChild(H.pill(i.status, i.status)); tr.appendChild(td); tb.appendChild(tr); });
+      var sc = el('div', 'mxb-scroll'); sc.appendChild(tb); d.appendChild(sc); d.appendChild(src('Backlap and grind items on the service plan (club practice set by the mechanics).')); }
+    else d.appendChild(el('p', 'mxb-lead', 'No backlap or grind items on the plan yet.'));
+    grid.appendChild(d);
+  }
+  var gticks = {};
+  function wGrease(grid) {
+    var ms = greaseModels(); var cur = ms.filter(function (m) { return m.slug === wst.greaseModel; })[0] || ms.filter(function (m) { return m.slug === 'toro_reelmaster_5010h'; })[0] || ms[0];
+    var c = card('Grease points by machine', 'Pick the machine. Tap each point as you do it.'); c.classList.add('wide');
+    if (!cur) { c.appendChild(el('p', 'mxb-lead', 'Loading the manuals…')); grid.appendChild(c); return; }
+    var row = el('div', 'mxb-row'); row.appendChild(modelPick(ms, cur.slug, function (v) { wst.greaseModel = v; mem('gm', v); wst.drawn = ''; drawWorkshop(); })); c.appendChild(row);
+    c.appendChild(el('p', 'mxb-lead', (cur.units || []).join(', ')));
+    var G = greaseOf(cur), total = 0, tk = gticks[cur.slug] = gticks[cur.slug] || {};
+    var count = el('div', 'mxb-state');
+    function upd() { var n = Object.keys(tk).filter(function (k) { return tk[k]; }).length, all = c.querySelectorAll('.mxb-pt').length; count.className = 'mxb-state ' + (all && n === all ? 'ok' : ''); count.textContent = all ? n + ' of ' + all + ' groups done' + (all && n === all ? '. Log it so the clock resets.' : '') : ''; }
+    G.forEach(function (g, gi) {
+      c.appendChild(el('h4', null, g.label + (g.hours ? ' · every ' + g.hours + ' h' : g.months ? ' · every ' + g.months + ' months' : '')));
+      if (g.pts.length) { var box = el('div', 'mxb-pts'); g.pts.forEach(function (p, pi) { var k = gi + ':' + pi, b = el('span', 'mxb-pt' + (tk[k] ? ' on' : '')); b.appendChild(document.createTextNode(p.name + ' ')); b.appendChild(el('b', null, '×' + p.n + (p.extra ? ' ' + p.extra : ''))); b.setAttribute('role', 'button'); b.tabIndex = 0;
+          var tg = function () { tk[k] = !tk[k]; b.classList.toggle('on', !!tk[k]); upd(); }; b.addEventListener('click', tg); b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } }); box.appendChild(b); total += p.n; }); c.appendChild(box); }
+      c.appendChild(el('p', 'mxb-lead', g.text)); if (g.source) c.appendChild(src(g.source));
+    });
+    c.appendChild(count); upd();
+    var rr = el('div', 'mxb-row'); if (H.openLJ) rr.appendChild(btn('mxb-b pri', 'Log greasing done', function () { H.openLJ((cur.units || [])[0] || ''); }));
+    rr.appendChild(btn('mxb-b', 'Start again', function () { gticks[cur.slug] = {}; wst.drawn = ''; drawWorkshop(); })); c.appendChild(rr);
+    c.appendChild(el('div', 'mxb-note', 'Counts are read out of the manual text. Where a count says "each", multiply by the number of arms or cutting units. If a fitting is on the machine and not on this list, tell Andy so the bible gets fixed.'));
+    grid.appendChild(c);
+    var a = card('How to grease a fitting'); a.appendChild(tag('practice')); var v = el('div'); a.appendChild(v); greaseViz(v); grid.appendChild(a);
+    var b = card('When'); b.appendChild(tag('manual'));
+    b.appendChild(list(['Fairway mowers (5010-H): at the 50 h service AND after every wash. Water pushes grease out of the bearings; greasing straight after pushes the water out.', 'Mow, wash, grease is one job. The machine is not put away until it is greased.', 'Greens and tees DPA cutting units (3150): sealed reel and roller bearings, no grease points. Do not go looking for nipples.',
+      'eTriFlex and Workman GTX: wash with low-pressure water only. No pressure washer near bearings, seals or electrics.', 'Grease type is on each service item (most Toro points: No. 2 lithium).'])); b.appendChild(src('Reelmaster 5010-H OM 3471-210 ch.6; Greensmaster 3150 cutting-unit OM 3397-897; eTriFlex 3370 and Workman GTX operator manuals (bible).')); grid.appendChild(b);
+  }
+  function wPM(grid) {
+    var a = card('Mow, wash, grease', 'The 10 minutes after the job. Whoever drove it does it.'); a.appendChild(tag('practice'));
+    a.appendChild(steps([['Blow off, then wash.', 'Low pressure. Keep water off electrics, bearings and seals. Never pressure-wash the eTriFlex or the Workman GTX.'], ['Grease while it is still wet.', 'Machines with grease points: see Grease. Pump until clean grease shows.'],
+      ['Look it over.', 'Leaks, hoses, belts, tyres, loose or missing bolts, damaged reels or blades.'], ['Check the cut.', 'Reel mowers: paper test. Rotary: blades not bent or chipped.'], ['Fuel or charge.', 'Fuel it for tomorrow. Electric: on charge between 0 and 45 C.'],
+      ['Tell someone.', 'Anything wrong: Log a job before you go home. Read the hour meter while you are there.']])); a.appendChild(src('Wash and charge limits are from the Toro manuals in the bible; the routine itself is club practice.')); grid.appendChild(a);
+    var ms = models().filter(function (m) { return (m.daily_checks || []).length; }); var cur = ms.filter(function (m) { return m.slug === wst.pmModel; })[0] || ms.filter(function (m) { return m.slug === 'toro_reelmaster_5010h'; })[0] || ms[0];
+    var b = card('Daily checks for this machine'); b.appendChild(tag('manual'));
+    if (cur) { var row = el('div', 'mxb-row'); row.appendChild(modelPick(ms, cur.slug, function (v) { wst.pmModel = v; mem('pm', v); wst.drawn = ''; drawWorkshop(); })); b.appendChild(row); b.appendChild(list(cur.daily_checks || []));
+      if ((cur.known_issues || []).length) { b.appendChild(el('h4', null, 'Watch for')); b.appendChild(list(cur.known_issues)); } b.appendChild(src('Operator’s manual for ' + modelName(cur) + ' (bible).')); }
+    grid.appendChild(b);
+    var c = card('The weekly and monthly rhythm'); c.appendChild(tag('practice'));
+    c.appendChild(list(['Monday: hour-meter round. Two minutes a machine. Everything else on this dashboard is only as good as those numbers.', 'Weekly: tyre pressures on mowers (uneven pressures change the height of cut), fluid levels, battery terminals.', 'Monthly: battery and tool audit (Batteries, Tools). Fire extinguishers and first-aid kit in the workshop.',
+      'Each service: do the whole list for that interval, not just the oil. The list and the manual page are on the service item.', 'Before a machine sits for a month: clean, grease, fuel stabilised or drained per its manual, battery set to its storage charge.']));
+    if (window.MXL && MXL.canSend()) { var r = el('div', 'mxb-row'); r.appendChild(btn('mxb-b pri', 'Enter hour readings', function () { MXL.openMeters(); })); c.appendChild(r); }
+    grid.appendChild(c);
+  }
+  function auditRow(it, name) { return { item: it.id, status: it._st || 'OK', qty: it._qty != null && it._qty !== '' ? it._qty : it.qty, where: it._where != null ? it._where : it.where, note: it._note || '' }; }
+  function register(grid, rows, title, lead) {
+    var c = card(title, lead); c.classList.add('wide');
+    var byG = {}; rows.forEach(function (r) { (byG[r.group] = byG[r.group] || []).push(r); });
+    var can = window.MXL && MXL.canSend();
+    Object.keys(byG).forEach(function (g) {
+      c.appendChild(el('h4', null, g)); var tb = el('table', 'mxb-tbl'), hd = el('tr'); ['Item', 'Qty', 'Where', 'Status', can ? 'Audit' : ''].forEach(function (x, i) { var th = el('th', i === 1 ? 'n' : null, x); hd.appendChild(th); }); tb.appendChild(hd);
+      byG[g].forEach(function (it) {
+        var live = window.MXL && MXL.toolNote(it.id);
+        var tr = el('tr'), t1 = el('td'); t1.appendChild(el('div', null, it.name + (it.brand ? ' · ' + it.brand : ''))); if (it.note) t1.appendChild(el('div', 'mxb-src', it.note)); tr.appendChild(t1);
+        tr.appendChild(el('td', 'n', it.qty == null ? '?' : String(it.qty))); tr.appendChild(el('td', null, it.where || ''));
+        var st = live ? live.status : it.status, td = el('td'); td.appendChild(el('span', 'mxb-st ' + (/^ok$/i.test(st) ? 'ok' : /missing|damaged/i.test(st) ? 'bad' : /confirm|count|not recorded/i.test(st) ? 'warn' : 'mu'), st));
+        td.appendChild(el('div', 'mxb-src', live ? 'checked just now by ' + (live.by || '') : it.checked ? 'checked ' + H.fmtDs(it.checked) + (it.checked_by ? ' by ' + it.checked_by : '') : 'never checked')); tr.appendChild(td);
+        var ta = el('td'); if (can) { [['OK', 'OK'], ['Missing', 'Missing'], ['Damaged', 'Damaged']].forEach(function (o) { var b = btn('mxb-b', o[1], function () { it._st = o[0]; pend[it.id] = it; Array.prototype.forEach.call(ta.querySelectorAll('button'), function (x) { x.classList.remove('pri'); }); b.classList.add('pri'); qi.hidden = false; bar(); }); ta.appendChild(b); ta.appendChild(document.createTextNode(' ')); });
+          var qi = document.createElement('input'); qi.type = 'number'; qi.min = 0; qi.placeholder = 'qty'; qi.style.width = '4.5rem'; qi.hidden = true; qi.className = 'mxb-q'; qi.setAttribute('aria-label', 'Quantity counted'); qi.addEventListener('input', function () { it._qty = qi.value === '' ? null : +qi.value; });
+          qi.style.cssText += ';font:inherit;padding:.3rem .4rem;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);margin-top:4px'; ta.appendChild(qi); }
+        tr.appendChild(ta); tb.appendChild(tr);
+      });
+      var sc = el('div', 'mxb-scroll'); sc.appendChild(tb); c.appendChild(sc);
+    });
+    var pend = {}, foot = el('div', 'mxb-row'), msg = el('span', 'mxb-lead');
+    var nm = document.createElement('input'); nm.type = 'text'; nm.placeholder = 'Your name'; nm.value = H.store('mx_upd_name') || '';
+    var send = btn('mxb-b pri', 'Send audit', function () { var ids = Object.keys(pend); if (!ids.length) { msg.textContent = 'Tap OK, Missing or Damaged on the items you checked.'; return; } if (!nm.value.trim()) { msg.textContent = 'Add your name.'; return; }
+      send.disabled = true; msg.textContent = 'Sending…'; MXL.sendTools(ids.map(function (id) { return auditRow(pend[id]); }), nm.value.trim(), function (ok) { send.disabled = false; msg.textContent = ok ? 'Sent ' + ids.length + '. Thanks.' : 'Could not send. Check your signal.'; if (ok) { pend = {}; bar(); } }); });
+    function bar() { var n = Object.keys(pend).length; send.textContent = n ? 'Send audit (' + n + ')' : 'Send audit'; }
+    if (can) { foot.appendChild(nm); foot.appendChild(send); foot.appendChild(msg); c.appendChild(foot); }
+    else c.appendChild(el('p', 'mxb-src', 'To record an audit, open the shared machinery link on a phone: the audit buttons are there.'));
+    grid.appendChild(c); return c;
+  }
+  function wBatt(grid) {
+    var TL = R('m_tools'); var plats = TL.filter(function (r) { return r.t === 'platform'; }), mach = TL.filter(function (r) { return r.t === 'machine'; }), aud = TL.filter(function (r) { return r.t === 'audit'; })[0];
+    var a = card('The one rule that catches people', 'Lithium packs last longest stored about half charged and cool. Lead-acid is the opposite: keep it full. Know which one you are holding.'); a.classList.add('wide'); a.appendChild(tag('manual')); grid.appendChild(a);
+    plats.forEach(function (p) { var c = card(p.name); c.appendChild(list(p.rules || [])); var m = mach.filter(function (x) { return x.platform === p.id; }); if (m.length) { c.appendChild(el('h4', null, 'On site')); c.appendChild(list(m.map(function (x) { return x.fleet + (x.what ? ': ' + x.what : ''); }))); } c.appendChild(src(p.source || '')); grid.appendChild(c); });
+    var other = mach.filter(function (x) { return !plats.some(function (p) { return p.id === x.platform; }); });
+    if (other.length) { var o = card('Other battery machines'); o.appendChild(list(other.map(function (x) { return x.fleet + ': ' + x.what; }))); grid.appendChild(o); }
+    if (aud) { var d = card('Battery audit, every ' + (aud.every_days || 30) + ' days'); d.appendChild(tag('practice')); d.appendChild(steps(aud.checks || [])); d.appendChild(src(aud.source || '')); grid.appendChild(d); }
+    var items = TL.filter(function (r) { return r.t === 'item' && /batter/i.test(r.group || ''); });
+    if (items.length) register(grid, items, 'Packs and chargers', 'Counts are not on file yet. The first audit sets them.');
+  }
+  function wTools(grid) {
+    var items = R('m_tools').filter(function (r) { return r.t === 'item' && !/batter/i.test(r.group || ''); });
+    if (!items.length) { grid.appendChild(card('Tools', 'No register loaded yet.')); return; }
+    var n = items.length, never = items.filter(function (i) { return !i.checked; }).length;
+    var c = register(grid, items, 'Tools and small gear', n + ' lines on the register, ' + never + ' never sighted. Lines marked "from invoice" came off this year’s Tools invoices and have not been checked on the shelf.');
+    var small = R('m_fleet').filter(function (r) { return r.cat === 'Small power equipment' && r.status === 'Active'; });
+    if (small.length) { var s = card('Small power equipment', 'These are in the fleet with their own service items.'); s.appendChild(list(small.map(function (r) { return r.fleet + (r.model ? ' · ' + r.model : ''); }))); var rr = el('div', 'mxb-row'); rr.appendChild(btn('mxb-b', 'Open the fleet', function () { H.show('fleet'); })); s.appendChild(rr); grid.appendChild(s); }
+    var add = card('Add something that is not listed'); if (window.MXL && MXL.canSend()) {
+      var r = el('div', 'mxb-row'), i1 = document.createElement('input'), i2 = document.createElement('input'), i3 = document.createElement('input'), i4 = document.createElement('input'), msg = el('span', 'mxb-lead');
+      i1.type = 'text'; i1.placeholder = 'What is it'; i2.type = 'number'; i2.placeholder = 'Qty'; i2.style.width = '5rem'; i3.type = 'text'; i3.placeholder = 'Where it lives'; i4.type = 'text'; i4.placeholder = 'Your name'; i4.value = H.store('mx_upd_name') || '';
+      [i1, i2, i3, i4].forEach(function (x) { r.appendChild(x); });
+      r.appendChild(btn('mxb-b pri', 'Add', function () { if (!i1.value.trim() || !i4.value.trim()) { msg.textContent = 'Name the item and add your name.'; return; } msg.textContent = 'Sending…'; MXL.sendTools([{ name: i1.value.trim(), qty: i2.value ? +i2.value : 1, where: i3.value.trim(), group: 'Hand tools', status: 'OK' }], i4.value.trim(), function (ok) { msg.textContent = ok ? 'Added. It shows on the register after the next refresh.' : 'Could not send.'; if (ok) { i1.value = ''; i2.value = ''; } }); }));
+      add.appendChild(r); add.appendChild(msg); } else add.appendChild(el('p', 'mxb-lead', 'Open the shared machinery link on a phone to add items.'));
+    grid.appendChild(add);
+  }
+
+  // ------------------------------------------------------------------ LEASES page
+  function drawLeases() {
+    var host = document.getElementById('mxb-leases'); if (!host) return;
+    var CX = R('m_capex'), LU = R('m_lease_units').filter(function (r) { return r.fleet !== 'none'; }), LS = R('m_leases');
+    var sig = CX.length + '|' + LU.length + '|' + LS.length + '|' + ((R('m_summary')[0] || {}).built || ''); if (host._sig === sig && host.firstChild) return; host._sig = sig;
+    host.replaceChildren(); var grid = el('div', 'mxb-grid'); host.appendChild(grid);
+    // ---- CapEx cap
+    var priv = CX.length && CX[0].fy === 'private', cur = CX.filter(function (r) { return r.current; })[0];
+    var a = card('Capital spend against the board cap'); a.classList.add('wide');
+    if (priv || !cur) a.appendChild(el('p', 'mxb-lead', priv ? 'Budget figures are kept off the shared link. Open the signed-in Claude dashboard to see the cap, what is committed and what is spare.' : 'Loading…'));
+    else {
+      var big = el('div', 'mxb-big'); big.textContent = money(cur.headroom_firm) + ' '; big.appendChild(el('small', null, 'spare in ' + cur.fy + ' under the ' + money(cur.cap) + ' cap')); a.appendChild(big);
+      a.appendChild(el('p', 'mxb-lead', money(cur.committed) + ' of lease payments fall in this year' + (cur.approved ? ', plus ' + money(cur.approved) + ' of approved purchases' : '') + '. All figures ex GST. Leases count as the payments that fall inside each financial year.'));
+      if (cur.trade_credit) a.appendChild(el('div', 'mxb-note', 'The first rentals on the two new Toro leases (' + money(cur.trade_credit) + ') were paid with the trade-in credit, not cash, so they are not counted above. If the board counts them, this year’s spare is ' + money(cur.headroom_if_trade_counts) + '.'));
+      var key = el('div', 'mxb-key'); [['c', 'committed leases'], ['a', 'approved purchases'], ['p', 'planned, not committed']].forEach(function (k) { var s = el('span'); var i = el('i', 'mxb-bar'); i.style.cssText = 'display:inline-block;width:12px;height:12px;margin:0 4px 0 0;vertical-align:-2px'; var j = el('i', k[0]); j.style.width = '100%'; i.appendChild(j); s.appendChild(i); s.appendChild(document.createTextNode(k[1])); key.appendChild(s); }); a.appendChild(key);
+      CX.filter(function (r) { return r.fy >= cur.fy; }).slice(0, 6).forEach(function (r) {
+        var row = el('div', 'mxb-fy'); row.appendChild(el('b', null, r.fy)); var bar = el('div', 'mxb-bar' + (r.total > r.cap ? ' over' : '')), sc = Math.max(r.cap, r.total);
+        [['c', r.committed], ['a', r.approved], ['p', r.planned]].forEach(function (x) { if (!x[1]) return; var i = el('i', x[0]); i.style.width = (x[1] / sc * 100) + '%'; i.title = x[0] === 'c' ? 'Committed ' + money(x[1]) : x[0] === 'a' ? 'Approved ' + money(x[1]) : 'Planned ' + money(x[1]); bar.appendChild(i); });
+        row.appendChild(bar); var t = el('span'); t.appendChild(el('b', null, money(r.headroom_firm))); t.appendChild(document.createTextNode(' spare' + (r.planned ? ' (' + money(r.headroom_all) + ' if every planned item goes ahead)' : ''))); if (r.headroom_all < 0) t.style.color = 'var(--color-bad)'; row.appendChild(t); a.appendChild(row); });
+      var det = document.createElement('details'); det.className = 'mx-wc-d'; det.appendChild(el('summary', null, 'What makes up ' + cur.fy));
+      var tb = el('table', 'mxb-tbl'), hd = el('tr'); ['Item', 'Status', 'Per month', 'This year'].forEach(function (x, i) { hd.appendChild(el('th', i > 1 ? 'n' : null, x)); }); tb.appendChild(hd);
+      (cur.items || []).forEach(function (i) { var tr = el('tr'); tr.appendChild(el('td', null, i.item)); tr.appendChild(el('td', null, i.status)); tr.appendChild(el('td', 'n', i.monthly ? money(i.monthly) : 'purchase')); tr.appendChild(el('td', 'n', money(i.amount))); tb.appendChild(tr); });
+      var sc2 = el('div', 'mxb-scroll'); sc2.appendChild(tb); det.appendChild(sc2); a.appendChild(det);
+      a.appendChild(src('finance/capex_leases.csv and finance_settings.csv (cap ' + money(cur.cap) + '). Planned items are inflated from their price year. Same sums as the budget tab.'));
+    }
+    grid.appendChild(a);
+    // ---- hours on leased machines
+    var b = card('Hours on leased machines', 'Lease agreements usually allow a set number of hours a year. This keeps every leased machine’s hours, pace and where it will land at hand-back in front of you.'); b.classList.add('wide');
+    var anyLim = LU.some(function (r) { return r.limit_per_year; });
+    if (!anyLim && LU.length) b.appendChild(el('div', 'mxb-note', 'The contracted hours are not on file yet, so there is no limit to measure against. They are in the rental agreements (the Toro/DLL schedules). Once the hours per year for each machine are added to machinery/leases.json this table becomes a traffic light and the worklist will say when a machine needs resting.'));
+    var tb2 = el('table', 'mxb-tbl'), h2 = el('tr'); [['Machine', 0], ['Lease', 0], ['Ends', 0], ['Hours now', 1], ['On this lease', 1], ['Pace / year', 1], ['At hand-back', 1], ['Allowed / year', 1], ['', 0]].forEach(function (x) { h2.appendChild(el('th', x[1] ? 'n' : null, x[0])); }); tb2.appendChild(h2);
+    var maxP = Math.max.apply(null, LU.map(function (r) { return r.hours_per_year || 0; }).concat([1]));
+    LU.forEach(function (r) {
+      var tr = el('tr'); var m = el('td'); var nm = el('span', 'mx-wc-m', r.fleet); nm.addEventListener('click', function () { H.openMachine(r.fleet); }); m.appendChild(nm); tr.appendChild(m);
+      tr.appendChild(el('td', null, r.lease)); tr.appendChild(el('td', null, r.end ? H.fmtD(r.end).replace(/^\d+ /, '') + (r.months_left != null ? ' (' + r.months_left + ' mo)' : '') : ''));
+      var th = el('td', 'n'); if (r.hours == null) th.textContent = r.has_meter ? 'read it' : 'no meter'; else { th.appendChild(document.createTextNode((r.hours_est ? '~' : '') + f1(r.hours) + ' ')); var hc = r.hours_conf; th.appendChild(el('span', 'mx-hc ' + (hc === 'live' || hc === 'read' ? hc : hc === 'stale' ? 'stale' : 'est'), hc === 'live' ? 'live' : hc === 'read' ? 'read' : hc === 'stale' ? 'needs reading' : 'est')); } tr.appendChild(th);
+      tr.appendChild(el('td', 'n', r.hours_on_lease == null ? '' : f0(r.hours_on_lease)));
+      var tp = el('td', 'n'); if (r.hours_per_year != null) { tp.appendChild(document.createTextNode(f0(r.hours_per_year) + ' h')); var bar = el('div', 'mxb-bar'); bar.style.height = '5px'; bar.style.background = 'var(--color-border-line)'; var i = el('i', 'c'); i.style.width = (r.hours_per_year / maxP * 100) + '%'; bar.appendChild(i); tp.appendChild(bar); } tr.appendChild(tp);
+      tr.appendChild(el('td', 'n', r.projected_end_hours == null ? '' : '~' + f0(r.projected_end_hours)));
+      tr.appendChild(el('td', 'n', r.limit_per_year ? f0(r.limit_per_year) : 'not on file'));
+      var ts = el('td'); if (r.pct_of_allowance != null) ts.appendChild(el('span', 'mxb-st ' + (r.pct_of_allowance > 105 ? 'bad' : r.pct_of_allowance > 90 ? 'warn' : 'ok'), r.pct_of_allowance + '% of allowance')); tr.appendChild(ts); tb2.appendChild(tr);
+    });
+    var sc3 = el('div', 'mxb-scroll'); sc3.appendChild(tb2); b.appendChild(sc3);
+    b.appendChild(src('Pace = hours on this lease so far, scaled to a year (new machines are counted from the day they arrived, which can be before the first rental). Hand-back = today’s hours plus the current daily rate to the lease end. Both are only as good as the hour readings: anything marked "needs reading" is an estimate.'));
+    grid.appendChild(b);
+    // ---- even out the wear
+    var byM = {}; LU.forEach(function (r) { if (r.hours_per_year != null) (byM[r.model] = byM[r.model] || []).push(r); });
+    var tips = []; Object.keys(byM).forEach(function (k) { var g = byM[k]; if (g.length < 2) return; g.sort(function (x, y) { return y.hours_per_year - x.hours_per_year; }); var hi = g[0], lo = g[g.length - 1]; if (lo.hours_per_year > 0 && hi.hours_per_year / lo.hours_per_year >= 1.25 && hi.hours_per_year - lo.hours_per_year >= 40) tips.push(hi.fleet + ' is running at ' + f0(hi.hours_per_year) + ' h a year against ' + f0(lo.hours_per_year) + ' for ' + lo.fleet + '. Put ' + lo.fleet + ' on the board first for a few weeks to even them out.'); });
+    var c = card('Even out the wear'); c.appendChild(tips.length ? list(tips) : el('p', 'mxb-lead', 'Sister machines are within 25% of each other. Nothing to rest.')); c.appendChild(src('Compares machines of the same model on lease. Based on hours on lease so far.')); grid.appendChild(c);
+    var d = card('The agreements'); var tb3 = el('table', 'mxb-tbl'), h3 = el('tr'); ['Lease', 'Start', 'Months', 'Ends', 'Left'].forEach(function (x, i) { h3.appendChild(el('th', i === 2 || i === 4 ? 'n' : null, x)); }); tb3.appendChild(h3);
+    LS.filter(function (l) { return l.kind === 'lease' && (l.status === 'committed' || l.status === 'approved'); }).forEach(function (l) { var tr = el('tr'); tr.appendChild(el('td', null, l.item)); tr.appendChild(el('td', null, l.start || '')); tr.appendChild(el('td', 'n', String(l.months || ''))); tr.appendChild(el('td', null, l.end || '')); tr.appendChild(el('td', 'n', l.remaining_months != null ? l.remaining_months + ' mo' : '')); tb3.appendChild(tr); });
+    var sc4 = el('div', 'mxb-scroll'); sc4.appendChild(tb3); d.appendChild(sc4); d.appendChild(src('machinery/leases.json. Dollar figures are on the Costs tab.')); grid.appendChild(d);
+  }
+
+  // ------------------------------------------------------------------ "How to do it" from a worklist card
+  function guideFor(slug, c) { var t = ((c && c.job) || '') + ' ' + (((c && c.items) || []).map(function (i) { return i.label; }).join(' ')); if (/backlap|grind|reel|bedkni|contact/i.test(t) && REEL[slug]) return 'reel'; if (/greas/i.test(t)) return 'grease'; return null; }
+  window.MXB = {
+    draw: function (page) { groups(); if (page === 'workshop') drawWorkshop(); else if (page === 'leases') drawLeases(); },
+    hasGuide: function (slug, c) { return !!guideFor(slug, c); },
+    openGuide: function (slug, c) { var g = guideFor(slug, c); if (!g) return; if (g === 'reel') { wst.reel = REEL[slug]; wst.reelModel = slug; } else wst.greaseModel = slug; wst.sub = g; wst.drawn = ''; H.show('workshop'); },
+    go: goSub
+  };
+})();
+</script>
+<script>
+/* MX LIVE v1 (30 Nov 2026): the live layer for the shared machinery page.
+   The dashboard data is rebuilt a few times a day. Anything sent from this page (Update, Log a job, hour-meter readings,
+   tool audits) is written to machinery/live.json by the Zapier hook within seconds, and this script lays it over the page,
+   on every phone, until the next rebuild has taken it in. So a job marked Done looks done straight away, for everyone.
+   Shared link only (it needs the hook); on the signed-in Claude dashboard it does nothing. Delete the script tag to go back. */
+(function () {
+  'use strict';
+  var H = window.MXH; if (!H) return;
+  var el = H.el, R = H.R;
+  var CAN = !!H.updUrl;
+  var LIVE = { updates: [], readings: [], tools: [] }, loaded = false, lastFetch = 0, timer = null;
+  var PEND = [];   // readings sent from this phone and not yet seen in live.json
+  try { PEND = (JSON.parse(localStorage.getItem('mx_pend') || '[]') || []).filter(function (p) { return Date.now() - p.at < 36 * 3600e3; }); } catch (e) { PEND = []; }
+  function savePend() { try { localStorage.setItem('mx_pend', JSON.stringify(PEND)); } catch (e) {} }
+  function builtAt() { var s = R('m_summary')[0]; var t = s && s.built ? Date.parse(s.built) : NaN; return isNaN(t) ? 0 : t; }
+  function fresh(at) { var t = Date.parse(at); return !isNaN(t) && t > builtAt() - 15 * 60e3; }   // newer than the data on screen
+  function when(at) { var d = new Date(at); if (isNaN(d)) return ''; var t = new Date(); var hm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); return (d.toDateString() === t.toDateString() ? 'today ' : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ') + hm; }
+
+  function load(cb) {
+    if (!CAN) { if (cb) cb(false); return; }
+    lastFetch = Date.now();
+    fetch('live.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && typeof d === 'object') { LIVE = { updates: d.updates || [], readings: d.readings || [], tools: d.tools || [] }; loaded = true;
+        var before = PEND.length; PEND = PEND.filter(function (p) { return !LIVE.readings.some(function (r) { return r.batch === p.batch; }); }); if (PEND.length !== before) savePend();
+        H.redraw(); }
+      if (cb) cb(!!d);
+    }).catch(function () { if (cb) cb(false); });
+  }
+  function recheck() { [20e3, 60e3, 150e3].forEach(function (ms) { setTimeout(function () { load(); }, ms); }); }
+
+  // ---- a live update for a job (worklist card, fault row, plan item)
+  function updFor(job) {
+    if (!loaded || !job) return null; var best = null;
+    var ids = (job.items || []).map(function (i) { return i.id; });
+    LIVE.updates.forEach(function (u) {
+      if (u.test || !fresh(u.at)) return;
+      var hit = (u.ref && job.ref && u.ref === job.ref) || (job.kind === 'service' && (u.items || []).some(function (id) { return ids.indexOf(id) >= 0; }));
+      if (hit && (!best || Date.parse(u.at) > Date.parse(best.at))) best = u;
+    });
+    if (!best) return null;
+    return { status: best.status, by: best.by || '', company: best.company || '', when: when(best.at), time_h: best.time_h || null, hours: best.hours ? +best.hours : null, note: best.note || '', live: true };
+  }
+  function reading(fleet) {
+    var best = null;
+    LIVE.readings.forEach(function (r) { if (!r.test && r.fleet === fleet && fresh(r.at) && (!best || Date.parse(r.at) > Date.parse(best.at))) best = r; });
+    PEND.forEach(function (p) { (p.readings || []).forEach(function (r) { if (r.fleet === fleet && p.at > builtAt()) best = best || { fleet: fleet, hours: r.hours, at: new Date(p.at).toISOString(), by: p.by, pending: true }; }); });
+    return best ? { hours: +best.hours, at: best.at, by: best.by, pending: !!best.pending } : null;
+  }
+
+  // ---- confirm what this phone sent
+  function sent(key, job) {
+    var tries = 0;
+    (function again() { tries++; setTimeout(function () { load(function () {
+      var u = updFor(job); if (u) { H.sentMark(key, true); H.redraw(); } else if (tries < 4) again(); }); }, tries === 1 ? 12e3 : 45e3); })();
+  }
+
+  // ---- hour-meter round
+  var MM = null;
+  function css() {
+    if (document.getElementById('mxl-css')) return; var st = document.createElement('style'); st.id = 'mxl-css';
+    st.textContent = '.mxl-dlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}' +
+      '@media(min-width:640px){.mxl-dlg{align-items:center}}' +
+      '.mxl-box{background:var(--color-panel);color:var(--color-fg);width:min(640px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;box-shadow:0 10px 40px rgba(0,0,0,.35)}' +
+      '@media(min-width:640px){.mxl-box{border-radius:18px}}' +
+      '.mxl-h{padding:16px 18px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}.mxl-h h2{margin:0;font-size:1.15rem}.mxl-h button{border:0;background:none;color:var(--color-fg-muted);font:inherit;cursor:pointer;padding:6px}' +
+      '.mxl-sub{padding:0 18px 10px;font-size:.85rem;color:var(--color-fg-muted);line-height:1.4}' +
+      '.mxl-list{overflow:auto;padding:0 12px;flex:1;-webkit-overflow-scrolling:touch}' +
+      '.mxl-g{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted);padding:12px 6px 4px;position:sticky;top:0;background:var(--color-panel)}' +
+      '.mxl-r{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--color-border-line)}' +
+      '.mxl-r b{display:block;font-size:.95rem;font-weight:600}.mxl-r span{display:block;font-size:.78rem;color:var(--color-fg-muted)}' +
+      '.mxl-r input{font:inherit;font-size:1.05rem;font-variant-numeric:tabular-nums;width:100%;box-sizing:border-box;padding:.5rem .55rem;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);text-align:right}' +
+      '.mxl-r.warn input{border-color:var(--color-warn)}.mxl-r.bad input{border-color:var(--color-bad)}.mxl-r .w{grid-column:1/-1;font-size:.78rem;color:var(--color-warn)}.mxl-r.bad .w{color:var(--color-bad)}' +
+      '.mxl-f{padding:12px 18px 18px;border-top:1px solid var(--color-border-line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}' +
+      '.mxl-f input{font:inherit;padding:.55rem .6rem;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);color:var(--color-fg);min-width:0}' +
+      '.mxl-msg{grid-column:1/-1;font-size:.85rem;min-height:1.2em}.mxl-msg.bad{color:var(--color-bad)}.mxl-msg.ok{color:var(--color-ok)}' +
+      '.mxl-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 var(--cds-gap-md,.9rem);padding:.7rem .9rem;border-radius:14px;border:1px solid var(--color-border-line);background:var(--color-panel);font-size:.9rem;line-height:1.4}' +
+      '.mxl-strip b{font-weight:650}.mxl-strip .mx-ubtn{white-space:nowrap}' +
+      '.mxl-feed{margin:0 0 var(--cds-gap-md,.9rem);padding:.6rem .9rem;border-radius:14px;background:color-mix(in srgb,var(--color-ok) 10%,var(--color-panel));border:1px solid color-mix(in srgb,var(--color-ok) 35%,var(--color-border-line));font-size:.86rem;line-height:1.5}' +
+      '.mxl-feed b{font-weight:650}.mxl-feed div+div{border-top:1px dashed var(--color-border-line);margin-top:.3rem;padding-top:.3rem}';
+    document.head.appendChild(st);
+  }
+  function metered() { return R('m_fleet').filter(function (r) { return r.status === 'Active' && r.has_meter && !r.km; }); }
+  function openMeters(only) {
+    css(); if (MM) MM.remove();
+    var rows = metered().filter(function (r) { return !only || only.indexOf(r.fleet) >= 0; });
+    var need = rows.filter(function (r) { return r.needs_reading && !reading(r.fleet); }), rest = rows.filter(function (r) { return need.indexOf(r) < 0; });
+    rest.sort(function (a, b) { return (a.cat || '').localeCompare(b.cat || '') || a.fleet.localeCompare(b.fleet); });
+    MM = el('div', 'mxl-dlg'); MM.setAttribute('role', 'dialog'); MM.setAttribute('aria-modal', 'true'); MM.setAttribute('aria-label', 'Hour-meter readings');
+    var box = el('div', 'mxl-box'); MM.appendChild(box);
+    var h = el('div', 'mxl-h'); h.appendChild(el('h2', null, 'Hour-meter readings')); var x = el('button', null, 'Close'); x.type = 'button'; x.onclick = close; h.appendChild(x); box.appendChild(h);
+    box.appendChild(el('div', 'mxl-sub', 'Type what the hour meter shows. Leave blank what you did not read. Servicing is worked out from these numbers, so a real reading beats any estimate.'));
+    var list = el('div', 'mxl-list'); box.appendChild(list); var inputs = [];
+    function group(title, arr) {
+      if (!arr.length) return; list.appendChild(el('div', 'mxl-g', title));
+      arr.forEach(function (r) {
+        var row = el('label', 'mxl-r'), d = el('div'); d.appendChild(el('b', null, r.fleet));
+        var lr = reading(r.fleet), lt = r.last_trusted;
+        d.appendChild(el('span', null, lr ? 'read ' + when(lr.at) + ': ' + H.f1(lr.hours) + ' h' : (lt && lt.date ? 'last read ' + H.fmtDs(lt.date) + ': ' + H.f1(lt.hours) + ' h' : 'no reading on file') + (r.hours != null ? ' · expect about ' + H.f0(r.hours) : '')));
+        var i = document.createElement('input'); i.type = 'text'; i.inputMode = 'decimal'; i.autocomplete = 'off'; i.placeholder = 'hours'; i.setAttribute('aria-label', r.fleet + ' hours');
+        var w = el('div', 'w'); w.hidden = true;
+        i.addEventListener('input', function () { check(r, i, row, w); });
+        row.appendChild(d); row.appendChild(i); row.appendChild(w); list.appendChild(row); inputs.push({ r: r, i: i, row: row, w: w });
+      });
+    }
+    group('Need a reading (' + need.length + ')', need); group('Everything else with an hour meter', rest);
+    var f = el('div', 'mxl-f'); var nm = document.createElement('input'); nm.type = 'text'; nm.placeholder = 'Your name'; nm.value = H.store('mx_upd_name') || ''; nm.setAttribute('aria-label', 'Your name');
+    var go = el('button', 'mx-ubtn', 'Send readings'); go.type = 'button'; var msg = el('div', 'mxl-msg');
+    f.appendChild(nm); f.appendChild(go); f.appendChild(msg); box.appendChild(f);
+    function check(r, i, row, w) {
+      var v = i.value.trim().replace(',', '.'); row.classList.remove('warn', 'bad'); w.hidden = true; if (!v) return null;
+      if (!/^\d{1,6}(\.\d{1,2})?$/.test(v)) { row.classList.add('bad'); w.textContent = 'Numbers only, e.g. 1234.5'; w.hidden = false; return false; }
+      var n = +v, lt = r.last_trusted, floor = lt && lt.hours != null ? +lt.hours : null;
+      if (floor != null && n < floor - 0.5) { row.classList.add('warn'); w.textContent = 'Lower than the last reading (' + H.f1(floor) + ' h). Check the number; send it if the meter really shows this.'; w.hidden = false; }
+      else if (floor != null && lt.date) { var days = Math.max(1, (Date.now() - Date.parse(lt.date)) / 864e5); if (n - floor > days * 16 + 5) { row.classList.add('warn'); w.textContent = 'That is ' + H.f0(n - floor) + ' h since ' + H.fmtDs(lt.date) + ': more than the machine could run. Check for a slipped digit.'; w.hidden = false; } }
+      return n;
+    }
+    go.onclick = function () {
+      var name = nm.value.trim(); msg.className = 'mxl-msg bad';
+      if (!name) { msg.textContent = 'Add your name.'; return; }
+      var out = [], bad = false; inputs.forEach(function (o) { var n = check(o.r, o.i, o.row, o.w); if (n === false) bad = true; else if (n != null) out.push({ fleet: o.r.fleet, hours: String(n) }); });
+      if (bad) { msg.textContent = 'Fix the highlighted numbers.'; return; }
+      if (!out.length) { msg.textContent = 'No readings typed yet.'; return; }
+      var batch = 'RD-' + Date.now().toString(36).toUpperCase(), t = new Date();
+      var body = new URLSearchParams(); body.append('kind', 'reading'); body.append('name', name); body.append('batch', batch);
+      body.append('date', t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0')); body.append('readings', JSON.stringify(out));
+      go.disabled = true; msg.className = 'mxl-msg'; msg.textContent = 'Sending…';
+      fetch(H.updUrl, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+        H.store('mx_upd_name', name); PEND.push({ batch: batch, at: Date.now(), by: name, readings: out }); savePend();
+        msg.className = 'mxl-msg ok'; msg.textContent = 'Sent ' + out.length + ' reading' + (out.length === 1 ? '' : 's') + '. Thanks.'; recheck(); H.redraw(); setTimeout(close, 1100);
+      }).catch(function () { go.disabled = false; msg.className = 'mxl-msg bad'; msg.textContent = 'Could not send. Check your signal and try again.'; });
+    };
+    function close() { if (MM) { MM.remove(); MM = null; } }
+    MM.addEventListener('click', function (e) { if (e.target === MM) close(); });
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+    document.body.appendChild(MM); var first = list.querySelector('input'); if (first && window.matchMedia && !matchMedia('(max-width:600px)').matches) first.focus();
+  }
+
+  // ---- tool / battery audit rows (Workshop page uses this)
+  function sendTools(rows, name, done) {
+    if (!CAN) { done(false); return; }
+    var body = new URLSearchParams(); body.append('kind', 'tool'); body.append('name', name); body.append('batch', 'TL-' + Date.now().toString(36).toUpperCase()); body.append('tools', JSON.stringify(rows));
+    fetch(H.updUrl, { method: 'POST', mode: 'no-cors', body: body }).then(function () { H.store('mx_upd_name', name); recheck(); done(true); }).catch(function () { done(false); });
+  }
+  function toolNote(id) { var best = null; LIVE.tools.forEach(function (t) { if (!t.test && t.item === id && fresh(t.at) && (!best || Date.parse(t.at) > Date.parse(best.at))) best = t; }); return best; }
+
+  // ---- Today page: what needs a reading, and what has come in since the last rebuild
+  function draw(page) {
+    if (page !== 'today') return; css();
+    var host = document.getElementById('today'); if (!host) return;
+    var s = R('m_summary')[0]; if (!s) return;
+    var strip = document.getElementById('mxl-strip'); if (!strip) { strip = el('div', 'mxl-strip'); strip.id = 'mxl-strip'; var k = host.querySelector('.mx-kpis'); if (k && k.nextSibling) host.insertBefore(strip, k.nextSibling); else host.appendChild(strip); }
+    var need = metered().filter(function (r) { return r.needs_reading && !reading(r.fleet); }).length;
+    strip.replaceChildren(); var t = el('div');
+    if (s.items_overdue_est) { t.appendChild(el('b', null, String(s.items_overdue - s.items_overdue_est))); t.appendChild(document.createTextNode(' overdue services are confirmed by a real hour reading; ')); t.appendChild(el('b', null, String(s.items_overdue_est))); t.appendChild(document.createTextNode(' are estimates. ')); }
+    t.appendChild(el('b', null, String(need))); t.appendChild(document.createTextNode(' of ' + (s.metered || metered().length) + ' machines need an hour-meter reading' + (s.read_live ? ' (' + s.read_live + ' report live through Intelli360).' : '.')));
+    strip.appendChild(t);
+    if (CAN) { var b = el('button', 'mx-ubtn', 'Enter readings'); b.type = 'button'; b.onclick = function () { openMeters(); }; strip.appendChild(b); }
+    var feed = document.getElementById('mxl-feed'); var ups = LIVE.updates.filter(function (u) { return !u.test && fresh(u.at); }).sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); });
+    var rds = LIVE.readings.filter(function (r) { return !r.test && fresh(r.at); });
+    if (!ups.length && !rds.length) { if (feed) feed.remove(); return; }
+    if (!feed) { feed = el('div', 'mxl-feed'); feed.id = 'mxl-feed'; host.insertBefore(feed, strip.nextSibling); }
+    feed.replaceChildren();
+    ups.slice(0, 6).forEach(function (u) { var d = el('div'); d.appendChild(el('b', null, u.status + ' · ' + u.machine)); d.appendChild(document.createTextNode(': ' + (u.job || '') + ' · ' + (u.by || '') + ' · ' + when(u.at) + (u.note ? ' · ' + u.note : ''))); feed.appendChild(d); });
+    if (rds.length) { var by = {}; rds.forEach(function (r) { by[r.by || 'someone'] = (by[r.by || 'someone'] || 0) + 1; }); var d2 = el('div'); d2.appendChild(el('b', null, rds.length + ' hour reading' + (rds.length === 1 ? '' : 's') + ' in')); d2.appendChild(document.createTextNode(' since the last refresh (' + Object.keys(by).map(function (k) { return k + ' ' + by[k]; }).join(', ') + '). Service dates update at the next refresh.')); feed.appendChild(d2); }
+  }
+
+  window.MXL = { canSend: function () { return CAN; }, updFor: updFor, reading: reading, sent: sent, openMeters: openMeters, sendTools: sendTools, toolNote: toolNote, draw: draw, reload: load, _state: function () { return LIVE; } };
+  if (CAN) {
+    load(); timer = setInterval(function () { if (!document.hidden && Date.now() - lastFetch > 4 * 60e3) load(); }, 60e3);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - lastFetch > 60e3) load(); });
+    if ((location.hash || '') === '#meters') { var tries = 0, iv = setInterval(function () { tries++; if (R('m_fleet').length) { clearInterval(iv); openMeters(); } else if (tries > 40) clearInterval(iv); }, 250); }
+  }
+})();
+</script>
 <!-- APPLE SKIN v1 script -->
 <script>
 /* APPLE SKIN v1 (30 Oct 2026): navigation layer for the Apple look. Sticky glass bar + segmented control everywhere;
@@ -3690,7 +4360,10 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   var ICON = {"today": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4\"/>", "plan": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>", "fleet": "<path d=\"M10 17h4V5H2v12h3\"/><path d=\"M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1\"/><circle cx=\"7.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "usage": "<path d=\"M12 20V10M18 20V4M6 20v-4\"/>", "cutting": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12\"/>", "parts": "<path d=\"M16.5 9.4 7.5 4.21M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><path d=\"M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12\"/>", "explore": "<path d=\"M12 2 2 7l10 5 10-5-10-5z\"/><path d=\"m2 17 10 5 10-5M2 12l10 5 10-5\"/>", "costs": "<path d=\"M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>", "history": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "checks": "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><path d=\"M22 4 12 14.01l-3-3\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"12\" r=\"2\"/>"};
   var TINT = { today: 'var(--ios-blue)', plan: 'var(--ios-orange)', fleet: 'var(--ios-green)', usage: 'var(--ios-teal)', cutting: 'var(--ios-indigo)',
     parts: 'var(--ios-brown)', explore: 'var(--ios-purple)', costs: 'var(--ios-mint)', history: 'var(--ios-gray)', checks: 'var(--ios-pink)' };
-  var SHORT = { plan: 'Service', explore: 'Explorer', checks: 'Checks' };
+  var SHORT = { plan: 'Service', explore: 'Explorer', checks: 'Checks', leases: 'Leases' };
+  ICON.workshop = '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/><circle cx="12" cy="10.5" r="1.5"/>';   // 30 Nov 2026: Workshop + Leases pages
+  ICON.leases = '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
+  TINT.workshop = 'var(--ios-orange)'; TINT.leases = 'var(--ios-mint)';
   var BAR4 = ['today', 'plan', 'fleet', 'parts'];
   function svg(k, fill) { return '<svg viewBox="0 0 24 24" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="' + (fill ? 0 : 2) +
     '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[k] || '') + '</svg>'; }
@@ -3934,5 +4607,5 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
 })();
 </script>
-<div class="pub-foot">Ranfurlie Golf Club machinery · shared copy · <span id="pub-built">updated hourly</span></div>
+<div class="pub-foot">Ranfurlie Golf Club machinery · shared copy · <span id="pub-built">rebuilt through the day</span></div>
 </div></body></html>
