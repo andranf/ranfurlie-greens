@@ -60,6 +60,8 @@
     L + '{background:var(--gx-base)!important}' + L + ' body{background:transparent!important;color:var(--gx-ink)}' +
     L + ' .sky,' + L + ' .tm-sky{background:var(--gx-canvas)!important}' + L + ' .sky i,' + L + ' .tm-sky i{display:none!important}' +
     L + ' h1,' + L + ' h2{color:var(--gx-ink)!important}' +
+    // cards that stay dark under the kit (Course Ops "Do first" list): their headings were written white and must stay white
+    L + ' .gw h2,' + L + ' .gw h3{color:#fff!important}' + L + ' .gw-list .head h2{color:rgba(255,255,255,.6)!important}' +
     '#gx-sw{display:none;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap;padding:22px 12px 26px;font:500 13px var(--gx-text);color:rgba(var(--gx-ink-rgb),.62)}' + L + ' #gx-sw{display:flex}' +
     '#gx-sw button{appearance:none;width:26px;height:26px;border-radius:50%;padding:0;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 6px 14px -6px rgba(0,0,0,.4)}#gx-sw button[aria-pressed="true"]{outline:3px solid var(--gx-ink);outline-offset:2px}' +
     // A: Greens Live
