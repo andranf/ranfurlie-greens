@@ -1130,11 +1130,12 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
 }
 
 /* ---- the fairway: mowing stripes, low sun from the top right, shade in the near corner */
-#dash-root .mx::before{content:"";display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1;filter:none;background:
+#dash-root .mx{--gx-dock:rgba(8,42,26,.46);--gx-canvas:
   radial-gradient(75% 60% at 90% -10%,var(--gx-sun),transparent 62%),
   radial-gradient(70% 55% at -5% 105%,var(--gx-shade),transparent 70%),
   linear-gradient(180deg,rgba(3,26,16,.34),transparent 38%),
-  repeating-linear-gradient(101deg,var(--gx-a) 0 118px,var(--gx-b) 134px 252px,var(--gx-a) 268px);background-repeat:no-repeat,no-repeat,no-repeat,repeat}
+  repeating-linear-gradient(101deg,var(--gx-a) 0 118px,var(--gx-b) 134px 252px,var(--gx-a) 268px)}
+#dash-root .mx::before{content:"";display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1;filter:none;background:var(--gx-canvas)}
 #dash-root .pub-foot{position:relative;z-index:1;color:rgba(244,251,246,.72);border-top-color:rgba(255,255,255,.18)}
 
 /* ---- type */
@@ -1154,11 +1155,11 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
 /* ---- the dock: one liquid-glass capsule for the six sections, a slimmer one under it for the pages inside */
 #dash-root .mx .ios-bar,#dash-root .mx .ios-bar.stuck{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding-block:10px}
 #dash-root .mx .ios-bar-in{gap:8px}
-#dash-root .mx .mxg-row{padding:5px;gap:2px;border-radius:999px;background:rgba(8,42,26,.46);justify-content:safe center;-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur);box-shadow:var(--gx-rim-c),var(--gx-drop);flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#dash-root .mx .mxg-row{padding:5px;gap:2px;border-radius:999px;background:var(--gx-dock);justify-content:safe center;-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur);box-shadow:var(--gx-rim-c),var(--gx-drop);flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
 #dash-root .mx .mxg-b{font-family:var(--gx-text);font-size:14.5px;font-weight:600;letter-spacing:0;color:var(--gx-on);padding:.56rem 1.1rem;border-radius:999px;white-space:nowrap;transition:background-color .2s,color .2s}
 #dash-root .mx .mxg-b:hover{background:rgba(255,255,255,.14)}
 #dash-root .mx .mxg-b[aria-selected="true"]{background:var(--gx-lime);color:var(--gx-lime-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -3px 6px rgba(92,130,0,.22),0 8px 18px -8px rgba(150,205,20,.75)}
-#dash-root .mx .mx-tabs{background:rgba(8,42,26,.4);box-shadow:var(--gx-rim-c);-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur)}
+#dash-root .mx .mx-tabs{background:var(--gx-dock);box-shadow:var(--gx-rim-c);-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur)}
 #dash-root .mx .mx-tab{font-family:var(--gx-text);color:var(--gx-on);font-weight:550}
 #dash-root .mx .mx-tab:hover{color:var(--gx-on)}
 #dash-root .mx .mx-tabs .mx-ind{display:none}
@@ -1252,10 +1253,10 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
 .mxl-g{background:transparent;text-transform:none;letter-spacing:0;font-weight:650;font-size:.8rem}
 
 /* ---- phone: glass dock at the thumb, quiet bar at the top */
-#dash-root .mx.ios-phone .ios-tabbar{background:rgba(8,34,22,.58);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1),0 18px 40px -14px rgba(0,0,0,.6);border:0}
+#dash-root .mx.ios-phone .ios-tabbar{background:var(--gx-dock);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.1),0 18px 40px -14px rgba(0,0,0,.6);border:0}
 #dash-root .mx .ios-tabbar button{color:rgba(244,251,246,.8);font-family:var(--gx-text)}
 #dash-root .mx .ios-tabbar button[aria-current="page"]{color:var(--gx-lime-ink);background:var(--gx-lime)}
-#dash-root .mx.ios-phone .ios-nav{background:rgba(8,34,22,.5);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);color:var(--gx-on);box-shadow:none;border:0}
+#dash-root .mx.ios-phone .ios-nav{background:var(--gx-dock);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);color:var(--gx-on);box-shadow:none;border:0}
 #dash-root .mx.ios-phone .ios-nav b,#dash-root .mx.ios-phone .ios-nav span{color:var(--gx-on)}
 @media (max-width:600px){
   #dash-root .mx .mxg-row{justify-content:flex-start}
@@ -1264,6 +1265,30 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
   #dash-root .mx .mx-kpi{border-radius:22px}
   #dash-root .mx .mx-card,#dash-root .mx .mxb-card{border-radius:22px}
 }
+
+
+/* ---- more backdrops (30 Nov 2026). The root carries data-gx-bg; the little swatches at the foot of the page switch it and the
+   phone remembers. No attribute = the striped fairway above. To change the default, edit data-gx-bg on the .mx element. */
+/* First light: the sky the crew starts under */
+#dash-root .mx[data-gx-bg="dawn"]{--gx-canvas:radial-gradient(58% 34% at 86% 100%,rgba(255,200,132,.9),transparent 70%),radial-gradient(52% 32% at 6% 102%,rgba(255,118,150,.65),transparent 70%),radial-gradient(48% 38% at 26% 22%,rgba(96,88,226,.45),transparent 70%),linear-gradient(180deg,#14174c 0%,#2c2882 34%,#56399b 56%,#96489f 74%,#dd5f8c 90%,#ffa873 100%);--gx-dock:rgba(22,18,62,.46);--gx-chrome:rgba(30,22,92,.3);--gx-glass:rgba(251,249,255,.86);--gx-glass2:rgba(251,249,255,.62);--gx-ink:#1a1838;--gx-ink2:rgba(26,24,56,.7);--gx-ink3:rgba(26,24,56,.46);--ios-bg:#efecfa;--ios-blue:#5a3fd0;--ios-blue-t:#4630ad;--ios-sheet:rgba(245,243,253,.9);--ios-pop:rgba(250,248,255,.96);--gx-drop:0 24px 46px -26px rgba(16,10,50,.6),0 2px 6px rgba(16,10,50,.08)}
+@media (prefers-color-scheme:dark){#dash-root .mx[data-gx-bg="dawn"]{--gx-canvas:radial-gradient(60% 46% at 84% 86%,rgba(214,110,70,.6),transparent 70%),radial-gradient(55% 45% at 8% 94%,rgba(150,50,110,.5),transparent 70%),linear-gradient(180deg,#06081d 0%,#171447 36%,#44225f 64%,#7d2c56 86%,#a34a3a 100%);--gx-dock:rgba(8,8,30,.5);--gx-glass:rgba(14,12,34,.7);--gx-glass2:rgba(14,12,34,.54);--gx-chrome:rgba(14,12,34,.32);--gx-ink:#f1f1f6;--gx-ink2:rgba(241,241,246,.72);--gx-ink3:rgba(241,241,246,.46);--gx-drop:0 24px 46px -22px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.3);--ios-bg:#0d0c26;--ios-blue:#b3a4ff;--ios-blue-t:#c7bcff;--ios-sheet:rgba(14,12,34,.92);--ios-pop:rgba(18,16,42,.96)}}
+:where([data-mode=dark]) #dash-root .mx[data-gx-bg="dawn"]{--gx-canvas:radial-gradient(60% 46% at 84% 86%,rgba(214,110,70,.6),transparent 70%),radial-gradient(55% 45% at 8% 94%,rgba(150,50,110,.5),transparent 70%),linear-gradient(180deg,#06081d 0%,#171447 36%,#44225f 64%,#7d2c56 86%,#a34a3a 100%);--gx-dock:rgba(8,8,30,.5);--gx-glass:rgba(14,12,34,.7);--gx-glass2:rgba(14,12,34,.54);--gx-chrome:rgba(14,12,34,.32);--gx-ink:#f1f1f6;--gx-ink2:rgba(241,241,246,.72);--gx-ink3:rgba(241,241,246,.46);--gx-drop:0 24px 46px -22px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.3);--ios-bg:#0d0c26;--ios-blue:#b3a4ff;--ios-blue-t:#c7bcff;--ios-sheet:rgba(14,12,34,.92);--ios-pop:rgba(18,16,42,.96)}
+/* Bunker sand, freshly raked */
+#dash-root .mx[data-gx-bg="sand"]{--gx-canvas:radial-gradient(70% 55% at 90% -10%,rgba(255,228,184,.6),transparent 62%),radial-gradient(60% 50% at -5% 105%,rgba(38,26,16,.5),transparent 70%),repeating-linear-gradient(97deg,rgba(255,255,255,.055) 0 2px,transparent 2px 13px),linear-gradient(165deg,#655240 0%,#85705b 48%,#a08a73 100%);--gx-dock:rgba(48,36,26,.5);--gx-glass:rgba(253,250,245,.85);--gx-glass2:rgba(253,250,245,.62);--gx-ink:#2a2017;--gx-ink2:rgba(42,32,23,.7);--gx-ink3:rgba(42,32,23,.46);--ios-bg:#f3ede4;--ios-blue:#8a5326;--ios-blue-t:#6e4019;--ios-sheet:rgba(249,245,238,.92);--ios-pop:rgba(253,250,245,.96);--gx-drop:0 24px 46px -26px rgba(40,26,12,.6),0 2px 6px rgba(40,26,12,.08)}
+@media (prefers-color-scheme:dark){#dash-root .mx[data-gx-bg="sand"]{--gx-canvas:radial-gradient(70% 55% at 90% -10%,rgba(190,140,90,.28),transparent 62%),repeating-linear-gradient(97deg,rgba(255,255,255,.03) 0 2px,transparent 2px 13px),linear-gradient(165deg,#1b1510 0%,#2c231b 50%,#3d3127 100%);--gx-dock:rgba(16,12,8,.55);--gx-glass:rgba(26,20,15,.72);--gx-glass2:rgba(26,20,15,.55);--gx-chrome:rgba(26,20,15,.34);--gx-ink:#f1f1f6;--gx-ink2:rgba(241,241,246,.72);--gx-ink3:rgba(241,241,246,.46);--gx-drop:0 24px 46px -22px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.3);--ios-bg:#1c1611;--ios-blue:#e7b98a;--ios-blue-t:#f0cba4;--ios-sheet:rgba(24,19,14,.92);--ios-pop:rgba(30,24,18,.96)}}
+:where([data-mode=dark]) #dash-root .mx[data-gx-bg="sand"]{--gx-canvas:radial-gradient(70% 55% at 90% -10%,rgba(190,140,90,.28),transparent 62%),repeating-linear-gradient(97deg,rgba(255,255,255,.03) 0 2px,transparent 2px 13px),linear-gradient(165deg,#1b1510 0%,#2c231b 50%,#3d3127 100%);--gx-dock:rgba(16,12,8,.55);--gx-glass:rgba(26,20,15,.72);--gx-glass2:rgba(26,20,15,.55);--gx-chrome:rgba(26,20,15,.34);--gx-ink:#f1f1f6;--gx-ink2:rgba(241,241,246,.72);--gx-ink3:rgba(241,241,246,.46);--gx-drop:0 24px 46px -22px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.3);--ios-bg:#1c1611;--ios-blue:#e7b98a;--ios-blue-t:#f0cba4;--ios-sheet:rgba(24,19,14,.92);--ios-pop:rgba(30,24,18,.96)}
+/* Deep water: the dam on a still morning */
+#dash-root .mx[data-gx-bg="water"]{--gx-canvas:radial-gradient(65% 50% at 88% -6%,rgba(170,244,224,.5),transparent 60%),radial-gradient(60% 50% at -5% 105%,rgba(2,18,26,.6),transparent 70%),radial-gradient(50% 40% at 20% 60%,rgba(40,170,180,.35),transparent 70%),linear-gradient(170deg,#052a36 0%,#0a5262 50%,#17868a 100%);--gx-dock:rgba(4,34,44,.5);--gx-glass:rgba(245,252,253,.84);--gx-glass2:rgba(245,252,253,.62);--gx-ink:#072a33;--gx-ink2:rgba(7,42,51,.7);--gx-ink3:rgba(7,42,51,.46);--ios-bg:#e6f3f5;--ios-blue:#0b7888;--ios-blue-t:#075f6c;--ios-sheet:rgba(238,248,250,.9);--ios-pop:rgba(245,252,253,.96);--gx-drop:0 24px 46px -26px rgba(2,24,34,.6),0 2px 6px rgba(2,24,34,.08)}
+@media (prefers-color-scheme:dark){#dash-root .mx[data-gx-bg="water"]{--gx-canvas:radial-gradient(65% 50% at 88% -6%,rgba(60,170,160,.3),transparent 60%),linear-gradient(170deg,#02131a 0%,#062c36 52%,#0b4a4e 100%);--gx-dock:rgba(2,16,22,.55);--gx-glass:rgba(6,22,28,.7);--gx-glass2:rgba(6,22,28,.54);--gx-chrome:rgba(6,22,28,.32);--gx-ink:#f1f1f6;--gx-ink2:rgba(241,241,246,.72);--gx-ink3:rgba(241,241,246,.46);--gx-drop:0 24px 46px -22px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.3);--ios-bg:#06171d;--ios-blue:#7fdcd6;--ios-blue-t:#a2e8e3;--ios-sheet:rgba(6,22,28,.92);--ios-pop:rgba(8,28,34,.96)}}
+:where([data-mode=dark]) #dash-root .mx[data-gx-bg="water"]{--gx-canvas:radial-gradient(65% 50% at 88% -6%,rgba(60,170,160,.3),transparent 60%),linear-gradient(170deg,#02131a 0%,#062c36 52%,#0b4a4e 100%);--gx-dock:rgba(2,16,22,.55);--gx-glass:rgba(6,22,28,.7);--gx-glass2:rgba(6,22,28,.54);--gx-chrome:rgba(6,22,28,.32);--gx-ink:#f1f1f6;--gx-ink2:rgba(241,241,246,.72);--gx-ink3:rgba(241,241,246,.46);--gx-drop:0 24px 46px -22px rgba(0,0,0,.75),0 2px 6px rgba(0,0,0,.3);--ios-bg:#06171d;--ios-blue:#7fdcd6;--ios-blue-t:#a2e8e3;--ios-sheet:rgba(6,22,28,.92);--ios-pop:rgba(8,28,34,.96)}
+#dash-root .mx .gx-bg{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--gx-on2);font-size:13px;padding:10px 0 2px}
+#dash-root .mx .gx-sw{appearance:none;width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;border:2px solid rgba(255,255,255,.6);box-shadow:0 6px 14px -6px rgba(0,0,0,.6)}
+#dash-root .mx .gx-sw[aria-pressed="true"]{outline:3px solid var(--gx-lime);outline-offset:2px}
+#dash-root .mx .gx-fairway{background:repeating-linear-gradient(101deg,#1a5c35 0 6px,#26763e 6px 12px)}
+#dash-root .mx .gx-dawn{background:linear-gradient(180deg,#2a2580,#b0509c 55%,#ffa873)}
+#dash-root .mx .gx-sand{background:linear-gradient(165deg,#655240,#a08a73)}
+#dash-root .mx .gx-water{background:linear-gradient(170deg,#052a36,#17868a)}
+#dash-root .mx.ios-phone .gx-bg{padding-bottom:84px}
 
 /* ---- people who ask for less transparency or more contrast get solid panels */
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
@@ -1274,10 +1299,10 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
   #dash-root .mx{--gx-glass:#0c2118;--gx-glass2:#0c2118;--gx-chrome:rgba(6,20,14,.94)}
 }
 
-html,body{background:#1a5c35}@media (prefers-color-scheme:dark){html,body{background:#0a2216}}</style>
+html,body{background:#15184e}@media (prefers-color-scheme:dark){html,body{background:#06081d}}</style>
 
 
-<div class="mx">
+<div class="mx" data-gx-bg="dawn">
 <header class="mx-head" id="top">
   <div class="mx-head-text">
     <h1 class="mx-title">Ranfurlie Machinery <span class="mx-live"><i></i>Live</span></h1>
@@ -3978,6 +4003,20 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   }
   window.addEventListener('load', groups);
 
+  // ------------------------------------------------------------------ backdrop switcher (glass skin only)
+  var BGS = [['dawn', 'First light', '#15184e'], ['fairway', 'Fairway', '#1a5c35'], ['sand', 'Bunker sand', '#655240'], ['water', 'Deep water', '#052a36']];
+  function backdrops() {
+    var root = document.querySelector('.mx'); if (!root || root._gx) return;
+    if (!getComputedStyle(root).getPropertyValue('--gx-lime').trim()) return;   // the glass skin is not loaded here
+    root._gx = true; var pub = /github\.io$/.test(location.hostname), box = el('div', 'gx-bg'); box.appendChild(el('span', null, 'Backdrop'));
+    function set(k, save) { var o = BGS.filter(function (x) { return x[0] === k; })[0]; if (!o) return; root.setAttribute('data-gx-bg', k);
+      if (pub) { document.documentElement.style.background = o[2]; document.body.style.background = o[2]; }
+      if (save) mem('bg', k); Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false'); }); }
+    BGS.forEach(function (o) { var b = btn('gx-sw gx-' + o[0], '', function () { set(o[0], true); }); b.dataset.k = o[0]; b.title = o[1]; b.setAttribute('aria-label', 'Backdrop: ' + o[1]); box.appendChild(b); });
+    root.appendChild(box); set(mem('bg') || root.getAttribute('data-gx-bg') || 'fairway', false);
+  }
+  window.addEventListener('load', backdrops);
+
   // ------------------------------------------------------------------ models helper
   function models() { return R('m_models').filter(function (m) { return (m.units || []).length; }); }
   function modelName(m) { return (m.make ? m.make + ' ' : '') + String(m.model || m.slug).split('(')[0].trim(); }
@@ -4365,7 +4404,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   // ------------------------------------------------------------------ "How to do it" from a worklist card
   function guideFor(slug, c) { var t = ((c && c.job) || '') + ' ' + (((c && c.items) || []).map(function (i) { return i.label; }).join(' ')); if (/backlap|grind|reel|bedkni|contact/i.test(t) && REEL[slug]) return 'reel'; if (/greas/i.test(t)) return 'grease'; return null; }
   window.MXB = {
-    draw: function (page) { groups(); if (page === 'workshop') drawWorkshop(); else if (page === 'leases') drawLeases(); },
+    draw: function (page) { groups(); if (document.readyState === 'complete') backdrops(); if (page === 'workshop') drawWorkshop(); else if (page === 'leases') drawLeases(); },
     hasGuide: function (slug, c) { return !!guideFor(slug, c); },
     openGuide: function (slug, c) { var g = guideFor(slug, c); if (!g) return; if (g === 'reel') { wst.reel = REEL[slug]; wst.reelModel = slug; } else wst.greaseModel = slug; wst.sub = g; wst.drawn = ''; H.show('workshop'); },
     go: goSub
