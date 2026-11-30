@@ -1,0 +1,219 @@
+{
+  "slug": "2026-12-01-greens-foliar-fert-pgr-250gt",
+  "title": "Foliar Fert + PGR + Fungicide, Greens",
+  "sheet_name": "JD 300L/Ha - Greens - Foliar Fert (Floratine) + N + PGR + Fungicide (250GT)",
+  "sprayer": "JD HD200",
+  "applicator": [
+    "Brodie Macdonald",
+    "U0839HLQA8G"
+  ],
+  "date": "Tue 1 Dec",
+  "date_long": "Tue 1 Dec 2026",
+  "date_iso": "2026-12-01",
+  "area_ha": 1.666667,
+  "rate_lha": 300,
+  "mix_l": 500,
+  "tank_cap_l": 757,
+  "fill_l": 250,
+  "nozzles": "Grey Wilger SR110-06",
+  "speed": "7.8 km/h",
+  "pressure": "4.1 bar",
+  "facts": [
+    "JD HD200 · Grey Wilger SR110-06 · 7.8 km/h · 4.1 bar",
+    "300 L/ha",
+    "All greens (1.67 ha) in this 500 L (part tank)",
+    "Foliar: DO NOT water in"
+  ],
+  "last_load": "Driving range PGR + fert, Wed 25 Nov: flush the boom with clean water first",
+  "site_check": "Spray signs out on every green. Greens NOT mown this morning. Dew off: dry leaf before you spray",
+  "weather": "Delta T 2–8 · wind under 15 km/h · dry leaf",
+  "extra_checks": [
+    [
+      "rinse",
+      "Clean water run through the boom first",
+      "Last JD tank was the range fert + PGR on 25 Nov"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4.1 bar",
+      "About 2.8 L. If it's well out, call Andy before you fill"
+    ],
+    [
+      "jar",
+      "Jar test with a pH strip before you fill",
+      "Tank water in a clear jar with each product in order at the sheet ratio. Shake, wait 10 min. Curdling, lumps, rusty flecks or a layer on the bottom: stop and call Andy. The pH strip must read under 7"
+    ],
+    [
+      "knifestock",
+      "16.7 L of Knife Plus in the shed",
+      "Short? Call Andy before you fill"
+    ],
+    [
+      "nomow",
+      "Greens not mown in the last 6 hours",
+      "Shadow Ultra label: spray at least 6 h before or after mowing. Dew off with a squeegee or dew whip instead"
+    ]
+  ],
+  "products": [
+    {
+      "id": "buffit",
+      "rate": "0.45 L/ha",
+      "rate_lha": 0.45,
+      "unit": "mL",
+      "sheet": 1,
+      "why": "Goes in first to bring the water down: the 250GT breaks down at pH 7 or above. You're at {before} L."
+    },
+    {
+      "id": "urea",
+      "rate": "15 kg/ha",
+      "rate_lha": 15,
+      "unit": "kg",
+      "sheet": 2,
+      "why": "Big solid: goes in early so it's fully dissolved before anything else. 25 kg turns the tank cold and dissolves slowly. Nothing left on the strainer before the 250GT goes in. You're at {before} L."
+    },
+    {
+      "id": "250gt",
+      "rate": "180 mL/100 m² (18 L/ha)",
+      "rate_lha": 18,
+      "unit": "L",
+      "sheet": 3,
+      "why": "Into the acidified tank before the fertilisers: it breaks down at pH 7 or above. Shake the drum first. You're at {before} L."
+    },
+    {
+      "id": "shadow",
+      "rate": "1.0 L/ha",
+      "rate_lha": 1.0,
+      "unit": "L",
+      "sheet": 4,
+      "fill_to": 335,
+      "note": "Amigo 120ME is the same active (trinexapac-ethyl 120 g/L): use the same amount if you're short."
+    },
+    {
+      "id": "knifeplus",
+      "rate": "10 L/ha",
+      "rate_lha": 10,
+      "unit": "L",
+      "sheet": 5,
+      "why": "Strainer out before this one. Floratine order: Knife Plus, Astron, GlycoFuze, ProteSyn. You're at {before} L."
+    },
+    {
+      "id": "astron",
+      "rate": "10 L/ha",
+      "rate_lha": 10,
+      "unit": "L",
+      "sheet": 6,
+      "why": "Floratine order, 2nd of their products. High in solids: shake the drum hard. You're at {before} L."
+    },
+    {
+      "id": "glyco",
+      "rate": "20 L/ha",
+      "rate_lha": 20,
+      "unit": "L",
+      "sheet": 7,
+      "why": "Floratine order, 3rd of their products. You're at {before} L."
+    },
+    {
+      "id": "protesyn",
+      "rate": "20 L/ha",
+      "rate_lha": 20,
+      "unit": "L",
+      "sheet": 8,
+      "why": "Last of the Floratine products, by their order. You're at {before} L."
+    },
+    {
+      "id": "phozfight",
+      "rate": "5 L/ha",
+      "rate_lha": 5,
+      "unit": "L",
+      "sheet": 9,
+      "why": "Near neutral and its SDS says keep it from strong acids, so it goes in last, into a well-diluted tank. You're at {before} L."
+    }
+  ],
+  "ppe_note": "Astron causes serious eye damage: goggles and face shield when you pour it. 250GT: goggles and elbow gloves. Buff-It has no label on file: treat it as an acid. Knife Plus is iron: it stains, so wipe spills straight away.",
+  "spray_ppe": [
+    "overalls",
+    "gloves"
+  ],
+  "spray_rules": [
+    "All greens, incl. the practice green, Himalayan and nursery. Box out each green first, then fill in",
+    "Greens NOT mown this morning: Shadow label says spray at least 6 h before or after mowing. Dew off first: dry leaf before you spray",
+    "Start about 8 am: Delta T 1.6 at 7 (too low), 2.2 at 8, 3.2 at 9, 4.2 at 10. NW 11 km/h, gusts 13 to 22 till 11. Finish by 11: UV 10 and 19 °C by noon, 25 °C by 5 pm",
+    "Foliar pass: do NOT water in. No irrigation or hand watering on the greens for at least 2 h after the last green",
+    "Keep spray off paths and concrete: Knife Plus iron stains",
+    "Never spray a green with golfers on or near it: work in the gaps behind groups. Keep people off each green until it's dry"
+  ],
+  "spray_more": "250GT label: keep the tank under pH 7, no surfactant or spray oil, urea mixtures can damage leaves. Floratine labels: 200–350 L/ha, fine spray, strainer out, don't water in for at least 2 h. Shadow Ultra: no rain or irrigation within 1 h, at least 6 h before or after mowing.",
+  "post_checks": [
+    [
+      "noirrig",
+      "No greens irrigation or hand watering for at least 2 h after the last green",
+      "Floratine labels"
+    ],
+    [
+      "nomowafter",
+      "No greens mowing for 6 h after spraying",
+      "Shadow Ultra label"
+    ],
+    [
+      "stains",
+      "Paths checked for spray, hosed off if hit",
+      "Knife Plus iron stains if it dries on"
+    ]
+  ],
+  "flags": [
+    {
+      "c": "red",
+      "t": "Knife Plus short: 16.7 L needed, 12 L on the shelf",
+      "d": "At 10 L/ha over 1.67 ha the tank needs 16.7 L. GreenKeeper shows 12 L, which is about 7.2 L/ha. Unless there's more in the shed than GreenKeeper shows, it goes in short.",
+      "s": "GreenKeeper inventory and sheet, 1 Dec 5:15 am"
+    },
+    {
+      "c": "",
+      "t": "Sheet is now 500 L for 1.67 ha; the notes still say 375 L",
+      "d": "GreenKeeper's tank recipe is 500 L (0.67 tank) for 16,667 m². The notes say water to 250 L and top up to 375 L, from when the area was 12,500 m². This page follows the 500 L table: half fill to 250 L, water to 335 L before the Shadow, top up to 500 L.",
+      "s": "Sheet"
+    },
+    {
+      "c": "",
+      "t": "250GT with fertiliser and urea",
+      "d": "250GT label: do not mix with fertilisers; urea mixtures may cause foliar damage. It has gone out with fertiliser before without trouble (8 Sep greens with iron and PGRs; 10 Nov Amstel with liquid N), but never with straight urea at 15 kg/ha and this much product. All left on the leaf, into 25 °C today and 28 °C tomorrow. Spray early.",
+      "s": "250GT label APVMA 62284 · GreenKeeper applications"
+    },
+    {
+      "c": "",
+      "t": "250GT rate and water volume",
+      "d": "180 mL/100 m² is the label's severe brown patch rate; the dollar spot rate is 120. Label water volume is 10–150 L/100 m² (1,000 L/ha or more); this tank is 300 L/ha.",
+      "s": "250GT label APVMA 62284"
+    },
+    {
+      "c": "info",
+      "t": "Shadow Ultra 1.0 L/ha; Amigo is the same",
+      "d": "Trinexapac due (203 of 200 GDD on Mon). Amigo 120ME is trinexapac-ethyl 120 g/L, the same as Shadow Ultra, so it swaps 1:1. Shadow label golf water volume is 350–500 L/ha; 300 here. Amigo's label cautions near DMI fungicides, and tebuconazole went on yesterday.",
+      "s": "Shadow Ultra label APVMA 88267 · Amigo 120ME info sheet · Turf Watch 30 Nov"
+    },
+    {
+      "c": "info",
+      "t": "Nutrient load: about 10.3 kg N/ha",
+      "d": "GroMaxx 6.9, Knife Plus 1.6, ProteSyn 1.3, GlycoFuze 0.5 kg N/ha (the notes say 9.5, from before Knife Plus went to 10 L/ha). About 0.8 kg Fe/ha from Knife Plus, plus phosphite from Phoz Fight. About 158 L of product plus 25 kg of urea in 500 L.",
+      "s": "Floratine info sheets · sheet"
+    },
+    {
+      "c": "info",
+      "t": "Phoz Fight 12 days after the last",
+      "d": "Label: 5–10 L/ha every 14–28 days in 700 L of water. Greens had 10 L/ha on 19 Nov. 5 L/ha here.",
+      "s": "Oasis Turf Grass Roots Phoz Fight label"
+    },
+    {
+      "c": "info",
+      "t": "Mixing order follows Floratine's wheel",
+      "d": "Floratine foliar wheel, lowest number first: Knife Plus (2), Astron (4), GlycoFuze (6), ProteSyn (6). Phoz Fight last. Turgor (a soil product) and Per 4 Max (Floratine: not with Astron) are off the sheet.",
+      "s": "Floratine Asia Pacific catalogue · Per 4 Max and Astron info"
+    },
+    {
+      "c": "info",
+      "t": "Boom setup: about 285 L/ha",
+      "d": "Grey Wilger SR110-06 is rated 0.6 US gpm at 2.8 bar, so about 2.8 L/min at 4.1 bar. On 75 cm spacing at 7.8 km/h that's about 285 L/ha, 5% under 300. Expect a little left in the tank at the end.",
+      "s": "Wilger rated flows · GreenKeeper JD 300 L/ha Grey config"
+    }
+  ]
+}
