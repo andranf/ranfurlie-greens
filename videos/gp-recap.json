@@ -1,14 +1,14 @@
 {
- "build_label": "week of 30 November 2026",
- "built": "2026-11-30T20:01+1100",
- "asof": "2026-11-29",
- "asof_label": "Sun 29 Nov",
- "asof_long": "Sunday 29 November 2026",
+ "build_label": "week of 1 December 2026",
+ "built": "2026-12-01T06:20+1100",
+ "asof": "2026-11-30",
+ "asof_label": "Mon 30 Nov",
+ "asof_long": "Monday 30 November 2026",
  "latest": {
-  "t": 15.5,
-  "cool": 0.716,
-  "warm": 0.0862,
-  "label": "Sun 29 Nov"
+  "t": 13.8,
+  "cool": 0.53,
+  "warm": 0.0489,
+  "label": "Mon 30 Nov"
  },
  "model": {
   "cool_opt": 20.0,
@@ -18,13 +18,6 @@
   "crossover": 24.84
  },
  "hist": [
-  {
-   "d": "2026-10-31",
-   "lab": "31 Oct",
-   "t": 16.7,
-   "c": 0.835,
-   "w": 0.1241
-  },
   {
    "d": "2026-11-01",
    "lab": "1 Nov",
@@ -227,84 +220,80 @@
    "t": 15.5,
    "c": 0.716,
    "w": 0.0862
+  },
+  {
+   "d": "2026-11-30",
+   "lab": "30 Nov",
+   "t": 13.8,
+   "c": 0.53,
+   "w": 0.0489
   }
  ],
  "stats": {
-  "cool14": 0.846,
-  "cool14_prev": 0.628,
-  "warm14": 0.19712199285499285,
-  "warm14_prev": 0.08008433457436812,
-  "clip14": 4.69,
-  "gvx21": 14.3
+  "cool14": 0.852,
+  "cool14_prev": 0.612,
+  "warm14": 0.19808833309056323,
+  "warm14_prev": 0.07753625561143318,
+  "clip14": 6.56,
+  "gvx21": 15.5
  },
  "headline_hist": "Greens GP has <em>climbed</em> with the warmth",
  "forecast": {
   "source": "Open-Meteo",
   "days": [
    {
-    "d": "2026-11-30",
-    "dow": "Mon",
-    "lab": "30 Nov",
-    "tmax": 17.1,
-    "tmin": 11.6,
-    "t": 14.4,
-    "c": 0.59,
-    "w": 0.0591,
-    "hot": false
-   },
-   {
     "d": "2026-12-01",
     "dow": "Tue",
     "lab": "1 Dec",
-    "tmax": 24.7,
-    "tmin": 8.7,
-    "t": 16.7,
-    "c": 0.8353,
-    "w": 0.1241,
+    "tmax": 24.6,
+    "tmin": 7.8,
+    "t": 16.2,
+    "c": 0.7877,
+    "w": 0.107,
     "hot": false
    },
    {
     "d": "2026-12-02",
     "dow": "Wed",
     "lab": "2 Dec",
-    "tmax": 28.9,
-    "tmin": 15.3,
-    "t": 22.1,
-    "c": 0.9297,
-    "w": 0.4456,
+    "tmax": 29.2,
+    "tmin": 15.5,
+    "t": 22.4,
+    "c": 0.9128,
+    "w": 0.466,
     "hot": false
    },
    {
     "d": "2026-12-03",
     "dow": "Thu",
     "lab": "3 Dec",
-    "tmax": 25.4,
-    "tmin": 12.9,
-    "t": 19.1,
-    "c": 0.9881,
-    "w": 0.2386,
+    "tmax": 25.9,
+    "tmin": 13.3,
+    "t": 19.6,
+    "c": 0.9974,
+    "w": 0.2655,
     "hot": false
    },
    {
     "d": "2026-12-04",
     "dow": "Fri",
     "lab": "4 Dec",
-    "tmax": 22.2,
-    "tmin": 13.6,
-    "t": 17.9,
-    "c": 0.9297,
-    "w": 0.1736,
+    "tmax": 21.9,
+    "tmin": 11.9,
+    "t": 16.9,
+    "c": 0.8531,
+    "w": 0.1315,
     "hot": false
    },
    {
     "d": "2026-12-05",
     "dow": "Sat",
     "lab": "5 Dec",
-    "tmax": 24.1,
-    "tmin": 12.5,
-    "t": 18.3,
-    "c": 0.9534,
-    "w": 0.1929,
+    "tmax": 24.2,
+    "tmin": 11.7,
+    "t": 17.9,
+    "c": 0.9329,
+    "w": 0.1759,
     "hot": false
    },
    {
@@ -317,24 +306,35 @@
     "c": 0.9055,
     "w": 0.1579,
     "hot": false
+   },
+   {
+    "d": "2026-12-07",
+    "dow": "Mon",
+    "lab": "7 Dec",
+    "tmax": 15.5,
+    "tmin": 7.5,
+    "t": 11.5,
+    "c": 0.3029,
+    "w": 0.0206,
+    "hot": false
    }
   ]
  },
  "fc_band": [
-  14.4,
-  22.1
+  11.5,
+  22.4
  ],
  "headline_fc": "Close to <em>ideal</em> growing weather for the greens",
  "takeaways": [
   {
    "tone": "cool",
    "head": "Greens: near peak growth",
-   "detail": "Bent and Poa GP averages 88% this week. Expect strong clip yields and quick recovery."
+   "detail": "Bent and Poa GP averages 81% this week. Expect strong clip yields and quick recovery."
   },
   {
    "tone": "warm",
    "head": "Couch: still slow",
-   "detail": "Warm-season GP averages 20%, best on Wed at 45%. Couch recovers best once GP holds above 50%."
+   "detail": "Warm-season GP averages 19%, best on Wed at 47%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
