@@ -51,21 +51,14 @@
   ],
   "products": [
     {
-      "id": "buffit",
-      "rate": "1.0 L/ha",
-      "rate_lha": 1.0,
-      "unit": "mL",
-      "sheet": 1
-    },
-    {
       "id": "poacure",
       "rate": "1.8 L/ha (18 mL/100 m²)",
       "rate_lha": 1.8,
       "unit": "mL",
-      "sheet": 2
+      "sheet": 1
     }
   ],
-  "ppe_note": "PoaCure: gloves and safety glasses when you pour it. Buff-It has no SDS on file: goggles.",
+  "ppe_note": "PoaCure: gloves and safety glasses when you pour it.",
   "spray_ppe": [
     "overalls",
     "gloves"
@@ -113,12 +106,6 @@
     },
     {
       "c": "",
-      "t": "Buff-It added: PoaCure doesn't need it",
-      "d": "PoaCure's SDS says it is stable in acid and alkaline, and the product itself is pH 6.3. The US label says not to tank mix it or add adjuvants. Buff-It has no label or SDS on file, so what it does in this tank isn't known. Sheet rate kept: 1.0 L/ha, 625 mL a tank.",
-      "s": "PoaCure SC SDS, Aug 2023 · PoaCure SC US label · sheet"
-    },
-    {
-      "c": "",
       "t": "Nozzle size: the bucket test settles it",
       "d": "GreenKeeper names the tan nozzle SR110-20. A true -20 at 4.1 bar puts out about 9.2 L/min, which is about 1,450 L/ha at 5.1 km/h. Both tan configs in GreenKeeper (1000 and 500 L/ha) work out to about 6.4 L/min at 4.1 bar. If the bucket reads about 9 L: 7.4 km/h at 4.1 bar, or about 2 bar at 5.1 km/h, gives 1000 L/ha.",
       "s": "Wilger rated flows · GreenKeeper JD configs"
@@ -140,12 +127,6 @@
       "t": "Program rules",
       "d": "No ethephon or paclobutrazol from 2 weeks before until 4 weeks after the last application; trinexapac is fine. No solid tining within a week either side. N kept at 200 g/100 m² a fortnight. PPG, 1, 10 and 16 skip App 2 and get their second on App 3. Next application in 2 to 3 weeks.",
       "s": "Sheet notes · Campbell PoaCure brochure"
-    },
-    {
-      "c": "info",
-      "t": "Buff-It: no label or SDS on file",
-      "d": "Goggles and gloves when pouring.",
-      "s": "products.json"
     }
   ]
 }
