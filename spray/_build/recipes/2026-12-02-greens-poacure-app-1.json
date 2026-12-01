@@ -1,0 +1,151 @@
+{
+  "slug": "2026-12-02-greens-poacure-app-1",
+  "title": "PoaCure App 1, Greens",
+  "sheet_name": "JD 1000L/Ha - Greens - PoaCure App 1",
+  "sprayer": "JD HD200",
+  "applicator": [
+    "Mitch Mahoney",
+    "U08K55E3QJU"
+  ],
+  "date": "Wed 2 Dec",
+  "date_long": "Wed 2 Dec 2026",
+  "date_iso": "2026-12-02",
+  "area_ha": 0.625,
+  "rate_lha": 1000,
+  "mix_l": 625,
+  "tank_cap_l": 757,
+  "fill_l": 310,
+  "nozzles": "Tan Wilger",
+  "speed": "5.1 km/h",
+  "pressure": "4.1 bar",
+  "facts": [
+    "JD HD200 · Tan Wilger · 5.1 km/h · 4.1 bar",
+    "1000 L/ha",
+    "TWO TANKS: this 625 L does half the greens (0.625 ha). Mix the same again for tank 2",
+    "Water each green in on #24 the moment it's sprayed"
+  ],
+  "last_load": "Himalayan fungicide + pigment tank (Lexicon, Magellan, Ambient Plus), Tue 1 Dec: rinse the JD out with clean water first",
+  "site_check": "Spray signs out. Greens mown and rolled, pins and markers done ahead of you. Back nine first: the medal field is off the 10th at 8:15",
+  "weather": "Wind under 20 km/h · gusts under 30 · no runoff",
+  "extra_checks": [
+    [
+      "rinse",
+      "JD rinsed out with clean water",
+      "Tank, boom and filters. Last tank was the Himalayan fungicide + pigment on Tue 1 Dec"
+    ],
+    [
+      "jdonly",
+      "This goes out in the JD only",
+      "The 5800 carried Firepower + Biffo on Tue 1 Dec"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4.1 bar",
+      "6.4 L is 1000 L/ha at 5.1 km/h. Under 5.8 L or over 7 L: stop and call Andy before you fill"
+    ],
+    [
+      "prog24",
+      "Cirrus program #24 open on your phone",
+      "You start each green's program the moment it's sprayed"
+    ]
+  ],
+  "products": [
+    {
+      "id": "buffit",
+      "rate": "1.0 L/ha",
+      "rate_lha": 1.0,
+      "unit": "mL",
+      "sheet": 1
+    },
+    {
+      "id": "poacure",
+      "rate": "1.8 L/ha (18 mL/100 m²)",
+      "rate_lha": 1.8,
+      "unit": "mL",
+      "sheet": 2
+    }
+  ],
+  "ppe_note": "PoaCure: gloves and safety glasses when you pour it. Buff-It has no SDS on file: goggles.",
+  "spray_ppe": [
+    "overalls",
+    "gloves"
+  ],
+  "spray_rules": [
+    "All greens on the sheet (1.25 ha), incl. the practice putting green: half in each tank. The Himalayan is not on this sheet. Every part of each green: box out first, then fill in. Surrounds don't need it",
+    "Back nine first, 10 to 18: the medal field is off the 10th at 8:15. Then the front nine. The 2nd is out of play: leave it till last",
+    "Water in as you go: the moment a green is sprayed, start that green's program on Cirrus #24. It runs three bursts with 3-minute soaks: about 2 mm in about 15 minutes. It must go on before the leaf dries",
+    "No runoff. If water is sheeting or running off a green, stop that program and call Andy",
+    "4th green is on the Lynx: water it in by hand, three sets 3 minutes apart. G2 and G3 2:40 a set, G1 and G4 2:10, G5 1:45",
+    "Calm at 5 am: W 3 to 6 km/h, Delta T 6.6. The northerly builds from about 7: forecast NNW 22 to 28 km/h, gusts 40+, by 8 to 9. Start as early as you can. Stop if the wind is over 20 km/h or gusting over 30, and call Andy",
+    "Never spray a green with golfers on or near it. Keep people off each green until its water-in has finished",
+    "Tell Andy when the last green is watered in"
+  ],
+  "spray_more": "Campbell PoaCure guide: 20–40 mL/100 m², up to 4 applications 2–3 weeks apart, irrigate straight after with no runoff. PoaCure SDS: not classified hazardous; toxic to fish, so keep spray and rinse water out of drains and dams.",
+  "post_checks": [
+    [
+      "waterin",
+      "Every green watered in on #24 straight after it was sprayed",
+      "Three bursts, about 2 mm. The 4th by hand on the Lynx"
+    ],
+    [
+      "jdclean",
+      "JD triple rinsed: tank, boom and filters",
+      "Spray the rinse water out on rough, away from drains and dams"
+    ],
+    [
+      "told",
+      "Andy told the last green is watered in",
+      ""
+    ]
+  ],
+  "flags": [
+    {
+      "c": "red",
+      "t": "Hot day, and Campbell's guide says not in summer",
+      "d": "Campbell's PoaCure guide: \"We DO NOT recommend PoaCure to be used in summer\". The US label says not on heat-stressed bentgrass. Today is forecast 30.8 °C with a north wind and about 7 mm of ET.",
+      "s": "Campbell PoaCure brochure, June 2021 · PoaCure SC US label · 2 Dec course setup brief"
+    },
+    {
+      "c": "",
+      "t": "Water-in is 2 mm; Campbell's guide says about 10 mm",
+      "d": "Campbell: irrigate with approximately 10 mm straight after application, with no runoff. The sheet is 2 mm on #24, run as three sets with 3-minute soaks.",
+      "s": "Campbell PoaCure brochure, June 2021 · sheet"
+    },
+    {
+      "c": "",
+      "t": "Buff-It added: PoaCure doesn't need it",
+      "d": "PoaCure's SDS says it is stable in acid and alkaline, and the product itself is pH 6.3. The US label says not to tank mix it or add adjuvants. Buff-It has no label or SDS on file, so what it does in this tank isn't known. Sheet rate kept: 1.0 L/ha, 625 mL a tank.",
+      "s": "PoaCure SC SDS, Aug 2023 · PoaCure SC US label · sheet"
+    },
+    {
+      "c": "",
+      "t": "Nozzle size: the bucket test settles it",
+      "d": "GreenKeeper names the tan nozzle SR110-20. A true -20 at 4.1 bar puts out about 9.2 L/min, which is about 1,450 L/ha at 5.1 km/h. Both tan configs in GreenKeeper (1000 and 500 L/ha) work out to about 6.4 L/min at 4.1 bar. If the bucket reads about 9 L: 7.4 km/h at 4.1 bar, or about 2 bar at 5.1 km/h, gives 1000 L/ha.",
+      "s": "Wilger rated flows · GreenKeeper JD configs"
+    },
+    {
+      "c": "info",
+      "t": "Rate: 18 mL/100 m² is just under Campbell's 20 to 40",
+      "d": "1.8 L/ha is 450 g/ha of methiozolin, about the US label's bent greens rate (1.9 L/ha). 2.25 L for the two tanks; GreenKeeper shows 8 L on the shelf.",
+      "s": "Campbell PoaCure brochure · PoaCure SC US label · GreenKeeper inventory"
+    },
+    {
+      "c": "info",
+      "t": "#24 water-in is weighted for a NNW wind",
+      "d": "Heads on the NNW side of each green run up to 2.6 mm and SSE heads down to 1.4, each green averaging about 2.0. Surround and fairway heads are off. Suspended heads (4G3, 8G3, 18G5) won't fire.",
+      "s": "Cirrus Pro #24, set 1 Dec"
+    },
+    {
+      "c": "info",
+      "t": "Program rules",
+      "d": "No ethephon or paclobutrazol from 2 weeks before until 4 weeks after the last application; trinexapac is fine. No solid tining within a week either side. N kept at 200 g/100 m² a fortnight. PPG, 1, 10 and 16 skip App 2 and get their second on App 3. Next application in 2 to 3 weeks.",
+      "s": "Sheet notes · Campbell PoaCure brochure"
+    },
+    {
+      "c": "info",
+      "t": "Buff-It: no label or SDS on file",
+      "d": "Goggles and gloves when pouring.",
+      "s": "products.json"
+    }
+  ]
+}
