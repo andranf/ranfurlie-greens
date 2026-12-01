@@ -1,14 +1,14 @@
 {
- "build_label": "week of 1 December 2026",
- "built": "2026-12-01T20:32+1100",
- "asof": "2026-11-30",
- "asof_label": "Mon 30 Nov",
- "asof_long": "Monday 30 November 2026",
+ "build_label": "week of 2 December 2026",
+ "built": "2026-12-02T06:19+1100",
+ "asof": "2026-12-01",
+ "asof_label": "Tue 1 Dec",
+ "asof_long": "Tuesday 1 December 2026",
  "latest": {
-  "t": 13.8,
-  "cool": 0.53,
-  "warm": 0.0489,
-  "label": "Mon 30 Nov"
+  "t": 17.6,
+  "cool": 0.909,
+  "warm": 0.1601,
+  "label": "Tue 1 Dec"
  },
  "model": {
   "cool_opt": 20.0,
@@ -18,13 +18,6 @@
   "crossover": 24.84
  },
  "hist": [
-  {
-   "d": "2026-11-01",
-   "lab": "1 Nov",
-   "t": 16.4,
-   "c": 0.807,
-   "w": 0.1136
-  },
   {
    "d": "2026-11-02",
    "lab": "2 Nov",
@@ -227,29 +220,36 @@
    "t": 13.8,
    "c": 0.53,
    "w": 0.0489
+  },
+  {
+   "d": "2026-12-01",
+   "lab": "1 Dec",
+   "t": 17.6,
+   "c": 0.909,
+   "w": 0.1601
   }
  ],
  "stats": {
-  "cool14": 0.852,
-  "cool14_prev": 0.612,
-  "warm14": 0.19808833309056323,
-  "warm14_prev": 0.07753625561143318,
-  "clip14": 6.56,
-  "gvx21": 15.5
+  "cool14": 0.877,
+  "cool14_prev": 0.604,
+  "warm14": 0.20564666396584044,
+  "warm14_prev": 0.07581826495805756,
+  "clip14": 7.5,
+  "gvx21": 15.2
  },
  "headline_hist": "Greens GP has <em>climbed</em> with the warmth",
  "forecast": {
-  "source": "MET Norway",
+  "source": "Open-Meteo",
   "days": [
    {
     "d": "2026-12-02",
     "dow": "Wed",
     "lab": "2 Dec",
-    "tmax": 29.7,
-    "tmin": 13.8,
-    "t": 21.8,
-    "c": 0.9506,
-    "w": 0.4177,
+    "tmax": 29.4,
+    "tmin": 15.6,
+    "t": 22.5,
+    "c": 0.9019,
+    "w": 0.4784,
     "hot": false
    },
    {
@@ -257,54 +257,54 @@
     "dow": "Thu",
     "lab": "3 Dec",
     "tmax": 25.4,
-    "tmin": 13.5,
-    "t": 19.4,
-    "c": 0.995,
-    "w": 0.2563,
+    "tmin": 13.1,
+    "t": 19.2,
+    "c": 0.9907,
+    "w": 0.2444,
     "hot": false
    },
    {
     "d": "2026-12-04",
     "dow": "Fri",
     "lab": "4 Dec",
-    "tmax": 22.4,
-    "tmin": 12.9,
-    "t": 17.6,
-    "c": 0.9128,
-    "w": 0.1623,
+    "tmax": 21.7,
+    "tmin": 14.0,
+    "t": 17.9,
+    "c": 0.9264,
+    "w": 0.1713,
     "hot": false
    },
    {
     "d": "2026-12-05",
     "dow": "Sat",
     "lab": "5 Dec",
-    "tmax": 22.5,
-    "tmin": 11.9,
-    "t": 17.2,
-    "c": 0.8785,
-    "w": 0.1432,
+    "tmax": 21.9,
+    "tmin": 12.7,
+    "t": 17.3,
+    "c": 0.8865,
+    "w": 0.1473,
     "hot": false
    },
    {
     "d": "2026-12-06",
     "dow": "Sun",
     "lab": "6 Dec",
-    "tmax": 21.7,
-    "tmin": 10.2,
-    "t": 15.9,
-    "c": 0.7625,
-    "w": 0.0991,
+    "tmax": 30.3,
+    "tmin": 11.6,
+    "t": 20.9,
+    "c": 0.9852,
+    "w": 0.3568,
     "hot": false
    },
    {
     "d": "2026-12-07",
     "dow": "Mon",
     "lab": "7 Dec",
-    "tmax": 16.2,
-    "tmin": 6.8,
-    "t": 11.5,
-    "c": 0.3029,
-    "w": 0.0206,
+    "tmax": 17.1,
+    "tmin": 10.4,
+    "t": 13.8,
+    "c": 0.5243,
+    "w": 0.048,
     "hot": false
    },
    {
@@ -312,29 +312,29 @@
     "dow": "Tue",
     "lab": "8 Dec",
     "tmax": 19.3,
-    "tmin": 6.6,
-    "t": 12.9,
-    "c": 0.4398,
-    "w": 0.036,
+    "tmin": 9.2,
+    "t": 14.2,
+    "c": 0.579,
+    "w": 0.0571,
     "hot": false
    }
   ]
  },
  "fc_band": [
-  11.5,
-  21.8
+  13.8,
+  22.5
  ],
  "headline_fc": "Strong growth to Sun, then a <em>cold change</em>",
  "takeaways": [
   {
    "tone": "cool",
-   "head": "Greens: strong to Sun, slow from Mon",
-   "detail": "Bent and Poa GP averages 90% Wed to Sun, then 37% once the cold change arrives Mon."
+   "head": "Greens: strong to Sun, easing from Mon",
+   "detail": "Bent and Poa GP averages 94% Wed to Sun, then 55% once the cold change arrives Mon."
   },
   {
    "tone": "warm",
    "head": "Couch: still slow",
-   "detail": "Warm-season GP averages 16%, best on Wed at 42%. Couch recovers best once GP holds above 50%."
+   "detail": "Warm-season GP averages 21%, best on Wed at 48%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
