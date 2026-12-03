@@ -1,0 +1,247 @@
+{
+  "slug": "2026-12-04-approaches-surrounds-foliar-pgr-dacogreen",
+  "title": "Foliar Fert + PGR + Fungicide, Approaches + Surrounds",
+  "sheet_name": "JD 500L/Ha - Approaches + Surrounds - Foliar Fert + Phosphite + Fungicide (Dacogreen) - 9 holes",
+  "sprayer": "JD HD200",
+  "applicator": [
+    "Brodie Macdonald",
+    "U0839HLQA8G"
+  ],
+  "date": "Fri 4 Dec",
+  "date_long": "Fri 4 Dec 2026",
+  "date_iso": "2026-12-04",
+  "area_ha": 1.05,
+  "rate_lha": 500,
+  "mix_l": 525,
+  "tank_cap_l": 757,
+  "fill_l": 260,
+  "ph_max": 4.5,
+  "nozzles": "White Wilger SR110-08",
+  "speed": "6 km/h",
+  "pressure": "4.1 bar",
+  "facts": [
+    "JD HD200 · White Wilger SR110-08 · 6 km/h · 4.1 bar",
+    "500 L/ha",
+    "TWO TANKS: this 525 L does 1.05 ha. Mix the same again for tank 2",
+    "Foliar: DO NOT water in"
+  ],
+  "last_load": "This same mix, Thu 3 Dec. If the greens tank went through the JD first this morning, flush the boom with clean water before you fill",
+  "site_check": "Surrounds and approaches NOT mown this morning. Leaf dry before you start. Section control ON: boom OFF over greens and collars",
+  "weather": "Delta T 2–8 · wind under 15 km/h · dry leaf · no rain for 8 h",
+  "extra_checks": [
+    [
+      "rinse",
+      "Clean water run through the boom first",
+      "Last JD tank was this same mix on Thu 3 Dec, unless the greens tank went first this morning"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4.1 bar",
+      "About 3.7 L. If it's well out, call Andy before you fill"
+    ],
+    [
+      "pgrstock",
+      "2.1 L of Shadow Ultra or Amigo 120ME in the shed for the two tanks",
+      "Amigo 120ME is the same active: same amount. Neither there? Call Andy before you fill"
+    ],
+    [
+      "dacostock",
+      "31.5 L of Dacogreen in the shed for the two tanks",
+      "There should be about 31.25 L. Short on tank 2? Top it up with Chlorostick 720: same active, same strength, same amount"
+    ],
+    [
+      "nomow",
+      "Surrounds and approaches not mown in the last 6 hours",
+      "Shadow Ultra label: spray at least 6 h before or after mowing"
+    ],
+    [
+      "gps",
+      "Section control ON, boom OFF over greens and collars",
+      "Nothing from this tank on the greens: PoaCure went on Wednesday and this tank has Promote (ethephon)"
+    ]
+  ],
+  "products": [
+    {
+      "id": "buffit",
+      "rate": "750 mL/ha",
+      "rate_lha": 0.75,
+      "unit": "mL",
+      "sheet": 1,
+      "why": "Goes in first to bring the water down for the Promote (ethephon). You're at {before} L."
+    },
+    {
+      "id": "urea",
+      "rate": "20 kg/ha",
+      "rate_lha": 20,
+      "unit": "kg",
+      "sheet": 2,
+      "why": "Big solid: goes in early so it's fully dissolved before anything else. 21 kg turns the tank cold and dissolves slowly. Nothing left on the strainer before the next product goes in. You're at {before} L."
+    },
+    {
+      "id": "shadow",
+      "rate": "1.0 L/ha",
+      "rate_lha": 1.0,
+      "unit": "mL",
+      "sheet": 3,
+      "fill_to": 350,
+      "note": "No Shadow Ultra left? Use Amigo 120ME, same amount: it's the same active (trinexapac-ethyl 120 g/L)."
+    },
+    {
+      "id": "dacogreen",
+      "rate": "150 mL/100 m² (15 L/ha)",
+      "rate_lha": 15,
+      "unit": "L",
+      "sheet": 4,
+      "why": "Flowable fungicide: agitator running hard. You're at {before} L."
+    },
+    {
+      "id": "per4max",
+      "rate": "5 L/ha",
+      "rate_lha": 5,
+      "unit": "L",
+      "sheet": 5
+    },
+    {
+      "id": "manganite",
+      "rate": "10 L/ha",
+      "rate_lha": 10,
+      "unit": "L",
+      "sheet": 6
+    },
+    {
+      "id": "promote",
+      "rate": "4 L/ha",
+      "rate_lha": 4,
+      "unit": "L",
+      "sheet": 7,
+      "why": "Goes into acidified water, after the Buff-It. Corrosive: pour slowly, low to the opening. You're at {before} L."
+    },
+    {
+      "id": "phozfight",
+      "rate": "10 L/ha",
+      "rate_lha": 10,
+      "unit": "L",
+      "sheet": 8,
+      "fill_to": 465,
+      "why": "Its SDS says keep it away from strong acids, so it goes into a nearly full tank once the Promote is mixed through. You're at {before} L."
+    },
+    {
+      "id": "greenlinks",
+      "rate": "1.0 L/ha",
+      "rate_lha": 1.0,
+      "unit": "mL",
+      "sheet": 9,
+      "why": "Pigment goes in last. You're at {before} L."
+    }
+  ],
+  "ppe_note": "Promote Plus is corrosive: face shield, goggles, apron and elbow gloves when you pour it. Dacogreen is a Schedule 6 poison: goggles and a mist mask to mix and to spray. MP Manganite damages eyes: goggles. Buff-It, Per 4 Max and Green Links have no SDS on file: gloves and goggles.",
+  "spray_ppe": [
+    "overalls",
+    "hat",
+    "gloves",
+    "goggles",
+    "mask"
+  ],
+  "spray_rules": [
+    "Surrounds and approaches only, on the PPG, 9, 18, 3, 4, 6, 12, 8 and 17. Two tanks, 1.05 ha each",
+    "NOTHING from this tank on the greens or collars. Section control ON, boom OFF as you cross them. PoaCure went on the greens on Wednesday and this tank has Promote (ethephon)",
+    "Leaf must be dry, and not mown this morning (Shadow label: 6 h either side of mowing)",
+    "Wind is the limit today: go at first light. WNW 15 km/h, gusts 22, at 5 to 6 am. NW 17 gusting 24 at 7, 20 gusting 28 at 8, then 22 to 26 with gusts 31 to 33 from 9. Stop if the wind holds over 15 km/h and call Andy. Delta T 1.1 at 6, 1.6 at 7, 2.7 at 8",
+    "20% chance of a shower from 8 am. Promote label: no rain expected within 8 hours. If rain is about, call Andy before you mix tank 2",
+    "Spray each tank out within 2 hours of mixing (Promote label)",
+    "Foliar pass: do NOT water in. No irrigation or hand watering on the sprayed surrounds and approaches for 8 hours",
+    "Keep spray off paths and concrete: Per 4 Max has iron and stains",
+    "Never spray near golfers: work in the gaps behind groups. Keep people off sprayed areas until dry"
+  ],
+  "spray_more": "Promote Plus label: don't use alkaline water, don't let the mix stand in metal for more than 2 hours, no rain expected within 8 hours. Dacogreen label: 130–200 mL/100 m² in 5–20 L water/100 m², don't mow or water until the turf is thoroughly dry, no spraying oils. Shadow Ultra label: no rain or irrigation within 1 h, at least 6 h before or after mowing.",
+  "post_checks": [
+    [
+      "noirrig",
+      "No irrigation or hand watering on the sprayed areas for 8 hours",
+      "Promote label"
+    ],
+    [
+      "nomowafter",
+      "No mowing the sprayed surrounds and approaches for 6 hours",
+      "Shadow Ultra label"
+    ],
+    [
+      "jdclean",
+      "JD triple rinsed straight away: tank, boom and filters",
+      "Promote is corrosive: no mix left sitting in the sprayer"
+    ],
+    [
+      "log",
+      "Holes sprayed logged",
+      ""
+    ]
+  ],
+  "flags": [
+    {
+      "c": "red",
+      "t": "Keep this tank off the greens and collars",
+      "d": "PoaCure went on the greens on Wed 2 Dec. Campbell's guide and the program rules: no ethephon from 2 weeks before until 4 weeks after the last PoaCure application. Section control ON and boom OFF over greens and collars.",
+      "s": "Campbell PoaCure brochure, June 2021 · PoaCure program rules"
+    },
+    {
+      "c": "",
+      "t": "Wind: at the 15 km/h limit from first light, over it by 7",
+      "d": "BOM hourly for Fri 4 Dec: WNW 15 km/h gusting 22 at 5–6 am, NW 17 gusting 24 at 7, 20 gusting 28 at 8, 22–26 gusting 31–33 from 9. 20% chance of a shower from 8 am; Promote's label wants no rain within 8 hours. First light is the only window.",
+      "s": "BOM hourly forecast, read 9:30 pm Thu 3 Dec"
+    },
+    {
+      "c": "",
+      "t": "Dacogreen: 31.5 L needed, 31.25 L on the shelf",
+      "d": "250 mL short across the two tanks. Chlorostick 720 (5 L on the shelf) is chlorothalonil 720 g/L, the same as Dacogreen, so it tops up 1:1.",
+      "s": "GreenKeeper inventory, 9:35 pm Thu 3 Dec"
+    },
+    {
+      "c": "",
+      "t": "Shadow Ultra: none on the shelf",
+      "d": "GreenKeeper shows 0 L with 4.25 L planned: 2.1 L here and 2.15 L for Friday's greens sheet. Amigo 120ME is trinexapac-ethyl 120 g/L, the same as Shadow Ultra, so it swaps 1:1. Amigo isn't in GreenKeeper's inventory, so its stock isn't known here.",
+      "s": "GreenKeeper inventory, 9:35 pm Thu 3 Dec · Amigo 120ME technical guide"
+    },
+    {
+      "c": "info",
+      "t": "Tank pH: Thursday's tank read pH 4",
+      "d": "Same mix with Buff-It at 750 mL/ha read pH 4 at sign-off on Thu 3 Dec, with no issues logged. The check stays at under 4.5 after top-up. Companion can't be used in this tank: its label says not with copper, and MP Manganite contains copper.",
+      "s": "Spray sign-off, Thu 3 Dec 6:13 am · Companion label · MP Manganite label"
+    },
+    {
+      "c": "info",
+      "t": "Irrigation hold: page says 8 hours, sheet notes say 3",
+      "d": "Promote's label wants no rain within 8 hours, so the page holds irrigation on the sprayed areas for 8. The sheet notes also still say 3.4 ha; this sheet is 2.1 ha across the two tanks.",
+      "s": "Promote Plus label · sheet"
+    },
+    {
+      "c": "info",
+      "t": "Nitrogen: about 10 kg N/ha, as a 4% urea solution",
+      "d": "GroMaxx 20 kg/ha is 9.2 kg N/ha; Per 4 Max adds a little under 1. 21 kg of urea in 525 L is a 4% solution left on the leaf.",
+      "s": "Sheet"
+    },
+    {
+      "c": "info",
+      "t": "PGR pair: Shadow 1.0 L/ha + Promote 4 L/ha",
+      "d": "Same pair as the 15–16 Oct approaches and surrounds tank (Shadow 1.0, Promote 3.5). Shadow at 1.0 L/ha is under the cool-season fairway label range (1.6–3 L/ha on the Amigo label). Promote Plus 900 is off-label on turf.",
+      "s": "Amigo 120ME technical guide · Ranfurlie recipes 15–16 Oct"
+    },
+    {
+      "c": "info",
+      "t": "Per 4 Max water volume",
+      "d": "Supplier data says no more than 350 L/ha of water. This tank is 500 L/ha, which is Dacogreen's label minimum (5 L/100 m²).",
+      "s": "TURF product data for Per 4 Max · Dacogreen label"
+    },
+    {
+      "c": "info",
+      "t": "Boom setup: about 490 L/ha",
+      "d": "White Wilger SR110-08 is rated 0.8 US gpm at 2.8 bar, so about 3.7 L/min at 4.1 bar. On 75 cm spacing at 6 km/h that's about 490 L/ha. The 4.1 bar is taken from the JD 600 L/ha White config (same nozzle at 4.9 km/h).",
+      "s": "Wilger rated flows · GreenKeeper JD configs"
+    },
+    {
+      "c": "info",
+      "t": "No label or SDS on file: Buff-It, Per 4 Max, Green Links Tour",
+      "d": "Gloves and goggles when pouring. Read the drum labels.",
+      "s": "products.json"
+    }
+  ]
+}
