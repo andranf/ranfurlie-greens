@@ -1,14 +1,14 @@
 {
- "build_label": "week of 3 December 2026",
- "built": "2026-12-03T06:34+1100",
- "asof": "2026-12-02",
- "asof_label": "Wed 2 Dec",
- "asof_long": "Wednesday 2 December 2026",
+ "build_label": "week of 4 December 2026",
+ "built": "2026-12-04T06:19+1100",
+ "asof": "2026-12-03",
+ "asof_label": "Thu 3 Dec",
+ "asof_long": "Thursday 3 December 2026",
  "latest": {
-  "t": 22.8,
-  "cool": 0.878,
-  "warm": 0.5035,
-  "label": "Wed 2 Dec"
+  "t": 19.5,
+  "cool": 0.996,
+  "warm": 0.2594,
+  "label": "Thu 3 Dec"
  },
  "model": {
   "cool_opt": 20.0,
@@ -18,13 +18,6 @@
   "crossover": 24.84
  },
  "hist": [
-  {
-   "d": "2026-11-03",
-   "lab": "3 Nov",
-   "t": 15.2,
-   "c": 0.683,
-   "w": 0.0783
-  },
   {
    "d": "2026-11-04",
    "lab": "4 Nov",
@@ -227,114 +220,121 @@
    "t": 22.8,
    "c": 0.878,
    "w": 0.5035
+  },
+  {
+   "d": "2026-12-03",
+   "lab": "3 Dec",
+   "t": 19.5,
+   "c": 0.996,
+   "w": 0.2594
   }
  ],
  "stats": {
   "cool14": 0.88,
-  "cool14_prev": 0.629,
-  "warm14": 0.23274812082959842,
-  "warm14_prev": 0.08176204964031548,
+  "cool14_prev": 0.662,
+  "warm14": 0.2295490762154985,
+  "warm14_prev": 0.0998733180595645,
   "clip14": 8.75,
-  "gvx21": 13.9
+  "gvx21": 13.7
  },
  "headline_hist": "Greens GP has <em>climbed</em> with the warmth",
  "forecast": {
   "source": "Open-Meteo",
   "days": [
    {
-    "d": "2026-12-03",
-    "dow": "Thu",
-    "lab": "3 Dec",
-    "tmax": 26.3,
-    "tmin": 13.0,
-    "t": 19.6,
-    "c": 0.998,
-    "w": 0.2686,
-    "hot": false
-   },
-   {
     "d": "2026-12-04",
     "dow": "Fri",
     "lab": "4 Dec",
-    "tmax": 20.9,
-    "tmin": 14.4,
-    "t": 17.6,
-    "c": 0.9128,
-    "w": 0.1623,
+    "tmax": 22.5,
+    "tmin": 13.9,
+    "t": 18.2,
+    "c": 0.9479,
+    "w": 0.1879,
     "hot": false
    },
    {
     "d": "2026-12-05",
     "dow": "Sat",
     "lab": "5 Dec",
-    "tmax": 22.8,
-    "tmin": 12.3,
-    "t": 17.6,
-    "c": 0.9055,
-    "w": 0.1579,
+    "tmax": 23.1,
+    "tmin": 12.6,
+    "t": 17.9,
+    "c": 0.9264,
+    "w": 0.1713,
     "hot": false
    },
    {
     "d": "2026-12-06",
     "dow": "Sun",
     "lab": "6 Dec",
-    "tmax": 32.3,
-    "tmin": 10.7,
-    "t": 21.5,
-    "c": 0.9635,
-    "w": 0.3982,
+    "tmax": 28.5,
+    "tmin": 11.3,
+    "t": 19.9,
+    "c": 0.9998,
+    "w": 0.2844,
     "hot": false
    },
    {
     "d": "2026-12-07",
     "dow": "Mon",
     "lab": "7 Dec",
-    "tmax": 16.9,
-    "tmin": 10.3,
-    "t": 13.6,
-    "c": 0.5081,
-    "w": 0.0455,
+    "tmax": 16.4,
+    "tmin": 10.4,
+    "t": 13.4,
+    "c": 0.4868,
+    "w": 0.0424,
     "hot": false
    },
    {
     "d": "2026-12-08",
     "dow": "Tue",
     "lab": "8 Dec",
-    "tmax": 19.9,
-    "tmin": 7.2,
-    "t": 13.5,
-    "c": 0.5028,
-    "w": 0.0447,
+    "tmax": 20.0,
+    "tmin": 10.1,
+    "t": 15.1,
+    "c": 0.667,
+    "w": 0.0746,
     "hot": false
    },
    {
     "d": "2026-12-09",
     "dow": "Wed",
     "lab": "9 Dec",
-    "tmax": 17.8,
-    "tmin": 9.9,
-    "t": 13.9,
-    "c": 0.5352,
-    "w": 0.0497,
+    "tmax": 17.9,
+    "tmin": 10.1,
+    "t": 14.0,
+    "c": 0.5515,
+    "w": 0.0524,
+    "hot": false
+   },
+   {
+    "d": "2026-12-10",
+    "dow": "Thu",
+    "lab": "10 Dec",
+    "tmax": 21.2,
+    "tmin": 12.2,
+    "t": 16.7,
+    "c": 0.8353,
+    "w": 0.1241,
     "hot": false
    }
   ]
  },
  "fc_band": [
-  13.5,
-  21.5
+  13.4,
+  19.9
  ],
  "headline_fc": "Strong growth to Sun, then a <em>cold change</em>",
  "takeaways": [
   {
    "tone": "cool",
    "head": "Greens: strong to Sun, easing from Mon",
-   "detail": "Bent and Poa GP averages 94% Thu to Sun, then 52% once the cold change arrives Mon."
+   "detail": "Bent and Poa GP averages 96% Fri to Sun, then 64% once the cold change arrives Mon."
   },
   {
    "tone": "warm",
    "head": "Couch: still slow",
-   "detail": "Warm-season GP averages 16%, best on Sun at 40%. Couch recovers best once GP holds above 50%."
+   "detail": "Warm-season GP averages 13%, best on Sun at 28%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
