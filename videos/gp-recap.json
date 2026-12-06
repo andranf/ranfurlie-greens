@@ -1,14 +1,14 @@
 {
  "build_label": "week of 6 December 2026",
- "built": "2026-12-06T12:52+1100",
- "asof": "2026-12-04",
- "asof_label": "Fri 4 Dec",
- "asof_long": "Friday 4 December 2026",
+ "built": "2026-12-06T16:15+1100",
+ "asof": "2026-12-05",
+ "asof_label": "Sat 5 Dec",
+ "asof_long": "Saturday 5 December 2026",
  "latest": {
-  "t": 18.5,
-  "cool": 0.963,
-  "warm": 0.203,
-  "label": "Fri 4 Dec"
+  "t": 18.2,
+  "cool": 0.948,
+  "warm": 0.1879,
+  "label": "Sat 5 Dec"
  },
  "model": {
   "cool_opt": 20.0,
@@ -18,13 +18,6 @@
   "crossover": 24.84
  },
  "hist": [
-  {
-   "d": "2026-11-05",
-   "lab": "5 Nov",
-   "t": 13.9,
-   "c": 0.541,
-   "w": 0.0506
-  },
   {
    "d": "2026-11-06",
    "lab": "6 Nov",
@@ -227,15 +220,22 @@
    "t": 18.5,
    "c": 0.963,
    "w": 0.203
+  },
+  {
+   "d": "2026-12-05",
+   "lab": "5 Dec",
+   "t": 18.2,
+   "c": 0.948,
+   "w": 0.1879
   }
  ],
  "stats": {
-  "cool14": 0.877,
-  "cool14_prev": 0.685,
-  "warm14": 0.2223257627741999,
-  "warm14_prev": 0.11618488811185039,
-  "clip14": 8.75,
-  "gvx21": 14.9
+  "cool14": 0.874,
+  "cool14_prev": 0.737,
+  "warm14": 0.21722069586210319,
+  "warm14_prev": 0.13340377348247182,
+  "clip14": 10.5,
+  "gvx21": 14.0
  },
  "headline_hist": "Greens GP has <em>climbed</em> with the warmth",
  "forecast": {
