@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts diagrams · Ranfurlie Machinery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: workshop parts counter — plain, quick, no fuss.
+   IDEA: a dealer parts book: exploded view beside a numbered parts list, pick slip on the side.
+   PICTURE: the exploded diagram itself, large, zoomable.
+   COLOUR and TYPE: white sheet, ink, deep teal for actions, signal red for the cart count; Barlow Semi Condensed + Inter.
+   LAYOUT: fleet strip, assembly grid, full-screen assembly sheet, cart drawer. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f3,#111414);--card:light-dark(#fff,#1a1f1f);--ink:light-dark(#151a1a,#e8ecea);--mut:light-dark(#5d6866,#9aa6a3);--line:light-dark(#dfe3e0,#2b3332);--acc:light-dark(#0b5d63,#4fb3b9);--acc2:light-dark(#e3f0ef,#16312f);--red:#c8361d;--hl:light-dark(#fff4c2,#3d3712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pn{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.mut{color:var(--mut)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.top h1{font-size:26px}
+.top .sub{font-size:13px}
+.top .sp{flex:1}
+.back{font-size:13px;color:var(--acc);text-decoration:none;font-weight:600}
+.cartbtn{position:relative;display:flex;align-items:center;gap:8px}
+.badge{min-width:22px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+</style>
+<header class="top"><div class="wrap">
+  <div><a class="back" href="./">← Machinery dashboard</a><h1>Parts diagrams</h1><div class="sub mut">Exploded views and part numbers from Toro's parts catalogue · tick parts, send the order</div></div>
+  <div class="sp"></div>
+  <button class="btn cartbtn" id="openCart" aria-label="Open cart"><span>Cart</span><span class="badge" id="cartCount">0</span></button>
+</div></header>
+
+<style>
+.fleet{display:flex;gap:10px;overflow-x:auto;padding:16px 0 6px;scroll-snap-type:x proximity}
+.mc{flex:0 0 230px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.mc b{font-family:"Barlow Semi Condensed";font-size:19px;line-height:1.1}
+.mc .u{font-size:12.5px}
+.mc .st{font-size:12px;font-weight:600;color:var(--acc)}
+.mc.off .st{color:var(--mut);font-weight:500}
+.mc[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--acc2)}
+</style>
+<nav class="wrap"><div class="fleet" id="fleet" aria-label="Machines"></div></nav>
+
+<style>
+.mhead{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;padding:18px 0 14px}
+.mhead h2{font-size:clamp(28px,4vw,42px)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;margin-top:6px}
+.search{flex:1 1 320px;max-width:520px;position:relative}
+.search input{width:100%;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.results{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:16px;max-height:360px;overflow:auto}
+.results button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px}
+.results button:hover{background:var(--acc2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;padding-bottom:48px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:left;display:grid;gap:8px;align-content:start}
+.tile:hover{border-color:var(--acc)}
+.thumb{aspect-ratio:1;background:#fff;border-radius:8px;display:grid;place-items:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.tile b{font-weight:600;font-size:13.5px;line-height:1.3}
+.tile span{font-size:12px}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:28px;margin:8px 0 48px;max-width:720px}
+.empty h3{font-size:24px;margin-bottom:8px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}
+.cats button{min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13.5px}
+.cats button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.cats button.off{color:var(--mut);font-weight:500}
+.load{padding:40px 0;color:var(--mut)}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;grid-template-rows:auto minmax(0,1fr) auto}
+.sheet.on{display:grid}
+.shd{display:flex;align-items:center;gap:10px;padding:10px max(2vw,12px);background:var(--card);border-bottom:1px solid var(--line)}
+.shd h2{font-size:22px;flex:1}
+.shd .nav{display:flex;gap:6px}
+.sbody{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);min-height:0}
+.list{overflow:auto;background:var(--card);border-right:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:var(--card);font-size:12px;text-align:left;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);z-index:1}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+td.ref{font-weight:700;color:var(--acc);white-space:nowrap}
+tr.sub td.ref{padding-left:16px;font-weight:600}
+tr.hl td{background:var(--hl)}
+tr.na td{color:var(--mut)}
+.d{font-size:12.5px;display:block}
+td.q{text-align:right;white-space:nowrap}
+tr:not(:has(.ck:checked)) td.oq input{opacity:.45}
+td.oq input{width:52px;height:32px;border:1px solid var(--line);border-radius:6px;background:var(--bg);text-align:right;padding:0 6px;font-size:16px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.view{position:relative;overflow:hidden;background:#fff;touch-action:none;cursor:grab}
+.view img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:8px;border:1px solid #cfd5d2;background:#fff;color:#151a1a;font-size:18px;font-weight:700}
+.noimg{position:absolute;inset:0;display:grid;place-items:center;color:#5d6866;padding:24px;text-align:center}
+.sft{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px max(2vw,12px);background:var(--card);border-top:1px solid var(--line)}
+.sft label{font-size:13px;display:flex;gap:8px;align-items:center}
+.sft select{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 8px}
+.sft .sp{flex:1}
+@media(max-width:600px){.sft .btn.pri{flex:1 1 100%}}
+@media(max-width:820px){.sbody{grid-template-columns:1fr;grid-template-rows:42vh minmax(0,1fr)}.view{order:-1}.list{border-right:0;border-top:1px solid var(--line)}}
+</style>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="shd">
+    <h2 id="shTitle"></h2>
+    <div class="nav"><button class="btn" id="prev" aria-label="Previous assembly">‹</button><button class="btn" id="next" aria-label="Next assembly">›</button></div>
+    <button class="btn" id="closeSheet">Close</button>
+  </div>
+  <div class="sbody">
+    <div class="list"><table><thead><tr><th><input type="checkbox" id="all" aria-label="Select all"></th><th>#</th><th>Part</th><th style="text-align:right">Qty</th><th style="text-align:right">Order</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="view" id="view"><img id="dia" alt="Exploded parts diagram"><div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit diagram">⤢</button></div></div>
+  </div>
+  <div class="sft">
+    <label>For unit <select id="unitSel"></select></label>
+    <span class="mut" id="selInfo">Tick parts to order</span>
+    <span class="sp"></span>
+    <button class="btn pri" id="addSel" disabled>Add to cart</button>
+  </div>
+</section>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.35);z-index:50;display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--card);z-index:51;display:none;grid-template-rows:auto minmax(0,1fr) auto;box-shadow:-8px 0 30px rgb(0 0 0/.18)}
+.drawer.on,.scrim.on{display:grid}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:24px;flex:1}
+.db{overflow:auto;padding:4px 16px 16px}
+.grp{font-family:"Barlow Semi Condensed";font-size:17px;font-weight:700;margin:14px 0 4px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.line .from{font-size:12px}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.step button{width:34px;height:34px;border:0;background:var(--bg);font-weight:700}
+.step input{width:44px;height:34px;border:0;text-align:center;background:var(--card);font-size:16px}
+.x{border:0;background:none;color:var(--mut);font-size:20px;width:34px;height:34px}
+.f{display:grid;gap:4px;margin-top:12px;font-size:13px;font-weight:600}
+.f input,.f textarea{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 10px;font-size:16px;font-weight:400}
+.qa{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 64px auto;gap:6px;margin-top:6px}
+.qa select{grid-column:1/-1;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;font-weight:600}
+.qa input{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}
+.df{padding:12px 16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
+.df .btn{flex:1 1 140px}
+.msg{font-size:13px;color:var(--acc);font-weight:600;min-height:20px;flex-basis:100%}
+details{margin-top:14px;font-size:13px}
+summary{cursor:pointer;font-weight:600}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Cart">
+  <div class="dh"><h2>Cart</h2><button class="btn" id="closeCart">Close</button></div>
+  <div class="db">
+    <div id="lines"></div>
+    <details><summary>Add a part by number</summary>
+      <div class="qa"><select id="qaUnit" aria-label="For unit"></select><input id="qaPn" placeholder="Part no."><input id="qaDesc" placeholder="Description"><input id="qaQty" type="number" min="1" value="1" aria-label="Quantity"><button class="btn" id="qaAdd">Add</button></div>
+      <div class="mut" style="margin-top:6px">For parts not in a breakdown: non-Toro gear, consumables.</div>
+    </details>
+    <label class="f">Your name<input id="reqBy" autocomplete="name"></label>
+    <label class="f">Work order / job ref<input id="woRef"></label>
+    <label class="f">Note for whoever orders<textarea id="notes" rows="2"></textarea></label>
+    <label class="chk"><input type="checkbox" id="urgent"> Urgent</label>
+  </div>
+  <div class="df">
+    <span class="msg" id="msg" role="status"></span>
+    <button class="btn pri" id="send">Send order</button>
+    <button class="btn" id="copyOrder">Copy order</button>
+    <button class="btn" id="copyI360">Copy for Intelli360</button>
+    <button class="btn" id="csv">Download CSV</button>
+    <button class="btn" id="clear">Clear cart</button>
+  </div>
+</aside>
+
+
+<script>
+{
+const IMG='https://lookup3.toro.com/Ill/2X//';
+const SITE='Ranfurlie Golf Club';
+// Orders go to the same "Machinery desk" hook the dashboard's Reorder button uses (logs to desk.json, emails the workshop).
+// The hook address is read from the dashboard page itself, so it is configured in one place only.
+let DESK=null;
+async function deskUrl(){if(DESK)return DESK;const t=await fetch('./?v='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/"desk"\s*:\s*"(https:[^"]+)"/);if(!m)throw new Error('no desk');return DESK=m[1]}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let IDX={catalogues:{},slugs:{},units:{}};  // parts-book/index.json
+let MACH=[];      // [{slug,name,units:[{fleet,model,serial,cats:[...]}],cats:[...]}]
+let ALLUNITS=[];  // every active unit, for add-by-number
+const CAT={};     // model -> parsed catalogue
+let slug=ls.get('pb-slug',''),catSel=ls.get('pb-cat',{}),cart=ls.get('pb-cart',[]),unitPick=ls.get('pb-unit',{});
+let curCat=null,cur=-1;
+
+function parse(text){const asm=[];let a=null;
+  text.split('\n').forEach(l=>{l=l.replace(/\r$/,'');if(!l.trim())return;
+    if(l[0]==='@'){const [n,img]=l.slice(1).split('|');a={name:n,img:img||'',rows:[]};asm.push(a);return}
+    const p=l.split('|');if(!a||p.length<4)return;
+    a.rows.push({ref:p[0],pn:p[1].trim(),desc:p.slice(2,-1).join('|'),qty:p[p.length-1]})});
+  return asm}
+async function getCat(m){
+  if(CAT[m])return CAT[m];
+  const el=document.querySelector(`script[type="text/plain"][data-model="${m}"]`);
+  const text=el?el.textContent:await fetch(`parts-book/${encodeURIComponent(m)}.txt?v=${IDX.updated||''}`).then(r=>{if(!r.ok)throw 0;return r.text()});
+  return CAT[m]={...(IDX.catalogues[m]||{}),model:m,asm:parse(text)};
+}
+async function boot(){
+  const [idx,data]=await Promise.all([
+    fetch('parts-book/index.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch('data.json?v='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  if(idx)IDX=idx;
+  const fleet=(data&&data.m_fleet||[]).filter(f=>f.status==='Active');
+  const models=data&&data.m_models||[];
+  ALLUNITS=fleet.map(f=>f.fleet);
+  const bySlug={};
+  fleet.forEach(f=>{if(!f.slug)return;(bySlug[f.slug]=bySlug[f.slug]||[]).push(f)});
+  MACH=Object.keys(bySlug).map(sl=>{const m=models.find(x=>x.slug===sl)||{};
+    const units=bySlug[sl].map(f=>({fleet:f.fleet,model:f.model,serial:f.serial,cats:IDX.units[f.fleet]||IDX.slugs[sl]||[]}));
+    const cats=[...new Set(units.flatMap(u=>u.cats).concat(IDX.slugs[sl]||[]))];
+    return {slug:sl,make:bySlug[sl][0].make,name:(IDX.names||{})[sl]||bySlug[sl][0].model.split(' (')[0],nums:m.model_numbers||[],units,cats}})
+    .filter(x=>x.make==='Toro'||x.cats.length)
+    .sort((a,b)=>(b.cats.length>0)-(a.cats.length>0)||a.name.localeCompare(b.name));
+  if(!MACH.length){ // data.json unreachable (e.g. opened as a file): fall back to the catalogues alone
+    MACH=Object.keys(IDX.catalogues).map(k=>({slug:k,make:'Toro',name:IDX.catalogues[k].name,nums:[k],units:[{fleet:IDX.catalogues[k].name,cats:[k]}],cats:[k]}));
+    document.querySelectorAll('script[type="text/plain"][data-model]').forEach(e=>{if(!MACH.some(x=>x.slug===e.dataset.model)){IDX.catalogues[e.dataset.model]={name:e.dataset.name,serial:e.dataset.serial};MACH.push({slug:e.dataset.model,make:'Toro',name:e.dataset.name,nums:[e.dataset.model],units:[{fleet:e.dataset.name,cats:[e.dataset.model]}],cats:[e.dataset.model]})}});
+  }
+  if(!MACH.some(m=>m.slug===slug))slug=(MACH[0]||{}).slug;
+  $('#qaUnit').innerHTML=(ALLUNITS.length?ALLUNITS:MACH.flatMap(m=>m.units.map(u=>u.fleet))).concat('Stock / shelf').map(u=>`<option>${esc(u)}</option>`).join('');
+  fleetBar();main();renderCart();
+}
+const M=()=>MACH.find(m=>m.slug===slug);
+function fleetBar(){
+  $('#fleet').innerHTML=MACH.map(m=>{const n=m.cats.reduce((a,c)=>a+((IDX.catalogues[c]||{}).assemblies||0),0);
+    return `<button class="mc${m.cats.length?'':' off'}" data-m="${esc(m.slug)}" aria-pressed="${m.slug===slug}"><b>${esc(m.name)}</b><span class="u mut">${m.units.map(u=>esc(u.fleet)).join(', ')}</span><span class="st">${m.cats.length?n+' assemblies':'Breakdown not loaded yet'}</span></button>`}).join('');
+}
+async function main(){
+  const m=M();if(!m){$('#main').innerHTML='<div class="empty"><h3>No machines found</h3><p>Couldn\'t read the fleet list.</p></div>';return}
+  if(!m.cats.length){$('#main').innerHTML=`<div class="mhead"><div><h2>${esc(m.name)}</h2><div class="facts mut"><span>${esc(m.nums.join(' · '))}</span></div></div></div><div class="empty"><h3>Breakdown not loaded yet</h3><p>${esc(m.units.map(u=>u.fleet).join(', '))}. Until it's added, use <b>Add a part by number</b> in the cart.</p></div>`;return}
+  const c=catSel[m.slug]&&m.cats.includes(catSel[m.slug])?catSel[m.slug]:m.cats[0];
+  $('#main').innerHTML='<div class="load">Loading parts list…</div>';
+  let cat;try{cat=await getCat(c)}catch(e){$('#main').innerHTML='<div class="empty"><h3>Couldn\'t load this parts list</h3><p>Check the connection and reload.</p></div>';return}
+  if(M()!==m)return;curCat=cat;
+  const parts=cat.asm.reduce((a,x)=>a+x.rows.length,0),units=m.units.filter(u=>u.cats.includes(c));
+  $('#main').innerHTML=`<div class="mhead"><div><h2>${esc(m.name)}</h2><div class="facts mut"><span>Model ${esc(c)}${cat.serial?` · serial range ${esc(cat.serial)}`:''}</span><span>${cat.asm.length} assemblies · ${parts} parts</span><span>${units.map(u=>esc(u.fleet)+(u.serial?` (s/n ${esc(u.serial)})`:'')).join(', ')}</span></div></div>
+  <div class="search"><input id="q" type="search" placeholder="Search part no. or name, e.g. ${esc((cat.asm[0].rows.find(r=>r.pn)||{}).pn||'filter')} or filter" aria-label="Search parts"></div></div>
+  ${m.cats.length>1?`<div class="cats">${m.cats.map(k=>{const ci=IDX.catalogues[k]||{};return `<button data-cat="${esc(k)}" aria-pressed="${k===c}" class="${ci.assemblies?'':'off'}">${esc(ci.label||ci.name||k)} · ${esc(k)}</button>`}).join('')}</div>`:''}
+  <div id="res"></div>
+  <div class="grid">${cat.asm.map((a,i)=>`<button class="tile" data-a="${i}"><div class="thumb">${a.img?`<img loading="lazy" src="${IMG+esc(a.img)}.gif" alt="">`:''}</div><b>${esc(a.name)}</b><span class="mut">${a.rows.length} parts</span></button>`).join('')}</div>`;
+  $('#q').addEventListener('input',search);
+}
+function search(e){
+  const q=e.target.value.trim().toLowerCase();
+  if(q.length<2){$('#res').innerHTML='';return}
+  const hits=[];curCat.asm.forEach((a,i)=>a.rows.forEach((r,j)=>{if(r.pn.toLowerCase().includes(q)||r.desc.toLowerCase().includes(q))hits.push([i,j,a,r])}));
+  $('#res').innerHTML=`<div class="results">${hits.length?hits.slice(0,80).map(([i,j,a,r])=>`<button data-a="${i}" data-r="${j}"><span class="pn">${esc(r.pn||'—')}</span><span>${esc(r.desc)}<span class="d mut">${esc(a.name)} · #${esc(r.ref||'–')}</span></span><span class="mut">×${esc(r.qty)}</span></button>`).join(''):'<div style="padding:12px 14px" class="mut">No parts match.</div>'}</div>`;
+}
+
+// Assembly sheet: diagram with zoom/pan beside the numbered list
+const view=$('#view'),dia=$('#dia');let z={s:1,x:0,y:0};
+function applyZ(){dia.style.transform=`translate(${z.x}px,${z.y}px) scale(${z.s})`}
+function fit(){const W=view.clientWidth,H=view.clientHeight,w=dia.naturalWidth||1,h=dia.naturalHeight||1;z.s=Math.min(W/w,H/h)*0.96;z.x=(W-w*z.s)/2;z.y=(H-h*z.s)/2;applyZ()}
+function zoomAt(f,cx,cy){const ns=Math.min(Math.max(z.s*f,0.1),8);z.x=cx-(cx-z.x)*ns/z.s;z.y=cy-(cy-z.y)*ns/z.s;z.s=ns;applyZ()}
+dia.addEventListener('load',()=>{view.querySelector('.noimg')?.remove();fit()});
+dia.addEventListener('error',()=>{if(!view.querySelector('.noimg'))view.insertAdjacentHTML('beforeend','<div class="noimg">Diagram couldn\'t load (it comes from Toro\'s parts server). The parts list still works.</div>')});
+view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const pts=new Map();let pinch=0;
+view.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom'))return;view.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const [a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+view.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+  if(pts.size===1){z.x+=e.clientX-p[0];z.y+=e.clientY-p[1];applyZ()}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=view.getBoundingClientRect();if(pinch)zoomAt(d/pinch,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);pinch=d}});
+['pointerup','pointercancel'].forEach(t=>view.addEventListener(t,e=>{pts.delete(e.pointerId);pinch=0}));
+$('#zin').onclick=()=>zoomAt(1.3,view.clientWidth/2,view.clientHeight/2);
+$('#zout').onclick=()=>zoomAt(1/1.3,view.clientWidth/2,view.clientHeight/2);
+$('#zfit').onclick=fit;
+
+function openAsm(i,hl){
+  const c=curCat;cur=(i+c.asm.length)%c.asm.length;const a=c.asm[cur];
+  $('#shTitle').textContent=a.name;
+  $('#rows').innerHTML=a.rows.map((r,j)=>{const ok=!!r.pn;
+    return `<tr data-j="${j}" class="${r.ref.includes(':')?'sub ':''}${ok?'':'na '}${j===hl?'hl':''}"><td>${ok?`<input type="checkbox" class="ck" aria-label="Select ${esc(r.pn)}">`:''}</td><td class="ref">${esc(r.ref||'–')}</td><td><span class="pn">${ok?esc(r.pn):'Not sold separately'}</span><span class="d">${esc(r.desc)}</span></td><td class="q">${esc(r.qty)}</td><td class="q oq">${ok?'<input type="number" min="1" value="1" inputmode="numeric" aria-label="Order quantity">':''}</td></tr>`}).join('');
+  const units=M().units.filter(u=>u.cats.includes(c.model)).map(u=>u.fleet).concat('Stock / shelf');
+  const pick=units.includes(unitPick[c.model])?unitPick[c.model]:units[0];
+  $('#unitSel').innerHTML=units.map(u=>`<option${u===pick?' selected':''}>${esc(u)}</option>`).join('');
+  $('#all').checked=false;selUpd();
+  view.querySelector('.noimg')?.remove();
+  dia.removeAttribute('src');if(a.img)dia.src=IMG+a.img+'.gif';else dia.dispatchEvent(new Event('error'));
+  $('#sheet').classList.add('on');document.body.style.overflow='hidden';
+  if(hl!=null){const tr=$('#rows').querySelector(`tr[data-j="${hl}"]`);tr&&tr.scrollIntoView({block:'center'})}else $('.list').scrollTop=0;
+  if(dia.complete&&dia.naturalWidth)fit();
+}
+function closeAsm(){$('#sheet').classList.remove('on');document.body.style.overflow=''}
+function selUpd(){const n=$('#rows').querySelectorAll('.ck:checked').length;$('#addSel').disabled=!n;$('#addSel').textContent=n?`Add ${n} to cart`:'Add to cart';$('#selInfo').textContent=n?`${n} selected`:'Tick parts to order'}
+$('#rows').addEventListener('change',e=>{if(e.target.classList.contains('ck'))selUpd();if(e.target.closest('.oq')){const ck=e.target.closest('tr').querySelector('.ck');if(ck&&!ck.checked){ck.checked=true;selUpd()}}});
+$('#rows').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr||e.target.closest('input'))return;const ck=tr.querySelector('.ck');if(ck){ck.checked=!ck.checked;selUpd()}});
+$('#all').addEventListener('change',e=>{$('#rows').querySelectorAll('.ck').forEach(c=>c.checked=e.target.checked);selUpd()});
+$('#unitSel').addEventListener('change',e=>{unitPick[curCat.model]=e.target.value;ls.set('pb-unit',unitPick)});
+$('#addSel').onclick=()=>{
+  const a=curCat.asm[cur],unit=$('#unitSel').value;let n=0;
+  $('#rows').querySelectorAll('tr').forEach(tr=>{const ck=tr.querySelector('.ck');if(!ck||!ck.checked)return;const r=a.rows[+tr.dataset.j];const q=Math.max(1,parseInt(tr.querySelector('.oq input').value)||1);
+    addLine({pn:r.pn,desc:r.desc,qty:q,unit,model:curCat.model,machine:M().name,asm:a.name,ref:r.ref});ck.checked=false;tr.querySelector('.oq input').value=1;n++});
+  $('#all').checked=false;selUpd();toast(`${n} part${n>1?'s':''} added for ${unit}`);
+};
+$('#closeSheet').onclick=closeAsm;$('#prev').onclick=()=>openAsm(cur-1);$('#next').onclick=()=>openAsm(cur+1);
+
+// Cart
+function addLine(l){const ex=cart.find(c=>c.pn===l.pn&&c.unit===l.unit);if(ex)ex.qty+=l.qty;else cart.push(l);save()}
+function save(){ls.set('pb-cart',cart);renderCart()}
+function groups(){const g={};cart.forEach((l,i)=>{(g[l.unit]=g[l.unit]||[]).push([l,i])});return g}
+function renderCart(){
+  $('#cartCount').textContent=cart.reduce((a,l)=>a+l.qty,0);
+  const g=groups();
+  $('#lines').innerHTML=cart.length?Object.keys(g).map(u=>`<div class="grp">${esc(u)}</div>`+g[u].map(([l,i])=>`<div class="line"><div><span class="pn">${esc(l.pn)}</span> ${esc(l.desc)}<div class="from mut">${esc(l.asm?`${l.machine||''} · ${l.asm} · #${l.ref||'–'}`:'Added by part number')}</div></div><div class="step"><button data-i="${i}" data-d="-1" aria-label="Less">−</button><input data-i="${i}" type="number" min="1" value="${l.qty}" aria-label="Quantity"><button data-i="${i}" data-d="1" aria-label="More">+</button></div><button class="x" data-del="${i}" aria-label="Remove">×</button></div>`).join('')).join(''):'<p class="mut" style="margin-top:16px">Cart is empty. Open an assembly, tick the parts and add them.</p>';
+  ['send','copyOrder','copyI360','csv','clear'].forEach(id=>$('#'+id).disabled=!cart.length);
+}
+$('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del!=null){cart.splice(+b.dataset.del,1);save();return}
+  if(b.dataset.d){const l=cart[+b.dataset.i];l.qty=Math.max(1,l.qty+ +b.dataset.d);save()}});
+$('#lines').addEventListener('change',e=>{if(e.target.dataset.i!=null){cart[+e.target.dataset.i].qty=Math.max(1,parseInt(e.target.value)||1);save()}});
+// Name is shared with the dashboard's own send buttons (same site, same key).
+try{$('#reqBy').value=localStorage.getItem('mx_upd_name')||''}catch(e){}
+$('#reqBy').addEventListener('input',e=>{try{localStorage.setItem('mx_upd_name',e.target.value.trim())}catch(_){}});
+const form=ls.get('pb-form',{});['woRef','notes'].forEach(id=>{$('#'+id).value=form[id]||'';$('#'+id).addEventListener('input',e=>{form[id]=e.target.value;ls.set('pb-form',form)})});
+function today(){return new Date().toLocaleDateString('en-AU',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function orderText(){
+  const g=groups(),L=[`PARTS ORDER – ${SITE}`,`Date: ${today()}`];
+  const by=$('#reqBy').value.trim();if(by)L.push(`Requested by: ${by}`);if(form.woRef)L.push(`Job ref: ${form.woRef}`);
+  Object.keys(g).forEach(u=>{L.push('',u);g[u].forEach(([l])=>L.push(`${l.pn}  x${l.qty}  ${l.desc}${l.asm?`  [${l.asm} #${l.ref||'–'}]`:''}`))});
+  L.push('',`${cart.length} lines · ${cart.reduce((a,l)=>a+l.qty,0)} items`);if(form.notes)L.push(`Note: ${form.notes}`);
+  return L.join('\n');
+}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(ok)}catch(_){toast('Copy blocked – select and copy manually')}ta.remove()}}
+$('#send').onclick=async()=>{
+  const by=$('#reqBy').value.trim();if(!by){toast('Add your name first');$('#reqBy').focus();return}
+  const btn=$('#send');if(btn.dataset.arm!=='1'){btn.dataset.arm='1';btn.textContent=`Tap again to send ${cart.length} line${cart.length>1?'s':''}`;setTimeout(()=>{btn.dataset.arm='';btn.textContent='Send order'},4000);return}
+  btn.dataset.arm='';btn.disabled=true;btn.textContent='Sending…';
+  const units=[...new Set(cart.map(l=>l.unit))];
+  const note=[form.woRef?`Job ref: ${form.woRef}`:'',form.notes||'','From Parts diagrams'].filter(Boolean).join(' · ');
+  const data={lines:cart.map(l=>({part_no:l.pn,name:l.desc+(l.asm?` (${l.asm} #${l.ref||'–'})`:''),qty:l.qty,supplier:l.asm?'Toro':'',for:l.unit})),note,urgent:$('#urgent').checked};
+  const id='DK-'+Date.now().toString(36).toUpperCase()+Math.floor(Math.random()*36).toString(36).toUpperCase();
+  const body=new URLSearchParams();body.append('kind','desk');body.append('type','reorder');body.append('machine',units.length===1&&units[0]!=='Stock / shelf'?units[0]:'');body.append('name',by);body.append('batch',id);body.append('data',JSON.stringify(data));
+  try{await fetch(await deskUrl(),{method:'POST',mode:'no-cors',body});ls.set('pb-last',{id,at:new Date().toISOString(),lines:cart});cart=[];$('#urgent').checked=false;form.notes='';form.woRef='';$('#notes').value='';$('#woRef').value='';ls.set('pb-form',form);save();toast(`Order ${id} sent to the parts desk (emails the workshop). It shows on the dashboard after the next refresh.`)}
+  catch(e){toast(e&&e.message==='no desk'?'Parts desk not set up on the dashboard – use Copy order instead.':'Not sent – no connection. The cart is kept; try again.')}
+  btn.disabled=!cart.length;btn.textContent='Send order';
+};
+$('#copyOrder').onclick=()=>copy(orderText(),'Order copied – paste into Slack #machinery or an email');
+$('#copyI360').onclick=()=>{const m={};cart.forEach(l=>m[l.pn]=(m[l.pn]||0)+l.qty);copy(Object.entries(m).map(([p,q])=>`${p}\t${q}`).join('\n'),'Part numbers and quantities copied (Intelli360 › Cart › Add parts › By part number)')};
+$('#csv').onclick=()=>{const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
+  const rows=[['Unit','Machine','Model','Part number','Description','Qty','Assembly','Ref'],...cart.map(l=>[l.unit,l.machine||'',l.model||'',l.pn,l.desc,l.qty,l.asm||'',l.ref||''])];
+  const b=new Blob([rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`parts-order-${today().split('/').reverse().join('-')}.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#clear').onclick=()=>{const b=$('#clear');if(b.dataset.arm){cart=[];save();b.textContent='Clear cart';delete b.dataset.arm;toast('Cart cleared')}else{b.dataset.arm=1;b.textContent='Tap again to clear';setTimeout(()=>{delete b.dataset.arm;b.textContent='Clear cart'},3000)}};
+$('#qaAdd').onclick=()=>{const pn=$('#qaPn').value.trim();if(!pn){$('#qaPn').focus();return}
+  addLine({pn,desc:$('#qaDesc').value.trim()||'(no description)',qty:Math.max(1,parseInt($('#qaQty').value)||1),unit:$('#qaUnit').value});
+  $('#qaPn').value='';$('#qaDesc').value='';$('#qaQty').value=1;toast('Added')};
+let tt;function toast(t){$('#msg').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('#msg').textContent='',7000)}
+function openCart(){$('#drawer').classList.add('on');$('#scrim').classList.add('on')}
+function closeCart(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#openCart').onclick=openCart;$('#closeCart').onclick=closeCart;$('#scrim').onclick=closeCart;
+
+document.addEventListener('click',e=>{
+  const m=e.target.closest('.mc');if(m){slug=m.dataset.m;ls.set('pb-slug',slug);fleetBar();main();return}
+  const k=e.target.closest('[data-cat]');if(k){catSel[slug]=k.dataset.cat;ls.set('pb-cat',catSel);main();return}
+  const t=e.target.closest('[data-a]');if(t&&curCat&&!$('#sheet').classList.contains('on'))openAsm(+t.dataset.a,t.dataset.r!=null?+t.dataset.r:null);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#drawer').classList.contains('on'))closeCart();else if($('#sheet').classList.contains('on'))closeAsm()}
+  if($('#sheet').classList.contains('on')&&!e.target.closest('input,select,textarea')){if(e.key==='ArrowLeft')openAsm(cur-1);if(e.key==='ArrowRight')openAsm(cur+1)}
+});
+window.addEventListener('resize',()=>{if($('#sheet').classList.contains('on'))fit()});
+boot();
+}
+</script>
+
+</body>
+</html>
