@@ -1448,6 +1448,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
 #dash-root .mx .mxd-quick input{flex:1 1 220px;min-width:0;height:42px;border-radius:999px;border:1px solid var(--gx-rim,rgba(0,0,0,.12));background:var(--gx-glass,#fff);padding:0 18px;font:inherit;font-size:15px;color:var(--gx-ink,#16202a)}
 #dash-root .mx .mxd-quick input:focus-visible{outline:3px solid var(--gx-lime,#b6e33a);outline-offset:1px}
 #dash-root .mx .mxd-job > .mxd-edit{justify-self:start;margin-top:4px}
+#dash-root .mx .mxd-sync{margin:-6px 2px 14px;font-size:13px;color:var(--gx-ink2,#55606a);border-left:3px solid var(--gx-amber,#f0a23a);padding-left:10px}
 </style>
 <script>
 /* mx-inplace.js (7 Dec 2026). Sending from the Claude copy of the dashboard without leaving it.
@@ -5070,6 +5071,27 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   }
 
   // ---------- Today: finished jobs leave the list; jobs added on the dashboard show under it
+  // "Do first" (the banner and the sentence at the top) must never name a job that is already done: move on to the next open one.
+  function doFirst(done) {
+    var s = R('m_summary')[0], cur = s && s.do_first, df = document.getElementById('dofirst'), dw = document.getElementById('dofirst-why'); if (!cur || !df) return;
+    var doneTxt = done.map(function (li) { return li.textContent || ''; }), isDone = function (c) { return (c.upd && c.upd.status === 'Done') || doneTxt.some(function (t) { return c.job && t.indexOf(c.job) >= 0 && (!c.machine || t.indexOf(c.machine) >= 0); }); };
+    if (!isDone(cur)) return;
+    var open = R('m_worklist').filter(function (c) { return !isDone(c); }), has = function (c, f) { return (c.flags || []).indexOf(f) >= 0; };
+    var nx = open.filter(function (c) { return has(c, 'pinned'); })[0] || open.filter(function (c) { return has(c, 'safety'); })[0] || open[0];
+    df.textContent = nx ? nx.machine + ': ' + nx.job : 'Nothing urgent.'; if (dw) dw.textContent = nx ? (nx.why || '') : '';
+    var tk = document.getElementById('takeaway'); if (!tk || tk.querySelector('.mxd-pt')) return;
+    var nodes = Array.prototype.slice.call(tk.childNodes), i = -1; nodes.forEach(function (n, k) { if (n.nodeType === 3 && /Do first: $/.test(n.textContent)) i = k; }); if (i < 0) return;
+    nodes.slice(i + 1).forEach(function (n) { n.remove(); });
+    if (!nx) { nodes[i].textContent = nodes[i].textContent.replace(/Do first: $/, ''); return; }
+    tk.appendChild(el('b', null, nx.machine)); tk.appendChild(document.createTextNode(', ' + (nx.job.indexOf(nx.machine) === 0 ? nx.job : nx.job.charAt(0).toLowerCase() + nx.job.slice(1)) + '.'));
+  }
+  // Say so when the job list has not been checked against Notion for a while (the hourly task does that), instead of looking current.
+  function syncNote(sec) {
+    var s = R('m_summary')[0], old = document.getElementById('mxd-sync'); if (old) old.remove(); if (!s || !s.faults_at) return;
+    var t = Date.parse(s.faults_at), h = new Date().getHours(); if (isNaN(t) || Date.now() - t < 2.5 * 3600e3 || h < 6 || h >= 20) return;
+    var p = el('p', 'mxd-sync', 'New faults posted in Slack were last picked up ' + when(s.faults_at) + '. Updates sent from the dashboard since then are in.'); p.id = 'mxd-sync';
+    var q = document.getElementById('mxd-quick'); if (q && q.parentNode) q.parentNode.insertBefore(p, q.nextSibling); else sec.insertBefore(p, sec.firstChild);
+  }
   function drawToday(sec) {
     var q = document.getElementById('mxd-quick');
     if (!q) {   // one row to get anywhere: find a machine, log a job, read hours, order parts, open a guide
@@ -5084,6 +5106,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     }
     var wl = document.getElementById('wl'); if (!wl) return;
     var done = []; Array.prototype.forEach.call(wl.querySelectorAll(':scope > li.mx-wc'), function (li) { var c = li.querySelector('.mx-upd.done, .mx-upd.sent'); if (c && (c.classList.contains('done') || /^Sent: Done/.test(c.textContent))) done.push(li); });
+    doFirst(done); syncNote(sec);
     var dr = document.getElementById('mxd-done'); if (dr) dr.remove();
     if (done.length) {
       dr = el('details', 'mxd-done'); dr.id = 'mxd-done'; dr.appendChild(el('summary', null, 'Done since the last refresh (' + done.length + ')')); var ol = el('ol', wl.className + ' mxd-donelist'); dr.appendChild(ol);
