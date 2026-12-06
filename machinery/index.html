@@ -1449,6 +1449,8 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
 #dash-root .mx .mxd-quick input:focus-visible{outline:3px solid var(--gx-lime,#b6e33a);outline-offset:1px}
 #dash-root .mx .mxd-job > .mxd-edit{justify-self:start;margin-top:4px}
 #dash-root .mx .mxd-sync{margin:-6px 2px 14px;font-size:13px;color:var(--gx-ink2,#55606a);border-left:3px solid var(--gx-amber,#f0a23a);padding-left:10px}
+#dash-root .mx .mxd-want{margin:0 0 16px}#dash-root .mx .mxd-want h3{margin:0 0 4px}
+#dash-root .mx a.mxd-ext{text-decoration:none;display:inline-flex;align-items:center}
 </style>
 <script>
 /* mx-inplace.js (7 Dec 2026). Sending from the Claude copy of the dashboard without leaving it.
@@ -1997,6 +1999,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function usRef(u) { return /(\/\/(www\.)?toro\.com\/en\/|shop\.deere\.com)/.test(u || '') ? ' (US page, details only)' : ''; }   // cannot order from these in Australia
   function noRef(t) { return String(t || '').replace(/\s*\(ref [\d.]+\)/g, '').replace(/\s{2,}/g, ' ').trim(); }   // Slack post references are for the log, not for the crew
   function sentences(t) {   // split a paragraph into points; keeps 22 in., approx., e.g. and N.m together
     var out = [], cur = '', P = String(t || '').split(/\. (?=[A-Z0-9(])/);
@@ -2823,7 +2826,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
       am_best: function (r, td) { td.className = 'wrap hn'; return r.am_best || ''; }, line_g: function (r) { return r.line_g != null ? f2(r.line_g) : ''; }, line_am: function (r) { return r.line_am != null ? f2(r.line_am) : ''; },
       price: pr, line_aud: function (r) { return r.line_aud ? f2(r.line_aud) : ''; }, first_due: function (r) { return fmtDs(r.first_due); },
       machines: function (r, td) { td.className = 'wrap hn'; return (r.machines || []).join(', '); }, qty: function (r) { return String(r.qty); },
-      supplier: function (r, td) { td.className = 'wrap hn'; return r.link ? link(r.link, r.supplier || 'link') : (r.supplier || ''); },
+      supplier: function (r, td) { td.className = 'wrap hn'; return r.link ? link(r.link, (r.supplier || 'link') + usRef(r.link)) : (r.supplier || ''); },
       name: function (r, td) { td.className = 'wrap'; return (r.name || '') + (r.verified === 'no' ? ' (number not confirmed)' : ''); }
     }, { numeric: ['line_aud', 'qty', 'to_order', 'g_price', 'am_price', 'line_g', 'line_am'], empty: 'Nothing to order in the next 30 days.' });
     if (!failed($('#t-prices'), 'm_prices')) {
@@ -2848,7 +2851,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
       equiv: function (r, td) { td.className = 'wrap hn'; return r.equiv ? (r.equiv_url ? link(r.equiv_url, r.equiv) : r.equiv) : ''; },
       g_price: function (r) { return r.g_price != null ? f2(r.g_price) : 'quote'; }, am_price: function (r) { return r.am_price != null ? f2(r.am_price) : ''; },
       aftermarket: function (r, td) { td.className = 'wrap hn'; var L = r.aftermarket || []; if (!L.length) return ''; var d = el('div'); L.forEach(function (o) { var ln = el('div'); ln.appendChild(document.createTextNode((o.brand ? o.brand + ' ' : '') + (o.part_no || '') + ' ' + o.shown + (o.fit === 'direct' ? '' : ' (check fit)') + ' ')); if (o.url) ln.appendChild(link(o.url, o.supplier || 'link')); else if (o.supplier) ln.appendChild(document.createTextNode(o.supplier)); if (o.note) ln.title = o.note; d.appendChild(ln); }); return d; },
-      supplier: function (r, td) { td.className = 'wrap hn'; return r.link && /^https?:/.test(r.link) ? link(r.link, r.supplier || 'link') : (r.supplier || ''); },
+      supplier: function (r, td) { td.className = 'wrap hn'; return r.link && /^https?:/.test(r.link) ? link(r.link, (r.supplier || 'link') + usRef(r.link)) : (r.supplier || ''); },
       verified: function (r) { return r.verified === 'yes' ? 'yes' : (r.verified || ''); }, on_hand: function (r) { return r.on_hand ? String(r.on_hand) : ''; }
     }, { numeric: ['price', 'g_price', 'am_price'], sortVal: { aftermarket: function (r) { return r.am_price; } },
          onClick: function (k) { var r = R('m_catalog').filter(function (x) { return x.key === k; })[0]; if (r && xHas(r.slug)) MX3D.openFor({ slug: r.slug, part_no: r.part_no }); } });
@@ -3458,7 +3461,11 @@ function partRow(no, hit) {
   if (p.verified === 'no') add('Check', 'This number could not be confirmed in a parts book. Confirm it with the dealer before ordering.');
   body.appendChild(dl);
   var acts = el('div', 'x3-acts');
-  if (p.url) acts.appendChild(link(p.url, /amacron/.test(p.url) ? 'Order from Amacron' : (/tines/.test(p.url) ? 'Order from Turftines' : (/ebay/.test(p.url) ? 'View on eBay' : 'Order online')), 'x3-btn pri'));
+  // 7 Dec 2026: the Toro and John Deere US pages show the part but cannot take an order from Australia. They are labelled as that,
+  // and the main button puts the part on an order (emailed to the mechanic, cc Andy, by the machine desk).
+  var refOnly = !!p.url && /(\/\/(www\.)?toro\.com\/en\/|shop\.deere\.com)/.test(p.url);
+  if (window.MXD && MXD.order && MXD.canSend && MXD.canSend()) { var ob = el('button', 'x3-btn pri', 'Add to an order'); ob.type = 'button'; ob.addEventListener('click', function () { MXD.order([{ part_no: p.no, name: p.name || p.no, qty: 1, supplier: p.supplier || '', for: (window.MXH && MXH.state && MXH.state.machine) || '' }]); }); acts.appendChild(ob); }
+  if (p.url) acts.appendChild(link(p.url, refOnly ? (/deere/.test(p.url) ? 'John Deere US page (details only)' : 'Toro US page (details only)') : /amacron/.test(p.url) ? 'Order from Amacron' : (/tines/.test(p.url) ? 'Order from Turftines' : (/ebay/.test(p.url) ? 'View on eBay' : 'Order online')), 'x3-btn' + (refOnly ? '' : ' pri')));
   if (M.LOOKUP) acts.appendChild(link(M.LOOKUP, M.lookupLabel || 'Parts lookup', 'x3-btn'));
   var cp = el('button', 'x3-btn', 'Copy part no.'); cp.type = 'button'; cp.addEventListener('click', function () { copy(no, cp); }); acts.appendChild(cp);
   body.appendChild(acts); row.appendChild(body); return row;
@@ -4907,6 +4914,19 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     ask(cnt ? 'Shelf count' : 'Parts received', (s.part_no ? s.part_no + '  ' : '') + s.name, [{ k: 'qty', label: cnt ? 'How many are on the shelf now' : 'How many arrived', type: 'num', req: true, half: true }, { k: 'supplier', label: 'Supplier (optional)', half: true, value: s.vendor || '' }, { k: 'note', label: 'Note (optional)' }],
       cnt ? 'Save count' : 'Add to stock', 'stock', '', function (v) { return { mode: mode, key: s.key, part_no: s.part_no || '', name: s.name, qty: num(v.qty), supplier: v.supplier, note: v.note }; }, cnt ? 'Count saved.' : 'Added to stock.');
   }
+  // parts we may need: not in stock, maybe no number yet. Sent as a new stock line with quantity 0 and a note starting WANT,
+  // so the hourly task finds the number, genuine and aftermarket options, prices and where to buy, and adds it to the parts list.
+  function wants(fleet) { return of('stock').filter(function (e) { var x = e.data || {}; return !e.applied && x.mode === 'new' && !(+x.qty > 0) && /^WANT/.test(x.note || '') && (fleet == null || e.fleet === fleet || (x.note || '').indexOf('for ' + fleet) >= 0); }).sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); }); }
+  function wantPart(fleet) {
+    var ms = R('m_fleet').filter(function (r) { return r.status === 'Active'; }).map(function (r) { return [r.fleet, r.fleet]; });
+    ask('A part we may need', 'Put in what you know. The part number, price and where to buy it get filled in on the parts list.', [{ k: 'name', label: 'What is it', req: true, ph: 'e.g. Deck spindle bearing' }, { k: 'fleet', label: 'Machine', type: 'select', opts: [[fleet || '', fleet || 'Not sure / several']].concat(ms.filter(function (m) { return m[0] !== fleet; })) }, { k: 'part_no', label: 'Part number, if known', half: true }, { k: 'supplier', label: 'Where from, if known', half: true }, { k: 'note', label: 'Anything else (size, where on the machine, how soon)', type: 'area', rows: 2 }],
+      'Add to the list', 'stock', fleet || '', function (v) { return { mode: 'new', key: '', part_no: v.part_no || '', name: v.name, qty: 0, supplier: v.supplier || '', note: 'WANT' + (v.fleet ? ' for ' + v.fleet : '') + (v.note ? ': ' + v.note : '') }; }, 'Added. The number and suppliers will be filled in.');
+  }
+  function wantRow(e) {
+    var x = e.data, m = /^WANT for ([^:]+)/.exec(x.note || ''), row = partRow({ name: x.name, part_no: x.part_no }, [x.part_no ? '' : 'number to find', e.fleet || (m ? m[1] : ''), (x.note || '').replace(/^WANT( for [^:]*)?:?\s*/, ''), x.supplier, 'added by ' + e.by + ' ' + when(e.at)].filter(Boolean).join(' \u00b7 '));
+    if (CAN && x.part_no) row.appendChild(btn('mxd-ghost', 'Reorder', function () { reorder([{ part_no: x.part_no, name: x.name, qty: 1, supplier: x.supplier || '', for: e.fleet || (m ? m[1] : '') }]); }));
+    return row;
+  }
   function stockNew() { ask('Add a part to stock', 'A part that is not in the list yet.', [{ k: 'name', label: 'Part name', req: true }, { k: 'part_no', label: 'Part number', half: true }, { k: 'qty', label: 'How many', type: 'num', req: true, half: true }, { k: 'supplier', label: 'Supplier (optional)' }, { k: 'note', label: 'Fits / note (optional)' }], 'Add part', 'stock', '', function (v) { return { mode: 'new', key: '', part_no: v.part_no, name: v.name, qty: num(v.qty), supplier: v.supplier, note: v.note }; }, 'Added. It shows in the list now.'); }
   function reorder(lines, title) {
     ask(title || 'Reorder', 'Emails mechanic@ranfurlie.com.au (cc Andy) so it can be ordered from the workshop computer.', [{ k: 'lines', label: lines.length === 1 ? 'Quantity' : 'Lines (set a quantity to 0 to leave one out)', type: 'lines', value: lines }, { k: 'note', label: 'Note for whoever orders (optional)', type: 'area', rows: 2 }, { k: 'urgent', label: 'Urgent', type: 'check' }],
@@ -4940,6 +4960,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     if (CAN) { acts.appendChild(btn('mx-ubtn', 'Add job', function () { addJob(fl); })); acts.appendChild(btn('mx-ubtn sm', 'Add note', function () { addNote(fl); })); if (H.openLJ) acts.appendChild(btn('mx-ubtn sm', 'Log work done', function () { H.openLJ(fl); })); if (window.MXL && r.has_meter && !r.km) acts.appendChild(btn('mx-ubtn sm', 'Hour reading', function () { MXL.openMeters([fl]); })); }
     else acts.appendChild(onShared('Add a job, note or reading on the shared link', '#m=' + encodeURIComponent(fl)));
     if (H.xHas && H.xHas(r.slug)) acts.appendChild(H.xBtn('mx-ubtn sm', 'Parts photos', { slug: r.slug, fleet: r.fleet }));
+    if (r.tele) { var il = el('a', 'mxd-ghost mxd-ext', 'Open Intelli360'); il.href = 'https://intelli360.toro.com/asset'; il.target = '_blank'; il.rel = 'noopener'; acts.appendChild(il); }   // Toro telematics machines
     hero.appendChild(acts); top.appendChild(hero); box.appendChild(top);
     // tabs
     var notes = of('note', fl), TABS = [['jobs', 'Jobs', faults.length + dj.length + due.length], ['plan', 'Service schedule', its.length], ['log', 'Notes and history', notes.length], ['parts', 'Parts', null], ['info', 'Details', null]];
@@ -4992,6 +5013,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function partRow(s, extra) { var d = el('div', 'mxd-srow'); var a = el('div', 'mxd-s1'); a.appendChild(el('b', null, s.name)); a.appendChild(el('span', null, [s.part_no, extra].filter(Boolean).join(' · '))); d.appendChild(a); var th = thumb(s.part_no, s.name); if (th) { a.insertBefore(th, a.firstChild); a.classList.add('mxd-has-th'); } return d; }
   function paneParts(p, r) {
     loadPhotos();
+    var wn = wants(r.fleet); if (wn.length || CAN) { var wh = el('div', 'mxd-ph'); wh.appendChild(el('h3', null, 'Parts we may need' + (wn.length ? ' (' + wn.length + ')' : ''))); if (CAN) wh.appendChild(btn('mx-ubtn sm', 'Add one', function () { wantPart(r.fleet); })); p.appendChild(wh); wn.forEach(function (e) { p.appendChild(wantRow(e)); }); }
     var stk = R('m_stock').filter(function (s) { return (s.fleets || []).indexOf(r.fleet) >= 0; }), od = R('m_order').filter(function (o) { return String(o.machines || '').indexOf(r.fleet) >= 0; });
     p.appendChild(el('h3', null, 'On the shelf for this machine'));
     if (!stk.length) p.appendChild(empty('No stock lines are matched to this machine yet.'));
@@ -5030,11 +5052,13 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var ro = of('reorder').sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); })[0];
     t.appendChild(el('p', null, 'Tap a part below to receive stock, count it or reorder it.' + (ro ? ' Last order emailed ' + when(ro.at) + ' by ' + ro.by + ' (' + ro.data.lines.length + ' line' + (ro.data.lines.length === 1 ? '' : 's') + ').' : ''))); bar.appendChild(t);
     var a = el('div', 'mxd-acts');
-    if (CAN) { a.appendChild(btn('mx-ubtn', 'Email the order list' + (lines.length ? ' (' + lines.length + ')' : ''), function () { if (lines.length) reorder(lines.map(function (o) { return { part_no: o.part_no, name: o.name, qty: o.to_order, supplier: o.supplier, for: String(o.machines || '') }; }), 'Email the order list'); })); a.appendChild(btn('mx-ubtn sm', 'Add a part', stockNew)); }
+    if (CAN) { a.appendChild(btn('mx-ubtn', 'Email the order list' + (lines.length ? ' (' + lines.length + ')' : ''), function () { if (lines.length) reorder(lines.map(function (o) { return { part_no: o.part_no, name: o.name, qty: o.to_order, supplier: o.supplier, for: String(o.machines || '') }; }), 'Email the order list'); })); a.appendChild(btn('mx-ubtn sm', 'Add a part', stockNew)); a.appendChild(btn('mxd-ghost', 'Part we may need', function () { wantPart(''); })); }
     else a.appendChild(onShared('Receive, count or reorder on the shared link', '#parts'));
     bar.appendChild(a);
+    var wc = document.getElementById('mxd-want'); if (wc) wc.remove(); var wn = wants();
+    if (wn.length) { wc = el('div', 'mx-card mxd-want'); wc.id = 'mxd-want'; wc.appendChild(el('h3', null, 'Parts we may need (' + wn.length + ')')); wn.forEach(function (e) { wc.appendChild(wantRow(e)); }); bar.parentNode.insertBefore(wc, bar.nextSibling); }
     // new parts not in the list yet
-    var fresh = of('stock').filter(function (e) { return !e.applied && e.data.mode === 'new'; });
+    var fresh = of('stock').filter(function (e) { return !e.applied && e.data.mode === 'new' && +e.data.qty > 0; });
     var nb = document.getElementById('mxd-new'); if (nb) nb.remove();
     if (fresh.length) { nb = el('div', 'mxd-new'); nb.id = 'mxd-new'; fresh.forEach(function (e) { nb.appendChild(el('span', 'mxd-chip', 'New: ' + f0(e.data.qty) + ' × ' + (e.data.part_no ? e.data.part_no + ' ' : '') + e.data.name + ' · ' + e.by + ' ' + when(e.at))); }); bar.appendChild(nb); }
     // rows: live stock changes and reorder marks, and tap for actions
@@ -5167,7 +5191,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     else if (h.indexOf('upd=') === 0 && H.openUpd) { var ref = h.slice(4), c = R('m_worklist').filter(function (w) { return (w.ref || '') === ref || (w.items || []).map(function (i) { return i.id; }).join(',') === ref; })[0];
       if (c && H.jobFromCard) H.openUpd(H.jobFromCard(c), 'w:' + ref); else { var f = R('m_faults').filter(function (x) { return x.id === ref; })[0], it = R('m_items').filter(function (x) { return x.id === ref; })[0]; if (f) H.openUpd(H.jobFromFault(f), 'f:' + f.id); else if (it) H.openUpd(H.jobFromItem(it), 'i:' + it.id); } }
   }
-  window.MXD = { draw: function (page) { draw(page); deepLink(); }, openMachine: openMachine, linkButton: linkButton, canSend: function () { return CAN; }, entries: all, _poll: poll };
+  window.MXD = { draw: function (page) { draw(page); deepLink(); }, openMachine: openMachine, linkButton: linkButton, canSend: function () { return CAN; }, entries: all, _poll: poll, order: function (lines) { reorder(lines, 'Order a part'); }, want: wantPart };
   if (CAN && !CFG.inplace) { poll(); setInterval(poll, 30e3); document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); }); }
 })();
 </script>
