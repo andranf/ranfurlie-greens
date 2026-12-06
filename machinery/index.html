@@ -2866,6 +2866,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
     try { if (window.MXB) MXB.draw(state.page); } catch (e) { console.error(e); }   // Workshop + Leases pages, tab groups (mx-bible.js)
     try { if (window.MXL) MXL.draw(state.page); } catch (e) { console.error(e); }   // live layer (mx-live.js)
     try { if (window.MXD) MXD.draw(state.page); } catch (e) { console.error(e); }   // machine page, parts desk, short headers (mx-desk.js)
+    try { if (window.MXW) MXW.draw(state.page); } catch (e) { console.error(e); }   // workshop picture guides (mx-workshop.js)
     var pb = document.getElementById('pub-built'); var s = R('m_summary')[0]; if (pb && s) pb.textContent = 'updated ' + s.built_label + ', rebuilt through the day';
   }
   var first = true;
@@ -5306,4 +5307,401 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
 })();
 </script>
 <div class="pub-foot">Ranfurlie Golf Club machinery · shared copy · <span id="pub-built">rebuilt through the day</span></div>
-</div></body></html>
+</div><script>
+/* mx-workshop.js  (7 Dec 2026)  Workshop as picture guides.
+   Front page: "Learn a job" (step-by-step picture guides) and "On the job" (the checklists and look-ups that were already here).
+   The old Workshop pages (mx-bible.js) stay as the reference views behind the "On the job" tiles; their text-only cards fold to a title.
+   Every figure in the guides is copied from the text that was already on the Workshop pages (manual sources are quoted on each guide).
+   Drawings are plain SVG built here: no images, no libraries. */
+(function () {
+  'use strict';
+  var H = window.MXH; if (!H) return;
+  var el = H.el;
+  var NS = 'http://www.w3.org/2000/svg', UID = 0;
+  function S(tag, at, kids) { var e = document.createElementNS(NS, tag), k; if (at) for (k in at) if (at[k] != null) e.setAttribute(k, at[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
+  function G(at, kids) { return S('g', at, kids); }
+  function P(d, at) { var a = { d: d }, k; for (k in (at || {})) a[k] = at[k]; return S('path', a); }
+  function C(cx, cy, r, at) { var a = { cx: cx, cy: cy, r: r }, k; for (k in (at || {})) a[k] = at[k]; return S('circle', a); }
+  function Rc(x, y, w, h, at) { var a = { x: x, y: y, width: w, height: h }, k; for (k in (at || {})) a[k] = at[k]; return S('rect', a); }
+  function Tx(x, y, s, at) { var a = { x: x, y: y }, k; for (k in (at || {})) a[k] = at[k]; var t = S('text', a); t.textContent = s; return t; }
+  function av(n, attr, values, dur, ex) { var a = { attributeName: attr, values: values, dur: dur + 's', repeatCount: 'indefinite' }, k; for (k in (ex || {})) a[k] = ex[k]; n.appendChild(S('animate', a)); return n; }
+  function at(n, type, values, dur, ex) { var a = { attributeName: 'transform', type: type, values: values, dur: dur + 's', repeatCount: 'indefinite' }, k; for (k in (ex || {})) a[k] = ex[k]; n.appendChild(S('animateTransform', a)); return n; }
+  function btn(cls, txt, fn) { var b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function mem(k, v) { try { if (v === undefined) return localStorage.getItem('mxw_' + k) || ''; localStorage.setItem('mxw_' + k, v); } catch (e) { return ''; } }
+
+  var K = { ink: '#1f2a24', st: 'url(#w-st)', sd: 'url(#w-sd)', ca: 'url(#w-ca)', ru: 'url(#w-ru)', bd: 'url(#w-bd)', frame: '#2c363c', lime: '#a9dc2f', limeD: '#4d6f00', red: '#e5484d', amb: '#f0a23a', grn: '#3f9b46', water: '#4aa8ec', g1: '#4c9a3a', g2: '#6dbb4a' };
+  var OUT = { stroke: K.ink, 'stroke-width': 1.5, 'stroke-linejoin': 'round' };
+  function o2(a, b) { var r = {}, k; for (k in a) r[k] = a[k]; for (k in (b || {})) r[k] = b[k]; return r; }
+
+  function defs() {
+    function lg(id, stops, x2, y2) { return S('linearGradient', { id: id, x1: 0, y1: 0, x2: x2 || 0, y2: y2 == null ? 1 : y2 }, stops.map(function (s) { return S('stop', { offset: s[0], 'stop-color': s[1], 'stop-opacity': s[2] == null ? 1 : s[2] }); })); }
+    return S('defs', null, [
+      lg('w-bg', [[0, '#f9faf5'], [1, '#e6ecdf']]), lg('w-st', [[0, '#f6f8f9'], [.5, '#c5ced5'], [1, '#909ba4']]), lg('w-sd', [[0, '#b0bac2'], [1, '#6c7780']]),
+      lg('w-ca', [[0, '#4d5860'], [1, '#232b31']]), lg('w-ru', [[0, '#5b656c'], [1, '#272e33']]), lg('w-so', [[0, '#8f7051'], [1, '#5c4530']]), lg('w-bd', [[0, '#ffffff'], [1, '#dde6d5']]),
+      lg('w-cy', [[0, '#fff', .7], [.35, '#fff', 0], [.7, '#000', 0], [1, '#000', .32]]), lg('w-br', [[0, '#f1d57a'], [1, '#b98a2a']]),
+      S('filter', { id: 'w-sh', x: '-20%', y: '-20%', width: '140%', height: '160%' }, [S('feDropShadow', { dx: 0, dy: 3, stdDeviation: 4, 'flood-color': '#1f2a24', 'flood-opacity': .2 })]),
+      S('filter', { id: 'w-gl', x: '-60%', y: '-60%', width: '220%', height: '220%' }, [S('feGaussianBlur', { stdDeviation: 6 })])
+    ]);
+  }
+  function stage(kids) { return S('svg', { viewBox: '0 0 640 400', 'class': 'mxw-svg', role: 'img', preserveAspectRatio: 'xMidYMid slice' }, [defs(), Rc(0, 0, 640, 400, { fill: 'url(#w-bg)' })].concat(kids)); }
+  // a label pill with a leader line to the thing it names
+  function lab(x, y, t, px, py, col) {
+    var w = t.length * 6.7 + 20, c = col || K.ink, g = G({ 'class': 'mxw-lab' });
+    if (px != null) { g.appendChild(P('M' + x + ' ' + y + 'L' + px + ' ' + py, { stroke: c, 'stroke-width': 1.6, 'stroke-linecap': 'round' })); g.appendChild(C(px, py, 3.6, { fill: c, stroke: '#fff', 'stroke-width': 1.2 })); }
+    g.appendChild(Rc(x - w / 2, y - 13, w, 26, { rx: 13, fill: c, filter: 'url(#w-sh)' }));
+    g.appendChild(Tx(x, y + 4.5, t, { fill: (c === K.lime || c === K.amb) ? '#1d2a06' : '#fff', 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 650 })); return g;
+  }
+  function tick(x, y, r) { return G(null, [C(x, y, r || 11, { fill: K.grn }), P('M' + (x - 5) + ' ' + y + 'l4 4l7 -8', { fill: 'none', stroke: '#fff', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })]); }
+  function arrow(d, col, w) { var id = 'w-ah' + (++UID), c = col || K.limeD; return G(null, [S('defs', null, [S('marker', { id: id, viewBox: '0 0 10 10', refX: 7, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, [P('M0 0L10 5L0 10Z', { fill: c })])]), P(d, { fill: 'none', stroke: c, 'stroke-width': w || 4, 'stroke-linecap': 'round', 'marker-end': 'url(#' + id + ')' })]); }
+  function grass(x0, x1, top) {
+    var g = G({ fill: 'none', 'stroke-linecap': 'round' }), i = 0, x, lean, h;
+    for (x = x0; x < x1; x += 5) { lean = (((x * 7919) % 13) / 13 - .5) * 9; h = (322 - top) * (.8 + .2 * ((x * 31) % 7) / 7); g.appendChild(P('M' + x + ' 322q' + (lean / 3) + ' ' + (-h / 2) + ' ' + lean + ' ' + (-h), { stroke: i % 3 ? K.g1 : K.g2, 'stroke-width': 2.4 })); i++; }
+    return g;
+  }
+  function ground() { return G(null, [Rc(0, 320, 640, 80, { fill: 'url(#w-so)' }), P('M0 320H640', { stroke: '#3f2f20', 'stroke-opacity': .35, 'stroke-width': 2 })]); }
+  function spinG(g, cx, cy, dur, dir) { g.appendChild(S('animateTransform', { attributeName: 'transform', type: 'rotate', from: (dir < 0 ? 360 : 0) + ' ' + cx + ' ' + cy, to: (dir < 0 ? 0 : 360) + ' ' + cx + ' ' + cy, dur: dur + 's', repeatCount: 'indefinite' })); return g; }
+
+  // ---- the reel, end on
+  function reel(cx, cy, r, n, sp) {
+    var rot = G(null), i, a;
+    rot.appendChild(C(cx, cy, r * .5, o2(OUT, { fill: K.sd })));
+    for (i = 0; i < 4; i++) { a = i * Math.PI / 2 + .6; rot.appendChild(C(cx + Math.cos(a) * r * .31, cy + Math.sin(a) * r * .31, r * .075, { fill: '#eef2ea', stroke: K.ink, 'stroke-width': 1 })); }
+    for (i = 0; i < n; i++) rot.appendChild(P('M' + (-r * .05) + ' ' + (-r * .44) + 'H' + (r * .05) + 'L' + (r * .14) + ' ' + (-(r - .8)) + 'H' + (r * .04) + 'Z', o2(OUT, { fill: K.st, 'stroke-width': 1.3, transform: 'translate(' + cx + ' ' + cy + ') rotate(' + (i * 360 / n) + ')' })));
+    rot.appendChild(C(cx, cy, r * .14, o2(OUT, { fill: K.ca }))); rot.appendChild(C(cx, cy, r * .05, { fill: '#e3e8ec' }));
+    if (sp) spinG(rot, cx, cy, sp > 0 ? 3.4 : 6, sp);
+    return G(null, [C(cx, cy, r, { fill: 'none', stroke: K.ink, 'stroke-opacity': .25, 'stroke-dasharray': '2 6', 'stroke-width': 1.5 }), rot]);
+  }
+  function roller(cx, cy, r, sp, hi) {
+    var m = G(null, [P('M' + cx + ' ' + (cy - r * .35) + 'V' + (cy - r * .8), { stroke: '#aab4bc', 'stroke-width': 2.5, 'stroke-linecap': 'round' })]); if (sp) spinG(m, cx, cy, 2.2, sp);
+    return G(null, [hi ? C(cx, cy, r + 6, { fill: 'none', stroke: K.lime, 'stroke-width': 4 }) : null, C(cx, cy, r, o2(OUT, { fill: K.ru })), m, C(cx, cy, r * .34, o2(OUT, { fill: K.st, 'stroke-width': 1.2 }))]);
+  }
+  // ---- scene: the cutting unit seen from the end. The mower is travelling to the right.
+  function unit(o) {
+    o = o || {}; var k = [], top = [], i, c, d, Z = 1.42;
+    function zx(x) { return 320 + (x - 320) * Z; } function zy(y) { return 322 + (y - 322) * Z; }
+    k.push(grass(96, 324, 293), grass(330, 544, 250));
+    k.push(P('M190 296V202Q190 176 216 176H430Q455 176 455 202V294', { fill: 'none', stroke: K.frame, 'stroke-width': 12, 'stroke-linecap': 'round' }));
+    k.push(P('M235.4 245.8A90 90 0 0 1 365 137.1', { fill: 'none', stroke: K.frame, 'stroke-width': 7, 'stroke-linecap': 'round' }));
+    k.push(roller(455, 296, 24, o.spin, o.hoc), roller(190, 298, 22, o.spin, o.hoc));
+    k.push(P('M316 300L300 313H262L240 296L232 268L246 266L256 290L254 300Z', o2(OUT, { fill: K.ca })));
+    k.push(P('M326 293H254V300H322Z', o2(OUT, { fill: K.st })));
+    k.push(reel(320, 215, 78, 8, o.spin));
+    if (o.clips) { d = 'M306 297A84 84 0 1 1 349 136Q420 118 500 178'; for (i = 0; i < 6; i++) { c = Rc(-4, -1.5, 8, 3, { rx: 1.5, fill: i % 2 ? K.g2 : K.g1, opacity: 0 }); c.appendChild(S('animateMotion', { path: d, dur: '1.8s', begin: (i * .3) + 's', repeatCount: 'indefinite', rotate: 'auto' })); av(c, 'opacity', '0;1;1;0', 1.8, { begin: (i * .3) + 's', keyTimes: '0;.08;.8;1' }); k.push(c); } }
+    if (o.labs) { k.push(av(C(326, 293, 9, { fill: 'none', stroke: K.lime, 'stroke-width': 2.4 }), 'r', '6;13;6', 1.6)); top.push(lab(520, 52, 'Reel: spins', zx(372), zy(160)), lab(112, 366, 'Bedknife: fixed', zx(272), zy(297))); }
+    if (o.hoc) {
+      k.push(P('M96 293H250', { stroke: K.limeD, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }));
+      k.push(P('M112 293V320M104 293H120M104 320H120', { stroke: K.limeD, 'stroke-width': 3, 'stroke-linecap': 'round' }));
+      top.push(lab(92, 196, 'Height of cut', zx(112), zy(306), K.lime), lab(566, 196, 'Rollers', zx(470), zy(282)));
+    }
+    if (o.safe) {
+      k.push(arrow('M392 150A98 98 0 0 0 250 142', K.limeD, 4)); top.push(lab(118, 60, 'By hand, backwards only', null, null, K.lime));
+      top.push(G({ transform: 'translate(560 76)' }, [Rc(-58, -40, 116, 96, { rx: 16, fill: '#fff', 'fill-opacity': .85, stroke: K.ink, 'stroke-opacity': .12 }), at(G(null, [C(0, -6, 13, o2(OUT, { fill: K.sd, 'stroke-width': 2 })), C(0, -9, 4, { fill: '#eef2ea', stroke: K.ink }), P('M-4 6H4V34H-4ZM4 16H10V21H4ZM4 25H8V30H4Z', o2(OUT, { fill: K.sd }))]), 'translate', '0 8;0 -4;0 -4;0 8', 3, { keyTimes: '0;.35;.8;1' }), Rc(-30, 34, 60, 18, { rx: 9, fill: K.red }), Tx(0, 47, 'KEY OUT', { fill: '#fff', 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700 })]));
+    }
+    return [grass(0, 640, 286), ground(), G({ transform: 'translate(320 322) scale(' + Z + ') translate(-320 -322)' }, k)].concat(top);
+  }
+  // ---- scene: three gaps, close up
+  function trio() {
+    var k = [];
+    [['Too open', 'tears the leaf', '#b9770f', 10], ['Just right', 'clean cut', K.grn, 1.5], ['Too tight', 'heat, wear, drag', K.red, -1]].forEach(function (o, i) {
+      var p = G({ transform: 'translate(' + (24 + i * 201) + ' 62)' }), b;
+      p.appendChild(Rc(0, 0, 190, 276, { rx: 18, fill: '#fff', 'fill-opacity': .78, stroke: K.ink, 'stroke-opacity': .1, filter: 'url(#w-sh)' }));
+      p.appendChild(Tx(95, 34, o[0], { 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 700, fill: o[2] })); p.appendChild(Tx(95, 54, o[1], { 'text-anchor': 'middle', 'font-size': 13, fill: K.ink, 'fill-opacity': .7 }));
+      if (i === 0) { p.appendChild(P('M124 276V206Q122 186 88 182', { fill: 'none', stroke: K.g1, 'stroke-width': 6, 'stroke-linecap': 'round' })); p.appendChild(P('M88 182l-9 -4l7 -1l-9 -5', { fill: 'none', stroke: '#b08a3a', 'stroke-width': 2.4, 'stroke-linecap': 'round' })); }
+      else { p.appendChild(P('M124 276V194', { fill: 'none', stroke: K.g1, 'stroke-width': 6 })); p.appendChild(at(av(P('M0 0V-30', { fill: 'none', stroke: K.g2, 'stroke-width': 6, 'stroke-linecap': 'round' }), 'opacity', '0;0;1;0', 2.6, { keyTimes: '0;.5;.55;1' }), 'translate', '124 190;124 190;70 110', 2.6, { keyTimes: '0;.52;1' })); }
+      p.appendChild(P('M16 192H118L108 240H16Z', o2(OUT, { fill: K.st })));
+      if (i === 2) { p.appendChild(av(C(116, 190, 16, { fill: K.red, filter: 'url(#w-gl)' }), 'opacity', '.25;.85;.25', 1.1)); [[-14, -26], [2, -32], [18, -24]].forEach(function (q, j) { p.appendChild(av(P('M' + (116 + q[0] * .5) + ' ' + (190 + q[1] * .5) + 'l' + (q[0] * .6) + ' ' + (q[1] * .6), { stroke: K.amb, 'stroke-width': 2.6, 'stroke-linecap': 'round' }), 'opacity', '0;1;0', .7, { begin: (j * .2) + 's' })); }); }
+      b = G(null, [P('M0 0H26L64 -96H38Z', o2(OUT, { fill: K.sd }))]);
+      at(b, 'translate', '176 ' + (192 - o[3]) + ';40 ' + (192 - o[3]), i === 2 ? 3.6 : 2.6); p.appendChild(S('clipPath', { id: 'w-tc' + i }, [Rc(2, 62, 186, 212, { rx: 14 })])); p.appendChild(G({ 'clip-path': 'url(#w-tc' + i + ')' }, [b]));
+      k.push(p);
+    });
+    return k;
+  }
+  // ---- scene: the cutting unit from the front (reel across the page, bedknife under it)
+  function knob(cx, cy, mode, late) {
+    var g = G(null), i, kt, v, hex = mode === 'flat' || mode === 'hex'; if (mode === 'hex') mode = '';
+    if (hex) g.appendChild(P('M' + (cx - 18) + ' ' + cy + 'L' + (cx - 9) + ' ' + (cy - 15.6) + 'H' + (cx + 9) + 'L' + (cx + 18) + ' ' + cy + 'L' + (cx + 9) + ' ' + (cy + 15.6) + 'H' + (cx - 9) + 'Z', o2(OUT, { fill: K.st })));
+    else { g.appendChild(C(cx, cy, 18, o2(OUT, { fill: K.st }))); for (i = 0; i < 12; i++) g.appendChild(P('M0 -18V-14', { stroke: K.ink, 'stroke-width': 1.4, transform: 'translate(' + cx + ' ' + cy + ') rotate(' + (i * 30) + ')' })); }
+    g.appendChild(C(cx, cy, 7, { fill: K.ca })); g.appendChild(P('M' + cx + ' ' + (cy - 13) + 'V' + (cy - 5), { stroke: K.lime, 'stroke-width': 3.4, 'stroke-linecap': 'round' }));
+    function r(a) { return a + ' ' + cx + ' ' + cy; }
+    if (mode === 'click3') at(g, 'rotate', [r(0), r(0), r(30), r(30), r(60), r(60), r(90), r(90)].join(';'), 4.2, { keyTimes: '0;.1;.16;.36;.42;.62;.68;1' });
+    if (mode === 'click1') at(g, 'rotate', [r(0), r(0), r(30), r(30)].join(';'), 3, { keyTimes: '0;.3;.4;1' });
+    if (mode === 'flat') { kt = late ? '0;.55;.65;1' : '0;.1;.2;1'; at(g, 'rotate', [r(0), r(0), r(60), r(60)].join(';'), 4, { keyTimes: kt }); }
+    v = G(null, [g]); if (mode) v.insertBefore(C(cx, cy, 25, { fill: K.lime, 'fill-opacity': .28 }), g);
+    return v;
+  }
+  function front(o) {
+    o = o || {}; var k = [], gl = o.gl == null ? 1.5 : o.gl, gr = o.gr == null ? 1.5 : o.gr, yb = 264, id = 'w-fc' + (++UID), i, x, bl, d, w, s, pth;
+    d = o.cone ? 'M130 138L510 153V249L130 264Z' : 'M130 142H510V264H130Z';
+    k.push(Rc(96, 104, 34, 214, o2(OUT, { rx: 9, fill: K.ca })), Rc(510, 104, 34, 214, o2(OUT, { rx: 9, fill: K.ca })));
+    k.push(Rc(84, 192, 14, 22, o2(OUT, { rx: 3, fill: K.sd })), Rc(542, 192, 14, 22, o2(OUT, { rx: 3, fill: K.sd })));
+    k.push(S('clipPath', { id: id }, [P(d)]), P(d, { fill: '#e2e7eb' }));
+    bl = G(null); for (x = -90; x < 470; x += 48) { bl.appendChild(P('M' + (130 + x) + ' 136L' + (130 + x + 84) + ' 268', { stroke: '#7f8a93', 'stroke-width': 8 })); bl.appendChild(P('M' + (135 + x) + ' 136L' + (135 + x + 84) + ' 268', { stroke: '#f6f8f9', 'stroke-width': 2 })); }
+    if (o.spin) at(bl, 'translate', '0 0;-48 0', o.spin > 1 ? .7 : 1.3);
+    k.push(G({ 'clip-path': 'url(#' + id + ')' }, [bl]), P(d, { fill: 'url(#w-cy)' }), P(d, o2(OUT, { fill: 'none' })));
+    k.push(P('M124 ' + (yb + gl + 10) + 'L516 ' + (yb + gr + 10) + 'V' + (yb + gr + 30) + 'H124Z', o2(OUT, { fill: K.ca })));
+    pth = G(null, [P('M130 ' + (yb + gl) + 'L510 ' + (yb + gr) + 'V' + (yb + gr + 10) + 'L130 ' + (yb + gl + 10) + 'Z', o2(OUT, { fill: K.st }))]);
+    if (o.away) at(pth, 'translate', '0 0;0 0;0 5;0 5', 2.6, { keyTimes: '0;.3;.5;1' }); k.push(pth);
+    k.push(knob(113, 84, o.kn, 0), knob(527, 84, o.kn, 1));
+    if (o.kn === 'click3' || o.kn === 'click1') [113, 527].forEach(function (cx) { k.push(av(Tx(cx, 48, 'click', { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: K.limeD, opacity: 0 }), 'opacity', o.kn === 'click3' ? '0;0;1;0;0;1;0;0;1;0;0' : '0;0;1;0;0', o.kn === 'click3' ? 4.2 : 3, { keyTimes: o.kn === 'click3' ? '0;.1;.16;.3;.36;.42;.56;.62;.68;.82;1' : '0;.3;.4;.6;1' })); });
+    if (o.shim) [150, 456].forEach(function (sx, j) {
+      w = o.shim === 'feeler'; s = G(null, [Rc(sx, yb - 1.5, 34, 3.5, { fill: w ? '#dfe5e9' : K.lime, stroke: w ? K.ink : K.limeD, 'stroke-width': 1 }), P('M' + (sx + 8) + ' ' + (yb + 2) + 'v44q0 8 9 8t9 -8v-44Z', o2(OUT, { fill: w ? K.st : K.lime, stroke: w ? K.ink : K.limeD }))]);
+      at(s, 'translate', '0 0;0 5;0 0', 1.8, { begin: (j * .4) + 's' }); k.push(s);
+    });
+    if (o.paper) [176, 320, 464].forEach(function (px, j) {
+      var b = (j * .9) + 's', up = Rc(px - 10, yb - 40, 20, 40, { fill: '#fff', stroke: '#aab4bc', 'stroke-width': 1.2 });
+      at(up, 'translate', '0 0;0 0;-14 -16;-14 -16', 3.6, { begin: b, keyTimes: '0;.25;.45;1' }); av(up, 'opacity', '1;1;0;0', 3.6, { begin: b, keyTimes: '0;.3;.45;1' });
+      k.push(Rc(px - 10, yb + 1, 20, 50, { fill: '#fff', stroke: '#aab4bc', 'stroke-width': 1.2 }), up, av(tick(px, yb - 58, 11), 'opacity', '0;0;1;1', 3.6, { begin: b, keyTimes: '0;.4;.5;1' }));
+    });
+    if (o.away) [150, 490].forEach(function (ax) { k.push(at(arrow('M' + ax + ' 312V340', K.limeD, 5), 'translate', '0 0;0 0;0 6;0 6', 2.6, { keyTimes: '0;.3;.5;1' })); });
+    if (o.wheel) {
+      w = G(null, [spinG(G(null, [C(0, 108, 30, o2(OUT, { fill: '#cdbb9c' })), C(0, 108, 22, { fill: 'none', stroke: '#8d7a58', 'stroke-width': 2, 'stroke-dasharray': '3 5' }), C(0, 108, 6, { fill: K.ca })]), 0, 108, .9, 1)]);
+      [[-16, 8], [-22, -4], [12, 10], [20, -2]].forEach(function (q, j) { w.appendChild(av(P('M' + (q[0] * .3) + ' 140l' + q[0] + ' ' + q[1], { stroke: K.amb, 'stroke-width': 2.6, 'stroke-linecap': 'round' }), 'opacity', '0;1;0', .5, { begin: (j * .12) + 's' })); });
+      at(w, 'translate', '160 0;480 12;160 0', 5); k.push(w);
+    }
+    k = [G({ transform: 'translate(0 24)' }, k)];
+    (o.labs || []).forEach(function (l) { k.push(lab.apply(null, l)); });
+    return k;
+  }
+  // ---- scene: one reel blade and the bedknife, side on and very close
+  function tip(o) {
+    o = o || {}; var k = [], ld = o.land || 24, T = 110, x = 300, y = 226, back = y - (T - ld) * .577, d, i, c;
+    k.push(P(o.dull ? 'M90 240H288Q300 240 297 252L284 312H90Z' : 'M90 240H300L284 312H90Z', o2(OUT, { fill: K.st, 'stroke-width': 2 })));
+    d = o.dull ? 'M' + (x + 14) + ' ' + y + 'H' + (x + ld) + 'L' + (x + T) + ' ' + back + 'V-10H' + x + 'V' + (y - 14) + 'Q' + x + ' ' + y + ' ' + (x + 14) + ' ' + y + 'Z' : 'M' + x + ' ' + y + 'H' + (x + ld) + 'L' + (x + T) + ' ' + back + 'V-10H' + x + 'Z';
+    k.push(P(d, o2(OUT, { fill: K.sd, 'stroke-width': 2 })));
+    if (o.relief) k.push(av(P('M' + (x + 24) + ' ' + y + 'H' + (x + T) + 'V' + (y - (T - 24) * .577) + 'Z', { fill: K.lime, 'fill-opacity': .55, stroke: K.limeD, 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }), 'fill-opacity', '.2;.7;.2', 2));
+    if (o.dull) { k.push(av(C(x + 4, y + 8, 22, { fill: K.amb, filter: 'url(#w-gl)' }), 'opacity', '.35;.8;.35', 1.8)); for (i = 0; i < 7; i++) { c = C(x + 16 + i * 5, y + 7 + (i % 2) * 4, 2.4, { fill: '#6f7a83' }); at(c, 'translate', '0 0;18 0;0 0', 1.2, { begin: (i * .1) + 's' }); k.push(c); }
+      k.push(arrow('M330 60H430', K.limeD, 5), lab(380, 30, 'Backlap: reel runs backwards', null, null, K.lime), lab(520, 300, 'Lapping compound', x + 40, y + 9), lab(170, 190, 'Rounded edges', x + 2, y + 6, K.amb)); }
+    else {
+      k.push(P('M' + x + ' ' + (y + 14) + 'H' + (x + ld) + 'M' + x + ' ' + (y + 7) + 'V' + (y + 21) + 'M' + (x + ld) + ' ' + (y + 7) + 'V' + (y + 21), { stroke: o.relief ? K.red : K.limeD, 'stroke-width': 3, 'stroke-linecap': 'round' }));
+      k.push(lab(x + ld / 2 + 60, y + 62, o.relief ? 'Land over 3 mm' : 'Land 0.8 mm', x + ld / 2, y + 14, o.relief ? K.red : K.ink));
+      if (o.relief) k.push(lab(530, 120, 'Grind this away: 30 degrees', x + T - 16, y - 24, K.lime));
+      k.push(lab(150, 200, 'Bedknife', 200, 262), lab(210, 60, 'Reel blade', x + 30, 80));
+    }
+    return k;
+  }
+  // ---- scene: reel worn to its limit
+  function dia() {
+    var k = [reel(320, 212, 108, 8, 0)];
+    k.push(C(320, 212, 128, { fill: 'none', stroke: K.ink, 'stroke-opacity': .35, 'stroke-width': 1.6, 'stroke-dasharray': '6 6' }));
+    k.push(P('M196 54H472', { stroke: K.frame, 'stroke-width': 12, 'stroke-linecap': 'round' }), Rc(204, 54, 9, 250, o2(OUT, { fill: K.st })));
+    k.push(at(G(null, [Rc(427, 54, 9, 250, o2(OUT, { fill: K.st })), Rc(418, 42, 28, 24, o2(OUT, { rx: 5, fill: K.lime, stroke: K.limeD }))]), 'translate', '22 0;0 0;0 0;22 0', 4, { keyTimes: '0;.3;.85;1' }));
+    k.push(lab(540, 150, 'New (3150): 128.5 mm', 447, 180), lab(540, 330, '114.3 mm: replace', 414, 268, K.red));
+    return k;
+  }
+  // ---- scene: greasing a bearing (cutaway)
+  function grease(st) {
+    var k = [], cx = 310, cy = 246, i, a, gun, rag, fill;
+    k.push(Rc(160, 336, 300, 22, o2(OUT, { rx: 8, fill: K.ca })), Rc(196, 158, 228, 184, o2(OUT, { rx: 30, fill: K.ca, 'stroke-width': 2 })));
+    k.push(C(cx, cy, 76, o2(OUT, { fill: '#d6dce1' })), C(cx, cy, 62, { fill: '#f4ecd9', stroke: K.ink, 'stroke-width': 1 }));
+    if (st < 2) k.push(C(cx, cy, 46, { fill: 'none', stroke: '#7a5a2a', 'stroke-opacity': .55, 'stroke-width': 30, 'stroke-dasharray': '70 219', transform: 'rotate(40 ' + cx + ' ' + cy + ')' }));
+    else { fill = C(cx, cy, 46, { fill: 'none', stroke: K.amb, 'stroke-width': 30, 'stroke-dasharray': st === 2 ? '0 290' : '290 0', transform: 'rotate(-90 ' + cx + ' ' + cy + ')' }); if (st === 2) av(fill, 'stroke-dasharray', '0 290;290 0;290 0', 4, { keyTimes: '0;.8;1' }); k.push(fill); }
+    for (i = 0; i < 8; i++) { a = i * Math.PI / 4; k.push(C(cx + Math.cos(a) * 46, cy + Math.sin(a) * 46, 11, o2(OUT, { fill: K.st, 'stroke-width': 1.2 }))); }
+    k.push(C(cx, cy, 30, o2(OUT, { fill: K.st }))); k.push(C(cx, cy, 6, { fill: K.ink, 'fill-opacity': .45 }));
+    if (st >= 2) { a = C(cx, cy, 33, { fill: 'none', stroke: '#ffd27a', 'stroke-width': 6, opacity: st === 2 ? 0 : 1 }); if (st === 2) av(a, 'opacity', '0;0;1;1', 4, { keyTimes: '0;.75;.85;1' }); k.push(a); }
+    k.push(P('M' + cx + ' 158V186', { stroke: st >= 2 ? K.amb : '#11181c', 'stroke-width': 8 }));
+    k.push(P('M' + (cx - 11) + ' 158V146H' + (cx - 6) + 'V136Q' + (cx - 6) + ' 127 ' + cx + ' 127Q' + (cx + 6) + ' 127 ' + (cx + 6) + ' 136V146H' + (cx + 11) + 'V158Z', o2(OUT, { fill: 'url(#w-br)' })));
+    if (st === 0) { [[-8, 132], [5, 128], [9, 140], [-3, 122], [0, 136]].forEach(function (q) { k.push(C(cx + q[0], q[1], 2.6, { fill: '#6b4a1e' })); });
+      rag = G(null, [P('M-30 -14Q-8 -26 18 -16Q34 -8 28 10Q8 22 -18 14Q-36 6 -30 -14Z', o2(OUT, { fill: K.lime, stroke: K.limeD })), P('M-16 -4Q0 -10 14 -2M-12 6Q2 2 12 8', { fill: 'none', stroke: K.limeD, 'stroke-width': 1.4 })]); at(rag, 'translate', (cx - 26) + ' 128;' + (cx + 26) + ' 132;' + (cx - 26) + ' 128', 1.6); k.push(rag); k.push(lab(480, 110, 'Dirt goes in with the grease', cx + 8, 134, K.amb)); }
+    gun = G(null, [P('M' + cx + ' 96C' + cx + ' 40 400 78 452 78', { fill: 'none', stroke: K.frame, 'stroke-width': 9, 'stroke-linecap': 'round' }), Rc(cx - 13, 92, 26, 42, o2(OUT, { rx: 6, fill: K.sd })), Rc(cx - 13, 122, 26, 8, { fill: K.ca }),
+      Rc(446, 58, 28, 44, o2(OUT, { rx: 7, fill: K.sd })), Rc(472, 66, 136, 28, o2(OUT, { rx: 11, fill: K.red })), Rc(588, 62, 22, 36, o2(OUT, { rx: 6, fill: K.ca })),
+      (function () { var l = G(null, [P('M460 58L588 30', { stroke: K.frame, 'stroke-width': 8, 'stroke-linecap': 'round' })]); if (st === 2) at(l, 'rotate', '0 460 58;10 460 58;0 460 58', 1); return l; })()]);
+    if (st === 0) gun.setAttribute('transform', 'translate(60 -52)');
+    if (st === 1) { at(gun, 'translate', '0 -40;0 0;0 0', 2.6, { keyTimes: '0;.4;1' }); k.push(av(tick(cx + 44, 112, 12), 'opacity', '0;0;1;1', 2.6, { keyTimes: '0;.4;.5;1' }), lab(150, 96, 'Square on, until it clicks', cx - 15, 112, K.lime)); }
+    if (st === 2) k.push(lab(134, 110, 'Slowly. Count the strokes', null, null, K.lime));
+    if (st === 3) k.push(lab(120, 250, 'Clean grease at the seal', cx - 32, cy, K.lime), G(null, [Rc(470, 150, 104, 44, { rx: 22, fill: K.red, filter: 'url(#w-sh)' }), Tx(522, 179, 'Stop', { fill: '#fff', 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700 })]));
+    if (st === 4) { at(gun, 'rotate', '0 ' + cx + ' 132;-16 ' + cx + ' 132;-16 ' + cx + ' 132', 2.8, { keyTimes: '0;.35;1' }); gun = at(G(null, [gun]), 'translate', '0 0;0 0;-8 -44;-8 -44', 2.8, { keyTimes: '0;.35;.7;1' }); k.push(lab(150, 96, 'Tilt and twist off', null, null, K.lime)); }
+    k.push(gun); return k;
+  }
+  // ---- scene: the mower, side on, with what to do after the job
+  function wheel(cx, cy, r) { return G(null, [C(cx, cy, r, o2(OUT, { fill: K.ru, 'stroke-width': 2 })), C(cx, cy, r * .52, o2(OUT, { fill: K.st })), C(cx, cy, r * .14, { fill: K.ca })]); }
+  function nogo(x, y) { return G(null, [C(x, y, 17, { fill: '#fff', 'fill-opacity': .85, stroke: K.red, 'stroke-width': 4 }), P('M' + (x - 11) + ' ' + (y + 11) + 'L' + (x + 11) + ' ' + (y - 11), { stroke: K.red, 'stroke-width': 4, 'stroke-linecap': 'round' })]); }
+  function mower(st) {
+    var k = [], i, g, m;
+    k.push(grass(0, 640, 302), ground(), S('ellipse', { cx: 330, cy: 323, rx: 236, ry: 8, fill: K.ink, opacity: .2 }));
+    k.push(P('M252 262L178 282', { stroke: K.frame, 'stroke-width': 9, 'stroke-linecap': 'round' }));
+    k.push(P('M92 258H150Q160 258 160 268V298Q160 306 150 306H114Q92 298 92 268Z', o2(OUT, { fill: K.bd })), Rc(158, 272, 56, 36, o2(OUT, { rx: 9, fill: K.ca })), C(186, 300, 15, o2(OUT, { fill: K.sd })), C(162, 313, 7.5, o2(OUT, { fill: K.ru })), C(210, 313, 7.5, o2(OUT, { fill: K.ru })));
+    k.push(P('M224 264Q224 214 270 206H420Q472 206 494 238L502 262V276H224Z', o2(OUT, { fill: K.bd, 'stroke-width': 2 })), P('M240 254H488', { stroke: K.lime, 'stroke-width': 7, 'stroke-linecap': 'round' }));
+    k.push(P('M402 206V178Q402 164 416 164H454Q480 172 488 206Z', o2(OUT, { fill: K.bd, 'stroke-width': 2 })), P('M332 206V192Q332 182 342 182H374V152Q374 140 384 140Q394 140 394 152V206Z', o2(OUT, { fill: K.ca })));
+    k.push(P('M292 206L278 152', { stroke: K.frame, 'stroke-width': 7, 'stroke-linecap': 'round' }), S('ellipse', { cx: 276, cy: 148, rx: 22, ry: 6.5, fill: 'none', stroke: K.frame, 'stroke-width': 6, transform: 'rotate(-14 276 148)' }));
+    k.push(wheel(272, 284, 38), wheel(464, 294, 28));
+    if (st === 0) { g = G(null, [P('M30 84L74 100L66 122L22 106Z', o2(OUT, { fill: K.sd })), P('M0 76Q12 84 26 94', { fill: 'none', stroke: K.frame, 'stroke-width': 9, 'stroke-linecap': 'round' })]); k.push(g);
+      for (i = 0; i < 7; i++) k.push(av(P('M76 114L' + (140 + i * 24) + ' ' + (262 - i * 9), { stroke: K.water, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-dasharray': '10 14' }), 'stroke-dashoffset', '24;0', .5));
+      k.push(nogo(300, 178), nogo(272, 284), lab(520, 90, 'Low pressure'), lab(520, 130, 'Not on electrics or bearings', null, null, K.red)); }
+    if (st === 1) { [[186, 300], [162, 313], [210, 313], [252, 262], [272, 284], [464, 294]].forEach(function (q, j) { k.push(av(C(q[0], q[1], 8, { fill: K.amb, stroke: '#fff', 'stroke-width': 2 }), 'r', '6;11;6', 1.4, { begin: (j * .2) + 's' })); }); k.push(lab(470, 100, 'Pump until clean grease shows', null, null, K.lime)); }
+    if (st === 2) { m = G(null, [C(0, 0, 34, { fill: '#fff', 'fill-opacity': .35, stroke: K.ink, 'stroke-width': 6 }), P('M24 24L50 50', { stroke: K.ink, 'stroke-width': 9, 'stroke-linecap': 'round' })]); m.appendChild(S('animateMotion', { path: 'M150 280Q300 130 470 270Q320 320 150 280', dur: '7s', repeatCount: 'indefinite' })); k.push(m); }
+    if (st === 3) { k.push(P('M186 300L150 200', { stroke: K.ink, 'stroke-width': 1.6, 'stroke-dasharray': '4 4' }), C(130, 128, 84, { fill: '#fff', stroke: K.ink, 'stroke-width': 2, filter: 'url(#w-sh)' }));
+      k.push(Rc(64, 96, 132, 40, { fill: '#e2e7eb', stroke: K.ink, 'stroke-width': 1.5 }), P('M72 96l22 40M104 96l22 40M136 96l22 40M168 96l22 40', { stroke: '#7f8a93', 'stroke-width': 6 }), Rc(64, 137, 132, 8, o2(OUT, { fill: K.st })), Rc(120, 138, 20, 40, { fill: '#fff', stroke: '#aab4bc' }));
+      g = Rc(120, 104, 20, 32, { fill: '#fff', stroke: '#aab4bc' }); at(g, 'translate', '0 0;0 0;-12 -14;-12 -14', 3, { keyTimes: '0;.3;.5;1' }); av(g, 'opacity', '1;1;0;0', 3, { keyTimes: '0;.35;.5;1' }); k.push(g, av(tick(176, 76, 13), 'opacity', '0;0;1;1', 3, { keyTimes: '0;.45;.55;1' }), lab(130, 232, 'Paper test', null, null, K.lime)); }
+    if (st === 4) { k.push(P('M548 150h40q8 0 8 8v70q0 8 -8 8h-40q-8 0 -8 -8v-70q0 -8 8 -8ZM556 150v-12h24v12', o2(OUT, { fill: K.red })), P('M540 176C500 176 520 150 470 172', { fill: 'none', stroke: K.frame, 'stroke-width': 7, 'stroke-linecap': 'round' }), lab(568, 262, 'Fuel for tomorrow'));
+      g = G({ transform: 'translate(70 70)' }, [Rc(0, 0, 150, 64, o2(OUT, { rx: 12, fill: '#fff' })), Rc(150, 20, 10, 24, o2(OUT, { rx: 3, fill: K.sd }))]);
+      for (i = 0; i < 4; i++) g.appendChild(av(Rc(12 + i * 33, 12, 26, 40, { rx: 5, fill: K.grn }), 'opacity', i === 0 ? '1;1;1;1;1' : i === 1 ? '.15;1;1;1;.15' : i === 2 ? '.15;.15;1;1;.15' : '.15;.15;.15;1;.15', 3, { calcMode: 'discrete' })); k.push(g, lab(145, 164, 'On charge: 0 to 45 C')); }
+    if (st === 5) { g = G({ transform: 'translate(70 40)' }, [Rc(0, 0, 112, 190, { rx: 18, fill: K.ink, filter: 'url(#w-sh)' }), Rc(8, 16, 96, 158, { rx: 8, fill: '#f6f8f3' }), Rc(18, 30, 76, 10, { rx: 5, fill: '#cfd8c8' }), Rc(18, 48, 54, 10, { rx: 5, fill: '#cfd8c8' }), av(Rc(18, 120, 76, 34, { rx: 17, fill: K.lime, stroke: K.limeD }), 'fill-opacity', '1;.55;1', 1.6), Tx(56, 142, 'Log a job', { 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#22300a' })]); k.push(g);
+      k.push(G(null, [Rc(456, 96, 126, 44, o2(OUT, { rx: 8, fill: K.ink })), Tx(519, 126, '1 2 4 7 . 3', { 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#d7f58a', 'font-family': 'ui-monospace, Menlo, monospace' })]), lab(519, 166, 'Read the hours', 300, 190)); }
+    return k;
+  }
+
+  // ---- the guides. Wording is cut down from the Workshop pages; figures are unchanged.
+  var TORO = [
+    { h: 'Make it safe', p: 'Engine off, key out, park brake on. Gloves on, and only turn the reel backwards by hand.', more: 'eTriFlex: pull the main-power connectors apart first.', sc: function () { return unit({ safe: 1 }); } },
+    { h: 'Shim each end', p: 'After a grind or a new knife: a 0.05 mm shim at each end. Bring each adjuster in until the shim just drags.', sc: function () { return front({ gl: 4, gr: 4, shim: 1, labs: [[320, 372, '0.05 mm shim, both ends', null, null, K.lime]] }); } },
+    { h: 'Three clicks closer', p: 'Take the shims out, then turn both adjusters 3 clicks closer.', more: 'Same number of clicks each end keeps the knife parallel. 1 click = 0.018 mm.', sc: function () { return front({ kn: 'click3', labs: [[320, 108, '3 clicks, both ends', null, null, K.lime]] }); } },
+    { h: 'Paper test', p: 'Left, centre and right. It should cut clean the full length, with only a light whisper as the reel turns.', sc: function () { return front({ paper: 1 }); } },
+    { h: 'Daily: one click at a time', p: 'Check contact first. If it will not cut paper, go 1 click at a time, both ends, and test again.', more: 'Never wind it in to fix a blunt reel: backlap or grind.', sc: function () { return front({ kn: 'click1', labs: [[320, 108, '1 click, both ends, test', null, null, K.lime]] }); } }];
+  var JD = [
+    { h: 'Make it safe', p: 'Engine off, key out, park brake on, reels disengaged. Gloves on, and only turn the reel backwards by hand.', sc: function () { return unit({ safe: 1 }); } },
+    { h: 'Measure first', p: 'Feeler gauge between reel and knife at each end. Target 0.025 to 0.050 mm, with no contact.', sc: function () { return front({ gl: 4, gr: 4, kn: 'hex', shim: 'feeler', labs: [[320, 372, '0.025 to 0.050 mm', null, null, K.lime]] }); } },
+    { h: 'One flat at a time', p: 'Alternate sides and measure again after each flat. Do not chase one end.', sc: function () { return front({ gl: 4, gr: 4, kn: 'flat', labs: [[320, 108, 'Left, then right', null, null, K.lime]] }); } },
+    { h: 'Finish moving away', p: 'End every adjustment by pulling the knife away from the reel, so the adjuster holds its setting.', sc: function () { return front({ gl: 3, gr: 3, kn: 'hex', away: 1, labs: [[320, 60, 'Last move: away from the reel', null, null, K.lime]] }); } },
+    { h: 'Paper test', p: 'Left, centre and right.', more: 'For backlapping the 8000A the manual opens the ends to about 0.076 mm. Re-set the clearance afterwards.', sc: function () { return front({ gl: 3, gr: 3, kn: 'hex', paper: 1 }); } }];
+  var GUIDES = [
+    { id: 'cut', t: 'How a reel mower cuts', mins: 2, tag: 'Start here', src: 'Workshop notes drawn from the Toro and John Deere cutting-unit manuals.', links: [['Set the reel to the bedknife', 'g:set']],
+      steps: [{ h: 'It works like scissors', p: 'The spinning reel blade pushes each leaf against the fixed bedknife and shears it.', sc: function () { return unit({ spin: 1, clips: 1, labs: 1 }); } },
+        { h: 'The gap decides the cut', p: 'Too far apart and it tears. Too tight and it heats, wears and drags.', sc: trio },
+        { h: 'The rollers set the height', p: 'The bedknife hangs between two rollers. Their height sets the height of cut.', more: 'Set it with the gauge after every grind.', sc: function () { return unit({ spin: 1, hoc: 1 }); } },
+        { h: 'Same gap at both ends', p: 'The knife has to sit parallel to the reel, or one end cuts and the other tears.', sc: function () { return front({ spin: 1, gl: 1.5, gr: 12, labs: [[176, 368, 'Cutting', 150, 292, K.grn], [470, 368, 'Too open', 490, 304, K.amb]] }); } }] },
+    { id: 'set', t: 'Set the reel to the bedknife', mins: 3, tag: 'Daily', variants: [['toro', 'Toro'], ['jd', 'John Deere']], steps: { toro: TORO, jd: JD },
+      src: { toro: 'Toro cutting-unit manuals (eTriFlex 3370 OM 3481-521): 1 click = 0.018 mm; after a grind or a new knife, 0.05 mm shim at each end, then 3 clicks closer, then paper test.', jd: 'John Deere 2550 and 8000A manuals: bedknife to reel 0.025 to 0.050 mm; one flat at a time, alternating sides, finishing by pulling the knife away from the reel. The distance per flat is not in the manuals we hold, so measure with the feeler gauge.' },
+      links: [['Try it on the gap simulator', 'r:reel'], ['Log a reel set-up', 'log']] },
+    { id: 'grind', t: 'Backlap or grind?', mins: 2, tag: 'When the cut drops off', src: 'Toro cutting-unit manuals (3370, 3150, Flex 2120, 5010-H). John Deere 8000A: relief-grind after spin grinding, then backlap.', links: [['Angles for each cutting unit', 'r:grind'], ['Log a grind', 'log']],
+      steps: [{ h: 'Dull, no damage: backlap', p: 'Will not cut paper after adjusting and the edges look dull. Backlap, then re-set the gap.', sc: function () { return tip({ dull: 1 }); } },
+        { h: 'Nicks or a cone: spin grind', p: 'Nicks, rifling, one end smaller, or backlapping no longer brings it back. Grind the reel and the bedknife as a pair.', sc: function () { return front({ cone: 1, wheel: 1, gl: 3, gr: 3, labs: [[176, 372, 'This end bigger', 150, 276], [470, 372, 'This end smaller', 492, 262, K.amb]] }); } },
+        { h: 'Land over 3 mm: relief grind', p: 'Toro: take the land back to 0.8 mm on greens, 0.8 to 1.2 mm on tees, 1.3 mm on fairways.', sc: function () { return tip({ land: 96, relief: 1 }); } },
+        { h: 'Worn to the limit: replace', p: 'Toro greens and tees reels: 114.3 mm, or more than 0.25 mm of taper that will not grind out.', sc: dia }] },
+    { id: 'grease', t: 'Grease a fitting', mins: 1, tag: 'Every wash', src: 'Trade practice. Grease type and intervals are on each machine’s service items.', links: [['Grease points for a machine', 'r:grease'], ['Log greasing done', 'log']],
+      steps: [{ h: 'Wipe the nipple', p: 'Dirt on the nipple gets pumped straight into the bearing.', sc: function () { return grease(0); } },
+        { h: 'Coupler on square', p: 'Push until it clicks. If it sits crooked, grease squirts past and the bearing gets none.', sc: function () { return grease(1); } },
+        { h: 'Pump slowly', p: 'Count the strokes. Stop when clean grease shows at the seal or the relief valve.', sc: function () { return grease(2); } },
+        { h: 'Stop there', p: 'More is not better: over-pumping blows seals.', more: 'A nipple that will not take grease is a fault. Log it, do not force it.', sc: function () { return grease(3); } },
+        { h: 'Twist off, wipe up', p: 'Tilt and twist the coupler off. Wipe the excess so it does not collect grit or end up on the turf.', sc: function () { return grease(4); } }] },
+    { id: 'after', t: 'After every use', mins: 2, tag: '10 minutes, whoever drove it', src: 'Wash and charge limits are from the Toro manuals. The routine itself is club practice.', links: [['Daily checks for a machine', 'r:pm'], ['Log a job', 'log']],
+      steps: [{ h: 'Blow off, then wash', p: 'Low pressure. Keep water off electrics, bearings and seals.', more: 'Never pressure-wash the eTriFlex or the Workman GTX.', sc: function () { return mower(0); } },
+        { h: 'Grease while it is wet', p: 'Machines with grease points: pump until clean grease shows.', sc: function () { return mower(1); } },
+        { h: 'Look it over', p: 'Leaks, hoses, belts, tyres, loose or missing bolts, damaged reels or blades.', sc: function () { return mower(2); } },
+        { h: 'Check the cut', p: 'Reel mowers: paper test. Rotary: blades not bent or chipped.', sc: function () { return mower(3); } },
+        { h: 'Fuel or charge', p: 'Fuel it for tomorrow. Electric: on charge between 0 and 45 C.', sc: function () { return mower(4); } },
+        { h: 'Tell someone', p: 'Anything wrong: log a job before you go home. Read the hour meter while you are there.', sc: function () { return mower(5); } }] }];
+  var TOOLS = [['grease', 'Grease points by machine', 'Every nipple, from the manual. Tick as you go.', 'M12 3C8 8 6 11 6 14.5a6 6 0 0 0 12 0C18 11 16 8 12 3Z'],
+    ['reel', 'Reel gap simulator', 'Move the adjusters and run the paper test.', 'M12 4a8 8 0 1 0 0 16a8 8 0 0 0 0-16ZM12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7'],
+    ['grind', 'Grind angles', 'Angles and land for each cutting unit.', 'M3 20H21M4 20L17 5M11 20a7 7 0 0 0-2.3-5.2'],
+    ['pm', 'Daily checks by machine', 'The operator’s manual list for each machine.', 'M8 4h8v3H8ZM8 5.5H5.5V21h13V5.5H16M9 14l2.2 2.2L15.5 12'],
+    ['batt', 'Batteries and chargers', 'Storage and charging rules, and the monthly audit.', 'M3 8h15v9H3ZM18 10.5h3v4h-3M7 11v3M10.5 11v3M14 11v3'],
+    ['tools', 'Tool register', 'What we own and where it lives. Audit it here.', 'M14.5 5.5a4.2 4.2 0 0 0 5 5L10 20l-3.5-3.5l9.5-9.5a4.2 4.2 0 0 1-1.5-1.5ZM5 16l3 3']];
+  var CHIP = { grease: 'Grease', reel: 'Reel set-up', grind: 'Grinding', pm: 'After use', batt: 'Batteries', tools: 'Tools' };
+  var RULES = ['Every job gets logged: Update on the list, or Log a job for anything not on it. If it is not logged it did not happen.', 'Read the hour meter whenever you touch a machine and type it in. Service dates are worked out from real readings.', 'Not sure? The manual page is quoted on every service item. Ask before guessing a torque or a fluid.', 'Safety items come first. A machine with a safety fault is parked and tagged.'];
+
+  var CSS = '#workshop .mxb-sub{display:none}#workshop.mxw-home #mxb-workshop,#workshop.mxw-guide #mxb-workshop{display:none}#mxw{margin:0 0 16px}' +
+    '.mxw-svg{display:block;width:100%;height:100%}.mxw-svg text{font-family:var(--gx-text,system-ui,sans-serif)}' +
+    '.mxw-intro{margin:4px 2px 12px}.mxw-intro h2{font:700 1.3rem/1.2 var(--gx-display,inherit);margin:0;color:var(--gx-ink,#16202a);letter-spacing:-.01em}.mxw-intro p{margin:3px 0 0;color:var(--gx-ink2,#55606b);font-size:.93rem}' +
+    '.mxw-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:14px;margin-bottom:28px}' +
+    '.mxw-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;position:relative;border-radius:20px;background:var(--gx-glass,#fff);border:1px solid var(--gx-rim,rgba(0,0,0,.08));box-shadow:var(--gx-drop,0 4px 16px rgba(0,0,0,.08));overflow:hidden;transition:transform .18s ease}' +
+    '.mxw-tile:hover{transform:translateY(-3px)}.mxw-tile:focus-visible,.mxw-tool:focus-visible{outline:3px solid var(--gx-lime,#b6e33a);outline-offset:2px}' +
+    '.mxw-thumb{aspect-ratio:16/10;background:#eef2e9;pointer-events:none}.mxw-thumb .mxw-lab{display:none}' +
+    '.mxw-tt{font:650 1.04rem/1.25 var(--gx-display,inherit);padding:12px 14px 2px;color:var(--gx-ink,#16202a)}.mxw-tm{padding:0 14px 14px;color:var(--gx-ink3,#7a8590);font-size:.83rem}' +
+    '.mxw-done{position:absolute;top:10px;right:10px;background:#3f9b46;color:#fff;font-size:.72rem;font-weight:650;padding:3px 9px;border-radius:999px}' +
+    '.mxw-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:18px}' +
+    '.mxw-tool{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px 1fr;gap:1px 12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--gx-glass2,var(--gx-glass,#fff));border:1px solid var(--gx-rim,rgba(0,0,0,.08));transition:transform .18s ease}.mxw-tool:hover{transform:translateY(-2px)}' +
+    '.mxw-tool svg{grid-row:1/3;width:34px;height:34px;color:var(--gx-ink,#16202a)}.mxw-tool b{font-weight:650;color:var(--gx-ink,#16202a)}.mxw-tool span{color:var(--gx-ink3,#7a8590);font-size:.83rem}' +
+    '.mxw-rules{font-size:.9rem;color:var(--gx-ink2,#55606b)}.mxw-rules summary{cursor:pointer;font-weight:650;color:var(--gx-ink,#16202a)}.mxw-rules li{margin:5px 0}' +
+    '.mxw-gbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.mxw-gt{font:700 1.3rem/1.2 var(--gx-display,inherit);color:var(--gx-ink,#16202a);flex:1;min-width:12ch;letter-spacing:-.01em}.mxw-var{display:flex;gap:6px}' +
+    '.mxw-player{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);border-radius:24px;overflow:hidden;background:var(--gx-glass,#fff);border:1px solid var(--gx-rim,rgba(0,0,0,.08));box-shadow:var(--gx-drop,0 4px 16px rgba(0,0,0,.08))}' +
+    '.mxw-stage{aspect-ratio:16/10;background:#eef2e9;touch-action:pan-y}.mxw-side{padding:22px 24px;display:flex;flex-direction:column;gap:10px;min-width:0}' +
+    '.mxw-count{font-size:.82rem;color:var(--gx-ink3,#7a8590);font-weight:650}.mxw-h{font:700 1.65rem/1.12 var(--gx-display,inherit);margin:0;color:var(--gx-ink,#16202a);letter-spacing:-.015em;text-wrap:balance}' +
+    '.mxw-p{margin:0;font-size:1.06rem;line-height:1.45;color:var(--gx-ink,#16202a)}.mxw-more{margin:0;font-size:.92rem;line-height:1.4;color:var(--gx-ink2,#55606b);border-left:3px solid var(--gx-amber,#f0a23a);padding-left:10px}' +
+    '.mxw-dots{display:flex;gap:6px;margin-top:auto;padding-top:10px}.mxw-dots i{flex:1;max-width:34px;height:5px;border-radius:3px;background:var(--gx-rim,rgba(0,0,0,.12))}.mxw-dots i.was{background:var(--gx-ink3,#7a8590)}.mxw-dots i.on{background:var(--gx-lime,#b6e33a)}' +
+    '.mxw-nav{display:flex;gap:8px}.mxw-nav .mxb-b{flex:1;padding:12px 16px;font-size:1rem;justify-content:center;text-align:center}.mxw-links{display:flex;gap:8px;flex-wrap:wrap}' +
+    '.mxw-src{font-size:.78rem;color:var(--gx-ink3,#7a8590)}.mxw-src summary{cursor:pointer}' +
+    '#workshop.mxw-ref .mxb-card.mxw-f>:not(h3){display:none}#workshop.mxw-ref .mxb-card.mxw-f>h3{cursor:pointer;margin:0;display:flex;justify-content:space-between;gap:10px}#workshop.mxw-ref .mxb-card.mxw-f>h3::after{content:"+";font-weight:400;color:var(--gx-ink3,#7a8590)}' +
+    '#workshop.mxw-ref .mxb-card.mxw-f.open>h3{margin-bottom:8px}#workshop.mxw-ref .mxb-card.mxw-f.open>h3::after{content:"−"}#workshop.mxw-ref .mxb-card.mxw-f.open>:not(h3){display:revert}' +
+    '@media(max-width:820px){.mxw-player{grid-template-columns:1fr}.mxw-side{padding:16px 16px 18px}.mxw-h{font-size:1.35rem}.mxw-p{font-size:1rem}.mxw-tiles{grid-template-columns:1fr 1fr;gap:10px}.mxw-tt{font-size:.93rem;padding:10px 10px 2px}.mxw-tm{padding:0 10px 10px;font-size:.78rem}.mxw-tools{grid-template-columns:1fr}.mxw-gt{font-size:1.1rem}}' +
+    '@media(prefers-reduced-motion:reduce){.mxw-tile,.mxw-tool{transition:none}}';
+  (function () { var s = document.createElement('style'); s.id = 'mxw-css'; s.textContent = CSS; document.head.appendChild(s); })();
+
+  var st = { view: 'home', guide: '', step: 0, variant: mem('var') || 'toro', ref: '', key: '' };
+  var calm = false; try { calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  function guide(id) { return GUIDES.filter(function (g) { return g.id === id; })[0]; }
+  function stepsOf(g) { return Array.isArray(g.steps) ? g.steps : g.steps[st.variant] || g.steps.toro; }
+  function doneSet() { var d = {}; mem('done').split(',').forEach(function (k) { if (k) d[k] = 1; }); return d; }
+  function go(view, extra) { st.view = view; var k; for (k in (extra || {})) st[k] = extra[k]; render(); var p = document.getElementById('workshop'); if (p && p.getBoundingClientRect().top < 0) try { p.scrollIntoView({ block: 'start' }); } catch (e) { } }
+  function act(code) {
+    if (code === 'log') { if (H.openLJ) H.openLJ(''); return; }
+    if (code.indexOf('g:') === 0) return go('guide', { guide: code.slice(2), step: 0 });
+    if (code.indexOf('r:') === 0) return go('ref', { ref: code.slice(2) });
+  }
+  function host() { var p = document.getElementById('workshop'); if (!p) return null; var r = document.getElementById('mxw'); if (!r) { r = el('div'); r.id = 'mxw'; p.insertBefore(r, p.firstChild); st.key = ''; } return r; }
+  function fold() {
+    var p = document.getElementById('mxb-workshop'); if (!p || st.view !== 'ref') return;
+    Array.prototype.forEach.call(p.querySelectorAll('.mxb-grid > .mxb-card'), function (c) {
+      if (c.dataset.mxw) return; c.dataset.mxw = '1'; var h = c.querySelector('h3'); if (!h || h.parentNode !== c) return;
+      if (c.querySelector('svg,select,table,input,.mxb-pts')) return;
+      c.classList.add('mxw-f'); h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', 'false');
+      var tg = function () { var on = c.classList.toggle('open'); h.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      h.addEventListener('click', tg); h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tg(); } });
+    });
+  }
+  function back() { return btn('mxb-b', '‹ Workshop', function () { go('home'); }); }
+  function render() {
+    var r = host(), p = document.getElementById('workshop'); if (!r) return;
+    var key = [st.view, st.guide, st.step, st.variant, st.ref].join('|');
+    ['home', 'guide', 'ref'].forEach(function (k) { p.classList.toggle('mxw-' + k, k === st.view); });
+    if (key === st.key && r.firstChild) return; st.key = key; r.replaceChildren();
+    if (st.view === 'guide' && guide(st.guide)) return drawGuide(r, guide(st.guide));
+    if (st.view === 'ref') return drawRef(r);
+    st.view = 'home'; p.classList.add('mxw-home'); drawHome(r);
+  }
+  function drawHome(r) {
+    var done = doneSet(), a = el('div', 'mxw-intro'); a.appendChild(el('h2', null, 'Learn a job')); a.appendChild(el('p', null, 'Picture guides. Pick one and follow it at the bench.')); r.appendChild(a);
+    var tiles = el('div', 'mxw-tiles');
+    GUIDES.forEach(function (g) {
+      var n = stepsOf(g).length, b = btn('mxw-tile', '', function () { go('guide', { guide: g.id, step: 0 }); }), th = el('div', 'mxw-thumb'), sv = stage(stepsOf(g)[0].sc());
+      th.appendChild(sv); b.appendChild(th); b.appendChild(el('div', 'mxw-tt', g.t)); b.appendChild(el('div', 'mxw-tm', n + ' steps, about ' + g.mins + ' min')); if (done[g.id]) b.appendChild(el('span', 'mxw-done', 'Done'));
+      b.setAttribute('aria-label', g.t + ', ' + n + ' steps'); tiles.appendChild(b);
+      try { sv.pauseAnimations(); sv.setCurrentTime(1.1); } catch (e) { }
+    });
+    r.appendChild(tiles);
+    var c = el('div', 'mxw-intro'); c.appendChild(el('h2', null, 'On the job')); c.appendChild(el('p', null, 'Checklists and look-ups for the machine in front of you.')); r.appendChild(c);
+    var tl = el('div', 'mxw-tools');
+    TOOLS.forEach(function (t) { var b = btn('mxw-tool', '', function () { go('ref', { ref: t[0] }); }); b.appendChild(S('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [P(t[3])])); b.appendChild(el('b', null, t[1])); b.appendChild(el('span', null, t[2])); tl.appendChild(b); });
+    r.appendChild(tl);
+    var d = document.createElement('details'); d.className = 'mxw-rules'; d.appendChild(el('summary', null, 'House rules')); var ul = el('ul'); RULES.forEach(function (x) { ul.appendChild(el('li', null, x)); }); d.appendChild(ul); r.appendChild(d);
+  }
+  function drawRef(r) {
+    var t = TOOLS.filter(function (x) { return x[0] === st.ref; })[0] || TOOLS[0], bar = el('div', 'mxw-gbar'); bar.appendChild(back()); bar.appendChild(el('div', 'mxw-gt', t[1])); r.appendChild(bar);
+    var p = document.getElementById('mxb-workshop'); if (!p) return;
+    var chip = Array.prototype.filter.call(p.querySelectorAll('.mxb-sub .mxb-chip'), function (b) { return b.textContent.trim() === CHIP[t[0]]; })[0];
+    if (chip && chip.getAttribute('aria-pressed') !== 'true' && chip.getAttribute('aria-selected') !== 'true') chip.click();
+    fold();
+  }
+  function drawGuide(r, g) {
+    var steps = stepsOf(g), n = steps.length; if (st.step >= n) st.step = n - 1; if (st.step < 0) st.step = 0; var s = steps[st.step], last = st.step === n - 1;
+    var bar = el('div', 'mxw-gbar'); bar.appendChild(back()); bar.appendChild(el('div', 'mxw-gt', g.t));
+    if (g.variants) { var vr = el('div', 'mxw-var'); g.variants.forEach(function (v) { var b = btn('mxb-chip', v[1], function () { mem('var', v[0]); go('guide', { variant: v[0], step: 0 }); }); b.setAttribute('aria-pressed', v[0] === st.variant ? 'true' : 'false'); vr.appendChild(b); }); bar.appendChild(vr); }
+    r.appendChild(bar);
+    var pl = el('div', 'mxw-player'), sg = el('div', 'mxw-stage'), sv = stage(s.sc()); sv.setAttribute('aria-label', s.h + '. ' + s.p); sg.appendChild(sv); pl.appendChild(sg);
+    var side = el('div', 'mxw-side'); side.appendChild(el('div', 'mxw-count', 'Step ' + (st.step + 1) + ' of ' + n)); side.appendChild(el('h3', 'mxw-h', s.h)); side.appendChild(el('p', 'mxw-p', s.p)); if (s.more) side.appendChild(el('p', 'mxw-more', s.more));
+    var dots = el('div', 'mxw-dots'); steps.forEach(function (_, i) { dots.appendChild(el('i', i === st.step ? 'on' : i < st.step ? 'was' : '')); }); side.appendChild(dots);
+    var nav = el('div', 'mxw-nav'); var bk = btn('mxb-b', 'Back', function () { go('guide', { step: st.step - 1 }); }); bk.disabled = st.step === 0; nav.appendChild(bk);
+    nav.appendChild(btn('mxb-b pri', last ? 'Finish' : 'Next', function () { if (!last) return go('guide', { step: st.step + 1 }); var d = doneSet(); d[g.id] = 1; mem('done', Object.keys(d).join(',')); go('home'); })); side.appendChild(nav);
+    if (last && g.links) { var lk = el('div', 'mxw-links'); g.links.forEach(function (l) { if (l[1] === 'log' && !H.openLJ) return; lk.appendChild(btn('mxb-b', l[0], function () { act(l[1]); })); }); side.appendChild(lk); }
+    var src = typeof g.src === 'string' ? g.src : (g.src || {})[st.variant]; if (src) { var dt = document.createElement('details'); dt.className = 'mxw-src'; dt.appendChild(el('summary', null, 'Where this comes from')); dt.appendChild(el('div', null, src)); side.appendChild(dt); }
+    pl.appendChild(side); r.appendChild(pl);
+    if (calm) try { sv.pauseAnimations(); sv.setCurrentTime(1.5); } catch (e) { }
+    var x0 = null; sg.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    sg.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) < 45) return; var to = st.step + (dx < 0 ? 1 : -1); if (to >= 0 && to < n) go('guide', { step: to }); }, { passive: true });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (st.view !== 'guide' || !H.state || H.state.page !== 'workshop' || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '') || document.querySelector('dialog[open]')) return;
+    var g = guide(st.guide); if (!g) return; var n = stepsOf(g).length;
+    if (e.key === 'ArrowRight' && st.step < n - 1) go('guide', { step: st.step + 1 }); if (e.key === 'ArrowLeft' && st.step > 0) go('guide', { step: st.step - 1 });
+  });
+  var obs = null;
+  function draw(page) {
+    if (page !== 'workshop') return; render();
+    var pl = document.querySelector('#takeaway .mxd-pl'); if (pl) pl.textContent = 'Picture guides for the crew, and the bench tools for the machine in front of you.';
+    var p = document.getElementById('mxb-workshop'); if (p && !obs && window.MutationObserver) { obs = new MutationObserver(function () { fold(); }); obs.observe(p, { childList: true, subtree: true }); }
+    fold();
+  }
+  window.MXW = { draw: draw, open: function (id) { go('guide', { guide: id, step: 0 }); }, home: function () { go('home'); } };
+  try { if (H.state && H.state.page === 'workshop') draw('workshop'); } catch (e) { }   // page opened straight on Workshop
+})();
+</script>
+</body></html>
