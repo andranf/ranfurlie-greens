@@ -1430,6 +1430,14 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
   #dash-root .mx .mxd-ev{grid-template-columns:64px minmax(0,1fr)}
   .mxd-b{grid-template-columns:1fr}.mxd-f.half{grid-column:1/-1}
 }
+
+/* part photos */
+.mxd-th{width:46px;height:46px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--gx-rim,rgba(0,0,0,.1));float:left;margin:-3px 10px -3px 0}
+#dash-root .mx .mxd-s1.mxd-has-th{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:10px;align-items:center}
+#dash-root .mx .mxd-s1.mxd-has-th .mxd-th{float:none;margin:0;grid-row:1/3}
+.mxd-fig{margin:0 0 12px;display:flex;gap:12px;align-items:flex-end}
+.mxd-photo{width:150px;height:150px;object-fit:contain;background:#fff;border-radius:16px;border:1px solid var(--gx-rim,rgba(0,0,0,.1));flex:none}
+.mxd-fig figcaption{font-size:.78rem;color:var(--gx-ink3,#7a8590);line-height:1.35}
 </style>
 
 
@@ -2883,6 +2891,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
   });
 })();
 </script>
+<script>window.MX_PARTPHOTO_SRC = /github\.io$/.test(location.hostname) ? 'partphotos.json' : '/_blob/67caf86d2f132cece205804f3df2ccdf';</script>   <!-- part photos for the parts desk: automation/parts_photos.py -->
 <script>(function () { var gh = /github\.io$/.test(location.hostname); window.MX3D_PHOTO_SRC = { 'gm3150@b': gh ? 'photogm3150_b.json' : '/_blob/faa1d5999ac6e720029ad62fb3d1821b', 'sp3040@b': gh ? 'photosp3040_b.json' : '/_blob/6810dcdf68d6ed4f5fc415dd1d3bb916', 'sp5040@b': gh ? 'photosp5040_b.json' : '/_blob/686561a9ec43ae9b17f0c691c39567da', '3370': gh ? 'photo3370.json' : '/_blob/c485f4dcd131910cbc41a221d0d48956', '5010h': gh ? 'photo5010h.json' : '/_blob/608c95460a106f74ba8dadf57f4893f1', 'flex2120': gh ? 'photoflex2120.json' : '/_blob/17d11da7fb05cdcaa194f05d7d19bec4', 'mdx': gh ? 'photomdx.json' : '/_blob/39193cd144726dd04d615e6c505094d7', 'gtx': gh ? 'photogtx.json' : '/_blob/7fede5609076305bbf377d7ed9566fda', 'jd2550': gh ? 'photojd2550.json' : '/_blob/ad7f04c5934d2c5525c8f9b02a898ec8', 'gm4300': gh ? 'photogm4300.json' : '/_blob/5988cca4e6ec0c0ac79fead011838aa2', 'mp5800': gh ? 'photomp5800.json' : '/_blob/6ad6a475a1ccad1f8e680f393faa1725', 'gm3150': gh ? 'photogm3150.json' : '/_blob/36e51aa79987c79d8bc209e4b56dd27d', 'sp3040': gh ? 'photosp3040.json' : '/_blob/89c76e56a237bad4360f54e298398442', 'sp5040': gh ? 'photosp5040.json' : '/_blob/91b693e5ce758c1aefcffe9aff2cf2c8', 'pc648s': gh ? 'photopc648s.json' : '/_blob/64421698ce48c0a90b57730fd81bb12c', 'jd8000a': gh ? 'photojd8000a.json' : '/_blob/a78530e005e493e0f913f4df9ebe9dc9', 'jd3520': gh ? 'photojd3520.json' : '/_blob/5d25b7ef02354d0be70b84b2fa1c73e4', 'jdhd200': gh ? 'photojdhd200.json' : '/_blob/58e3e9ebb3bef77c1635ed8cc7b1be5c', 'jdz997r': gh ? 'photojdz997r.json' : '/_blob/c815ba3e73e1edf9754292d39c3c069f', 'kubotal5740': gh ? 'photokubotal5740.json' : '/_blob/c61e890a9c7d63ba5627d3a8eae823dc', 'mf2850m': gh ? 'photomf2850m.json' : '/_blob/4a1de4fad22cc7cc5ac4aa4e5e69c29c', 'umx': gh ? 'photoumx.json' : '/_blob/728f4c22524c07cc7f55b03276adc22c', 'nhc227': gh ? 'photonhc227.json' : '/_blob/b1416f8cdf690dee491470b2eac2e155', 'sk35sr': gh ? 'photosk35sr.json' : '/_blob/113d0dde91c22a0e2d2f405e94e556ac', 'triton': gh ? 'phototriton.json' : '/_blob/aa0a841b157b092deadfba1089d80a82', 'trailer': gh ? 'phototrailer.json' : '/_blob/593d68d213a7d454af1cd7abd2872aa8', 'transpro80': gh ? 'phototranspro80.json' : '/_blob/eb0ef7e54bf1d9c4a837417c4a0af11b', 'trench150': gh ? 'phototrench150.json' : '/_blob/302bfbe0fa8ac524804c025e7d32219e', 'vd7215': gh ? 'photovd7215.json' : '/_blob/b47d873c49210745ebeb30778eb0f75f', 'ua60': gh ? 'photoua60.json' : '/_blob/c4b0ea67ead9b01541d006f4d1ad76e5', 'terrarake': gh ? 'phototerrarake.json' : '/_blob/08fb952c88fe1a9d8a678442e7aa9f87', 'ws1550': gh ? 'photows1550.json' : '/_blob/ae0e280010d4737b9be1dc14ad6c9c3a', 'sodcutter': gh ? 'photosodcutter.json' : '/_blob/be203d6eb32e99eb94038136f8b2abb7', 'gk75': gh ? 'photogk75.json' : '/_blob/ea75c029312677dc4fc9763334c3e748', 're50': gh ? 'photore50.json' : '/_blob/17a255cbaa84b59d4deb797168e59ea5', 'proforce': gh ? 'photoproforce.json' : '/_blob/f146d21d41e59a03c63285d054b30143', 'hoverpro': gh ? 'photohoverpro.json' : '/_blob/d4f4c961f36cdc5c107df9554845523c', 'rangepro': gh ? 'photorangepro.json' : '/_blob/3e419d5d5dbf4bf9681c00e8bd59f888', 'turfpro500': gh ? 'phototurfpro500.json' : '/_blob/cbc4101f8ab99eb623c82a96e83d4300', 'fjdz42p': gh ? 'photofjdz42p.json' : '/_blob/e20b5f0176c66c69ae3133e541d56332', 'victaztx': gh ? 'photovictaztx.json' : '/_blob/721c28f0edfebc4f405847f42bc85d85', 'fs240': gh ? 'photofs240.json' : '/_blob/6ba2d3b1c87213f0591ffd9480b9df4a' }; })();</script>
 <script>
 /* Ranfurlie machinery parts explorer v2 (11 Nov 2026).
@@ -4915,8 +4924,9 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var tl = el('div', 'mxd-tl'); ev.slice(0, ws.more ? 400 : 14).forEach(function (e) { var d = el('div', 'mxd-ev ' + e.c); d.appendChild(el('time', null, new Date(e.t).toLocaleDateString([], { day: 'numeric', month: 'short', year: '2-digit' }))); var m = el('div'); m.appendChild(el('span', 'mxd-k', e.k)); m.appendChild(el('b', null, e.a)); if (e.b) m.appendChild(el('span', null, e.b)); d.appendChild(m); tl.appendChild(d); }); p.appendChild(tl);
     if (!ws.more && ev.length > 14) p.appendChild(btn('mxd-ghost', 'Show all ' + ev.length, function () { ws.more = true; H.redraw(); }));
   }
-  function partRow(s, extra) { var d = el('div', 'mxd-srow'); var a = el('div', 'mxd-s1'); a.appendChild(el('b', null, s.name)); a.appendChild(el('span', null, [s.part_no, extra].filter(Boolean).join(' · '))); d.appendChild(a); return d; }
+  function partRow(s, extra) { var d = el('div', 'mxd-srow'); var a = el('div', 'mxd-s1'); a.appendChild(el('b', null, s.name)); a.appendChild(el('span', null, [s.part_no, extra].filter(Boolean).join(' · '))); d.appendChild(a); var th = thumb(s.part_no); if (th) { a.insertBefore(th, a.firstChild); a.classList.add('mxd-has-th'); } return d; }
   function paneParts(p, r) {
+    loadPhotos();
     var stk = R('m_stock').filter(function (s) { return (s.fleets || []).indexOf(r.fleet) >= 0; }), od = R('m_order').filter(function (o) { return String(o.machines || '').indexOf(r.fleet) >= 0; });
     p.appendChild(el('h3', null, 'On the shelf for this machine'));
     if (!stk.length) p.appendChild(empty('No stock lines are matched to this machine yet.'));
@@ -4935,9 +4945,20 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     if (md.sources && md.sources.length) { var d = el('details', 'mx-iv'); d.appendChild(el('summary', null, 'Manuals')); var ul = el('ul', 'mx-list'); md.sources.forEach(function (s) { var li = el('li'); if (s.url && /^https?:/.test(s.url)) { var a = el('a', 'mx-a', s.title || s.url); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a); } else li.textContent = s.title || ''; ul.appendChild(li); }); d.appendChild(ul); p.appendChild(d); }
   }
 
+  // ---------- part photos (partphotos.json, made by automation/parts_photos.py; key = the part number, capitals, letters and digits only)
+  var PH = null, PHS = 0;
+  function pkey(pn) { var m = String(pn || '').match(/[A-Za-z0-9][A-Za-z0-9\-\/.]{2,}/g) || [], i; for (i = 0; i < m.length; i++) if (/\d/.test(m[i]) && !/^\d{1,3}(cm|mm|w\d+)?$/i.test(m[i])) return m[i].toUpperCase().replace(/[^A-Z0-9]/g, ''); return ''; }
+  function photo(pn) { var k = pkey(pn); return PH && k ? PH[k] : null; }
+  function loadPhotos() {
+    var u = window.MX_PARTPHOTO_SRC; if (PHS || !u) return; PHS = 1;
+    fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { PH = (j && j.photos) || {}; PHS = 2; if (!busy() && (H.state.page === 'parts' || (H.state.page === 'fleet' && ws.open))) H.redraw(); }).catch(function () { PHS = 3; });
+  }
+  function thumb(pn, name, big) { var p = photo(pn); if (!p) return null; var i = document.createElement('img'); i.className = big ? 'mxd-photo' : 'mxd-th'; i.src = p.i; i.alt = big ? 'Catalog photo of ' + (name || pn) : ''; i.decoding = 'async'; return i; }
+
   // ---------- parts desk
   function onHand(s) { var d = stockDelta(s.key); return d ? (d.set != null ? d.set : (+s.on_hand || 0)) + d.d : (+s.on_hand || 0); }
   function drawParts(sec) {
+    loadPhotos();
     var bar = document.getElementById('mxd-pbar'); if (!bar) { bar = el('div', 'mx-card mxd-pbar'); bar.id = 'mxd-pbar'; var first = sec.querySelector(':scope > .mx-card'); sec.insertBefore(bar, first); }
     bar.replaceChildren(); var t = el('div'); t.appendChild(el('h3', null, 'Parts desk')); var lines = R('m_order').filter(function (o) { return o.to_order > 0; });
     var ro = of('reorder').sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); })[0];
@@ -4952,15 +4973,17 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     if (fresh.length) { nb = el('div', 'mxd-new'); nb.id = 'mxd-new'; fresh.forEach(function (e) { nb.appendChild(el('span', 'mxd-chip', 'New: ' + f0(e.data.qty) + ' × ' + (e.data.part_no ? e.data.part_no + ' ' : '') + e.data.name + ' · ' + e.by + ' ' + when(e.at))); }); bar.appendChild(nb); }
     // rows: live stock changes and reorder marks, and tap for actions
     var byKey = {}; R('m_stock').forEach(function (s) { byKey[s.key] = s; });
-    each('#t-stock tbody tr[data-key]', function (tr) { var s = byKey[tr.dataset.key]; if (!s) return; mark(tr, s, stockDelta(s.key), lastReorder(s.part_no, s.name)); });
+    each('#t-stock tbody tr[data-key]', function (tr) { var s = byKey[tr.dataset.key]; if (!s) return; mark(tr, s, stockDelta(s.key), lastReorder(s.part_no, s.name), s.part_no); });
     var byPn = {}; R('m_order').forEach(function (o) { byPn[o.part_no] = o; });
-    each('#t-order tbody tr[data-key]', function (tr) { var o = byPn[tr.dataset.key]; if (o) mark(tr, null, null, lastReorder(o.part_no, o.name)); });
+    each('#t-order tbody tr[data-key]', function (tr) { var o = byPn[tr.dataset.key]; if (o) mark(tr, null, null, lastReorder(o.part_no, o.name), o.part_no); });
     hookRows('t-stock', function (k) { var s = byKey[k]; if (s) partSheet(s); });
     hookRows('t-order', function (k) { var o = byPn[k]; if (o && CAN) reorder([{ part_no: o.part_no, name: o.name, qty: o.to_order > 0 ? o.to_order : 1, supplier: o.supplier, for: String(o.machines || '') }]); });
   }
   function each(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); }
-  function mark(tr, s, d, ro) {
+  function mark(tr, s, d, ro, pn) {
     var td = tr.firstElementChild; if (!td) return; var old = td.querySelector('.mxd-marks'); if (old) old.remove();
+    var pc = s ? td : (tr.children[1] || td);   // order list: the photo sits with the part name, not the number
+    if (!pc.querySelector('.mxd-th')) { var th = thumb(pn); if (th) { pc.insertBefore(th, pc.firstChild); pc.classList.add('mxd-thc'); } }
     tr.classList.add('mxd-tap'); if (!d && !ro) return; var m = el('div', 'mxd-marks');
     if (d) m.appendChild(el('span', 'mxd-chip ok', (d.set != null ? 'counted ' + f0(d.set + d.d) : '+' + f0(d.d) + ' received') + ' · ' + d.last.by + ' ' + when(d.last.at) + ' · now ' + f0(onHand(s))));
     if (ro) m.appendChild(el('span', 'mxd-chip', 'Reorder sent ' + when(ro.at) + ' · ' + ro.by));
@@ -4972,7 +4995,9 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var dlg = el('div', 'mxd-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', s.name); var box = el('div', 'mxd-box'); dlg.appendChild(box);
     var hd = el('div', 'mxd-h'); hd.appendChild(el('h2', null, s.name)); hd.appendChild(btn('mxd-x', 'Close', function () { dlg.remove(); })); box.appendChild(hd);
     var b = el('div', 'mxd-b'); var facts = el('div', 'mxd-facts'); facts.appendChild(fact('On the shelf', f0(onHand(s)), onHand(s) > 0 ? '' : 'bad')); if (s.part_no) facts.appendChild(fact('Part no.', s.part_no)); if (s.vendor) facts.appendChild(fact('Supplier', s.vendor)); if (s.price) facts.appendChild(fact('Price', '$' + f1(s.price))); if (s.counted) facts.appendChild(fact('Last counted', H.fmtDs(s.counted))); b.appendChild(facts);
-    if (s.fits) b.appendChild(el('p', 'mxd-sub', 'Fits: ' + s.fits)); if (s.desc) b.appendChild(el('p', 'mxd-sub', s.desc)); box.appendChild(b);
+    if (s.fits) b.appendChild(el('p', 'mxd-sub', 'Fits: ' + s.fits)); if (s.desc) b.appendChild(el('p', 'mxd-sub', s.desc));
+    var ph = photo(s.part_no); if (ph) { var fg = el('figure', 'mxd-fig'); fg.appendChild(thumb(s.part_no, s.name, true)); fg.appendChild(el('figcaption', null, 'Catalog photo' + (ph.s ? ' from ' + ph.s : '') + '. Check the number on the part before ordering.')); b.insertBefore(fg, b.firstChild); }
+    box.appendChild(b);
     var ft = el('div', 'mxd-ft');
     if (CAN) { ft.appendChild(btn('mx-ubtn sm', 'Count', function () { stockIn(s, 'count'); })); ft.appendChild(btn('mx-ubtn sm', 'Received', function () { stockIn(s, 'received'); })); ft.appendChild(btn('mx-ubtn', 'Reorder', function () { reorder([{ part_no: s.part_no, name: s.name, qty: 1, supplier: s.vendor, for: '' }]); })); }
     else ft.appendChild(onShared('Receive, count or reorder on the shared link', '#parts'));
