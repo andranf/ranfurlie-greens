@@ -1,0 +1,199 @@
+{
+  "slug": "2026-12-07-himalayan-root-drench-headway-proplant",
+  "title": "Root Disease Drench, Himalayan Green",
+  "sheet_name": "JD 1000L/Ha - Himalayan - Root Disease Drench (Headway Maxx) + Penetrant",
+  "sprayer": "JD HD200",
+  "applicator": [
+    "Ben Hartley",
+    "U06NBNSR9LG"
+  ],
+  "date": "Mon 7 Dec",
+  "date_long": "Mon 7 Dec 2026",
+  "date_iso": "2026-12-07",
+  "area_ha": 0.2,
+  "rate_lha": 1000,
+  "mix_l": 200,
+  "tank_cap_l": 757,
+  "fill_l": 100,
+  "nozzles": "Tan Wilger",
+  "speed": "5.1 km/h",
+  "pressure": "4.1 bar",
+  "facts": [
+    "JD HD200 · Tan Wilger · 5.1 km/h · 4.1 bar",
+    "1000 L/ha",
+    "Affected patches on the Himalayan plus a buffer (about 2,000 m²) in this 200 L",
+    "Water it in within 1 hour: 8 mm on Cirrus #24"
+  ],
+  "last_load": "Last week's foliar and PGR tanks: flush the tank, boom and filters with clean water first",
+  "site_check": "Patches marked out with a buffer around each. Nobody on the Himalayan while you spray or while it waters in",
+  "weather": "Wind under 20 km/h · gusts under 30 · no runoff",
+  "extra_checks": [
+    [
+      "rinse",
+      "Tank, boom and filters flushed with clean water first",
+      "Last JD tanks were last week's foliar and PGR mixes"
+    ],
+    [
+      "nozzles",
+      "Tan nozzles on, not the whites",
+      "Whites at this speed only put out about 580 L/ha"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4.1 bar",
+      "6.4 L is 1000 L/ha at 5.1 km/h. Under 5.8 L or over 7 L: stop and call Andy before you fill"
+    ],
+    [
+      "jar",
+      "Jar test before you fill",
+      "Tank water in a clear jar with each product in order at the sheet ratio. Shake, wait 10 min. Curdling, lumps or a layer on the bottom: stop and call Andy"
+    ],
+    [
+      "stock",
+      "1.8 L of Headway Maxx and 1.2 L of Proplant in the shed",
+      "Short? Call Andy before you fill"
+    ],
+    [
+      "prog24",
+      "Cirrus #24 open on your phone: Himalayan Green program",
+      "You start it once, the moment the last patch is sprayed"
+    ]
+  ],
+  "products": [
+    {
+      "id": "buffit",
+      "rate": "1.25 L/ha",
+      "rate_lha": 1.25,
+      "unit": "mL",
+      "sheet": 1,
+      "why": "Goes in first to condition the water before the fungicides. You're at {before} L."
+    },
+    {
+      "id": "terreplex",
+      "rate": "5 L/ha",
+      "rate_lha": 5,
+      "unit": "L",
+      "sheet": 5,
+      "why": "An acidifier, so it goes in early with the Buff-It, before the fungicides. You're at {before} L."
+    },
+    {
+      "id": "headway",
+      "rate": "9 L/ha",
+      "rate_lha": 9,
+      "unit": "L",
+      "sheet": 2
+    },
+    {
+      "id": "proplant",
+      "rate": "60 mL/100 m² (6 L/ha)",
+      "rate_lha": 6,
+      "unit": "L",
+      "sheet": 4,
+      "why": "Fully water-soluble: goes in after the Headway Maxx. You're at {before} L."
+    },
+    {
+      "id": "remediator",
+      "rate": "50 L/ha",
+      "rate_lha": 50,
+      "unit": "L",
+      "sheet": 3,
+      "fill_to": 150,
+      "why": "Big volume: goes in last, after the fungicides, into a well-filled tank. You're at {before} L."
+    }
+  ],
+  "ppe_note": "Headway Maxx has no label on file: overalls, gloves and goggles when you pour it. Proplant: elbow-length PVC gloves. Remediator irritates eyes: goggles. Terreplex and Buff-It are acids: goggles and gloves.",
+  "spray_ppe": [
+    "overalls",
+    "gloves",
+    "goggles"
+  ],
+  "spray_rules": [
+    "Affected patches on the Himalayan only, with a buffer of a couple of metres around each: about 2,000 m² in this 200 L. Mark them out so you can see where you've been",
+    "Root-zone drench: don't let it dry on the leaf. The moment the last patch is sprayed, start the Himalayan Green program on Cirrus #24, once. It must start within 1 hour of the first patch being sprayed",
+    "The program puts on about 8 mm in 12 short bursts with 3-minute soaks and takes about 70 minutes. Let it run to the end: don't stop it early and don't start it twice",
+    "No runoff. If water is sheeting or ponding, stop the program and call Andy",
+    "Light now: SSW 6 km/h, gusts 9, at 5:30 am. Forecast SSW 24 km/h with gusts 37 to 41 through the morning, so spray as early as you can. Stop if the wind is over 20 km/h or gusting over 30, and call Andy",
+    "The green is already wet (8.8 mm of rain since 9 am Sunday): no need to wait for it to dry",
+    "Keep people off the Himalayan until the water-in has finished",
+    "Rinse the JD out with clean water straight after: Proplant corrodes metal"
+  ],
+  "spray_more": "Headway Maxx tech sheet: 9 L/ha in about 1000 L/ha for root and soil diseases. Proplant label: 45–65 mL/100 m², corrosive to metals, wash the sprayer out straight after use. Remediator label: curative 50–100 L/ha, irrigate with at least 3 mm, not with sulfates or phosphates.",
+  "post_checks": [
+    [
+      "waterin",
+      "Himalayan Green program on #24 started within 1 hour and run to the end",
+      "About 8 mm in 12 bursts, about 70 minutes"
+    ],
+    [
+      "washout",
+      "JD tank, boom and filters rinsed with clean water",
+      "Proplant is corrosive to metal"
+    ],
+    [
+      "mowlast",
+      "Himalayan mown last tomorrow, mower washed down after",
+      "Stops disease being carried to other greens"
+    ],
+    [
+      "told",
+      "Andy told when the water-in has finished",
+      ""
+    ]
+  ],
+  "flags": [
+    {
+      "c": "",
+      "t": "Second Group 11 fungicide in a row on the Himalayan",
+      "d": "Lexicon Intrinsic (pyraclostrobin, Group 11, with fluxapyroxad, Group 7) went on the Himalayan on Tue 1 Dec. Headway Maxx is azoxystrobin (Group 11) with propiconazole (Group 3). Lexicon's label allows no more than 2 consecutive applications, so the next fungicide on the Himalayan should come from a different group.",
+      "s": "Lexicon Intrinsic label · Living Turf tech sheet: Headway Maxx · GreenKeeper sheet, 1 Dec"
+    },
+    {
+      "c": "",
+      "t": "New combination: jar test first",
+      "d": "Headway Maxx, Proplant, Remediator, Terreplex and Buff-It have not gone out together before. Proplant's label says it is not compatible with foliar nutrients, and Remediator's says not with sulfates or phosphates. Buff-It has no label on file; it did go out with Remediator on the greens on 30 Nov.",
+      "s": "Proplant label · Remediator label · Ranfurlie recipe 30 Nov"
+    },
+    {
+      "c": "info",
+      "t": "Area: 2,000 m², confirmed by Andy",
+      "d": "The sheet notes say whole Himalayan green, which is about 6,000 m². The sheet's 200 L covers 2,000 m² at 1000 L/ha. Andy confirmed 2,000 m² at 5:45 am, Mon 7 Dec.",
+      "s": "Andy · sheet"
+    },
+    {
+      "c": "info",
+      "t": "Water-in: Cirrus #24 Himalayan Green program set to about 8 mm",
+      "d": "Each head is sized from its own precipitation rate: 6.0 to 9.7 mm, weighted for the forecast SSW wind, averaging about 8. Twelve bursts with 3-minute soaks; heads finish in 46 to 69 minutes. All 20 heads run, not only those over the sprayed patches. Heads 2, 5 and 19 are suspended and won't fire. The program was at 2 mm a start before today.",
+      "s": "Cirrus Pro #24, set 5:55 am Mon 7 Dec"
+    },
+    {
+      "c": "info",
+      "t": "Rates against the labels",
+      "d": "Headway Maxx 9 L/ha in 1000 L/ha is the tech sheet's rate for take-all patch and Pythium root rot. Proplant 60 mL/100 m² is inside its 45–65; its only turf claim is damping-off. Remediator 50 L/ha is the bottom of its curative range (50–100 L/ha, in 1,200 L of water).",
+      "s": "Living Turf tech sheet: Headway Maxx · Proplant label · Remediator label"
+    },
+    {
+      "c": "info",
+      "t": "Propiconazole: about 940 g/ha",
+      "d": "9 L/ha of Headway Maxx carries the same propiconazole as 6 L/ha of Banner Maxx. DMIs hold bentgrass growth back; it is a cool day (10 to 17 °C).",
+      "s": "Living Turf tech sheet: Headway Maxx · BOM forecast, 7 Dec"
+    },
+    {
+      "c": "info",
+      "t": "Mixing order changed from the sheet",
+      "d": "Buff-It and Terreplex (both acidifiers) go in first, then the two fungicides, then Remediator last as the big-volume product. The sheet has Remediator third and Terreplex last.",
+      "s": "products.json"
+    },
+    {
+      "c": "info",
+      "t": "Nozzle size: the bucket test settles it",
+      "d": "GreenKeeper names the tan nozzle SR110-20. A true -20 at 4.1 bar puts out about 9.2 L/min, which is about 1,450 L/ha at 5.1 km/h. Both tan configs in GreenKeeper work out to about 6.4 L/min at 4.1 bar.",
+      "s": "Wilger rated flows · GreenKeeper JD configs"
+    },
+    {
+      "c": "info",
+      "t": "No label or SDS on file: Headway Maxx, Buff-It",
+      "d": "Read the drum labels. Gloves and goggles when pouring.",
+      "s": "products.json"
+    }
+  ]
+}
