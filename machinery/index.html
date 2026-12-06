@@ -1075,6 +1075,11 @@ details.mx-iv[open]>*:not(summary){animation:mxDown .3s ease-out;}
   #dash-root .mx .mx-do::after{left:16px;top:16px;width:36px;height:36px}
 }
 
+/* 7 Dec 2026: section headings in the All sections sheet */
+#dash-root .mx .ios-list li.ios-sec{padding:9px 16px 6px;font-size:12.5px;font-weight:650;letter-spacing:.01em;color:var(--ios-label2,var(--ios-gray,#6b7280));background:var(--ios-fill,rgba(120,120,128,.1))}
+#dash-root .mx .ios-list li.ios-sec:empty{padding:4px 0 0}
+#dash-root .mx .ios-list li.ios-sec::before,#dash-root .mx .ios-list li.ios-sec + li::before{display:none}
+
 html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{background:#000}}</style>
 <!-- GLASS OVER THE FAIRWAY v1 (30 Nov 2026): delete these two lines to go back to the Apple look -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Figtree:wght@400..800&display=swap">
@@ -1442,7 +1447,52 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
 #dash-root .mx .mxd-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
 #dash-root .mx .mxd-quick input{flex:1 1 220px;min-width:0;height:42px;border-radius:999px;border:1px solid var(--gx-rim,rgba(0,0,0,.12));background:var(--gx-glass,#fff);padding:0 18px;font:inherit;font-size:15px;color:var(--gx-ink,#16202a)}
 #dash-root .mx .mxd-quick input:focus-visible{outline:3px solid var(--gx-lime,#b6e33a);outline-offset:1px}
+#dash-root .mx .mxd-job > .mxd-edit{justify-self:start;margin-top:4px}
 </style>
+<script>
+/* mx-inplace.js (7 Dec 2026). Sending from the Claude copy of the dashboard without leaving it.
+   The shared link posts its forms (Update, Log a job, hour readings, tool audit, machine desk) to two Zapier hooks. The Claude copy
+   cannot reach other hosts, so here every form goes two ways at once:
+   1. a copy is saved in this dashboard's own store, data/desk/inbox/<id>. The hourly machinery task forwards anything not marked sent.
+   2. the same form is handed to Zapier through the viewer's Zapier connector (run_workflow). When that works the copy is marked sent
+      and Slack, Notion and the shared link have it straight away. Claude asks the viewer to allow Zapier the first time.
+   On the shared link (github.io) this file does nothing. Typing the name "Claude (test)" sends a test that changes nothing. */
+(function () {
+  'use strict';
+  if (/github\.io$/i.test(location.hostname) || window.MX_UPDATE || !window.claude || typeof window.claude.use !== 'function') return;
+  var WF = { upd: '01a12eba-3296-7099-8bfa-2b08f9f00640', desk: '01a24cc2-3281-72f4-821d-49967ffda508' };
+  var BASE = 'https://inplace.invalid/';
+  window.MX_UPDATE = { url: BASE + 'upd', desk: BASE + 'desk', inplace: true };
+  function say(text) {
+    var d = document.createElement('div'); d.setAttribute('role', 'status'); d.textContent = text;
+    d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:99999;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:#1f2a24;color:#fff;font:500 14px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3)';
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 8000);
+  }
+  window.MX_POST = function (url, body) {
+    var which = url === BASE + 'desk' ? 'desk' : 'upd', f = {};
+    try { body.forEach(function (v, k) { f[k] = String(v); }); } catch (e) { }
+    if (/^claude \(test\)$/i.test((f.name || '').trim())) f.__test = '1';
+    var rid = 'IN-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 1296).toString(36).toUpperCase();
+    var row = { at: new Date().toISOString(), which: which, by: f.name || '', kind: f.kind || '', machine: f.machine || '', fields: JSON.stringify(f), sent: false };
+    var saved = false, doc = null;
+    var keep = window.claude.use('db').then(function (db) { if (!db) return; doc = db.doc('data/desk/inbox/' + rid); return doc.set(row).then(function () { saved = true; }); }).catch(function () { });
+    var quick = new Promise(function (res) {
+      var t = setTimeout(function () { res(false); }, 9000);
+      window.claude.use('mcp').then(function (mcp) { if (!mcp) throw new Error('no connector'); return mcp.callTool('Zapier', 'run_workflow', { workflow: WF[which], input: f, waitSeconds: 20 }); })
+        .then(function (r) {
+          var p = (r && (r.payload || r.structuredContent)) || {}; if (p && p.status === 'failed') throw new Error('run failed');
+          clearTimeout(t); res(true);
+          keep.then(function () { if (doc && saved) doc.update({ sent: true, via: 'zapier', sent_at: new Date().toISOString() }).catch(function () { }); });
+        }).catch(function () { clearTimeout(t); res(false); });
+    });
+    return Promise.all([keep, quick]).then(function (a) {
+      if (a[1]) return true;
+      if (saved) { say('Saved. It reaches Slack and the shared link with the next hourly refresh.'); return true; }
+      throw new Error('not sent');
+    });
+  };
+})();
+</script>
 
 
 <div class="mx" data-gx-bg="blush">
@@ -1456,17 +1506,17 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
 
 <nav class="mx-tabs" role="tablist" aria-label="Dashboard pages">
   <button class="mx-tab" role="tab" id="tab-today" data-page="today" data-group="today" aria-selected="true">Today</button>
+  <button class="mx-tab" role="tab" id="tab-fleet" data-page="fleet" data-group="machines" aria-selected="false">All machines</button>
+  <button class="mx-tab" role="tab" id="tab-usage" data-page="usage" data-group="machines" aria-selected="false">Hours and use</button>
   <button class="mx-tab" role="tab" id="tab-plan" data-page="plan" data-group="service" aria-selected="false">Service plan</button>
-  <button class="mx-tab" role="tab" id="tab-fleet" data-page="fleet" data-group="machines" aria-selected="false">Fleet</button>
-  <button class="mx-tab" role="tab" id="tab-usage" data-page="usage" data-group="machines" aria-selected="false">Usage</button>
   <button class="mx-tab" role="tab" id="tab-cutting" data-page="cutting" data-group="service" aria-selected="false">Cutting units</button>
-  <button class="mx-tab" role="tab" id="tab-parts" data-page="parts" data-group="parts" aria-selected="false">Parts</button>
-  <button class="mx-tab" role="tab" id="tab-explore" data-page="explore" data-group="parts" aria-selected="false">Parts explorer</button>
+  <button class="mx-tab" role="tab" id="tab-history" data-page="history" data-group="service" aria-selected="false">Service history</button>
+  <button class="mx-tab" role="tab" id="tab-parts" data-page="parts" data-group="parts" aria-selected="false">Stock and orders</button>
+  <button class="mx-tab" role="tab" id="tab-explore" data-page="explore" data-group="parts" aria-selected="false">Part finder</button>
   <button class="mx-tab" role="tab" id="tab-workshop" data-page="workshop" data-group="workshop" aria-selected="false">Workshop</button>
   <button class="mx-tab" role="tab" id="tab-leases" data-page="leases" data-group="office" aria-selected="false">Leases &amp; CapEx</button>
   <button class="mx-tab" role="tab" id="tab-costs" data-page="costs" data-group="office" aria-selected="false">Costs</button>
-  <button class="mx-tab" role="tab" id="tab-history" data-page="history" data-group="service" aria-selected="false">History</button>
-  <button class="mx-tab" role="tab" id="tab-checks" data-page="checks" data-group="office" aria-selected="false">Checks &amp; sources</button>
+  <button class="mx-tab" role="tab" id="tab-checks" data-page="checks" data-group="office" aria-selected="false">Data checks</button>
 </nav>
 
 <!-- TODAY -->
@@ -2062,7 +2112,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
         var p = m.target, tag = n.tagName.toUpperCase();
         if (tag === 'TR') { if (!rowsBy.has(p)) rowsBy.set(p, []); rowsBy.get(p).push(n); return; }
         if (tag === 'TBODY' || tag === 'THEAD') { rowsBy.set(n, (rowsBy.get(n) || []).concat($$(':scope > tr', n))); return; }
-        if (tag === 'SVG') { svgFx(n); return; }
+        if (tag === 'SVG') { if (!(n.classList && n.classList.contains('mxw-svg'))) svgFx(n); return; }   // workshop drawings are not charts: no draw-in
         if (n.classList.contains('mx-wc')) { cards.push(n); return; }
         if (n.classList.contains('mx-bars')) $$(':scope > div', n).forEach(function (b, i) { b.style.transformOrigin = 'bottom'; an(b, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 650, delay: 250 + i * 70, easing: SPRING }); });
         if (n.classList.contains('mx-legend')) $$(':scope > span', n).forEach(function (s, i) { an(s, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 300 + i * 60 }); });
@@ -2246,7 +2296,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
     put('items', JSON.stringify(UJOB.items || [])); put('hours', h.replace(',', '.')); put('time', tm); put('note', note); put('parts', UM._parts.value.trim());
     put('name', name); put('company', UM._co.value.trim());
     UM._go.disabled = true; UM._go.classList.add('busy'); UM._msg.className = 'mx-umsg'; UM._msg.textContent = 'Sending…';
-    fetch(UPDURL, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+    (window.MX_POST ? window.MX_POST(UPDURL, body) : fetch(UPDURL, { method: 'POST', mode: 'no-cors', body: body })).then(function () {
       store('mx_upd_name', name); store('mx_upd_co', UM._co.value.trim());
       var lab = USTAT.filter(function (s) { return s[0] === USEL; })[0][1];
       SENT[UKEY] = { lab: lab, at: Date.now(), ref: UJOB.ref, kind: UJOB.kind }; sentSave(); if (window.MXL) MXL.sent(UKEY, UJOB); UM._go.classList.remove('busy'); UM._msg.className = 'mx-umsg ok'; UM._msg.textContent = 'Sent. Thanks.'; FX.burst(UM._go);
@@ -2360,7 +2410,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
     put('jobtype', LJT); put('workdate', LJ._date.value); put('mstate', LJS); put('cause', LJT === 'repair' ? LJ._cause.value.trim() : ''); put('followup', LJ._fu.value.trim());
     put('repeat', rep); if (rep !== 'no') { put('svcname', LJ._svc.value.trim() || job); put('every_h', eh); put('every_m', em); }
     LJ._go.disabled = true; LJ._go.classList.add('busy'); LJ._msg.className = 'mx-umsg'; LJ._msg.textContent = 'Sending…';
-    fetch(UPDURL, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+    (window.MX_POST ? window.MX_POST(UPDURL, body) : fetch(UPDURL, { method: 'POST', mode: 'no-cors', body: body })).then(function () {
       store('mx_upd_name', name); store('mx_upd_co', LJ._co.value.trim());
       LJ._go.classList.remove('busy'); LJ._msg.className = 'mx-umsg ok'; LJ._msg.textContent = 'Sent. Thanks: it shows on the dashboard within the hour.'; FX.burst(LJ._go);
       setTimeout(function () { closeLJ(); FX.open(900); }, 1400);
@@ -2895,7 +2945,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
   });
 })();
 </script>
-<script>window.MX_PARTPHOTO_SRC = /github\.io$/.test(location.hostname) ? 'partphotos.json' : '/_blob/67caf86d2f132cece205804f3df2ccdf';</script>   <!-- part photos for the parts desk: automation/parts_photos.py -->
+<script>window.MX_PARTPHOTO_SRC = /github\.io$/.test(location.hostname) ? 'partphotos.json' : '/_blob/39ebafa1f20cfd58ddd9be94abc6d327';</script>   <!-- part photos for the parts desk: automation/parts_photos.py -->
 <script>(function () { var gh = /github\.io$/.test(location.hostname); window.MX3D_PHOTO_SRC = { 'gm3150@b': gh ? 'photogm3150_b.json' : '/_blob/faa1d5999ac6e720029ad62fb3d1821b', 'sp3040@b': gh ? 'photosp3040_b.json' : '/_blob/6810dcdf68d6ed4f5fc415dd1d3bb916', 'sp5040@b': gh ? 'photosp5040_b.json' : '/_blob/686561a9ec43ae9b17f0c691c39567da', '3370': gh ? 'photo3370.json' : '/_blob/c485f4dcd131910cbc41a221d0d48956', '5010h': gh ? 'photo5010h.json' : '/_blob/608c95460a106f74ba8dadf57f4893f1', 'flex2120': gh ? 'photoflex2120.json' : '/_blob/17d11da7fb05cdcaa194f05d7d19bec4', 'mdx': gh ? 'photomdx.json' : '/_blob/39193cd144726dd04d615e6c505094d7', 'gtx': gh ? 'photogtx.json' : '/_blob/7fede5609076305bbf377d7ed9566fda', 'jd2550': gh ? 'photojd2550.json' : '/_blob/ad7f04c5934d2c5525c8f9b02a898ec8', 'gm4300': gh ? 'photogm4300.json' : '/_blob/5988cca4e6ec0c0ac79fead011838aa2', 'mp5800': gh ? 'photomp5800.json' : '/_blob/6ad6a475a1ccad1f8e680f393faa1725', 'gm3150': gh ? 'photogm3150.json' : '/_blob/36e51aa79987c79d8bc209e4b56dd27d', 'sp3040': gh ? 'photosp3040.json' : '/_blob/89c76e56a237bad4360f54e298398442', 'sp5040': gh ? 'photosp5040.json' : '/_blob/91b693e5ce758c1aefcffe9aff2cf2c8', 'pc648s': gh ? 'photopc648s.json' : '/_blob/64421698ce48c0a90b57730fd81bb12c', 'jd8000a': gh ? 'photojd8000a.json' : '/_blob/a78530e005e493e0f913f4df9ebe9dc9', 'jd3520': gh ? 'photojd3520.json' : '/_blob/5d25b7ef02354d0be70b84b2fa1c73e4', 'jdhd200': gh ? 'photojdhd200.json' : '/_blob/58e3e9ebb3bef77c1635ed8cc7b1be5c', 'jdz997r': gh ? 'photojdz997r.json' : '/_blob/c815ba3e73e1edf9754292d39c3c069f', 'kubotal5740': gh ? 'photokubotal5740.json' : '/_blob/c61e890a9c7d63ba5627d3a8eae823dc', 'mf2850m': gh ? 'photomf2850m.json' : '/_blob/4a1de4fad22cc7cc5ac4aa4e5e69c29c', 'umx': gh ? 'photoumx.json' : '/_blob/728f4c22524c07cc7f55b03276adc22c', 'nhc227': gh ? 'photonhc227.json' : '/_blob/b1416f8cdf690dee491470b2eac2e155', 'sk35sr': gh ? 'photosk35sr.json' : '/_blob/113d0dde91c22a0e2d2f405e94e556ac', 'triton': gh ? 'phototriton.json' : '/_blob/aa0a841b157b092deadfba1089d80a82', 'trailer': gh ? 'phototrailer.json' : '/_blob/593d68d213a7d454af1cd7abd2872aa8', 'transpro80': gh ? 'phototranspro80.json' : '/_blob/eb0ef7e54bf1d9c4a837417c4a0af11b', 'trench150': gh ? 'phototrench150.json' : '/_blob/302bfbe0fa8ac524804c025e7d32219e', 'vd7215': gh ? 'photovd7215.json' : '/_blob/b47d873c49210745ebeb30778eb0f75f', 'ua60': gh ? 'photoua60.json' : '/_blob/c4b0ea67ead9b01541d006f4d1ad76e5', 'terrarake': gh ? 'phototerrarake.json' : '/_blob/08fb952c88fe1a9d8a678442e7aa9f87', 'ws1550': gh ? 'photows1550.json' : '/_blob/ae0e280010d4737b9be1dc14ad6c9c3a', 'sodcutter': gh ? 'photosodcutter.json' : '/_blob/be203d6eb32e99eb94038136f8b2abb7', 'gk75': gh ? 'photogk75.json' : '/_blob/ea75c029312677dc4fc9763334c3e748', 're50': gh ? 'photore50.json' : '/_blob/17a255cbaa84b59d4deb797168e59ea5', 'proforce': gh ? 'photoproforce.json' : '/_blob/f146d21d41e59a03c63285d054b30143', 'hoverpro': gh ? 'photohoverpro.json' : '/_blob/d4f4c961f36cdc5c107df9554845523c', 'rangepro': gh ? 'photorangepro.json' : '/_blob/3e419d5d5dbf4bf9681c00e8bd59f888', 'turfpro500': gh ? 'phototurfpro500.json' : '/_blob/cbc4101f8ab99eb623c82a96e83d4300', 'fjdz42p': gh ? 'photofjdz42p.json' : '/_blob/e20b5f0176c66c69ae3133e541d56332', 'victaztx': gh ? 'photovictaztx.json' : '/_blob/721c28f0edfebc4f405847f42bc85d85', 'fs240': gh ? 'photofs240.json' : '/_blob/6ba2d3b1c87213f0591ffd9480b9df4a' }; })();</script>
 <script>
 /* Ranfurlie machinery parts explorer v2 (11 Nov 2026).
@@ -4577,7 +4627,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function when(at) { var d = new Date(at); if (isNaN(d)) return ''; var t = new Date(); var hm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); return (d.toDateString() === t.toDateString() ? 'today ' : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ') + hm; }
 
   function load(cb) {
-    if (!CAN) { if (cb) cb(false); return; }
+    if (!CAN || (window.MX_UPDATE || {}).inplace) { if (cb) cb(false); return; }   // the Claude copy has no live.json to read
     lastFetch = Date.now();
     fetch('live.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (d && typeof d === 'object') { LIVE = { updates: d.updates || [], readings: d.readings || [], tools: d.tools || [] }; loaded = true;
@@ -4684,7 +4734,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
       var body = new URLSearchParams(); body.append('kind', 'reading'); body.append('name', name); body.append('batch', batch);
       body.append('date', t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0')); body.append('readings', JSON.stringify(out));
       go.disabled = true; msg.className = 'mxl-msg'; msg.textContent = 'Sending…';
-      fetch(H.updUrl, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+      (window.MX_POST ? window.MX_POST(H.updUrl, body) : fetch(H.updUrl, { method: 'POST', mode: 'no-cors', body: body })).then(function () {
         H.store('mx_upd_name', name); PEND.push({ batch: batch, at: Date.now(), by: name, readings: out }); savePend();
         msg.className = 'mxl-msg ok'; msg.textContent = 'Sent ' + out.length + ' reading' + (out.length === 1 ? '' : 's') + '. Thanks.'; recheck(); H.redraw(); setTimeout(close, 1100);
       }).catch(function () { go.disabled = false; msg.className = 'mxl-msg bad'; msg.textContent = 'Could not send. Check your signal and try again.'; });
@@ -4699,7 +4749,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function sendTools(rows, name, done) {
     if (!CAN) { done(false); return; }
     var body = new URLSearchParams(); body.append('kind', 'tool'); body.append('name', name); body.append('batch', 'TL-' + Date.now().toString(36).toUpperCase()); body.append('tools', JSON.stringify(rows));
-    fetch(H.updUrl, { method: 'POST', mode: 'no-cors', body: body }).then(function () { H.store('mx_upd_name', name); recheck(); done(true); }).catch(function () { done(false); });
+    (window.MX_POST ? window.MX_POST(H.updUrl, body) : fetch(H.updUrl, { method: 'POST', mode: 'no-cors', body: body })).then(function () { H.store('mx_upd_name', name); recheck(); done(true); }).catch(function () { done(false); });
   }
   function toolNote(id) { var best = null; LIVE.tools.forEach(function (t) { if (!t.test && t.item === id && fresh(t.at) && (!best || Date.parse(t.at) > Date.parse(best.at))) best = t; }); return best; }
 
@@ -4789,7 +4839,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function send(type, fleet, data, name, done) {
     var id = 'DK-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 36).toString(36).toUpperCase();
     var body = new URLSearchParams(); body.append('kind', 'desk'); body.append('type', type); body.append('machine', fleet || ''); body.append('name', name); body.append('batch', id); body.append('data', JSON.stringify(data));
-    fetch(DESKURL, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+    (window.MX_POST ? window.MX_POST(DESKURL, body) : fetch(DESKURL, { method: 'POST', mode: 'no-cors', body: body })).then(function () {
       H.store('mx_upd_name', name); PEND.push({ id: id, at: new Date().toISOString(), type: type, fleet: fleet || '', by: name, data: data, pending: true }); savePend();
       [15e3, 45e3, 120e3].forEach(function (ms) { setTimeout(poll, ms); }); done(true);
     }).catch(function () { done(false); });
@@ -4840,6 +4890,11 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   // ---------- the forms
   function addJob(fleet) { ask('Add a job', fleet, [{ k: 'job', label: 'What needs doing', req: true, ph: 'e.g. Replace seat switch' }, { k: 'detail', label: 'Detail (optional)', type: 'area' }, { k: 'pri', label: 'Priority', type: 'select', opts: [['normal', 'Normal'], ['high', 'High'], ['safety', 'Safety: do not use until fixed']], half: true }, { k: 'due', label: 'Needed by (optional)', type: 'date', half: true }], 'Add job', 'job', fleet, function (v) { return { job: v.job, detail: v.detail, pri: v.pri, due: v.due }; }, 'Added. It is on the machine now.'); }
   function addNote(fleet) { ask('Add a note', fleet, [{ k: 'text', label: 'Note', type: 'area', rows: 4, req: true, ph: 'Anything worth knowing about this machine' }], 'Save note', 'note', fleet, function (v) { return { text: v.text }; }, 'Saved.'); }
+  function lastEdit(ref) { var b = null; of('jobedit').forEach(function (e) { if (e.data && e.data.ref === ref && (!b || Date.parse(e.at) > Date.parse(b.at))) b = e; }); return b; }
+  function editJob(ref, fleet, cur) {
+    ask('Edit job', fleet + ' \u00b7 ' + ref, [{ k: 'job', label: 'Wording', value: cur.job, req: true }, { k: 'pri', label: 'Priority', type: 'select', opts: [['normal', 'Normal'], ['high', 'High'], ['safety', 'Safety']], value: cur.pri }, { k: 'note', label: 'Why (optional)' }],
+      'Save change', 'jobedit', fleet, function (v) { return { ref: ref, job: v.job, pri: v.pri || cur.pri, note: v.note || '' }; }, 'Saved. It shows here now and on the job board after the next refresh.');
+  }
   function closeJob(j, status) { ask(status === 'done' ? 'Mark job done' : 'Cancel job', j.fleet + ': ' + j.data.job, status === 'done' ? [{ k: 'note', label: 'What was done (optional)', type: 'area' }, { k: 'hours', label: 'Hour meter now (optional)', type: 'num', half: true }] : [{ k: 'note', label: 'Why (optional)', type: 'area' }], status === 'done' ? 'Mark done' : 'Cancel job', 'jobstate', j.fleet, function (v) { return { ref: j.id, status: status, note: v.note, hours: num(v.hours) }; }, status === 'done' ? 'Done. Nice work.' : 'Cancelled.'); }
   function planChange(it) {
     ask('Change this service', it.fleet + ': ' + it.label, [{ k: 'action', label: 'What to change', type: 'select', opts: [['change', 'Change how often it is done'], ['stop', 'Stop doing this service on this machine']] }, { k: 'every_h', label: 'Every (hours)', type: 'num', half: true, value: it.interval_h || '' }, { k: 'every_days', label: 'or every (days)', type: 'num', half: true, value: it.every_days || '' }, { k: 'note', label: 'Why', type: 'area', req: true, ph: 'e.g. Dusty conditions, the dealer says 200 h' }],
@@ -4895,8 +4950,13 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function paneJobs(p, r, x) {
     if (!x.faults.length && !x.dj.length && !x.due.length) { p.appendChild(empty('Nothing open on this machine.')); return; }
     if (x.faults.length || x.dj.length) p.appendChild(el('h3', null, 'Faults and jobs'));
-    x.faults.forEach(function (f) { p.appendChild(jobRow(f.job, (f.safety ? 'Safety · ' : '') + (f.days_open != null ? 'open ' + f.days_open + ' days' : '') + (f.id ? ' · ' + f.id : ''), f.safety ? 'safety' : 'fault', H.updFoot ? H.updFoot(f.upd, H.jobFromFault(f), 'f:' + f.id) : null)); });
-    x.dj.forEach(function (j) { var ft = el('div', 'mxd-jf'); if (j.pending) ft.appendChild(el('span', 'mxd-chip', 'sending…')); if (CAN) { ft.appendChild(btn('mx-ubtn sm', 'Done', function () { closeJob(j, 'done'); })); ft.appendChild(btn('mxd-ghost', 'Cancel', function () { closeJob(j, 'cancelled'); })); }
+    x.faults.forEach(function (f) {
+      var ed = f.id ? lastEdit(f.id) : null, ttl = ed && ed.data.job ? ed.data.job : f.job, pri = ed && ed.data.pri ? ed.data.pri : (f.safety ? 'safety' : 'normal');
+      var row = jobRow(ttl, (pri === 'safety' ? 'Safety · ' : pri === 'high' ? 'High priority · ' : '') + (f.days_open != null ? 'open ' + f.days_open + ' days' : '') + (f.id ? ' · ' + f.id : '') + (ed && !ed.applied ? ' · edited by ' + ed.by + ' ' + when(ed.at) : ''), pri === 'safety' ? 'safety' : 'fault', H.updFoot ? H.updFoot(f.upd, H.jobFromFault(f), 'f:' + f.id) : null);
+      if (CAN && f.id) row.appendChild(btn('mxd-ghost mxd-edit', 'Edit', function () { editJob(f.id, r.fleet, { job: ttl, pri: pri }); }));
+      p.appendChild(row); });
+    x.dj.forEach(function (j0) { var ed = lastEdit(j0.id), j = ed ? Object.assign({}, j0, { data: Object.assign({}, j0.data, { job: ed.data.job || j0.data.job, pri: ed.data.pri || j0.data.pri }) }) : j0;
+      var ft = el('div', 'mxd-jf'); if (j.pending) ft.appendChild(el('span', 'mxd-chip', 'sending…')); if (CAN) { ft.appendChild(btn('mx-ubtn sm', 'Done', function () { closeJob(j, 'done'); })); ft.appendChild(btn('mxd-ghost', 'Cancel', function () { closeJob(j, 'cancelled'); })); ft.appendChild(btn('mxd-ghost', 'Edit', function () { editJob(j.id, r.fleet, { job: j.data.job, pri: j.data.pri || 'normal' }); })); }
       p.appendChild(jobRow(j.data.job, [j.data.pri === 'safety' ? 'Safety' : j.data.pri === 'high' ? 'High priority' : '', j.data.due ? 'needed by ' + H.fmtDs(j.data.due) : '', 'added by ' + j.by + ' ' + when(j.at), j.data.detail].filter(Boolean).join(' · '), j.data.pri === 'safety' ? 'safety' : 'fault', ft)); });
     if (x.due.length) p.appendChild(el('h3', null, 'Services due'));
     x.due.forEach(function (it) { p.appendChild(jobRow(it.label, (it.to_go_h != null ? (it.to_go_h < 0 ? f0(-it.to_go_h) + ' h overdue' : f0(it.to_go_h) + ' h to go') : '') + (it.due_date ? ' · ' + H.fmtDs(it.due_date) : '') + (it.est_only ? ' · estimate, read the meter' : ''), it.status === 'overdue' ? 'fault' : 'service', H.updFoot ? H.updFoot(it.upd, H.jobFromItem(it), 'i:' + it.id) : null)); });
@@ -4928,7 +4988,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var tl = el('div', 'mxd-tl'); ev.slice(0, ws.more ? 400 : 14).forEach(function (e) { var d = el('div', 'mxd-ev ' + e.c); d.appendChild(el('time', null, new Date(e.t).toLocaleDateString([], { day: 'numeric', month: 'short', year: '2-digit' }))); var m = el('div'); m.appendChild(el('span', 'mxd-k', e.k)); m.appendChild(el('b', null, e.a)); if (e.b) m.appendChild(el('span', null, e.b)); d.appendChild(m); tl.appendChild(d); }); p.appendChild(tl);
     if (!ws.more && ev.length > 14) p.appendChild(btn('mxd-ghost', 'Show all ' + ev.length, function () { ws.more = true; H.redraw(); }));
   }
-  function partRow(s, extra) { var d = el('div', 'mxd-srow'); var a = el('div', 'mxd-s1'); a.appendChild(el('b', null, s.name)); a.appendChild(el('span', null, [s.part_no, extra].filter(Boolean).join(' · '))); d.appendChild(a); var th = thumb(s.part_no); if (th) { a.insertBefore(th, a.firstChild); a.classList.add('mxd-has-th'); } return d; }
+  function partRow(s, extra) { var d = el('div', 'mxd-srow'); var a = el('div', 'mxd-s1'); a.appendChild(el('b', null, s.name)); a.appendChild(el('span', null, [s.part_no, extra].filter(Boolean).join(' · '))); d.appendChild(a); var th = thumb(s.part_no, s.name); if (th) { a.insertBefore(th, a.firstChild); a.classList.add('mxd-has-th'); } return d; }
   function paneParts(p, r) {
     loadPhotos();
     var stk = R('m_stock').filter(function (s) { return (s.fleets || []).indexOf(r.fleet) >= 0; }), od = R('m_order').filter(function (o) { return String(o.machines || '').indexOf(r.fleet) >= 0; });
@@ -4951,13 +5011,14 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
 
   // ---------- part photos (partphotos.json, made by automation/parts_photos.py; key = the part number, capitals, letters and digits only)
   var PH = null, PHS = 0;
-  function pkey(pn) { var m = String(pn || '').match(/[A-Za-z0-9][A-Za-z0-9\-\/.]{2,}/g) || [], i; for (i = 0; i < m.length; i++) if (/\d/.test(m[i]) && !/^\d{1,3}(cm|mm|w\d+)?$/i.test(m[i])) return m[i].toUpperCase().replace(/[^A-Z0-9]/g, ''); return ''; }
-  function photo(pn) { var k = pkey(pn); return PH && k ? PH[k] : null; }
+  function pkey(pn) { var m = String(pn || '').match(/[A-Za-z0-9][A-Za-z0-9\-\/.]{2,}/g) || [], i; for (i = 0; i < m.length; i++) if (/\d/.test(m[i]) && !/^\d{1,3}(cm|mm|w\d+)?$/i.test(m[i])) { var k = m[i].toUpperCase().replace(/[^A-Z0-9]/g, ''); if (k.length >= 4) return k; } return ''; }
+  function nkey(name) { var k = String(name || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return k.length >= 6 ? 'N' + k.slice(0, 28) : ''; }   // parts with no number are keyed by name
+  function photo(pn, name) { var k = pkey(pn) || nkey(name); return PH && k ? PH[k] : null; }
   function loadPhotos() {
     var u = window.MX_PARTPHOTO_SRC; if (PHS || !u) return; PHS = 1;
     fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { PH = (j && j.photos) || {}; PHS = 2; if (!busy() && (H.state.page === 'parts' || (H.state.page === 'fleet' && ws.open))) H.redraw(); }).catch(function () { PHS = 3; });
   }
-  function thumb(pn, name, big) { var p = photo(pn); if (!p) return null; var i = document.createElement('img'); i.className = big ? 'mxd-photo' : 'mxd-th'; i.src = p.i; i.alt = big ? 'Catalog photo of ' + (name || pn) : ''; i.decoding = 'async'; return i; }
+  function thumb(pn, name, big) { var p = photo(pn, name); if (!p) return null; var i = document.createElement('img'); i.className = big ? 'mxd-photo' : 'mxd-th'; i.src = p.i; i.alt = big ? 'Catalog photo of ' + (name || pn) : ''; i.decoding = 'async'; return i; }
 
   // ---------- parts desk
   function onHand(s) { var d = stockDelta(s.key); return d ? (d.set != null ? d.set : (+s.on_hand || 0)) + d.d : (+s.on_hand || 0); }
@@ -4977,17 +5038,17 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     if (fresh.length) { nb = el('div', 'mxd-new'); nb.id = 'mxd-new'; fresh.forEach(function (e) { nb.appendChild(el('span', 'mxd-chip', 'New: ' + f0(e.data.qty) + ' × ' + (e.data.part_no ? e.data.part_no + ' ' : '') + e.data.name + ' · ' + e.by + ' ' + when(e.at))); }); bar.appendChild(nb); }
     // rows: live stock changes and reorder marks, and tap for actions
     var byKey = {}; R('m_stock').forEach(function (s) { byKey[s.key] = s; });
-    each('#t-stock tbody tr[data-key]', function (tr) { var s = byKey[tr.dataset.key]; if (!s) return; mark(tr, s, stockDelta(s.key), lastReorder(s.part_no, s.name), s.part_no); });
+    each('#t-stock tbody tr[data-key]', function (tr) { var s = byKey[tr.dataset.key]; if (!s) return; mark(tr, s, stockDelta(s.key), lastReorder(s.part_no, s.name), s.part_no, s.name); });
     var byPn = {}; R('m_order').forEach(function (o) { byPn[o.part_no] = o; });
-    each('#t-order tbody tr[data-key]', function (tr) { var o = byPn[tr.dataset.key]; if (o) mark(tr, null, null, lastReorder(o.part_no, o.name), o.part_no); });
+    each('#t-order tbody tr[data-key]', function (tr) { var o = byPn[tr.dataset.key]; if (o) mark(tr, null, null, lastReorder(o.part_no, o.name), o.part_no, o.name); });
     hookRows('t-stock', function (k) { var s = byKey[k]; if (s) partSheet(s); });
     hookRows('t-order', function (k) { var o = byPn[k]; if (o && CAN) reorder([{ part_no: o.part_no, name: o.name, qty: o.to_order > 0 ? o.to_order : 1, supplier: o.supplier, for: String(o.machines || '') }]); });
   }
   function each(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); }
-  function mark(tr, s, d, ro, pn) {
+  function mark(tr, s, d, ro, pn, nm) {
     var td = tr.firstElementChild; if (!td) return; var old = td.querySelector('.mxd-marks'); if (old) old.remove();
     var pc = s ? td : (tr.children[1] || td);   // order list: the photo sits with the part name, not the number
-    if (!pc.querySelector('.mxd-th')) { var th = thumb(pn); if (th) { pc.insertBefore(th, pc.firstChild); pc.classList.add('mxd-thc'); } }
+    if (!pc.querySelector('.mxd-th')) { var th = thumb(pn, nm); if (th) { pc.insertBefore(th, pc.firstChild); pc.classList.add('mxd-thc'); } }
     tr.classList.add('mxd-tap'); if (!d && !ro) return; var m = el('div', 'mxd-marks');
     if (d) m.appendChild(el('span', 'mxd-chip ok', (d.set != null ? 'counted ' + f0(d.set + d.d) : '+' + f0(d.d) + ' received') + ' · ' + d.last.by + ' ' + when(d.last.at) + ' · now ' + f0(onHand(s))));
     if (ro) m.appendChild(el('span', 'mxd-chip', 'Reorder sent ' + when(ro.at) + ' · ' + ro.by));
@@ -5000,7 +5061,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var hd = el('div', 'mxd-h'); hd.appendChild(el('h2', null, s.name)); hd.appendChild(btn('mxd-x', 'Close', function () { dlg.remove(); })); box.appendChild(hd);
     var b = el('div', 'mxd-b'); var facts = el('div', 'mxd-facts'); facts.appendChild(fact('On the shelf', f0(onHand(s)), onHand(s) > 0 ? '' : 'bad')); if (s.part_no) facts.appendChild(fact('Part no.', s.part_no)); if (s.vendor) facts.appendChild(fact('Supplier', s.vendor)); if (s.price) facts.appendChild(fact('Price', '$' + f1(s.price))); if (s.counted) facts.appendChild(fact('Last counted', H.fmtDs(s.counted))); b.appendChild(facts);
     if (s.fits) b.appendChild(el('p', 'mxd-sub', 'Fits: ' + s.fits)); if (s.desc) b.appendChild(el('p', 'mxd-sub', s.desc));
-    var ph = photo(s.part_no); if (ph) { var fg = el('figure', 'mxd-fig'); fg.appendChild(thumb(s.part_no, s.name, true)); fg.appendChild(el('figcaption', null, 'Catalog photo' + (ph.s ? ' from ' + ph.s : '') + '. Check the number on the part before ordering.')); b.insertBefore(fg, b.firstChild); }
+    var ph = photo(s.part_no, s.name); if (ph) { var fg = el('figure', 'mxd-fig'); fg.appendChild(thumb(s.part_no, s.name, true)); fg.appendChild(el('figcaption', null, 'Catalog photo' + (ph.s ? ' from ' + ph.s : '') + '. Check the number on the part before ordering.')); b.insertBefore(fg, b.firstChild); }
     box.appendChild(b);
     var ft = el('div', 'mxd-ft');
     if (CAN) { ft.appendChild(btn('mx-ubtn sm', 'Count', function () { stockIn(s, 'count'); })); ft.appendChild(btn('mx-ubtn sm', 'Received', function () { stockIn(s, 'received'); })); ft.appendChild(btn('mx-ubtn', 'Reorder', function () { reorder([{ part_no: s.part_no, name: s.name, qty: 1, supplier: s.vendor, for: '' }]); })); }
@@ -5084,7 +5145,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
       if (c && H.jobFromCard) H.openUpd(H.jobFromCard(c), 'w:' + ref); else { var f = R('m_faults').filter(function (x) { return x.id === ref; })[0], it = R('m_items').filter(function (x) { return x.id === ref; })[0]; if (f) H.openUpd(H.jobFromFault(f), 'f:' + f.id); else if (it) H.openUpd(H.jobFromItem(it), 'i:' + it.id); } }
   }
   window.MXD = { draw: function (page) { draw(page); deepLink(); }, openMachine: openMachine, linkButton: linkButton, canSend: function () { return CAN; }, entries: all, _poll: poll };
-  if (CAN) { poll(); setInterval(poll, 30e3); document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); }); }
+  if (CAN && !CFG.inplace) { poll(); setInterval(poll, 30e3); document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); }); }
 })();
 </script>
 <script>
@@ -5369,7 +5430,106 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   var CHIP = { grease: 'Grease', reel: 'Reel set-up', grind: 'Grinding', pm: 'After use', batt: 'Batteries', tools: 'Tools' };
   var RULES = ['Every job gets logged: Update on the list, or Log a job for anything not on it. If it is not logged it did not happen.', 'Read the hour meter whenever you touch a machine and type it in. Service dates are worked out from real readings.', 'Not sure? The manual page is quoted on every service item. Ask before guessing a torque or a fluid.', 'Safety items come first. A machine with a safety fault is parked and tagged.'];
 
-  var CSS = '#workshop .mxb-sub{display:none}#workshop.mxw-home #mxb-workshop,#workshop.mxw-guide #mxb-workshop{display:none}#mxw{margin:0 0 16px}' +
+  // ---- bench tool: the reel gap simulator (replaces the old line drawing in mx-bible.js; same figures)
+  var SPEC = {
+    toro: { name: 'Toro DPA (click adjusters)', step: .018, unit: 'click', start: .05, lo: -.013, hi: .004, max: .2, min: -.06, target: 'Light contact along the whole knife.',
+      src: 'Toro cutting-unit manuals: 1 click = 0.018 mm; after a grind or a new knife, 0.05 mm shim at each end, then 3 clicks closer, then paper test (eTriFlex 3370 OM 3481-521).' },
+    jd: { name: 'John Deere QA5 (adjuster flats)', step: .0125, unit: 'flat', start: .1, lo: .025, hi: .05, max: .25, min: -.03, target: 'Clearance 0.025 to 0.050 mm, no contact.',
+      src: 'John Deere 2550 and 8000A manuals: bedknife to reel 0.025 to 0.050 mm; one flat at a time, alternating sides, finishing by pulling the knife away from the reel. The distance per flat is not in the manuals we hold: the step here is for illustration, so measure with the feeler gauge.' } };
+  var gst = {};
+  function gapTool(r) {
+    var kind = st.variant === 'jd' ? 'jd' : 'toro', SP = SPEC[kind], g = gst[kind] || (gst[kind] = { l: SP.start, r: SP.start, cl: 0, cr: 0, tested: false });
+    var card = el('section', 'mxw-card'), top = el('div', 'mxw-gbar'), vr = el('div', 'mxw-var');
+    [['toro', 'Toro'], ['jd', 'John Deere']].forEach(function (v) { var b = btn('mxb-chip', v[1], function () { mem('var', v[0]); st.variant = v[0]; st.key = ''; var oc = Array.prototype.filter.call(document.querySelectorAll('#mxb-workshop .mxb-card .mxb-chip'), function (x) { return x.textContent.trim() === v[1]; })[0]; if (oc) oc.click(); render(); }); b.setAttribute('aria-pressed', v[0] === kind ? 'true' : 'false'); vr.appendChild(b); });
+    top.appendChild(el('div', 'mxw-ct', SP.name)); top.appendChild(vr); card.appendChild(top);
+    card.appendChild(el('p', 'mxw-cl', 'Target: ' + SP.target + ' The gap is drawn far bigger than life.'));
+    var sg = el('div', 'mxw-stage wide'), read = el('div', 'mxw-read'), verdict = el('p', 'mxw-verdict'); verdict.setAttribute('aria-live', 'polite');
+    card.appendChild(sg); card.appendChild(read);
+    function cls(v) { return v > SP.hi ? 'open' : v < SP.lo ? 'tight' : 'ok'; }
+    function col(c) { return c === 'ok' ? K.grn : c === 'open' ? '#b9770f' : K.red; }
+    function bubble(cx, cy, v, name) {
+      var c = cls(v), id = 'w-gb' + (++UID), gp = Math.max(-3, Math.min(30, v * 380)), k = [];
+      k.push(S('clipPath', { id: id }, [C(cx, cy, 44)]), C(cx, cy, 46, { fill: '#fff', stroke: col(c), 'stroke-width': 5, filter: 'url(#w-sh)' }));
+      k.push(G({ 'clip-path': 'url(#' + id + ')' }, [P('M' + (cx - 50) + ' ' + (cy + 14) + 'H' + (cx + 10) + 'L' + (cx + 2) + ' ' + (cy + 50) + 'H' + (cx - 50) + 'Z', o2(OUT, { fill: K.st })),
+        P('M' + (cx - 6) + ' ' + (cy + 14 - gp) + 'h18l22 -64h-18Z', o2(OUT, { fill: K.sd })), c === 'tight' ? C(cx + 4, cy + 14, 10, { fill: K.red, opacity: .55, filter: 'url(#w-gl)' }) : null]));
+      k.push(Rc(cx - 40, cy - 66, 80, 22, { rx: 11, fill: col(c) }), Tx(cx, cy - 51, name + ' ' + v.toFixed(3), { 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#fff' }));
+      return G(null, k);
+    }
+    function paper(x, v) {
+      var c = cls(v), y = 288 + Math.max(0, v) * 110, k = [];
+      if (c === 'open') k.push(P('M' + (x - 10) + ' ' + (y - 36) + 'h20v40q-14 10 -4 44h-20q-10 -34 4 -44Z', { fill: '#fff', stroke: '#aab4bc', 'stroke-width': 1.2 }));
+      else k.push(Rc(x - 10, y + 2, 20, 46, { fill: '#fff', stroke: '#aab4bc', 'stroke-width': 1.2 }), Rc(x - 22, y - 52, 20, 36, { fill: '#fff', stroke: '#aab4bc', 'stroke-width': 1.2, transform: 'rotate(-14 ' + (x - 12) + ' ' + (y - 34) + ')' }));
+      k.push(c === 'ok' ? tick(x + 22, y - 44, 11) : G(null, [C(x + 22, y - 44, 11, { fill: col(c) }), Tx(x + 22, y - 39, '!', { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#fff' })]));
+      return G(null, k);
+    }
+    function where(a, b) { return a && b ? 'both ends' : a ? 'the left end' : 'the right end'; }
+    function draw() {
+      var px = function (v) { return Math.min(24, Math.max(0, v) * 110); }, k = front({ gl: px(g.l), gr: px(g.r), kn: kind === 'jd' ? 'hex' : null }), cl = cls(g.l), cr = cls(g.r), mid = (g.l + g.r) / 2, msg;
+      if (g.tested) k.push(paper(176, g.l), paper(320, mid), paper(464, g.r));
+      k.push(P('M96 316L132 300M544 316L508 300', { stroke: K.ink, 'stroke-width': 1.5, 'stroke-dasharray': '3 4' }), bubble(58, 338, g.l, 'L'), bubble(582, 338, g.r, 'R'));
+      sg.replaceChildren(stage(k));
+      read.replaceChildren(); [['Left end', g.l, g.cl, cl], ['Right end', g.r, g.cr, cr]].forEach(function (x) { var d = el('div', 'mxw-rd ' + x[3]); d.appendChild(el('span', null, x[0] + ', ' + Math.abs(x[2]) + ' ' + SP.unit + (Math.abs(x[2]) === 1 ? '' : 's') + (x[2] < 0 ? ' out' : ' in'))); d.appendChild(el('b', null, x[1].toFixed(3) + ' mm')); read.appendChild(d); });
+      if (cl === 'ok' && cr === 'ok') msg = (kind === 'jd' ? 'Both ends inside 0.025 to 0.050 mm.' : 'Light contact along the whole knife.') + ' That is the target' + (g.tested ? '.' : ': run the paper test.');
+      else if (cl !== 'ok' && cr !== 'ok' && cl !== cr) msg = 'Not parallel: ' + (cl === 'open' ? 'open' : 'tight') + ' at the left, ' + (cr === 'open' ? 'open' : 'tight') + ' at the right.';
+      else if (cl === 'open' || cr === 'open') msg = 'Too open at ' + where(cl === 'open', cr === 'open') + ': it will fold paper and tear grass.';
+      else msg = (kind === 'jd' ? 'Too close at ' : 'Too tight at ') + where(cl === 'tight', cr === 'tight') + (kind === 'jd' ? ': these units run with clearance, not contact. Back off.' : ': it will heat, wear and drag. Back off.');
+      if (g.tested) msg += ' Paper: ' + [['left', g.l], ['centre', mid], ['right', g.r]].map(function (x) { var c = cls(x[1]); return x[0] + (c === 'ok' ? ' cuts clean' : c === 'open' ? ' folds' : ' cuts but drags'); }).join(', ') + '.';
+      verdict.className = 'mxw-verdict ' + (cl === 'ok' && cr === 'ok' ? 'ok' : (cl === 'tight' || cr === 'tight') ? 'bad' : 'warn'); verdict.textContent = msg;
+    }
+    function move(end, dir) { var n = Math.round((g[end] - dir * SP.step) * 1e4) / 1e4; if (n > SP.max || n < SP.min) return; g[end] = n; g['c' + end] += dir; g.tested = false; draw(); }
+    var ctl = el('div', 'mxw-ctl');
+    [['l', 'Left'], ['r', 'Right']].forEach(function (e) { var row = el('div', 'mxb-row'); row.appendChild(el('span', 'mxw-cn', e[1])); row.appendChild(btn('mxb-b', '1 ' + SP.unit + ' closer', function () { move(e[0], 1); })); row.appendChild(btn('mxb-b', 'Back off', function () { move(e[0], -1); })); ctl.appendChild(row); });
+    var row3 = el('div', 'mxb-row'); row3.appendChild(btn('mxb-b pri', 'Paper test', function () { g.tested = true; draw(); })); row3.appendChild(btn('mxb-b', 'Both ends 1 closer', function () { move('l', 1); move('r', 1); }));
+    row3.appendChild(btn('mxb-b', 'Start again', function () { gst[kind] = null; st.key = ''; render(); })); ctl.appendChild(row3);
+    card.appendChild(ctl); card.appendChild(verdict);
+    var dt = document.createElement('details'); dt.className = 'mxw-src'; dt.appendChild(el('summary', null, 'Where this comes from')); dt.appendChild(el('div', null, SP.src)); card.appendChild(dt);
+    r.appendChild(card); draw();
+  }
+  // ---- bench tool: grind angles (figures and notes copied from mx-bible.js)
+  var ANG = [
+    { k: 'Toro greens (eTriFlex 3370)', front: 15, top: 0, relief: 30, land: 0.8, note: 'Bedknife front angle 13-17 deg. Reel: 30 deg relief to a 0.8 mm land; relief-grind when the land is over 3 mm. Scrap the reel at 114.3 mm or more than 0.25 mm taper.' },
+    { k: 'Toro tees (Greensmaster 3150)', front: 15, top: 0, relief: 30, land: 1.0, note: 'Reel: relief 30 deg (28-32), land 0.8-1.2 mm, relief-grind when the land is over 3 mm. Reel new 128.5 mm, limit 114.3 mm, max taper 0.25 mm. Front angle shown is the 3370 figure: check the 3150 cutting-unit manual.' },
+    { k: 'Toro fairways (Reelmaster 5010-H)', front: 15, top: 0, relief: 30, land: 1.3, note: 'Reel: 30 deg relief to a 1.3 mm land when the land is over 3 mm; end-to-end diameter difference under 0.25 mm. Front angle shown is the 3370 figure: check the cutting-unit manual.' },
+    { k: 'John Deere 2550 (QA5)', front: 15, top: 6.5, relief: 0, land: 1.0, note: 'Bedknife ground with its support: 6.5 deg top relief, 15 deg front relief. Reel relief angle and land are not in the manuals we hold for this unit: use the John Deere manual.' },
+    { k: 'John Deere 8000A (QA5)', front: 5, top: 6.5, relief: 0, land: 1.0, note: 'Bedknife 6.5 deg top, 5 deg front relief. Relief-grind the reels after spin grinding, then backlap. Reel relief angle and land are not in the manuals we hold: use the John Deere manual.' }];
+  var ast = { i: 0, land: 0.8 };
+  function angleTool(r) {
+    var card = el('section', 'mxw-card'); card.appendChild(el('div', 'mxw-ct', 'Grind angles')); card.appendChild(el('p', 'mxw-cl', 'Pick the unit. Slide the land to what you measure on the reel.'));
+    var pick = document.createElement('select'); pick.setAttribute('aria-label', 'Cutting unit'); ANG.forEach(function (x, i) { var o = document.createElement('option'); o.value = i; o.textContent = x.k; pick.appendChild(o); }); pick.value = ast.i;
+    var r1 = el('div', 'mxb-row'); r1.appendChild(pick); card.appendChild(r1);
+    var sg = el('div', 'mxw-stage wide'), verdict = el('p', 'mxw-verdict'), info = el('p', 'mxw-cl'); verdict.setAttribute('aria-live', 'polite'); card.appendChild(sg);
+    var rng = document.createElement('input'); rng.type = 'range'; rng.min = 0.5; rng.max = 4; rng.step = 0.1; rng.value = ast.land; rng.setAttribute('aria-label', 'Measured land width in mm');
+    var r2 = el('div', 'mxb-row mxw-rng'), out = el('b', null, ''); r2.appendChild(el('span', null, 'Land you measure')); r2.appendChild(rng); r2.appendChild(out); card.appendChild(r2); card.appendChild(verdict); card.appendChild(info);
+    function rad(d) { return d * Math.PI / 180; }
+    function draw() {
+      var a = ANG[ast.i], land = ast.land, k = [], x0 = 70, y0 = 170, w = 220, h = 78, dt = Math.tan(rad(a.top)) * w, df = Math.tan(rad(a.front)) * h, bx = 410, by = 250, T = 138, ld = land * 30, back = by - (T - ld) * Math.tan(rad(a.relief)), wide = land > 3;
+      k.push(Tx(x0, 44, 'Bedknife, side on', { 'font-size': 15, 'font-weight': 700, fill: K.ink }), Tx(bx, 44, 'Reel blade tip, side on', { 'font-size': 15, 'font-weight': 700, fill: K.ink }));
+      k.push(P('M' + x0 + ' ' + y0 + 'L' + (x0 + w) + ' ' + (y0 + dt) + 'V' + (y0 + h + 14) + 'L' + (x0 + df) + ' ' + (y0 + h) + 'Z', o2(OUT, { fill: K.st, 'stroke-width': 2 })));
+      k.push(P('M' + x0 + ' ' + y0 + 'H' + (x0 + w + 16) + 'M' + x0 + ' ' + y0 + 'V' + (y0 + h + 22), { stroke: K.ink, 'stroke-opacity': .45, 'stroke-width': 1.4, 'stroke-dasharray': '5 5' }));
+      k.push(C(x0, y0, 5.5, { fill: K.lime, stroke: K.limeD, 'stroke-width': 1.5 }), lab(x0 + 52, y0 - 44, 'Cutting edge', x0, y0, K.lime), lab(x0 + w - 30, y0 - 44, 'Top face ' + a.top + '°', x0 + w - 40, y0 + dt * .8), lab(x0 + 74, y0 + h + 62, 'Front face ' + a.front + '°', x0 + df * .6, y0 + h * .6));
+      k.push(P('M' + bx + ' ' + by + 'H' + (bx + ld) + 'L' + (bx + T) + ' ' + back + 'V60H' + bx + 'Z', o2(OUT, { fill: K.sd, 'stroke-width': 2 })));
+      k.push(P('M' + (bx + 90) + ' ' + (by + 4) + 'V' + (by + 40), { stroke: K.red, 'stroke-width': 1.6, 'stroke-dasharray': '4 4' }), Tx(bx + 96, by + 40, '3 mm', { 'font-size': 12, 'font-weight': 650, fill: K.red }));
+      k.push(P('M' + bx + ' ' + (by + 14) + 'H' + (bx + ld) + 'M' + bx + ' ' + (by + 7) + 'V' + (by + 21) + 'M' + (bx + ld) + ' ' + (by + 7) + 'V' + (by + 21), { stroke: wide ? K.red : K.grn, 'stroke-width': 3.4, 'stroke-linecap': 'round' }));
+      k.push(lab(bx + 20, by + 74, 'Land ' + land.toFixed(1) + ' mm', bx + ld / 2, by + 14, wide ? K.red : K.grn));
+      k.push(a.relief ? lab(bx + T + 50, back + 60, 'Relief ' + a.relief + '°', bx + (ld + T) / 2, (by + back) / 2) : lab(bx + T + 16, 120, 'Relief: see the manual', null, null, K.amb));
+      k.push(arrow('M' + (bx - 16) + ' 110H' + (bx - 74), K.limeD, 4), Tx(bx - 46, 96, 'rotation', { 'text-anchor': 'middle', 'font-size': 12, fill: K.ink, 'fill-opacity': .7 }));
+      sg.replaceChildren(stage(k)); out.textContent = land.toFixed(1) + ' mm';
+      verdict.className = 'mxw-verdict ' + (wide ? 'bad' : 'ok'); verdict.textContent = wide ? 'Land over 3 mm: relief grind is due (Toro spec). A wide land drags, heats and blunts fast.' : 'Land inside the Toro window: spin grind / backlap only.';
+      info.textContent = a.note;
+    }
+    pick.addEventListener('change', function () { ast.i = +pick.value; ast.land = ANG[ast.i].land; rng.value = ast.land; draw(); }); rng.addEventListener('input', function () { ast.land = +rng.value; draw(); });
+    r.appendChild(card); draw();
+  }
+
+  var CSS = '#workshop.mxw-ref .mxb-card.mxw-old{display:none}' +
+    '.mxw-card{border-radius:24px;background:var(--gx-glass,#fff);border:1px solid var(--gx-rim,rgba(0,0,0,.08));box-shadow:var(--gx-drop,0 4px 16px rgba(0,0,0,.08));padding:18px 20px;margin:0 0 16px;display:flex;flex-direction:column;gap:10px}' +
+    '.mxw-card .mxw-gbar{margin:0}.mxw-ct{font:700 1.15rem/1.2 var(--gx-display,inherit);color:var(--gx-ink,#16202a);flex:1}.mxw-cl{margin:0;color:var(--gx-ink2,#55606b);font-size:.92rem;line-height:1.4}' +
+    '.mxw-stage.wide{border-radius:18px;overflow:hidden;max-width:820px;width:100%;align-self:center}' +
+    '.mxw-read{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mxw-rd{border-radius:14px;padding:9px 13px;background:var(--gx-glass2,rgba(255,255,255,.6));border:1px solid var(--gx-rim,rgba(0,0,0,.08));border-left:5px solid #3f9b46;display:grid}.mxw-rd.open{border-left-color:#f0a23a}.mxw-rd.tight{border-left-color:#e5484d}.mxw-rd span{font-size:.8rem;color:var(--gx-ink3,#7a8590)}.mxw-rd b{font-size:1.15rem;color:var(--gx-ink,#16202a);font-variant-numeric:tabular-nums}' +
+    '.mxw-ctl{display:grid;gap:8px}.mxw-ctl .mxb-row{margin:0}.mxw-cn{min-width:3.2em;font-weight:650;color:var(--gx-ink,#16202a)}' +
+    '.mxw-verdict{margin:0;font-weight:650;font-size:1rem;line-height:1.4;color:#2f7d32}.mxw-verdict.warn{color:#a8650a}.mxw-verdict.bad{color:#c0392b}' +
+    '.mxw-rng{align-items:center}.mxw-rng input{flex:1;min-width:140px}.mxw-rng b{min-width:4.2em;text-align:right;font-variant-numeric:tabular-nums;color:var(--gx-ink,#16202a)}' +
+    '#workshop .mxb-sub{display:none}#workshop.mxw-home #mxb-workshop,#workshop.mxw-guide #mxb-workshop{display:none}#mxw{margin:0 0 16px}' +
     '.mxw-svg{display:block;width:100%;height:100%}.mxw-svg text{font-family:var(--gx-text,system-ui,sans-serif)}' +
     '.mxw-intro{margin:4px 2px 12px}.mxw-intro h2{font:700 1.3rem/1.2 var(--gx-display,inherit);margin:0;color:var(--gx-ink,#16202a);letter-spacing:-.01em}.mxw-intro p{margin:3px 0 0;color:var(--gx-ink2,#55606b);font-size:.93rem}' +
     '.mxw-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:14px;margin-bottom:28px}' +
@@ -5412,6 +5572,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var p = document.getElementById('mxb-workshop'); if (!p || st.view !== 'ref') return;
     Array.prototype.forEach.call(p.querySelectorAll('.mxb-grid > .mxb-card'), function (c) {
       if (c.dataset.mxw) return; c.dataset.mxw = '1'; var h = c.querySelector('h3'); if (!h || h.parentNode !== c) return;
+      if (c.querySelector('.mxb-svg')) { c.classList.add('mxw-old'); return; }   // the old line drawings: replaced by the tools and guides here
       if (c.querySelector('svg,select,table,input,.mxb-pts')) return;
       c.classList.add('mxw-f'); h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', 'false');
       var tg = function () { var on = c.classList.toggle('open'); h.setAttribute('aria-expanded', on ? 'true' : 'false'); };
@@ -5446,6 +5607,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   }
   function drawRef(r) {
     var t = TOOLS.filter(function (x) { return x[0] === st.ref; })[0] || TOOLS[0], bar = el('div', 'mxw-gbar'); bar.appendChild(back()); bar.appendChild(el('div', 'mxw-gt', t[1])); r.appendChild(bar);
+    if (st.ref === 'reel') gapTool(r); if (st.ref === 'grind') angleTool(r);
     var p = document.getElementById('mxb-workshop'); if (!p) return;
     var chip = Array.prototype.filter.call(p.querySelectorAll('.mxb-sub .mxb-chip'), function (b) { return b.textContent.trim() === CHIP[t[0]]; })[0];
     if (chip && chip.getAttribute('aria-pressed') !== 'true' && chip.getAttribute('aria-selected') !== 'true') chip.click();
@@ -5496,11 +5658,11 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   var ICON = {"today": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4\"/>", "plan": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>", "fleet": "<path d=\"M10 17h4V5H2v12h3\"/><path d=\"M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1\"/><circle cx=\"7.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "usage": "<path d=\"M12 20V10M18 20V4M6 20v-4\"/>", "cutting": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12\"/>", "parts": "<path d=\"M16.5 9.4 7.5 4.21M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><path d=\"M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12\"/>", "explore": "<path d=\"M12 2 2 7l10 5 10-5-10-5z\"/><path d=\"m2 17 10 5 10-5M2 12l10 5 10-5\"/>", "costs": "<path d=\"M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>", "history": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "checks": "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><path d=\"M22 4 12 14.01l-3-3\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"12\" r=\"2\"/>"};
   var TINT = { today: 'var(--ios-blue)', plan: 'var(--ios-orange)', fleet: 'var(--ios-green)', usage: 'var(--ios-teal)', cutting: 'var(--ios-indigo)',
     parts: 'var(--ios-brown)', explore: 'var(--ios-purple)', costs: 'var(--ios-mint)', history: 'var(--ios-gray)', checks: 'var(--ios-pink)' };
-  var SHORT = { plan: 'Service', explore: 'Explorer', checks: 'Checks', leases: 'Leases' };
+  var SHORT = { plan: 'Service', fleet: 'Machines', parts: 'Parts', explore: 'Part finder', checks: 'Checks', leases: 'Leases' };
   ICON.workshop = '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/><circle cx="12" cy="10.5" r="1.5"/>';   // 30 Nov 2026: Workshop + Leases pages
   ICON.leases = '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
   TINT.workshop = 'var(--ios-orange)'; TINT.leases = 'var(--ios-mint)';
-  var BAR4 = ['today', 'plan', 'fleet', 'parts'];
+  var BAR4 = ['today', 'fleet', 'plan', 'parts'];   // 7 Dec 2026: same order and names as the desktop sections
   function svg(k, fill) { return '<svg viewBox="0 0 24 24" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="' + (fill ? 0 : 2) +
     '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[k] || '') + '</svg>'; }
   function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -5548,7 +5710,9 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     sheet = mk('div', 'ios-sheet'); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'ios-sheet-t');
     sheet.innerHTML = '<div class="ios-grab" aria-hidden="true"></div><div class="ios-sheet-h"><h2 id="ios-sheet-t">All sections</h2><button type="button" class="ios-done">Done</button></div><ul class="ios-list"></ul>';
     var ul = sheet.querySelector('.ios-list');
-    tabs.forEach(function (b0) { var p = b0.dataset.page, li = mk('li'), b = mk('button', null,
+    var GN = { machines: 'Machines', service: 'Service', parts: 'Parts', office: 'Office' }, lastG = null;   // 7 Dec 2026: the list is grouped by section
+    tabs.forEach(function (b0) { var gk = b0.dataset.group || ''; if (gk !== lastG) { var hd = mk('li', 'ios-sec'); hd.setAttribute('aria-hidden', 'true'); hd.textContent = GN[gk] || ''; ul.appendChild(hd); lastG = gk; }
+      var p = b0.dataset.page, li = mk('li'), b = mk('button', null,
         '<span class="ios-ic" style="--c:' + (TINT[p] || 'var(--ios-gray)') + '">' + svg(p) + '</span><span class="ios-lt"></span><svg class="ios-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>');
       b.type = 'button'; b.dataset.page = p; b.querySelector('.ios-lt').textContent = label(b0);
       b.addEventListener('click', function () { closeSheet(); if (current() !== p) { go(p); } top(); }); li.appendChild(b); ul.appendChild(li); });
