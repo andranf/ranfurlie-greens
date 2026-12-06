@@ -1438,6 +1438,10 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
 .mxd-fig{margin:0 0 12px;display:flex;gap:12px;align-items:flex-end}
 .mxd-photo{width:150px;height:150px;object-fit:contain;background:#fff;border-radius:16px;border:1px solid var(--gx-rim,rgba(0,0,0,.1));flex:none}
 .mxd-fig figcaption{font-size:.78rem;color:var(--gx-ink3,#7a8590);line-height:1.35}
+/* Today: quick row */
+#dash-root .mx .mxd-quick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+#dash-root .mx .mxd-quick input{flex:1 1 220px;min-width:0;height:42px;border-radius:999px;border:1px solid var(--gx-rim,rgba(0,0,0,.12));background:var(--gx-glass,#fff);padding:0 18px;font:inherit;font-size:15px;color:var(--gx-ink,#16202a)}
+#dash-root .mx .mxd-quick input:focus-visible{outline:3px solid var(--gx-lime,#b6e33a);outline-offset:1px}
 </style>
 
 
@@ -5006,6 +5010,17 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
 
   // ---------- Today: finished jobs leave the list; jobs added on the dashboard show under it
   function drawToday(sec) {
+    var q = document.getElementById('mxd-quick');
+    if (!q) {   // one row to get anywhere: find a machine, log a job, read hours, order parts, open a guide
+      q = el('div', 'mxd-quick'); q.id = 'mxd-quick'; sec.insertBefore(q, sec.firstChild);
+      var inp = document.createElement('input'), dl = document.createElement('datalist'); inp.type = 'search'; inp.placeholder = 'Find a machine'; inp.setAttribute('aria-label', 'Find a machine'); inp.setAttribute('list', 'mxd-fl'); dl.id = 'mxd-fl';
+      R('m_fleet').forEach(function (r) { if (!r.fleet) return; var o = document.createElement('option'); o.value = r.fleet; dl.appendChild(o); });
+      var goM = function () { var v = inp.value.trim().toLowerCase(); if (!v) return; var fl = R('m_fleet'), hit = fl.filter(function (r) { return String(r.fleet).toLowerCase() === v; })[0] || fl.filter(function (r) { return String(r.fleet).toLowerCase().indexOf(v) >= 0; })[0]; if (hit) { inp.value = ''; openMachine(hit.fleet); } };
+      inp.addEventListener('change', goM); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') goM(); }); q.appendChild(inp); q.appendChild(dl);
+      if (CAN && H.openLJ) q.appendChild(btn('mx-ubtn sm', 'Log a job', function () { H.openLJ(''); }));
+      if (CAN && window.MXL && MXL.openMeters) q.appendChild(btn('mxd-ghost', 'Hour readings', function () { MXL.openMeters(); }));
+      q.appendChild(btn('mxd-ghost', 'Order parts', function () { H.show('parts'); })); q.appendChild(btn('mxd-ghost', 'Guides', function () { H.show('workshop'); }));
+    }
     var wl = document.getElementById('wl'); if (!wl) return;
     var done = []; Array.prototype.forEach.call(wl.querySelectorAll(':scope > li.mx-wc'), function (li) { var c = li.querySelector('.mx-upd.done, .mx-upd.sent'); if (c && (c.classList.contains('done') || /^Sent: Done/.test(c.textContent))) done.push(li); });
     var dr = document.getElementById('mxd-done'); if (dr) dr.remove();
