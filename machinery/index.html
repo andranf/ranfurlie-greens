@@ -103,7 +103,7 @@ body{font-size:16px}
     refresh: function(){}, params: function(){ return {}; }, setParams: function(){}, resetParams: function(){},
     setLink: function(){} };
   try { if (/^#(today|plan|fleet|usage|cutting|parts|explore|costs|history|checks)$/.test(location.hash || '')) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-  window.MX_UPDATE = {"url": "https://hooks.zapier.com/hooks/catch/18429017/hEf82SxQsbv7jyqU/"};
+  window.MX_UPDATE = {"url": "https://hooks.zapier.com/hooks/catch/18429017/hEf82SxQsbv7jyqU/", "desk": "https://hooks.zapier.com/hooks/catch/18429017/X1vBdK0hxQqRUi9O/"};
 })();
 </script>
 </head><body><div id="dash-root">
@@ -1324,6 +1324,113 @@ html,body{background:#f2f2f7}@media (prefers-color-scheme:dark){html,body{backgr
 }
 
 html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{background:#06081d}}</style>
+<style>
+/* MX DESK v1 (7 Dec 2026): styles for mx-desk.js (machine page, parts desk, short page headers, folded card notes).
+   Uses the glass skin's variables with plain fallbacks. Delete the link tag with the script tag to go back. */
+#dash-root .mx #fleet #machine{display:none}
+#dash-root .mx #fleet.mxd-on > :not(#mxd-ws){display:none}
+#dash-root .mx #mxd-ws{display:grid;gap:14px}
+#dash-root .mx .mxd-top{display:grid;gap:10px}
+#dash-root .mx .mxd-back,#dash-root .mx .mxd-ghost,#dash-root .mx .mxd-x{appearance:none;border:0;background:none;font:inherit;font-weight:600;font-size:14px;color:var(--gx-ink2,#55606a);cursor:pointer;padding:8px 10px;border-radius:999px;justify-self:start;min-height:36px}
+#dash-root .mx .mxd-ghost,.mxd-dlg .mxd-ghost{box-shadow:inset 0 0 0 1px var(--gx-rim,rgba(0,0,0,.14));padding:6px 12px;white-space:nowrap}
+#dash-root .mx .mxd-back:hover,#dash-root .mx .mxd-ghost:hover{background:var(--gx-hover,rgba(0,0,0,.06));color:var(--gx-ink,#111)}
+#dash-root .mx .mxd-hero{display:grid;gap:14px}
+#dash-root .mx .mxd-hh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#dash-root .mx .mxd-hh h2{margin:0;font-family:var(--gx-display,inherit);font-size:clamp(24px,3.4vw,34px);line-height:1.1;letter-spacing:-.02em}
+#dash-root .mx .mxd-hh p{margin:4px 0 0;color:var(--gx-ink2,#55606a);font-size:14px}
+#dash-root .mx .mxd-facts,.mxd-dlg .mxd-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#dash-root .mx .mxd-fact,.mxd-dlg .mxd-fact{display:grid;gap:2px;padding:10px 12px;border-radius:14px;background:var(--gx-glass2,rgba(0,0,0,.04));min-width:0}
+.mxd-fact span{font-size:12px;color:var(--gx-ink2,#55606a)}
+.mxd-fact b{font-size:15px;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.mxd-fact.bad b{color:var(--gx-red-t,#c62828)}.mxd-fact.warn b{color:var(--gx-amber-t,#9a5b00)}
+#dash-root .mx .mxd-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#dash-root .mx .mxd-link{text-decoration:none;display:inline-flex;align-items:center}
+#dash-root .mx .mxd-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none}
+#dash-root .mx .mxd-tab{appearance:none;border:0;font:inherit;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;background:var(--gx-glass,rgba(255,255,255,.7));color:var(--gx-ink2,#55606a);box-shadow:inset 0 0 0 1px var(--gx-rim,rgba(0,0,0,.1));min-height:40px}
+#dash-root .mx .mxd-tab[aria-selected="true"]{background:var(--gx-sel-bg,#1b1b3a);color:var(--gx-sel-ink,#fff);box-shadow:none}
+#dash-root .mx .mxd-pane{display:grid;gap:10px;align-content:start;min-height:160px}
+#dash-root .mx .mxd-pane h3{margin:6px 0 0;font-size:16px}
+#dash-root .mx .mxd-ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#dash-root .mx .mxd-ph h3{margin:0}
+#dash-root .mx .mxd-job{display:grid;gap:8px;padding:12px 14px;border-radius:16px;background:var(--gx-glass2,rgba(0,0,0,.035));box-shadow:inset 3px 0 0 var(--sev,transparent)}
+#dash-root .mx .mxd-job.fault{--sev:var(--gx-red,#e5484d)}#dash-root .mx .mxd-job.service{--sev:var(--gx-amber,#f5a524)}#dash-root .mx .mxd-job.pend{--sev:var(--gx-ink3,#9aa)}
+#dash-root .mx .mxd-job.safety{--sev:var(--gx-red,#e5484d);background:color-mix(in srgb,var(--gx-red,#e5484d) 10%,transparent)}
+#dash-root .mx .mxd-job-t{display:grid;gap:2px}
+#dash-root .mx .mxd-job-t b{font-size:15.5px;font-weight:650;line-height:1.3}
+#dash-root .mx .mxd-job-t span,#dash-root .mx .mxd-s1 span,#dash-root .mx .mxd-s2 span{font-size:13px;color:var(--gx-ink2,#55606a);line-height:1.4}
+#dash-root .mx .mxd-jf{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#dash-root .mx .mxd-srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 14px;align-items:center;padding:10px 2px;border-top:1px solid var(--gx-rim,rgba(0,0,0,.08))}
+#dash-root .mx .mxd-s1{display:grid;gap:2px;min-width:0}#dash-root .mx .mxd-s1 b{font-weight:650;font-size:15px}
+#dash-root .mx .mxd-s2{display:grid;gap:3px;justify-items:end;text-align:right}
+#dash-root .mx .mxd-pend{margin:-4px 0 4px;font-size:13px;color:var(--gx-amber-t,#9a5b00)}
+#dash-root .mx .mxd-empty{margin:6px 0;color:var(--gx-ink2,#55606a);font-size:14px}
+#dash-root .mx .mxd-tl{display:grid}
+#dash-root .mx .mxd-ev{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--gx-rim,rgba(0,0,0,.08))}
+#dash-root .mx .mxd-ev time{font-size:12.5px;color:var(--gx-ink2,#55606a);font-variant-numeric:tabular-nums;padding-top:2px}
+#dash-root .mx .mxd-ev > div{display:grid;gap:2px;min-width:0}
+#dash-root .mx .mxd-ev b{font-weight:600;font-size:14.5px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+#dash-root .mx .mxd-ev span{font-size:12.5px;color:var(--gx-ink2,#55606a)}
+#dash-root .mx .mxd-k{justify-self:start;font-weight:650;font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--gx-glass2,rgba(0,0,0,.06));color:var(--gx-ink,#111)}
+#dash-root .mx .mxd-ev.done .mxd-k{background:color-mix(in srgb,var(--gx-green,#2e9e5b) 20%,transparent)}
+#dash-root .mx .mxd-ev.note .mxd-k{background:color-mix(in srgb,var(--gx-lime,#b6f03c) 45%,transparent)}
+#dash-root .mx .mxd-ev.job .mxd-k{background:color-mix(in srgb,var(--gx-red,#e5484d) 16%,transparent)}
+#dash-root .mx .mxd-chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--gx-glass2,rgba(0,0,0,.06));color:var(--gx-ink2,#55606a);margin:4px 6px 0 0}
+#dash-root .mx .mxd-chip.ok{background:color-mix(in srgb,var(--gx-green,#2e9e5b) 18%,transparent);color:var(--gx-ink,#111)}
+#dash-root .mx .mxd-pbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:start;gap:12px 16px;text-align:left}
+#dash-root .mx .mxd-pbar .mxd-new{grid-column:1/-1}
+@media (max-width:600px){#dash-root .mx .mxd-pbar{grid-template-columns:1fr}}
+#dash-root .mx .mxd-pbar h3{margin:0}#dash-root .mx .mxd-pbar p{margin:4px 0 0;font-size:13.5px;color:var(--gx-ink2,#55606a)}
+#dash-root .mx .mxd-new{flex-basis:100%}
+#dash-root .mx tr.mxd-tap{cursor:pointer}
+#dash-root .mx .mxd-done{margin-top:12px}
+#dash-root .mx .mxd-done > summary{cursor:pointer;font-weight:650;font-size:14px;color:var(--gx-ink2,#55606a);padding:8px 2px;list-style:none}
+#dash-root .mx .mxd-done > summary::before{content:"\2713  ";color:var(--gx-green-t,#1d7a43)}
+#dash-root .mx .mxd-donelist{opacity:.72;margin-top:8px}
+#dash-root .mx .mxd-donelist.mxd-in{animation:mxdIn .5s ease both}
+@keyframes mxdIn{from{opacity:0;transform:translateY(-8px)}to{opacity:.72;transform:none}}
+/* short header on every page but Today */
+#dash-root .mx.mxd-compact .mx-take{display:grid;gap:4px;max-width:none}
+#dash-root .mx.mxd-compact .mx-take .mxd-pt{font-size:clamp(28px,4.4vw,44px);line-height:1.05;letter-spacing:-.025em;font-family:var(--gx-display,inherit)}
+#dash-root .mx.mxd-compact .mx-take .mxd-pl{font-size:16px;font-weight:500;line-height:1.4;letter-spacing:0;color:var(--gx-ink2,#55606a);font-family:var(--gx-text,inherit)}
+#dash-root .mx.mxd-compact .mx-asof{display:none}
+/* card notes fold behind an (i) */
+#dash-root .mx .mxd-fold{display:none}
+#dash-root .mx .mx-card.mxd-open > .mxd-fold{display:block}
+#dash-root .mx .mx-card.mxd-open > .mx-row > .mxd-fold{display:block;flex-basis:100%;order:9;text-align:left}
+#dash-root .mx .mx-card.mxd-open > .mx-row{flex-wrap:wrap}
+#dash-root .mx .mxd-i{appearance:none;border:0;background:none;color:var(--gx-ink3,#8a94a0);cursor:pointer;padding:6px;border-radius:50%;display:inline-grid;place-items:center;margin-right:auto;min-width:32px;min-height:32px}
+#dash-root .mx .mxd-i:hover,#dash-root .mx .mxd-i[aria-expanded="true"]{color:var(--gx-ink,#111);background:var(--gx-hover,rgba(0,0,0,.06))}
+/* the form sheet */
+.mxd-dlg{position:fixed;inset:0;z-index:80;background:rgba(10,12,30,.42);display:flex;align-items:flex-end;justify-content:center;font-family:var(--gx-text,Figtree,system-ui,sans-serif)}
+@media(min-width:640px){.mxd-dlg{align-items:center}}
+.mxd-box{background:#fff;color:#14162b;width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;box-shadow:0 24px 60px -20px rgba(0,0,0,.5);margin:0}
+@media(min-width:640px){.mxd-box{border-radius:22px}}
+@media(prefers-color-scheme:dark){.mxd-box{background:#1c1d2e;color:#f1f2f8}.mxd-f input,.mxd-f textarea,.mxd-f select,.mxd-line input{background:#12131f!important;color:#f1f2f8!important;border-color:#3a3c55!important}}
+.mxd-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px 4px}.mxd-h h2{margin:0;font-size:19px;line-height:1.2}
+.mxd-x{appearance:none;border:0;background:none;font:inherit;font-weight:600;color:inherit;opacity:.6;cursor:pointer;padding:8px}
+.mxd-sub{margin:0;padding:2px 18px 6px;font-size:13.5px;opacity:.7;line-height:1.4}
+.mxd-b{padding:8px 18px 4px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.mxd-b .mxd-sub{padding:0;grid-column:1/-1}.mxd-b .mxd-facts{grid-column:1/-1}
+.mxd-f{display:grid;gap:4px;grid-column:1/-1;font-size:13px;font-weight:600}.mxd-f.half{grid-column:auto}
+.mxd-f.chk{display:flex;align-items:center;gap:8px;flex-direction:row-reverse;justify-content:flex-end}
+.mxd-f input:not([type=checkbox]),.mxd-f textarea,.mxd-f select{font:inherit;font-weight:400;font-size:16px;padding:10px 12px;border:1px solid #c9cdd8;border-radius:12px;background:#fff;color:inherit;width:100%;box-sizing:border-box;min-width:0}
+.mxd-f em{font-style:normal;font-weight:400;opacity:.65}
+.mxd-lines{display:grid;gap:6px;font-weight:400;max-height:38vh;overflow:auto}
+.mxd-line{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center}
+.mxd-line input{font:inherit;font-size:16px;padding:8px;border:1px solid #c9cdd8;border-radius:10px;text-align:right;width:100%;box-sizing:border-box}
+.mxd-line b{display:block;font-size:14px;font-weight:600}.mxd-line span{font-size:12.5px;opacity:.65}
+.mxd-ft{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:12px 18px 18px}
+.mxd-ft .mxd-msg{margin-right:auto;font-size:13.5px;min-height:1.2em}.mxd-msg.bad{color:#c62828}.mxd-msg.ok{color:#1d7a43}
+.mxd-ft .mx-ubtn{appearance:none;border:0;font:inherit;font-weight:650;font-size:15px;padding:10px 18px;border-radius:999px;background:#c8f13c;color:#1a2400;cursor:pointer;min-height:42px}
+.mxd-ft .mx-ubtn.sm{background:#eef0f5;color:#14162b}.mxd-ft .mx-ubtn:disabled{opacity:.6}
+.mxd-ft .mxd-link{text-decoration:none}
+@media (max-width:600px){
+  #dash-root .mx .mxd-srow{grid-template-columns:minmax(0,1fr) auto}
+  #dash-root .mx .mxd-srow > .mxd-ghost{grid-column:1/-1;justify-self:start}
+  #dash-root .mx .mxd-ev{grid-template-columns:64px minmax(0,1fr)}
+  .mxd-b{grid-template-columns:1fr}.mxd-f.half{grid-column:1/-1}
+}
+</style>
 
 
 <div class="mx" data-gx-bg="blush">
@@ -2064,7 +2171,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
     return c;
   }
   function updButton(job, key, small) {
-    if (!UPDURL) return null;
+    if (!UPDURL) return window.MXD && MXD.linkButton ? MXD.linkButton(job, key, small) : null;   // signed-in copy: open the job on the shared link
     var b = el('button', 'mx-ubtn' + (small ? ' sm' : ''), 'Update'); b.type = 'button';
     b.setAttribute('aria-label', 'Update: ' + job.machine + ', ' + job.job);
     b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); openUpd(job, key); });
@@ -2263,7 +2370,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
     draw();
   }
   tabs.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.page); }); });
-  function openMachine(fl) { state.machine = fl; state.fleetSt = 'all'; $('#fleet-st').value = 'all'; show('fleet'); var m = document.getElementById('machine'); if (m) { m.scrollIntoView({ block: 'start' }); FX.flash(m); } }
+  function openMachine(fl) { if (window.MXD && MXD.openMachine) return MXD.openMachine(fl); state.machine = fl; state.fleetSt = 'all'; $('#fleet-st').value = 'all'; show('fleet'); var m = document.getElementById('machine'); if (m) { m.scrollIntoView({ block: 'start' }); FX.flash(m); } }
 
   // ---------- header + today
   function drawHeader() {
@@ -2489,7 +2596,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
       next_to_go_h: function (r) { return r.next_to_go_h == null ? '' : f1(r.next_to_go_h); },
       own: function (r) { return (r.own || '') + (r.lease ? ' (' + r.lease + ')' : '') + (r.tele ? ' · I360' : ''); },
       hoc: function (r) { return r.hoc == null ? '' : String(r.hoc); }
-    }, { sortVal: { state: function (r) { return SO[r.state]; } }, numeric: ['hours', 'rate_week'], onClick: function (k) { state.machine = k; drawMachine(); document.getElementById('machine').scrollIntoView({ block: 'start' }); },
+    }, { sortVal: { state: function (r) { return SO[r.state]; } }, numeric: ['hours', 'rate_week'], onClick: function (k) { if (window.MXD && MXD.openMachine) return MXD.openMachine(k); state.machine = k; drawMachine(); document.getElementById('machine').scrollIntoView({ block: 'start' }); },
          selected: function (r) { return r.fleet === state.machine; } });
     drawMachine();
   }
@@ -2758,11 +2865,12 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
     try { if (window.MXV) MXV.draw(state.page); } catch (e) { console.error(e); }   // extra graphics (mx-viz.js)
     try { if (window.MXB) MXB.draw(state.page); } catch (e) { console.error(e); }   // Workshop + Leases pages, tab groups (mx-bible.js)
     try { if (window.MXL) MXL.draw(state.page); } catch (e) { console.error(e); }   // live layer (mx-live.js)
+    try { if (window.MXD) MXD.draw(state.page); } catch (e) { console.error(e); }   // machine page, parts desk, short headers (mx-desk.js)
     var pb = document.getElementById('pub-built'); var s = R('m_summary')[0]; if (pb && s) pb.textContent = 'updated ' + s.built_label + ', rebuilt through the day';
   }
   var first = true;
   // hooks the parts explorer uses (its script follows this one)
-  window.MXH = { show: show, openMachine: openMachine, openLJ: UPDURL ? openLJ : null, updButton: updButton, updChip: updChip, jobFromItem: jobFromItem, jobFromFault: jobFromFault, state: state, redraw: function () { draw(); }, R: R, pill: pill, D: D, el: el, store: store, updUrl: UPDURL, f0: f0, f1: f1, fmtD: fmtD, fmtDs: fmtDs, sentMark: function (k, ok) { if (SENT[k]) { SENT[k].ok = !!ok; sentSave(); } },
+  window.MXH = { show: show, openMachine: openMachine, openLJ: UPDURL ? openLJ : null, updButton: updButton, updChip: updChip, openUpd: openUpd, updFoot: updFoot, jobFromCard: jobFromCard, xHas: xHas, xBtn: xBtn, jobFromItem: jobFromItem, jobFromFault: jobFromFault, state: state, redraw: function () { draw(); }, R: R, pill: pill, D: D, el: el, store: store, updUrl: UPDURL, f0: f0, f1: f1, fmtD: fmtD, fmtDs: fmtDs, sentMark: function (k, ok) { if (SENT[k]) { SENT[k].ok = !!ok; sentSave(); } },
     openItem: function (id) { state.item = id; if (state.page !== 'plan') show('plan'); else drawPlan(); var d = document.getElementById('item-detail'); if (d) d.scrollIntoView({ block: 'nearest' }); } };
   FX.intro();
   dash.onData(function () {
@@ -4608,6 +4716,334 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - lastFetch > 60e3) load(); });
     if ((location.hash || '') === '#meters') { var tries = 0, iv = setInterval(function () { tries++; if (R('m_fleet').length) { clearInterval(iv); openMeters(); } else if (tries > 40) clearInterval(iv); }, 250); }
   }
+})();
+</script>
+<script>
+/* MX DESK v1 (7 Dec 2026): the working layer of the machinery dashboard.
+   - Machine page: click any machine for one clean page (jobs, service schedule, notes and history, parts, details)
+     with Add job, Add note, Log work, Hour reading and schedule changes.
+   - Parts desk: receive parts, add a part, count, and Reorder (emails the workshop mailbox, cc Andy).
+   - Live: the page re-reads live.json and desk.json every 30 s, and finished jobs leave the open list straight away.
+   - A short header per page (the long summary is only on Today) and card notes folded behind an (i).
+   Sends go to the Zapier hook "Machinery desk" (MX_UPDATE.desk), which commits machinery/desk.json; the hourly task takes
+   them in with `machinery_log.py desk-pull` and the build hands them back as dataset m_desk. Shared link only for sending;
+   the signed-in Claude dashboard shows everything and links each action to the shared link. Delete the script tag to go back. */
+(function () {
+  'use strict';
+  var H = window.MXH; if (!H) return;
+  var el = H.el, R = H.R, root = document.querySelector('.mx'); if (!root) return;
+  var CFG = window.MX_UPDATE || {}, DESKURL = CFG.desk || null, CAN = !!DESKURL;
+  var PUBLIC = 'https://andranf.github.io/ranfurlie-greens/machinery/';
+  var DESK = [], sigs = {}, PEND = [], ws = { open: false, tab: 'jobs', more: false }, OPENI = {}, seenDone = {};
+  try { PEND = (JSON.parse(localStorage.getItem('mxd_pend') || '[]') || []).filter(function (p) { return Date.now() - Date.parse(p.at) < 36 * 3600e3; }); } catch (e) { PEND = []; }
+  function savePend() { try { localStorage.setItem('mxd_pend', JSON.stringify(PEND)); } catch (e) {} }
+  function esc(s) { return String(s == null ? '' : s); }
+  function f1(v) { return H.f1(v); } function f0(v) { return H.f0(v); }
+  function when(at) { var d = new Date(at); if (isNaN(d)) return ''; var t = new Date(); var hm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); return (d.toDateString() === t.toDateString() ? 'today ' + hm : d.toLocaleDateString([], { day: 'numeric', month: 'short' })); }
+  function btn(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', function (e) { e.stopPropagation(); fn(e); }); return b; }
+  function svg(d) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '18'); s.setAttribute('height', '18'); s.setAttribute('aria-hidden', 'true'); var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); s.appendChild(p); return s; }
+
+  // ---------- entries: what the build has taken in (m_desk) + what is in desk.json + what this phone just sent
+  function all() {
+    var seen = {}, out = [];
+    [R('m_desk'), DESK, PEND].forEach(function (list) { (list || []).forEach(function (e) { if (!e || !e.id || e.test || seen[e.id]) return; seen[e.id] = 1; out.push(e); }); });
+    return out;
+  }
+  function of(type, fleet) { return all().filter(function (e) { return e.type === type && (fleet == null || e.fleet === fleet); }); }
+  function jobState(j) { var st = 'open', t = 0; of('jobstate').forEach(function (s) { var a = Date.parse(s.at) || 0; if (s.data && s.data.ref === j.id && a >= t) { t = a; st = s.data.status; } }); return st; }
+  function openJobs(fleet) { return of('job', fleet).filter(function (j) { return jobState(j) === 'open'; }).sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); }); }
+  function stockDelta(key) { var d = 0, set = null, last = null; of('stock').forEach(function (e) { if (e.applied || !e.data || e.data.key !== key) return; last = e; if (e.data.mode === 'count') { set = +e.data.qty; d = 0; } else d += +e.data.qty || 0; }); return last ? { d: d, set: set, last: last } : null; }
+  function lastReorder(partNo, name) { var best = null; of('reorder').forEach(function (e) { ((e.data || {}).lines || []).forEach(function (l) { if ((partNo && l.part_no === partNo) || (!partNo && l.name === name)) { if (!best || Date.parse(e.at) > Date.parse(best.at)) best = e; } }); }); return best && Date.now() - Date.parse(best.at) < 45 * 864e5 ? best : null; }
+
+  // ---------- reading the live files (shared link). Only redraw when something changed.
+  function pull(file, cb) {
+    fetch(file + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var changed = t !== (sigs[file] || ''); sigs[file] = t; cb(changed, t);
+    }).catch(function () { cb(false, ''); });
+  }
+  function poll() {
+    if (!CAN || document.hidden) return;
+    pull('desk.json', function (ch, t) {
+      if (!ch) return; var d = null; try { d = JSON.parse(t); } catch (e) {}
+      DESK = d && Array.isArray(d.entries) ? d.entries : [];
+      var n = PEND.length; PEND = PEND.filter(function (p) { return !DESK.some(function (e) { return e.id === p.id; }); }); if (PEND.length !== n) savePend();
+      if (!busy()) H.redraw();
+    });
+    pull('live.json', function (ch) { if (ch && window.MXL && sigs._l && !busy()) MXL.reload(); sigs._l = 1; });
+  }
+  function busy() { var a = document.activeElement; return !!document.querySelector('.mxd-dlg') || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && root.contains(a)); }
+  function send(type, fleet, data, name, done) {
+    var id = 'DK-' + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 36).toString(36).toUpperCase();
+    var body = new URLSearchParams(); body.append('kind', 'desk'); body.append('type', type); body.append('machine', fleet || ''); body.append('name', name); body.append('batch', id); body.append('data', JSON.stringify(data));
+    fetch(DESKURL, { method: 'POST', mode: 'no-cors', body: body }).then(function () {
+      H.store('mx_upd_name', name); PEND.push({ id: id, at: new Date().toISOString(), type: type, fleet: fleet || '', by: name, data: data, pending: true }); savePend();
+      [15e3, 45e3, 120e3].forEach(function (ms) { setTimeout(poll, ms); }); done(true);
+    }).catch(function () { done(false); });
+  }
+
+  // ---------- one small form sheet for everything
+  function sheet(title, sub, fields, goLabel, onGo) {
+    var old = document.querySelector('.mxd-dlg'); if (old) old.remove();
+    var dlg = el('div', 'mxd-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', title);
+    var box = el('form', 'mxd-box'); dlg.appendChild(box);
+    var hd = el('div', 'mxd-h'); hd.appendChild(el('h2', null, title)); hd.appendChild(btn('mxd-x', 'Close', close)); box.appendChild(hd);
+    if (sub) box.appendChild(el('p', 'mxd-sub', sub));
+    var body = el('div', 'mxd-b'); box.appendChild(body); var inputs = {};
+    fields.concat([{ k: '_name', label: 'Your name', value: H.store('mx_upd_name') || '', req: true }]).forEach(function (f) {
+      var w = el('label', 'mxd-f' + (f.half ? ' half' : '')); w.appendChild(el('span', null, f.label)); var i;
+      if (f.type === 'area') { i = document.createElement('textarea'); i.rows = f.rows || 3; }
+      else if (f.type === 'select') { i = document.createElement('select'); f.opts.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; i.appendChild(op); }); }
+      else if (f.type === 'check') { i = document.createElement('input'); i.type = 'checkbox'; w.classList.add('chk'); }
+      else if (f.type === 'lines') { i = el('div', 'mxd-lines'); i._rows = f.value.map(function (l) { var r = el('div', 'mxd-line'); var q = document.createElement('input'); q.type = 'text'; q.inputMode = 'decimal'; q.value = l.qty; q.setAttribute('aria-label', 'Quantity of ' + l.name); r.appendChild(q); var t = el('div'); t.appendChild(el('b', null, (l.part_no ? l.part_no + '  ' : '') + l.name)); if (l.for) t.appendChild(el('span', null, 'for ' + l.for)); r.appendChild(t); i.appendChild(r); return { l: l, q: q }; }); }
+      else { i = document.createElement('input'); i.type = f.type === 'date' ? 'date' : 'text'; if (f.type === 'num') i.inputMode = 'decimal'; }
+      if (f.type !== 'lines') { if (f.ph) i.placeholder = f.ph; if (f.type === 'check') i.checked = !!f.value; else if (f.value != null) i.value = f.value; }
+      w.appendChild(i); if (f.help) w.appendChild(el('em', null, f.help)); body.appendChild(w); inputs[f.k] = { f: f, i: i };
+    });
+    var ft = el('div', 'mxd-ft'); var msg = el('div', 'mxd-msg'); var go = el('button', 'mx-ubtn', goLabel); go.type = 'submit'; ft.appendChild(msg); ft.appendChild(go); box.appendChild(ft);
+    box.addEventListener('submit', function (e) {
+      e.preventDefault(); var v = {}, bad = '';
+      Object.keys(inputs).forEach(function (k) { var o = inputs[k], f = o.f;
+        if (f.type === 'lines') { v[k] = o.i._rows.map(function (r) { var q = +String(r.q.value).replace(',', '.'); return q > 0 ? Object.assign({}, r.l, { qty: q }) : null; }).filter(Boolean); if (!v[k].length) bad = bad || 'Set a quantity on at least one line.'; return; }
+        v[k] = f.type === 'check' ? o.i.checked : String(o.i.value || '').trim();
+        if (f.req && !v[k]) bad = bad || 'Fill in: ' + f.label.toLowerCase() + '.';
+        if (f.type === 'num' && v[k] && !/^\d{1,6}([.,]\d{1,2})?$/.test(v[k])) bad = bad || f.label + ' should be a number.';
+      });
+      if (!bad && onGo.check) bad = onGo.check(v) || '';
+      if (bad) { msg.className = 'mxd-msg bad'; msg.textContent = bad; return; }
+      go.disabled = true; msg.className = 'mxd-msg'; msg.textContent = 'Sending…';
+      onGo.go(v, function (ok, text) { if (ok) { msg.className = 'mxd-msg ok'; msg.textContent = text || 'Sent.'; setTimeout(function () { close(); H.redraw(); }, 900); } else { go.disabled = false; msg.className = 'mxd-msg bad'; msg.textContent = 'Could not send. Check your signal and try again.'; } });
+    });
+    function close() { dlg.remove(); document.removeEventListener('keydown', key); }
+    function key(e) { if (e.key === 'Escape') close(); }
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); }); document.addEventListener('keydown', key);
+    document.body.appendChild(dlg); var first = body.querySelector('input:not([type=checkbox]),textarea,select'); if (first && !(window.matchMedia && matchMedia('(max-width:600px)').matches)) first.focus();
+  }
+  function ask(title, sub, fields, goLabel, type, fleet, shape, okText, check) {
+    sheet(title, sub, fields, goLabel, { check: check, go: function (v, done) { send(type, fleet, shape(v), v._name, function (ok) { done(ok, okText); }); } });
+  }
+  var num = function (s) { return s ? +String(s).replace(',', '.') : null; };
+
+  // ---------- the forms
+  function addJob(fleet) { ask('Add a job', fleet, [{ k: 'job', label: 'What needs doing', req: true, ph: 'e.g. Replace seat switch' }, { k: 'detail', label: 'Detail (optional)', type: 'area' }, { k: 'pri', label: 'Priority', type: 'select', opts: [['normal', 'Normal'], ['high', 'High'], ['safety', 'Safety: do not use until fixed']], half: true }, { k: 'due', label: 'Needed by (optional)', type: 'date', half: true }], 'Add job', 'job', fleet, function (v) { return { job: v.job, detail: v.detail, pri: v.pri, due: v.due }; }, 'Added. It is on the machine now.'); }
+  function addNote(fleet) { ask('Add a note', fleet, [{ k: 'text', label: 'Note', type: 'area', rows: 4, req: true, ph: 'Anything worth knowing about this machine' }], 'Save note', 'note', fleet, function (v) { return { text: v.text }; }, 'Saved.'); }
+  function closeJob(j, status) { ask(status === 'done' ? 'Mark job done' : 'Cancel job', j.fleet + ': ' + j.data.job, status === 'done' ? [{ k: 'note', label: 'What was done (optional)', type: 'area' }, { k: 'hours', label: 'Hour meter now (optional)', type: 'num', half: true }] : [{ k: 'note', label: 'Why (optional)', type: 'area' }], status === 'done' ? 'Mark done' : 'Cancel job', 'jobstate', j.fleet, function (v) { return { ref: j.id, status: status, note: v.note, hours: num(v.hours) }; }, status === 'done' ? 'Done. Nice work.' : 'Cancelled.'); }
+  function planChange(it) {
+    ask('Change this service', it.fleet + ': ' + it.label, [{ k: 'action', label: 'What to change', type: 'select', opts: [['change', 'Change how often it is done'], ['stop', 'Stop doing this service on this machine']] }, { k: 'every_h', label: 'Every (hours)', type: 'num', half: true, value: it.interval_h || '' }, { k: 'every_days', label: 'or every (days)', type: 'num', half: true, value: it.every_days || '' }, { k: 'note', label: 'Why', type: 'area', req: true, ph: 'e.g. Dusty conditions, the dealer says 200 h' }],
+      'Send change', 'plan', it.fleet, function (v) { return { action: v.action, item: it.id, label: it.label, every_h: num(v.every_h), every_days: num(v.every_days), note: v.note }; }, 'Sent. It applies at the next refresh.', function (v) { return v.action === 'change' && !v.every_h && !v.every_days ? 'Give the new interval in hours or days.' : ''; });
+  }
+  function planAdd(fleet) { ask('Add a service', fleet, [{ k: 'label', label: 'Service name', req: true, ph: 'e.g. Blow out radiator' }, { k: 'every_h', label: 'Every (hours)', type: 'num', half: true }, { k: 'every_days', label: 'or every (days)', type: 'num', half: true }, { k: 'note', label: 'Notes (optional)', type: 'area' }], 'Add service', 'plan', fleet, function (v) { return { action: 'add', item: '', label: v.label, every_h: num(v.every_h), every_days: num(v.every_days), note: v.note }; }, 'Sent. It joins the schedule at the next refresh.', function (v) { return !v.every_h && !v.every_days ? 'Say how often: hours or days.' : ''; }); }
+  function stockIn(s, mode) {
+    var cnt = mode === 'count';
+    ask(cnt ? 'Shelf count' : 'Parts received', (s.part_no ? s.part_no + '  ' : '') + s.name, [{ k: 'qty', label: cnt ? 'How many are on the shelf now' : 'How many arrived', type: 'num', req: true, half: true }, { k: 'supplier', label: 'Supplier (optional)', half: true, value: s.vendor || '' }, { k: 'note', label: 'Note (optional)' }],
+      cnt ? 'Save count' : 'Add to stock', 'stock', '', function (v) { return { mode: mode, key: s.key, part_no: s.part_no || '', name: s.name, qty: num(v.qty), supplier: v.supplier, note: v.note }; }, cnt ? 'Count saved.' : 'Added to stock.');
+  }
+  function stockNew() { ask('Add a part to stock', 'A part that is not in the list yet.', [{ k: 'name', label: 'Part name', req: true }, { k: 'part_no', label: 'Part number', half: true }, { k: 'qty', label: 'How many', type: 'num', req: true, half: true }, { k: 'supplier', label: 'Supplier (optional)' }, { k: 'note', label: 'Fits / note (optional)' }], 'Add part', 'stock', '', function (v) { return { mode: 'new', key: '', part_no: v.part_no, name: v.name, qty: num(v.qty), supplier: v.supplier, note: v.note }; }, 'Added. It shows in the list now.'); }
+  function reorder(lines, title) {
+    ask(title || 'Reorder', 'Emails mechanic@ranfurlie.com.au (cc Andy) so it can be ordered from the workshop computer.', [{ k: 'lines', label: lines.length === 1 ? 'Quantity' : 'Lines (set a quantity to 0 to leave one out)', type: 'lines', value: lines }, { k: 'note', label: 'Note for whoever orders (optional)', type: 'area', rows: 2 }, { k: 'urgent', label: 'Urgent', type: 'check' }],
+      'Send order', 'reorder', '', function (v) { return { lines: v.lines.map(function (l) { return { part_no: l.part_no || '', name: l.name || '', qty: l.qty, supplier: l.supplier || '', for: l.for || '' }; }), note: v.note, urgent: v.urgent }; }, 'Order emailed.');
+  }
+  function onShared(text, hash) { var a = el('a', 'mx-ubtn sm mxd-link', text); a.href = PUBLIC + (hash || ''); a.target = '_blank'; a.rel = 'noopener'; return a; }
+
+  // ---------- machine page
+  function openMachine(fl) { ws.open = true; ws.more = false; H.state.machine = fl; if (H.state.page !== 'fleet') H.show('fleet'); else H.redraw(); try { window.scrollTo({ top: 0 }); } catch (e) { window.scrollTo(0, 0); } }
+  function fact(k, v, cls) { var d = el('div', 'mxd-fact' + (cls ? ' ' + cls : '')); d.appendChild(el('span', null, k)); d.appendChild(el('b', null, v)); return d; }
+  function empty(t) { return el('p', 'mxd-empty', t); }
+  function drawMachine(sec) {
+    var fl = H.state.machine, r = R('m_fleet').filter(function (x) { return x.fleet === fl; })[0];
+    var box = document.getElementById('mxd-ws'); if (!box) { box = el('div'); box.id = 'mxd-ws'; sec.insertBefore(box, sec.firstChild); }
+    sec.classList.toggle('mxd-on', !!(ws.open && r)); if (!ws.open || !r) { box.hidden = true; return; }
+    box.hidden = false; box.replaceChildren();
+    var its = R('m_items').filter(function (x) { return x.fleet === fl; }), faults = R('m_faults').filter(function (x) { return (x.fleet || x.machine) === fl; }), dj = openJobs(fl);
+    var due = its.filter(function (x) { return x.status === 'overdue' || x.status === 'due' || x.status === 'soon'; });
+    // top
+    var top = el('div', 'mxd-top'); top.appendChild(btn('mxd-back', '← All machines', function () { ws.open = false; H.state.machine = null; H.redraw(); }));
+    var hero = el('div', 'mx-card mxd-hero'); var hh = el('div', 'mxd-hh'); var ht = el('div'); ht.appendChild(el('h2', null, r.fleet)); ht.appendChild(el('p', null, [r.make, r.model].filter(Boolean).join(' ') + (r.area ? ' · ' + r.area : ''))); hh.appendChild(ht); hh.appendChild(H.pill(r.state, r.state)); hero.appendChild(hh);
+    var facts = el('div', 'mxd-facts');
+    var conf = { live: 'live from Intelli360', read: 'meter read', est: 'estimate', stale: 'needs a reading', proxy: 'estimate' }[r.hours_conf] || '';
+    facts.appendChild(fact(r.km ? 'Odometer' : 'Hours', r.km ? f0(r.km) + ' km' : (r.hours != null ? (r.hours_est ? '~' : '') + f1(r.hours) : '—') + (conf ? ' · ' + conf : ''), r.hours_conf === 'stale' ? 'warn' : ''));
+    facts.appendChild(fact('Next service', r.next_label ? r.next_label + (r.next_to_go_h != null ? ' · ' + (r.next_to_go_h < 0 ? f0(-r.next_to_go_h) + ' h over' : f0(r.next_to_go_h) + ' h to go') : '') : 'nothing scheduled', r.next_status === 'overdue' ? 'bad' : ''));
+    facts.appendChild(fact('Open jobs', String(faults.length + dj.length + due.length), faults.length || dj.length ? 'bad' : ''));
+    facts.appendChild(fact('Use', r.rate_week ? f1(r.rate_week) + ' h a week' : 'not in use'));
+    if (r.hoc != null) facts.appendChild(fact('Height of cut', r.hoc + ' mm'));
+    hero.appendChild(facts);
+    var acts = el('div', 'mxd-acts');
+    if (CAN) { acts.appendChild(btn('mx-ubtn', 'Add job', function () { addJob(fl); })); acts.appendChild(btn('mx-ubtn sm', 'Add note', function () { addNote(fl); })); if (H.openLJ) acts.appendChild(btn('mx-ubtn sm', 'Log work done', function () { H.openLJ(fl); })); if (window.MXL && r.has_meter && !r.km) acts.appendChild(btn('mx-ubtn sm', 'Hour reading', function () { MXL.openMeters([fl]); })); }
+    else acts.appendChild(onShared('Add a job, note or reading on the shared link', '#m=' + encodeURIComponent(fl)));
+    if (H.xHas && H.xHas(r.slug)) acts.appendChild(H.xBtn('mx-ubtn sm', 'Parts photos', { slug: r.slug, fleet: r.fleet }));
+    hero.appendChild(acts); top.appendChild(hero); box.appendChild(top);
+    // tabs
+    var notes = of('note', fl), TABS = [['jobs', 'Jobs', faults.length + dj.length + due.length], ['plan', 'Service schedule', its.length], ['log', 'Notes and history', notes.length], ['parts', 'Parts', null], ['info', 'Details', null]];
+    var tb = el('div', 'mxd-tabs'); tb.setAttribute('role', 'tablist'); TABS.forEach(function (t) { var b = btn('mxd-tab', t[1] + (t[2] ? ' ' + t[2] : ''), function () { ws.tab = t[0]; ws.more = false; H.redraw(); }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', ws.tab === t[0] ? 'true' : 'false'); tb.appendChild(b); }); box.appendChild(tb);
+    var pane = el('div', 'mx-card mxd-pane'); box.appendChild(pane);
+    ({ jobs: paneJobs, plan: panePlan, log: paneLog, parts: paneParts, info: paneInfo }[ws.tab] || paneJobs)(pane, r, { its: its, faults: faults, dj: dj, due: due, notes: notes });
+  }
+  function jobRow(title, sub, cls, foot) { var d = el('div', 'mxd-job' + (cls ? ' ' + cls : '')); var t = el('div', 'mxd-job-t'); t.appendChild(el('b', null, title)); if (sub) t.appendChild(el('span', null, sub)); d.appendChild(t); if (foot) d.appendChild(foot); return d; }
+  function paneJobs(p, r, x) {
+    if (!x.faults.length && !x.dj.length && !x.due.length) { p.appendChild(empty('Nothing open on this machine.')); return; }
+    if (x.faults.length || x.dj.length) p.appendChild(el('h3', null, 'Faults and jobs'));
+    x.faults.forEach(function (f) { p.appendChild(jobRow(f.job, (f.safety ? 'Safety · ' : '') + (f.days_open != null ? 'open ' + f.days_open + ' days' : '') + (f.id ? ' · ' + f.id : ''), f.safety ? 'safety' : 'fault', H.updFoot ? H.updFoot(f.upd, H.jobFromFault(f), 'f:' + f.id) : null)); });
+    x.dj.forEach(function (j) { var ft = el('div', 'mxd-jf'); if (j.pending) ft.appendChild(el('span', 'mxd-chip', 'sending…')); if (CAN) { ft.appendChild(btn('mx-ubtn sm', 'Done', function () { closeJob(j, 'done'); })); ft.appendChild(btn('mxd-ghost', 'Cancel', function () { closeJob(j, 'cancelled'); })); }
+      p.appendChild(jobRow(j.data.job, [j.data.pri === 'safety' ? 'Safety' : j.data.pri === 'high' ? 'High priority' : '', j.data.due ? 'needed by ' + H.fmtDs(j.data.due) : '', 'added by ' + j.by + ' ' + when(j.at), j.data.detail].filter(Boolean).join(' · '), j.data.pri === 'safety' ? 'safety' : 'fault', ft)); });
+    if (x.due.length) p.appendChild(el('h3', null, 'Services due'));
+    x.due.forEach(function (it) { p.appendChild(jobRow(it.label, (it.to_go_h != null ? (it.to_go_h < 0 ? f0(-it.to_go_h) + ' h overdue' : f0(it.to_go_h) + ' h to go') : '') + (it.due_date ? ' · ' + H.fmtDs(it.due_date) : '') + (it.est_only ? ' · estimate, read the meter' : ''), it.status === 'overdue' ? 'fault' : 'service', H.updFoot ? H.updFoot(it.upd, H.jobFromItem(it), 'i:' + it.id) : null)); });
+  }
+  function panePlan(p, r, x) {
+    var hd = el('div', 'mxd-ph'); hd.appendChild(el('h3', null, 'Service schedule')); if (CAN) hd.appendChild(btn('mx-ubtn sm', 'Add a service', function () { planAdd(r.fleet); })); p.appendChild(hd);
+    var chg = of('plan', r.fleet).filter(function (e) { return !e.applied; });
+    chg.filter(function (e) { return e.data.action === 'add'; }).forEach(function (e) { p.appendChild(jobRow(e.data.label, 'New service sent by ' + e.by + ' ' + when(e.at) + ' · every ' + (e.data.every_h ? e.data.every_h + ' h' : e.data.every_days + ' days') + ' · joins the schedule at the next refresh', 'pend')); });
+    if (!x.its.length && !chg.length) { p.appendChild(empty('No scheduled services on file for this machine.')); return; }
+    var ord = { overdue: 0, due: 1, soon: 2, ok: 3 };
+    x.its.slice().sort(function (a, b) { return (ord[a.status] - ord[b.status]) || ((a.to_go_h == null ? 1e9 : a.to_go_h) - (b.to_go_h == null ? 1e9 : b.to_go_h)); }).forEach(function (it) {
+      var every = [it.interval_h ? 'every ' + f0(it.interval_h) + ' h' : '', it.months ? 'every ' + it.months + ' months' : (it.every_days ? 'every ' + it.every_days + ' days' : '')].filter(Boolean).join(' or ');
+      var row = el('div', 'mxd-srow'); var a = el('div', 'mxd-s1'); a.appendChild(el('b', null, it.label)); a.appendChild(el('span', null, [every, it.last_date ? 'last done ' + H.fmtDs(it.last_date) + (it.last_h != null ? ' at ' + f0(it.last_h) + ' h' : '') : 'never logged'].filter(Boolean).join(' · '))); row.appendChild(a);
+      var b = el('div', 'mxd-s2'); b.appendChild(H.pill(it.status, it.status)); b.appendChild(el('span', null, (it.to_go_h != null ? (it.to_go_h < 0 ? f0(-it.to_go_h) + ' h over' : f0(it.to_go_h) + ' h to go') : '') + (it.due_date ? (it.to_go_h != null ? ' · ' : '') + H.fmtDs(it.due_date) : ''))); row.appendChild(b);
+      if (CAN) row.appendChild(btn('mxd-ghost', 'Change', function () { planChange(it); }));
+      p.appendChild(row);
+      chg.filter(function (e) { return e.data.item === it.id; }).forEach(function (e) { p.appendChild(el('p', 'mxd-pend', (e.data.action === 'stop' ? 'Stop requested' : 'Change to every ' + (e.data.every_h ? e.data.every_h + ' h' : e.data.every_days + ' days')) + ' by ' + e.by + ' ' + when(e.at) + (e.data.note ? ': ' + e.data.note : '') + '. Applies at the next refresh.')); });
+    });
+  }
+  function paneLog(p, r, x) {
+    var hd = el('div', 'mxd-ph'); hd.appendChild(el('h3', null, 'Notes and history')); if (CAN) hd.appendChild(btn('mx-ubtn sm', 'Add note', function () { addNote(r.fleet); })); p.appendChild(hd);
+    var ev = [];
+    x.notes.forEach(function (n) { ev.push({ t: Date.parse(n.at), k: 'Note', c: 'note', a: n.data.text, b: n.by + (n.pending ? ' · sending…' : '') }); });
+    of('job', r.fleet).forEach(function (j) { var st = jobState(j); ev.push({ t: Date.parse(j.at), k: st === 'open' ? 'Job added' : st === 'done' ? 'Job done' : 'Job cancelled', c: st === 'done' ? 'done' : 'job', a: j.data.job, b: j.by }); });
+    R('m_updates').forEach(function (u) { if (u.machine === r.fleet) ev.push({ t: Date.parse(u.received), k: u.status, c: u.status === 'Done' ? 'done' : 'upd', a: (u.job || '') + (u.note ? ': ' + u.note : ''), b: [u.by, u.hours ? 'meter ' + f1(u.hours) + ' h' : '', u.parts ? 'parts: ' + u.parts : ''].filter(Boolean).join(' · ') }); });
+    R('m_history').forEach(function (h) { if (h.fleet === r.fleet) ev.push({ t: Date.parse(h.date), k: h.kind || 'Service', c: 'hist', a: h.item, b: [h.hours ? f1(h.hours) + ' h' : '', h.source || ''].filter(Boolean).join(' · ') }); });
+    ev = ev.filter(function (e) { return !isNaN(e.t); }).sort(function (a, b) { return b.t - a.t; });
+    if (!ev.length) { p.appendChild(empty('Nothing recorded yet. Notes, updates and finished work will build up here.')); return; }
+    var tl = el('div', 'mxd-tl'); ev.slice(0, ws.more ? 400 : 14).forEach(function (e) { var d = el('div', 'mxd-ev ' + e.c); d.appendChild(el('time', null, new Date(e.t).toLocaleDateString([], { day: 'numeric', month: 'short', year: '2-digit' }))); var m = el('div'); m.appendChild(el('span', 'mxd-k', e.k)); m.appendChild(el('b', null, e.a)); if (e.b) m.appendChild(el('span', null, e.b)); d.appendChild(m); tl.appendChild(d); }); p.appendChild(tl);
+    if (!ws.more && ev.length > 14) p.appendChild(btn('mxd-ghost', 'Show all ' + ev.length, function () { ws.more = true; H.redraw(); }));
+  }
+  function partRow(s, extra) { var d = el('div', 'mxd-srow'); var a = el('div', 'mxd-s1'); a.appendChild(el('b', null, s.name)); a.appendChild(el('span', null, [s.part_no, extra].filter(Boolean).join(' · '))); d.appendChild(a); return d; }
+  function paneParts(p, r) {
+    var stk = R('m_stock').filter(function (s) { return (s.fleets || []).indexOf(r.fleet) >= 0; }), od = R('m_order').filter(function (o) { return String(o.machines || '').indexOf(r.fleet) >= 0; });
+    p.appendChild(el('h3', null, 'On the shelf for this machine'));
+    if (!stk.length) p.appendChild(empty('No stock lines are matched to this machine yet.'));
+    stk.forEach(function (s) { var row = partRow(s, 'on hand ' + f0(onHand(s))); if (CAN) row.appendChild(btn('mxd-ghost', 'Reorder', function () { reorder([{ part_no: s.part_no, name: s.name, qty: 1, supplier: s.vendor, for: r.fleet }]); })); p.appendChild(row); });
+    if (od.length) { p.appendChild(el('h3', null, 'To order for the next 30 days')); od.forEach(function (o) { var row = partRow(o, 'need ' + o.qty + ', on hand ' + (o.on_hand || 0)); if (CAN && o.to_order > 0) row.appendChild(btn('mxd-ghost', 'Reorder', function () { reorder([{ part_no: o.part_no, name: o.name, qty: o.to_order, supplier: o.supplier, for: r.fleet }]); })); p.appendChild(row); }); }
+    var md = R('m_models').filter(function (m) { return m.slug === r.slug; })[0];
+    if (md && md.fluids && md.fluids.length) { p.appendChild(el('h3', null, 'Fluids and capacities')); md.fluids.forEach(function (f) { p.appendChild(partRow({ name: f.system || 'Fluid', part_no: f.spec || '' }, f.capacity_l ? f.capacity_l + ' L' : '')); }); }
+  }
+  function paneInfo(p, r) {
+    var dl = el('dl', 'mx-dl'), add = function (k, v) { if (v == null || v === '' || v === false) return; var d = el('div'); d.appendChild(el('dt', null, k)); d.appendChild(el('dd', null, String(v))); dl.appendChild(d); };
+    add('Make and model', [r.make, r.model].filter(Boolean).join(' ')); add('Engine', r.engine); add('Serial', r.serial); add('Year', r.year); add('Asset no.', r.asset_no); add('Owned / leased', (r.own || '') + (r.lease_end ? ' · ends ' + H.fmtD(r.lease_end) : ''));
+    add('Last reading', r.last_reading ? f1(r.last_reading.hours) + ' h · ' + H.fmtD(r.last_reading.date) + ' · ' + r.last_reading.source : ''); add('Usual days', (r.likely_days || []).join(' ')); add('Last used', r.last_used); add('Replacement plan', r.replacement ? r.replacement.item + ' · ' + r.replacement.start : '');
+    p.appendChild(dl); if (r.notes) p.appendChild(el('p', 'mxd-empty', r.notes));
+    var md = R('m_models').filter(function (m) { return m.slug === r.slug; })[0]; if (!md) return;
+    [['Daily checks', md.daily_checks], ['Known issues', md.known_issues]].forEach(function (g) { if (!g[1] || !g[1].length) return; var d = el('details', 'mx-iv'); d.appendChild(el('summary', null, g[0] + ' (' + g[1].length + ')')); var ul = el('ul', 'mx-list'); g[1].forEach(function (c) { ul.appendChild(el('li', null, c)); }); d.appendChild(ul); p.appendChild(d); });
+    if (md.sources && md.sources.length) { var d = el('details', 'mx-iv'); d.appendChild(el('summary', null, 'Manuals')); var ul = el('ul', 'mx-list'); md.sources.forEach(function (s) { var li = el('li'); if (s.url && /^https?:/.test(s.url)) { var a = el('a', 'mx-a', s.title || s.url); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a); } else li.textContent = s.title || ''; ul.appendChild(li); }); d.appendChild(ul); p.appendChild(d); }
+  }
+
+  // ---------- parts desk
+  function onHand(s) { var d = stockDelta(s.key); return d ? (d.set != null ? d.set : (+s.on_hand || 0)) + d.d : (+s.on_hand || 0); }
+  function drawParts(sec) {
+    var bar = document.getElementById('mxd-pbar'); if (!bar) { bar = el('div', 'mx-card mxd-pbar'); bar.id = 'mxd-pbar'; var first = sec.querySelector(':scope > .mx-card'); sec.insertBefore(bar, first); }
+    bar.replaceChildren(); var t = el('div'); t.appendChild(el('h3', null, 'Parts desk')); var lines = R('m_order').filter(function (o) { return o.to_order > 0; });
+    var ro = of('reorder').sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); })[0];
+    t.appendChild(el('p', null, 'Tap a part below to receive stock, count it or reorder it.' + (ro ? ' Last order emailed ' + when(ro.at) + ' by ' + ro.by + ' (' + ro.data.lines.length + ' line' + (ro.data.lines.length === 1 ? '' : 's') + ').' : ''))); bar.appendChild(t);
+    var a = el('div', 'mxd-acts');
+    if (CAN) { a.appendChild(btn('mx-ubtn', 'Email the order list' + (lines.length ? ' (' + lines.length + ')' : ''), function () { if (lines.length) reorder(lines.map(function (o) { return { part_no: o.part_no, name: o.name, qty: o.to_order, supplier: o.supplier, for: String(o.machines || '') }; }), 'Email the order list'); })); a.appendChild(btn('mx-ubtn sm', 'Add a part', stockNew)); }
+    else a.appendChild(onShared('Receive, count or reorder on the shared link', '#parts'));
+    bar.appendChild(a);
+    // new parts not in the list yet
+    var fresh = of('stock').filter(function (e) { return !e.applied && e.data.mode === 'new'; });
+    var nb = document.getElementById('mxd-new'); if (nb) nb.remove();
+    if (fresh.length) { nb = el('div', 'mxd-new'); nb.id = 'mxd-new'; fresh.forEach(function (e) { nb.appendChild(el('span', 'mxd-chip', 'New: ' + f0(e.data.qty) + ' × ' + (e.data.part_no ? e.data.part_no + ' ' : '') + e.data.name + ' · ' + e.by + ' ' + when(e.at))); }); bar.appendChild(nb); }
+    // rows: live stock changes and reorder marks, and tap for actions
+    var byKey = {}; R('m_stock').forEach(function (s) { byKey[s.key] = s; });
+    each('#t-stock tbody tr[data-key]', function (tr) { var s = byKey[tr.dataset.key]; if (!s) return; mark(tr, s, stockDelta(s.key), lastReorder(s.part_no, s.name)); });
+    var byPn = {}; R('m_order').forEach(function (o) { byPn[o.part_no] = o; });
+    each('#t-order tbody tr[data-key]', function (tr) { var o = byPn[tr.dataset.key]; if (o) mark(tr, null, null, lastReorder(o.part_no, o.name)); });
+    hookRows('t-stock', function (k) { var s = byKey[k]; if (s) partSheet(s); });
+    hookRows('t-order', function (k) { var o = byPn[k]; if (o && CAN) reorder([{ part_no: o.part_no, name: o.name, qty: o.to_order > 0 ? o.to_order : 1, supplier: o.supplier, for: String(o.machines || '') }]); });
+  }
+  function each(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), fn); }
+  function mark(tr, s, d, ro) {
+    var td = tr.firstElementChild; if (!td) return; var old = td.querySelector('.mxd-marks'); if (old) old.remove();
+    tr.classList.add('mxd-tap'); if (!d && !ro) return; var m = el('div', 'mxd-marks');
+    if (d) m.appendChild(el('span', 'mxd-chip ok', (d.set != null ? 'counted ' + f0(d.set + d.d) : '+' + f0(d.d) + ' received') + ' · ' + d.last.by + ' ' + when(d.last.at) + ' · now ' + f0(onHand(s))));
+    if (ro) m.appendChild(el('span', 'mxd-chip', 'Reorder sent ' + when(ro.at) + ' · ' + ro.by));
+    td.appendChild(m);
+  }
+  function hookRows(id, fn) { var t = document.getElementById(id); if (!t || t._mxd) return; t._mxd = true; t.addEventListener('click', function (e) { var tr = e.target.closest('tr[data-key]'); if (tr && !e.target.closest('a,button')) fn(tr.dataset.key); }); }
+  function partSheet(s) {
+    var old = document.querySelector('.mxd-dlg'); if (old) old.remove();
+    var dlg = el('div', 'mxd-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', s.name); var box = el('div', 'mxd-box'); dlg.appendChild(box);
+    var hd = el('div', 'mxd-h'); hd.appendChild(el('h2', null, s.name)); hd.appendChild(btn('mxd-x', 'Close', function () { dlg.remove(); })); box.appendChild(hd);
+    var b = el('div', 'mxd-b'); var facts = el('div', 'mxd-facts'); facts.appendChild(fact('On the shelf', f0(onHand(s)), onHand(s) > 0 ? '' : 'bad')); if (s.part_no) facts.appendChild(fact('Part no.', s.part_no)); if (s.vendor) facts.appendChild(fact('Supplier', s.vendor)); if (s.price) facts.appendChild(fact('Price', '$' + f1(s.price))); if (s.counted) facts.appendChild(fact('Last counted', H.fmtDs(s.counted))); b.appendChild(facts);
+    if (s.fits) b.appendChild(el('p', 'mxd-sub', 'Fits: ' + s.fits)); if (s.desc) b.appendChild(el('p', 'mxd-sub', s.desc)); box.appendChild(b);
+    var ft = el('div', 'mxd-ft');
+    if (CAN) { ft.appendChild(btn('mx-ubtn sm', 'Count', function () { stockIn(s, 'count'); })); ft.appendChild(btn('mx-ubtn sm', 'Received', function () { stockIn(s, 'received'); })); ft.appendChild(btn('mx-ubtn', 'Reorder', function () { reorder([{ part_no: s.part_no, name: s.name, qty: 1, supplier: s.vendor, for: '' }]); })); }
+    else ft.appendChild(onShared('Receive, count or reorder on the shared link', '#parts'));
+    box.appendChild(ft); dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.remove(); }); document.body.appendChild(dlg);
+  }
+
+  // ---------- Today: finished jobs leave the list; jobs added on the dashboard show under it
+  function drawToday(sec) {
+    var wl = document.getElementById('wl'); if (!wl) return;
+    var done = []; Array.prototype.forEach.call(wl.querySelectorAll(':scope > li.mx-wc'), function (li) { var c = li.querySelector('.mx-upd.done, .mx-upd.sent'); if (c && (c.classList.contains('done') || /^Sent: Done/.test(c.textContent))) done.push(li); });
+    var dr = document.getElementById('mxd-done'); if (dr) dr.remove();
+    if (done.length) {
+      dr = el('details', 'mxd-done'); dr.id = 'mxd-done'; dr.appendChild(el('summary', null, 'Done since the last refresh (' + done.length + ')')); var ol = el('ol', wl.className + ' mxd-donelist'); dr.appendChild(ol);
+      done.forEach(function (li) { var k = (li.dataset.fleet || '') + '|' + (li.querySelector('.mx-wc-j, p') || {}).textContent; if (!seenDone[k]) { seenDone[k] = 1; ol.classList.add('mxd-in'); } ol.appendChild(li); });
+      wl.parentNode.insertBefore(dr, wl.nextSibling);
+      var k1 = document.querySelector('#k1 .mx-kpi-v'), s = R('m_summary')[0]; if (k1 && s && s.worklist_n != null) k1.textContent = String(Math.max(0, s.worklist_n - done.length));
+    }
+    var card = document.getElementById('mxd-added'), jobs = openJobs(null); if (card) card.remove(); if (!jobs.length) return;
+    card = el('div', 'mx-card'); card.id = 'mxd-added'; var hd = el('div', 'mx-row'); hd.appendChild(el('h3', null, 'Added on the dashboard')); hd.appendChild(el('span', 'mx-note pv-count', jobs.length + (jobs.length === 1 ? ' job' : ' jobs'))); card.appendChild(hd);
+    jobs.forEach(function (j) { var ft = el('div', 'mxd-jf'); ft.appendChild(btn('mxd-ghost', 'Open machine', function () { ws.tab = 'jobs'; openMachine(j.fleet); })); if (CAN) ft.appendChild(btn('mx-ubtn sm', 'Done', function () { closeJob(j, 'done'); }));
+      card.appendChild(jobRow((j.fleet ? j.fleet + ': ' : '') + j.data.job, [j.data.pri === 'safety' ? 'Safety' : j.data.pri === 'high' ? 'High priority' : '', j.data.due ? 'needed by ' + H.fmtDs(j.data.due) : '', 'added by ' + j.by + ' ' + when(j.at)].filter(Boolean).join(' · '), j.data.pri === 'safety' ? 'safety' : 'fault', ft)); });
+    var wc = document.getElementById('card-worklist'); if (wc && wc.parentNode) wc.parentNode.insertBefore(card, wc.nextSibling); else sec.appendChild(card);
+  }
+
+  // ---------- a short header per page; the long summary stays on Today
+  var HEAD = {
+    plan: ['Service plan', function (s) { return s.items_overdue + ' services overdue, ' + s.items_due7 + ' due in the next 7 days'; }],
+    fleet: ['Machines', function (s) { return s.active + ' in service, ' + s.units_overdue + ' overdue, ' + s.need_reading + ' need an hour reading'; }],
+    usage: ['Usage', function (s) { return f0(s.fleet_hours_week) + ' fleet hours a week'; }], cutting: ['Cutting units', function () { return 'Heights of cut, bedknives, backlap and grind'; }],
+    parts: ['Parts', function (s) { return s.order_lines + ' lines to order in the next 30 days'; }], explore: ['Parts explorer', function () { return 'Tap a part on the photo to get its number'; }],
+    workshop: ['Workshop', function () { return 'How we set up, grind, grease and look after the gear'; }], leases: ['Leases and CapEx', function (s) { return s.leased + ' leased machines'; }],
+    costs: ['Costs', function () { return 'Leases, repairs, fuel and cost per machine'; }], history: ['History', function () { return 'Every job closed, newest first'; }], checks: ['Checks and sources', function () { return 'Records to confirm and where the numbers come from'; }]
+  };
+  function drawHead(page) {
+    var tk = document.getElementById('takeaway'), s = R('m_summary')[0], h = HEAD[page]; root.classList.toggle('mxd-compact', !!h); if (!tk || !s || !h) return;
+    var title = h[0], line = ''; try { line = h[1](s); } catch (e) {}
+    if (page === 'fleet' && ws.open && H.state.machine) { title = 'Machines'; line = 'One page per machine: jobs, schedule, notes, parts'; }
+    tk.replaceChildren(); tk.appendChild(el('b', 'mxd-pt', title)); tk.appendChild(el('span', 'mxd-pl', line));
+  }
+
+  // ---------- long notes on cards fold behind an (i)
+  function fold(page) {
+    var sec = document.getElementById(page); if (!sec) return;
+    Array.prototype.forEach.call(sec.querySelectorAll('.mx-card'), function (card) {
+      if (card.closest('#mxd-ws') || card.id === 'mxd-pbar' || card.classList.contains('mx-do')) return;
+      var row = card.querySelector(':scope > .mx-row'); if (!row) return; var long = [];
+      Array.prototype.forEach.call(card.children, function (c, i) { if (i < 4 && c.tagName === 'P' && c.classList.contains('mx-note') && c.textContent.length > 70) long.push(c); });
+      var rn = row.querySelector(':scope > .mx-note:not(.pv-count)'); if (rn && rn.textContent.length > 48) long.push(rn);
+      if (!long.length) return; var key = card.id || (row.textContent || '').slice(0, 40);
+      long.forEach(function (c) { c.classList.add('mxd-fold'); }); card.classList.toggle('mxd-open', !!OPENI[key]);
+      if (!row.querySelector('.mxd-i')) { var b = btn('mxd-i', '', function () { OPENI[key] = !OPENI[key]; card.classList.toggle('mxd-open', !!OPENI[key]); b.setAttribute('aria-expanded', OPENI[key] ? 'true' : 'false'); }); b.setAttribute('aria-label', 'About this card'); b.setAttribute('aria-expanded', OPENI[key] ? 'true' : 'false'); b.appendChild(svg('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01')); var h3 = row.querySelector('h3'); if (h3 && h3.nextSibling) row.insertBefore(b, h3.nextSibling); else row.appendChild(b); }
+    });
+  }
+
+  function draw(page) {
+    try { drawHead(page); } catch (e) { console.error(e); }
+    var sec = document.getElementById(page); if (!sec) return;
+    try { if (page === 'fleet') drawMachine(sec); else if (page === 'parts') drawParts(sec); else if (page === 'today') drawToday(sec); } catch (e) { console.error(e); }
+    try { fold(page); } catch (e) { console.error(e); }
+  }
+  // signed-in Claude dashboard: an Update button that opens the same job on the shared link
+  function linkButton(job, key, small) { var a = onShared('Update', '#upd=' + encodeURIComponent(job.ref || '')); if (!small) a.classList.remove('sm'); a.setAttribute('aria-label', 'Update on the shared link: ' + job.machine + ', ' + job.job); a.addEventListener('click', function (e) { e.stopPropagation(); }); return a; }
+  // shared link: #m=<machine> opens its page, #upd=<ref> opens that job's update form
+  var linked = false;
+  function deepLink() {
+    if (linked || !R('m_fleet').length) return; linked = true; var h = ''; try { h = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { return; }
+    if (h.indexOf('m=') === 0) { var fl = h.slice(2); if (R('m_fleet').some(function (r) { return r.fleet === fl; })) openMachine(fl); }
+    else if (h.indexOf('upd=') === 0 && H.openUpd) { var ref = h.slice(4), c = R('m_worklist').filter(function (w) { return (w.ref || '') === ref || (w.items || []).map(function (i) { return i.id; }).join(',') === ref; })[0];
+      if (c && H.jobFromCard) H.openUpd(H.jobFromCard(c), 'w:' + ref); else { var f = R('m_faults').filter(function (x) { return x.id === ref; })[0], it = R('m_items').filter(function (x) { return x.id === ref; })[0]; if (f) H.openUpd(H.jobFromFault(f), 'f:' + f.id); else if (it) H.openUpd(H.jobFromItem(it), 'i:' + it.id); } }
+  }
+  window.MXD = { draw: function (page) { draw(page); deepLink(); }, openMachine: openMachine, linkButton: linkButton, canSend: function () { return CAN; }, entries: all, _poll: poll };
+  if (CAN) { poll(); setInterval(poll, 30e3); document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); }); }
 })();
 </script>
 <!-- APPLE SKIN v1 script -->
