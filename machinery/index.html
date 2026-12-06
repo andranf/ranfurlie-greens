@@ -5087,267 +5087,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   if (CAN) { poll(); setInterval(poll, 30e3); document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); }); }
 })();
 </script>
-<!-- APPLE SKIN v1 script -->
 <script>
-/* APPLE SKIN v1 (30 Oct 2026): navigation layer for the Apple look. Sticky glass bar + segmented control everywhere;
-   on the shared link on a phone, a compact title bar, a floating glass tab bar and a More sheet. Delete to go back. */
-(function () {
-  var root = document.querySelector('.mx'); if (!root || root.__ios) return; root.__ios = true;
-  var nav = root.querySelector('.mx-tabs'); if (!nav) return;
-  var tabs = Array.prototype.slice.call(nav.querySelectorAll('.mx-tab'));
-  var PUB = !!window.MX_PUBLIC || /github\.io$/i.test(location.hostname);
-  var ICON = {"today": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4\"/>", "plan": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>", "fleet": "<path d=\"M10 17h4V5H2v12h3\"/><path d=\"M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1\"/><circle cx=\"7.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "usage": "<path d=\"M12 20V10M18 20V4M6 20v-4\"/>", "cutting": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12\"/>", "parts": "<path d=\"M16.5 9.4 7.5 4.21M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><path d=\"M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12\"/>", "explore": "<path d=\"M12 2 2 7l10 5 10-5-10-5z\"/><path d=\"m2 17 10 5 10-5M2 12l10 5 10-5\"/>", "costs": "<path d=\"M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>", "history": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "checks": "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><path d=\"M22 4 12 14.01l-3-3\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"12\" r=\"2\"/>"};
-  var TINT = { today: 'var(--ios-blue)', plan: 'var(--ios-orange)', fleet: 'var(--ios-green)', usage: 'var(--ios-teal)', cutting: 'var(--ios-indigo)',
-    parts: 'var(--ios-brown)', explore: 'var(--ios-purple)', costs: 'var(--ios-mint)', history: 'var(--ios-gray)', checks: 'var(--ios-pink)' };
-  var SHORT = { plan: 'Service', explore: 'Explorer', checks: 'Checks', leases: 'Leases' };
-  ICON.workshop = '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/><circle cx="12" cy="10.5" r="1.5"/>';   // 30 Nov 2026: Workshop + Leases pages
-  ICON.leases = '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
-  TINT.workshop = 'var(--ios-orange)'; TINT.leases = 'var(--ios-mint)';
-  var BAR4 = ['today', 'plan', 'fleet', 'parts'];
-  function svg(k, fill) { return '<svg viewBox="0 0 24 24" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="' + (fill ? 0 : 2) +
-    '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[k] || '') + '</svg>'; }
-  function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  function label(b) { return (b.textContent || '').trim(); }
-  function current() { var b = nav.querySelector('.mx-tab[aria-selected="true"]'); return b ? b.dataset.page : 'today'; }
-  function go(p) { var b = nav.querySelector('.mx-tab[data-page="' + p + '"]'); if (b) b.click(); }
-
-  // Keep cards still under the mouse (the older skin tilted them and pulled buttons toward the pointer).
-  document.addEventListener('pointermove', function (e) { var t = e.target; if (t && t.closest && t.closest('.mx .mx-kpi, .mx .mx-wc, .mx .mx-ubtn')) e.stopPropagation(); }, true);
-
-  // Bold-width reservation so the segments don't shift when one is selected.
-  tabs.forEach(function (b) { b.setAttribute('data-label', label(b)); });
-
-  // Sticky bar that turns to frosted glass once content scrolls under it.
-  var bar = mk('div', 'ios-bar'), inner = mk('div', 'ios-bar-in');
-  nav.parentNode.insertBefore(bar, nav); inner.appendChild(nav); bar.appendChild(inner);
-  var head = root.querySelector('.mx-head');
-  var stuck = false;
-  function setStuck(v) { stuck = v; bar.classList.toggle('stuck', v); if (navBar) navBar.classList.toggle('on', v); }
-  if (head && window.IntersectionObserver) new IntersectionObserver(function (es) { setStuck(!es[0].isIntersecting); }, { threshold: 0 }).observe(head);
-
-  function centre(smooth) {
-    var b = nav.querySelector('.mx-tab[aria-selected="true"]'); if (!b || nav.scrollWidth <= nav.clientWidth + 2) return;
-    var x = b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;
-    try { nav.scrollTo({ left: Math.max(0, x), behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { nav.scrollLeft = x; }
-  }
-
-  // ---- phone parts (shared link only)
-  var navBar = null, tabBar = null, wrap = null, sheet = null, lastFocus = null;
-  if (PUB) {
-    var t = root.querySelector('.mx-title'), title = 'Ranfurlie Machinery';
-    if (t && t.firstChild && t.firstChild.nodeType === 3 && t.firstChild.textContent.trim()) title = t.firstChild.textContent.trim();
-    navBar = mk('div', 'ios-nav', '<b></b><span></span>'); navBar.setAttribute('aria-hidden', 'true');
-    navBar.firstChild.textContent = title;
-    navBar.addEventListener('click', function () { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } });
-
-    tabBar = mk('nav', 'ios-tabbar'); tabBar.setAttribute('aria-label', 'Sections');
-    BAR4.forEach(function (p) { var b0 = nav.querySelector('.mx-tab[data-page="' + p + '"]'); if (!b0) return;
-      var b = mk('button', null, svg(p) + '<span></span>'); b.type = 'button'; b.dataset.page = p; b.lastChild.textContent = SHORT[p] || label(b0);
-      b.addEventListener('click', function () { if (current() === p) { top(); return; } go(p); top(); }); tabBar.appendChild(b); });
-    var more = mk('button', null, svg('more', true) + '<span>More</span>'); more.type = 'button'; more.dataset.more = '1';
-    more.setAttribute('aria-haspopup', 'dialog'); more.addEventListener('click', openSheet); tabBar.appendChild(more);
-
-    wrap = mk('div', 'ios-sheet-wrap'); wrap.hidden = true;
-    sheet = mk('div', 'ios-sheet'); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'ios-sheet-t');
-    sheet.innerHTML = '<div class="ios-grab" aria-hidden="true"></div><div class="ios-sheet-h"><h2 id="ios-sheet-t">All sections</h2><button type="button" class="ios-done">Done</button></div><ul class="ios-list"></ul>';
-    var ul = sheet.querySelector('.ios-list');
-    tabs.forEach(function (b0) { var p = b0.dataset.page, li = mk('li'), b = mk('button', null,
-        '<span class="ios-ic" style="--c:' + (TINT[p] || 'var(--ios-gray)') + '">' + svg(p) + '</span><span class="ios-lt"></span><svg class="ios-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>');
-      b.type = 'button'; b.dataset.page = p; b.querySelector('.ios-lt').textContent = label(b0);
-      b.addEventListener('click', function () { closeSheet(); if (current() !== p) { go(p); } top(); }); li.appendChild(b); ul.appendChild(li); });
-    wrap.appendChild(sheet);
-    wrap.addEventListener('click', function (e) { if (e.target === wrap) closeSheet(); });
-    sheet.querySelector('.ios-done').addEventListener('click', closeSheet);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wrap.hidden) closeSheet(); });
-    // drag the sheet down to dismiss
-    var y0 = null, dy = 0;
-    sheet.addEventListener('pointerdown', function (e) { if (!e.target.closest('.ios-grab, .ios-sheet-h') || e.target.closest('button')) return; y0 = e.clientY; dy = 0; sheet.style.transition = 'none'; try { sheet.setPointerCapture(e.pointerId); } catch (x) {} });
-    sheet.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sheet.style.transform = 'translateY(' + dy + 'px)'; });
-    function release() { if (y0 === null) return; y0 = null; sheet.style.transition = ''; if (dy > 90) closeSheet(); else sheet.style.transform = ''; }
-    sheet.addEventListener('pointerup', release); sheet.addEventListener('pointercancel', release);
-
-    root.appendChild(navBar); root.appendChild(tabBar); root.appendChild(wrap);
-    var PHONE = window.matchMedia ? matchMedia('(max-width:700px)') : { matches: false };
-    var phone = function () { root.classList.toggle('ios-phone', !!PHONE.matches); if (!PHONE.matches && !wrap.hidden) closeSheet(true); };
-    if (PHONE.addEventListener) PHONE.addEventListener('change', phone); else if (PHONE.addListener) PHONE.addListener(phone);
-    phone();
-  }
-  function reduce() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
-  function top() { if (!stuck) return; var s = document.getElementById(current()); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'start' }); }
-  function openSheet() {
-    lastFocus = document.activeElement; sync(); wrap.hidden = false; document.documentElement.style.overflow = 'hidden';
-    if (!reduce() && wrap.animate) { wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
-      sheet.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.32,.72,0,1)' }); }
-    var c = sheet.querySelector('button[aria-current="page"]') || sheet.querySelector('.ios-list button'); if (c) c.focus({ preventScroll: true });
-  }
-  function closeSheet(now) {
-    if (!wrap || wrap.hidden) return;
-    function done() { wrap.hidden = true; sheet.style.transform = ''; document.documentElement.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
-    if (now === true || reduce() || !sheet.animate) { done(); return; }
-    var from = sheet.style.transform || 'none';
-    wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
-    var a = sheet.animate([{ transform: from }, { transform: 'translateY(100%)' }], { duration: 300, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
-    a.onfinish = function () { done(); wrap.getAnimations && wrap.getAnimations().forEach(function (x) { x.cancel(); }); a.cancel(); };
-  }
-
-  function sync() {
-    var p = current(), b0 = nav.querySelector('.mx-tab[data-page="' + p + '"]');
-    if (navBar) navBar.lastChild.textContent = b0 ? label(b0) : '';
-    if (tabBar) { var inBar = BAR4.indexOf(p) >= 0;
-      Array.prototype.forEach.call(tabBar.children, function (b) { var on = b.dataset.more ? !inBar : b.dataset.page === p; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
-    if (sheet) Array.prototype.forEach.call(sheet.querySelectorAll('.ios-list button'), function (b) { if (b.dataset.page === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    centre(true);
-  }
-  nav.addEventListener('click', function (e) { if (stuck && e.target.closest && e.target.closest('.mx-tab')) requestAnimationFrame(top); });
-  if (window.MutationObserver) new MutationObserver(sync).observe(nav, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
-  sync(); setTimeout(function () { centre(false); }, 400);
-})();
-
-/* POLISH v2 (12 Nov 2026): motion for the instrument-panel look. The KPI numbers become hour-meter wheels that roll
-   to the reading (and tick over when a reading changes), the cluster runs a lamp check when it comes on, cards catch
-   the pointer light, overdue hours in tables are marked red. Honours Reduce Motion. Delete with the POLISH v2 CSS. */
-(function () {
-  var root = document.querySelector('.mx'); if (!root || root.__pv2) return; root.__pv2 = true;
-  var RM = false; try { RM = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var H = 1.14;   // one wheel step in em (matches .pv-w in the CSS)
-  var raf = window.requestAnimationFrame ? function (f) { return window.requestAnimationFrame(f); } : function (f) { return setTimeout(function () { f(Date.now()); }, 16); };
-  function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
-  function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
-  function parse(txt) {   // "$1,928" -> { pre: "$", body: "1,928", suf: "", units: 1928 }
-    var m = /^([^\d]*?)(\d[\d,]*)(?:\.(\d+))?([^\d]*)$/.exec(txt); if (!m) return null;
-    var dec = (m[3] || '').length, u = Math.round(parseFloat(m[2].replace(/,/g, '') + (dec ? '.' + m[3] : '')) * Math.pow(10, dec));
-    return isFinite(u) ? { pre: m[1], body: m[2] + (dec ? '.' + m[3] : ''), suf: m[4], units: u } : null;
-  }
-  function digits(u, n) { var a = []; for (var k = 0; k < n; k++) { a.push(u % 10); u = Math.floor(u / 10); } return a; }   // [0] = last digit
-
-  function build(st, p) {
-    var o = st.odo; o.textContent = ''; st.wheels = [];
-    if (p.pre) o.appendChild(mk('span', 'pv-c pv-u', p.pre));
-    for (var i = 0; i < p.body.length; i++) {
-      var ch = p.body.charAt(i);
-      if (ch >= '0' && ch <= '9') {
-        var w = mk('span', 'pv-w'), s = mk('span', 'pv-s'); for (var d = 0; d <= 10; d++) s.appendChild(mk('span', null, String(d % 10)));
-        w.appendChild(s); o.appendChild(w); st.wheels.push(s);
-      } else o.appendChild(mk('span', 'pv-c', ch));
-    }
-    if (p.suf) o.appendChild(mk('span', 'pv-c pv-u', p.suf));
-    st.wheels.reverse(); st.shape = p.pre + '|' + p.body.replace(/\d/g, '0') + '|' + p.suf;
-  }
-  function put(st, k, pos) { pos = ((pos % 10) + 10) % 10; st.wheels[k].style.transform = 'translateY(' + (-pos * H).toFixed(3) + 'em)'; }
-  function rest(st, u) { var d = digits(u, st.wheels.length); for (var k = 0; k < d.length; k++) put(st, k, d[k]); }
-  // like a real hour meter: a wheel only moves while the one to its right goes 9 -> 0
-  function tick(st, v) { var prev = 0; for (var k = 0; k < st.wheels.length; k++) { var pos = k === 0 ? v % 10 : Math.floor(v / Math.pow(10, k)) % 10 + Math.max(0, prev - 9); put(st, k, pos); prev = pos; } }
-  function run(st, dur, delay, frame, end) {
-    var tok = (st.tok = (st.tok || 0) + 1), t0 = null;
-    if (RM || !dur) { end(); return; }
-    frame(0);
-    raf(function step(ts) {
-      if (st.tok !== tok) return; if (t0 === null) t0 = ts + (delay || 0);
-      var p = (ts - t0) / dur; if (p >= 1) { st.tok++; end(); return; }
-      if (p > 0) frame(p); raf(step);
-    });
-    setTimeout(function () { if (st.tok === tok) { st.tok++; end(); } }, (delay || 0) + dur + 600);   // a hidden tab never gets its frames
-  }
-  function spin(st, fromU, toU, dur, delay) {   // every wheel rolls forward to its digit; the last digit turns most and settles last
-    var n = st.wheels.length, a = digits(fromU, n), b = digits(toU, n);
-    run(st, dur, delay, function (p) {
-      for (var k = 0; k < n; k++) {
-        var j = n - 1 - k, f = .6 + .4 * (n > 1 ? j / (n - 1) : 1), q = Math.min(1, p / f), e = 1 - Math.pow(1 - q, 4);
-        var travel = ((b[k] - a[k]) % 10 + 10) % 10 + 10 * Math.min(2, Math.max(n > 1 ? j : 1, 0));
-        put(st, k, a[k] + travel * e);
-      }
-    }, function () { rest(st, toU); });
-  }
-  function lamp(st, units) { st.kpi.classList.toggle('pv-off', units === 0 && (st.kpi.classList.contains('bad') || st.kpi.classList.contains('warn') || st.kpi.id === 'k4')); }
-  function ignite(group) {
-    if (!group || RM) return; var t = now(); if (group.__pvT && t - group.__pvT < 900) return; group.__pvT = t;
-    group.classList.remove('pv-ign'); void group.offsetWidth; group.classList.add('pv-ign');
-    clearTimeout(group.__pvC); group.__pvC = setTimeout(function () { group.classList.remove('pv-ign'); }, 2600);
-  }
-  function index(st) { var i = 0, n = st.kpi; while ((n = n.previousElementSibling)) i++; return i; }
-  function replay(st) { st.t = now(); if (!st.wheels.length) return; spin(st, 0, st.val, 1300, 140 + index(st) * 80); ignite(st.kpi.parentNode); }
-
-  function sync(st) {
-    var e = st.el, txt = (e.textContent || '').replace(/\s+/g, ' ').trim(), ct = e._ct || 0, bumped = ct !== st.ct, p = parse(txt);
-    if (bumped) {   // the page began its own count-up on this number: stop it, the wheels do the counting
-      e._ct = st.ct = ct + 1;
-      if (p && p.units === 0 && st.val) { e.textContent = st.txt; txt = st.txt; p = parse(txt); }   // its first frame always writes zero: put the reading back
-    }
-    if (!p) { st.tok = (st.tok || 0) + 1; st.odo.textContent = txt; st.wheels = []; st.shape = null; st.val = null; st.txt = txt; lamp(st, null); return; }
-    var first = st.val == null, same = !first && p.units === st.val && txt === st.txt;
-    if (same && !bumped) return;
-    var old = st.val, keep = st.shape === p.pre + '|' + p.body.replace(/\d/g, '0') + '|' + p.suf;
-    if (!keep) build(st, p);
-    st.val = p.units; st.txt = txt; lamp(st, p.units);
-    if (first || same) { replay(st); return; }
-    if (keep && Math.abs(p.units - old) <= 30) {   // a small change ticks over the way the meter on the machine does
-      var d = p.units - old; run(st, 900, 0, function (q) { var x = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; tick(st, old + d * x); }, function () { rest(st, p.units); });
-    } else spin(st, keep ? old : 0, p.units, 1100, 0);
-  }
-  function attach(v) {
-    if (v.__pv) return; var kpi = v.closest ? v.closest('.mx-kpi') : null; if (!kpi || !window.MutationObserver) return;
-    var st = v.__pv = { el: v, kpi: kpi, odo: mk('span', 'pv-odo'), ct: v._ct || 0, val: null, txt: null, wheels: [], shape: null, t: 0 };
-    st.odo.setAttribute('aria-hidden', 'true'); if (v.classList.contains('pv-t')) st.odo.classList.add('pv-t'); v.parentNode.insertBefore(st.odo, v.nextSibling); kpi.classList.add('pv-on'); all.push(st);
-    new MutationObserver(function () { sync(st); }).observe(v, { childList: true, characterData: true, subtree: true });
-    sync(st);
-  }
-  var all = [], timer = null;
-  function scan() {
-    timer = null;
-    each(root.querySelectorAll('.mx-kpi-v'), attach);
-    each(root.querySelectorAll('.mx-table td'), function (td) { var neg = /^[−-]\s?\d/.test((td.textContent || '').trim()); if (neg !== td.classList.contains('pv-neg')) td.classList.toggle('pv-neg', neg); });
-    each(root.querySelectorAll('.mx-row > .mx-note'), function (n) { var c = /^\d[\d,]*\s+[a-z]+(\s[a-z]+)?$/i.test((n.textContent || '').trim()); if (c !== n.classList.contains('pv-count')) n.classList.toggle('pv-count', c); });
-    var df = root.querySelector('#dofirst'), card = df && df.closest ? df.closest('.mx-do') : null;
-    if (card) { var clear = /^nothing urgent/i.test((df.textContent || '').trim()); if (clear !== card.classList.contains('pv-clear')) card.classList.toggle('pv-clear', clear); }
-  }
-  if (window.MutationObserver) new MutationObserver(function () { if (!timer) timer = setTimeout(scan, 180); }).observe(root, { childList: true, subtree: true, characterData: true });
-  scan();
-
-  // the page in view, for its own canvas light
-  function where() { var b = root.querySelector('.mx-tab[aria-selected="true"]'), p = b ? b.getAttribute('data-page') : ''; if (p && root.getAttribute('data-pv-page') !== p) root.setAttribute('data-pv-page', p); }
-  var nav = root.querySelector('.mx-tabs'); if (nav && window.MutationObserver) new MutationObserver(where).observe(nav, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
-  where();
-
-  // coming back to a page: its meters roll again
-  document.addEventListener('click', function (e) {
-    if (!(e.target && e.target.closest && e.target.closest('.mx .mx-tab'))) return;
-    setTimeout(function () { var t = now(); all.forEach(function (st) { var sec = st.kpi.closest('.mx-page'); if (sec && !sec.hidden && st.val != null && t - st.t > 700) replay(st); }); }, 90);
-  }, true);
-
-  // pointer light on the cluster, the worklist tiles and the warning bar
-  document.addEventListener('pointermove', function (e) {
-    var c = e.target && e.target.closest && e.target.closest('.mx .mx-kpi, .mx .mx-wc'); if (!c) return;
-    var r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
-    c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
-  }, true);
-})();
-</script>
-
-<script>
-(function(){
-  var PHONE = window.matchMedia ? matchMedia('(max-width:600px)') : {matches:false}, all = false, mo = null;
-  function cap(){
-    var ol = document.getElementById('wl'); if (!ol) return;
-    if (mo) mo.disconnect();
-    var old = ol.querySelector('.mx-more'); if (old) old.remove();
-    var L = Array.prototype.filter.call(ol.children, function(li){ return li.classList.contains('mx-wc'); });
-    var on = PHONE.matches && !all && L.length > 8;
-    L.forEach(function(li, i){ li.hidden = on && i >= 8; });
-    if (on) { var b = document.createElement('li'); b.className = 'mx-more'; b.setAttribute('role','button'); b.tabIndex = 0;
-      b.textContent = 'Show all ' + L.length + ' jobs';
-      b.onclick = b.onkeydown = function(e){ if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); all = true; cap(); };
-      ol.appendChild(b); }
-    if (mo) mo.observe(ol, {childList:true});
-  }
-  function hook(){ var ol = document.getElementById('wl'); if (!ol) return setTimeout(hook, 300);
-    mo = new MutationObserver(cap); cap(); }
-  if (PHONE.addEventListener) PHONE.addEventListener('change', cap);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
-})();
-</script>
-<div class="pub-foot">Ranfurlie Golf Club machinery · shared copy · <span id="pub-built">rebuilt through the day</span></div>
-</div><script>
 /* mx-workshop.js  (7 Dec 2026)  Workshop as picture guides.
    Front page: "Learn a job" (step-by-step picture guides) and "On the job" (the checklists and look-ups that were already here).
    The old Workshop pages (mx-bible.js) stay as the reference views behind the "On the job" tiles; their text-only cards fold to a title.
@@ -5744,4 +5484,264 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   try { if (H.state && H.state.page === 'workshop') draw('workshop'); } catch (e) { }   // page opened straight on Workshop
 })();
 </script>
-</body></html>
+<!-- APPLE SKIN v1 script -->
+<script>
+/* APPLE SKIN v1 (30 Oct 2026): navigation layer for the Apple look. Sticky glass bar + segmented control everywhere;
+   on the shared link on a phone, a compact title bar, a floating glass tab bar and a More sheet. Delete to go back. */
+(function () {
+  var root = document.querySelector('.mx'); if (!root || root.__ios) return; root.__ios = true;
+  var nav = root.querySelector('.mx-tabs'); if (!nav) return;
+  var tabs = Array.prototype.slice.call(nav.querySelectorAll('.mx-tab'));
+  var PUB = !!window.MX_PUBLIC || /github\.io$/i.test(location.hostname);
+  var ICON = {"today": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4\"/>", "plan": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/>", "fleet": "<path d=\"M10 17h4V5H2v12h3\"/><path d=\"M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1\"/><circle cx=\"7.5\" cy=\"17.5\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2.5\"/>", "usage": "<path d=\"M12 20V10M18 20V4M6 20v-4\"/>", "cutting": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12\"/>", "parts": "<path d=\"M16.5 9.4 7.5 4.21M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><path d=\"M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12\"/>", "explore": "<path d=\"M12 2 2 7l10 5 10-5-10-5z\"/><path d=\"m2 17 10 5 10-5M2 12l10 5 10-5\"/>", "costs": "<path d=\"M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"/>", "history": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "checks": "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><path d=\"M22 4 12 14.01l-3-3\"/>", "more": "<circle cx=\"5\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"12\" r=\"2\"/>"};
+  var TINT = { today: 'var(--ios-blue)', plan: 'var(--ios-orange)', fleet: 'var(--ios-green)', usage: 'var(--ios-teal)', cutting: 'var(--ios-indigo)',
+    parts: 'var(--ios-brown)', explore: 'var(--ios-purple)', costs: 'var(--ios-mint)', history: 'var(--ios-gray)', checks: 'var(--ios-pink)' };
+  var SHORT = { plan: 'Service', explore: 'Explorer', checks: 'Checks', leases: 'Leases' };
+  ICON.workshop = '<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/><circle cx="12" cy="10.5" r="1.5"/>';   // 30 Nov 2026: Workshop + Leases pages
+  ICON.leases = '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>';
+  TINT.workshop = 'var(--ios-orange)'; TINT.leases = 'var(--ios-mint)';
+  var BAR4 = ['today', 'plan', 'fleet', 'parts'];
+  function svg(k, fill) { return '<svg viewBox="0 0 24 24" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="' + (fill ? 0 : 2) +
+    '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[k] || '') + '</svg>'; }
+  function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function label(b) { return (b.textContent || '').trim(); }
+  function current() { var b = nav.querySelector('.mx-tab[aria-selected="true"]'); return b ? b.dataset.page : 'today'; }
+  function go(p) { var b = nav.querySelector('.mx-tab[data-page="' + p + '"]'); if (b) b.click(); }
+
+  // Keep cards still under the mouse (the older skin tilted them and pulled buttons toward the pointer).
+  document.addEventListener('pointermove', function (e) { var t = e.target; if (t && t.closest && t.closest('.mx .mx-kpi, .mx .mx-wc, .mx .mx-ubtn')) e.stopPropagation(); }, true);
+
+  // Bold-width reservation so the segments don't shift when one is selected.
+  tabs.forEach(function (b) { b.setAttribute('data-label', label(b)); });
+
+  // Sticky bar that turns to frosted glass once content scrolls under it.
+  var bar = mk('div', 'ios-bar'), inner = mk('div', 'ios-bar-in');
+  nav.parentNode.insertBefore(bar, nav); inner.appendChild(nav); bar.appendChild(inner);
+  var head = root.querySelector('.mx-head');
+  var stuck = false;
+  function setStuck(v) { stuck = v; bar.classList.toggle('stuck', v); if (navBar) navBar.classList.toggle('on', v); }
+  if (head && window.IntersectionObserver) new IntersectionObserver(function (es) { setStuck(!es[0].isIntersecting); }, { threshold: 0 }).observe(head);
+
+  function centre(smooth) {
+    var b = nav.querySelector('.mx-tab[aria-selected="true"]'); if (!b || nav.scrollWidth <= nav.clientWidth + 2) return;
+    var x = b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2;
+    try { nav.scrollTo({ left: Math.max(0, x), behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { nav.scrollLeft = x; }
+  }
+
+  // ---- phone parts (shared link only)
+  var navBar = null, tabBar = null, wrap = null, sheet = null, lastFocus = null;
+  if (PUB) {
+    var t = root.querySelector('.mx-title'), title = 'Ranfurlie Machinery';
+    if (t && t.firstChild && t.firstChild.nodeType === 3 && t.firstChild.textContent.trim()) title = t.firstChild.textContent.trim();
+    navBar = mk('div', 'ios-nav', '<b></b><span></span>'); navBar.setAttribute('aria-hidden', 'true');
+    navBar.firstChild.textContent = title;
+    navBar.addEventListener('click', function () { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } });
+
+    tabBar = mk('nav', 'ios-tabbar'); tabBar.setAttribute('aria-label', 'Sections');
+    BAR4.forEach(function (p) { var b0 = nav.querySelector('.mx-tab[data-page="' + p + '"]'); if (!b0) return;
+      var b = mk('button', null, svg(p) + '<span></span>'); b.type = 'button'; b.dataset.page = p; b.lastChild.textContent = SHORT[p] || label(b0);
+      b.addEventListener('click', function () { if (current() === p) { top(); return; } go(p); top(); }); tabBar.appendChild(b); });
+    var more = mk('button', null, svg('more', true) + '<span>More</span>'); more.type = 'button'; more.dataset.more = '1';
+    more.setAttribute('aria-haspopup', 'dialog'); more.addEventListener('click', openSheet); tabBar.appendChild(more);
+
+    wrap = mk('div', 'ios-sheet-wrap'); wrap.hidden = true;
+    sheet = mk('div', 'ios-sheet'); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-labelledby', 'ios-sheet-t');
+    sheet.innerHTML = '<div class="ios-grab" aria-hidden="true"></div><div class="ios-sheet-h"><h2 id="ios-sheet-t">All sections</h2><button type="button" class="ios-done">Done</button></div><ul class="ios-list"></ul>';
+    var ul = sheet.querySelector('.ios-list');
+    tabs.forEach(function (b0) { var p = b0.dataset.page, li = mk('li'), b = mk('button', null,
+        '<span class="ios-ic" style="--c:' + (TINT[p] || 'var(--ios-gray)') + '">' + svg(p) + '</span><span class="ios-lt"></span><svg class="ios-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>');
+      b.type = 'button'; b.dataset.page = p; b.querySelector('.ios-lt').textContent = label(b0);
+      b.addEventListener('click', function () { closeSheet(); if (current() !== p) { go(p); } top(); }); li.appendChild(b); ul.appendChild(li); });
+    wrap.appendChild(sheet);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) closeSheet(); });
+    sheet.querySelector('.ios-done').addEventListener('click', closeSheet);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wrap.hidden) closeSheet(); });
+    // drag the sheet down to dismiss
+    var y0 = null, dy = 0;
+    sheet.addEventListener('pointerdown', function (e) { if (!e.target.closest('.ios-grab, .ios-sheet-h') || e.target.closest('button')) return; y0 = e.clientY; dy = 0; sheet.style.transition = 'none'; try { sheet.setPointerCapture(e.pointerId); } catch (x) {} });
+    sheet.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sheet.style.transform = 'translateY(' + dy + 'px)'; });
+    function release() { if (y0 === null) return; y0 = null; sheet.style.transition = ''; if (dy > 90) closeSheet(); else sheet.style.transform = ''; }
+    sheet.addEventListener('pointerup', release); sheet.addEventListener('pointercancel', release);
+
+    root.appendChild(navBar); root.appendChild(tabBar); root.appendChild(wrap);
+    var PHONE = window.matchMedia ? matchMedia('(max-width:700px)') : { matches: false };
+    var phone = function () { root.classList.toggle('ios-phone', !!PHONE.matches); if (!PHONE.matches && !wrap.hidden) closeSheet(true); };
+    if (PHONE.addEventListener) PHONE.addEventListener('change', phone); else if (PHONE.addListener) PHONE.addListener(phone);
+    phone();
+  }
+  function reduce() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function top() { if (!stuck) return; var s = document.getElementById(current()); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'start' }); }
+  function openSheet() {
+    lastFocus = document.activeElement; sync(); wrap.hidden = false; document.documentElement.style.overflow = 'hidden';
+    if (!reduce() && wrap.animate) { wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' });
+      sheet.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.32,.72,0,1)' }); }
+    var c = sheet.querySelector('button[aria-current="page"]') || sheet.querySelector('.ios-list button'); if (c) c.focus({ preventScroll: true });
+  }
+  function closeSheet(now) {
+    if (!wrap || wrap.hidden) return;
+    function done() { wrap.hidden = true; sheet.style.transform = ''; document.documentElement.style.overflow = ''; if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
+    if (now === true || reduce() || !sheet.animate) { done(); return; }
+    var from = sheet.style.transform || 'none';
+    wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+    var a = sheet.animate([{ transform: from }, { transform: 'translateY(100%)' }], { duration: 300, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
+    a.onfinish = function () { done(); wrap.getAnimations && wrap.getAnimations().forEach(function (x) { x.cancel(); }); a.cancel(); };
+  }
+
+  function sync() {
+    var p = current(), b0 = nav.querySelector('.mx-tab[data-page="' + p + '"]');
+    if (navBar) navBar.lastChild.textContent = b0 ? label(b0) : '';
+    if (tabBar) { var inBar = BAR4.indexOf(p) >= 0;
+      Array.prototype.forEach.call(tabBar.children, function (b) { var on = b.dataset.more ? !inBar : b.dataset.page === p; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+    if (sheet) Array.prototype.forEach.call(sheet.querySelectorAll('.ios-list button'), function (b) { if (b.dataset.page === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    centre(true);
+  }
+  nav.addEventListener('click', function (e) { if (stuck && e.target.closest && e.target.closest('.mx-tab')) requestAnimationFrame(top); });
+  if (window.MutationObserver) new MutationObserver(sync).observe(nav, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
+  sync(); setTimeout(function () { centre(false); }, 400);
+})();
+
+/* POLISH v2 (12 Nov 2026): motion for the instrument-panel look. The KPI numbers become hour-meter wheels that roll
+   to the reading (and tick over when a reading changes), the cluster runs a lamp check when it comes on, cards catch
+   the pointer light, overdue hours in tables are marked red. Honours Reduce Motion. Delete with the POLISH v2 CSS. */
+(function () {
+  var root = document.querySelector('.mx'); if (!root || root.__pv2) return; root.__pv2 = true;
+  var RM = false; try { RM = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var H = 1.14;   // one wheel step in em (matches .pv-w in the CSS)
+  var raf = window.requestAnimationFrame ? function (f) { return window.requestAnimationFrame(f); } : function (f) { return setTimeout(function () { f(Date.now()); }, 16); };
+  function now() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function parse(txt) {   // "$1,928" -> { pre: "$", body: "1,928", suf: "", units: 1928 }
+    var m = /^([^\d]*?)(\d[\d,]*)(?:\.(\d+))?([^\d]*)$/.exec(txt); if (!m) return null;
+    var dec = (m[3] || '').length, u = Math.round(parseFloat(m[2].replace(/,/g, '') + (dec ? '.' + m[3] : '')) * Math.pow(10, dec));
+    return isFinite(u) ? { pre: m[1], body: m[2] + (dec ? '.' + m[3] : ''), suf: m[4], units: u } : null;
+  }
+  function digits(u, n) { var a = []; for (var k = 0; k < n; k++) { a.push(u % 10); u = Math.floor(u / 10); } return a; }   // [0] = last digit
+
+  function build(st, p) {
+    var o = st.odo; o.textContent = ''; st.wheels = [];
+    if (p.pre) o.appendChild(mk('span', 'pv-c pv-u', p.pre));
+    for (var i = 0; i < p.body.length; i++) {
+      var ch = p.body.charAt(i);
+      if (ch >= '0' && ch <= '9') {
+        var w = mk('span', 'pv-w'), s = mk('span', 'pv-s'); for (var d = 0; d <= 10; d++) s.appendChild(mk('span', null, String(d % 10)));
+        w.appendChild(s); o.appendChild(w); st.wheels.push(s);
+      } else o.appendChild(mk('span', 'pv-c', ch));
+    }
+    if (p.suf) o.appendChild(mk('span', 'pv-c pv-u', p.suf));
+    st.wheels.reverse(); st.shape = p.pre + '|' + p.body.replace(/\d/g, '0') + '|' + p.suf;
+  }
+  function put(st, k, pos) { pos = ((pos % 10) + 10) % 10; st.wheels[k].style.transform = 'translateY(' + (-pos * H).toFixed(3) + 'em)'; }
+  function rest(st, u) { var d = digits(u, st.wheels.length); for (var k = 0; k < d.length; k++) put(st, k, d[k]); }
+  // like a real hour meter: a wheel only moves while the one to its right goes 9 -> 0
+  function tick(st, v) { var prev = 0; for (var k = 0; k < st.wheels.length; k++) { var pos = k === 0 ? v % 10 : Math.floor(v / Math.pow(10, k)) % 10 + Math.max(0, prev - 9); put(st, k, pos); prev = pos; } }
+  function run(st, dur, delay, frame, end) {
+    var tok = (st.tok = (st.tok || 0) + 1), t0 = null;
+    if (RM || !dur) { end(); return; }
+    frame(0);
+    raf(function step(ts) {
+      if (st.tok !== tok) return; if (t0 === null) t0 = ts + (delay || 0);
+      var p = (ts - t0) / dur; if (p >= 1) { st.tok++; end(); return; }
+      if (p > 0) frame(p); raf(step);
+    });
+    setTimeout(function () { if (st.tok === tok) { st.tok++; end(); } }, (delay || 0) + dur + 600);   // a hidden tab never gets its frames
+  }
+  function spin(st, fromU, toU, dur, delay) {   // every wheel rolls forward to its digit; the last digit turns most and settles last
+    var n = st.wheels.length, a = digits(fromU, n), b = digits(toU, n);
+    run(st, dur, delay, function (p) {
+      for (var k = 0; k < n; k++) {
+        var j = n - 1 - k, f = .6 + .4 * (n > 1 ? j / (n - 1) : 1), q = Math.min(1, p / f), e = 1 - Math.pow(1 - q, 4);
+        var travel = ((b[k] - a[k]) % 10 + 10) % 10 + 10 * Math.min(2, Math.max(n > 1 ? j : 1, 0));
+        put(st, k, a[k] + travel * e);
+      }
+    }, function () { rest(st, toU); });
+  }
+  function lamp(st, units) { st.kpi.classList.toggle('pv-off', units === 0 && (st.kpi.classList.contains('bad') || st.kpi.classList.contains('warn') || st.kpi.id === 'k4')); }
+  function ignite(group) {
+    if (!group || RM) return; var t = now(); if (group.__pvT && t - group.__pvT < 900) return; group.__pvT = t;
+    group.classList.remove('pv-ign'); void group.offsetWidth; group.classList.add('pv-ign');
+    clearTimeout(group.__pvC); group.__pvC = setTimeout(function () { group.classList.remove('pv-ign'); }, 2600);
+  }
+  function index(st) { var i = 0, n = st.kpi; while ((n = n.previousElementSibling)) i++; return i; }
+  function replay(st) { st.t = now(); if (!st.wheels.length) return; spin(st, 0, st.val, 1300, 140 + index(st) * 80); ignite(st.kpi.parentNode); }
+
+  function sync(st) {
+    var e = st.el, txt = (e.textContent || '').replace(/\s+/g, ' ').trim(), ct = e._ct || 0, bumped = ct !== st.ct, p = parse(txt);
+    if (bumped) {   // the page began its own count-up on this number: stop it, the wheels do the counting
+      e._ct = st.ct = ct + 1;
+      if (p && p.units === 0 && st.val) { e.textContent = st.txt; txt = st.txt; p = parse(txt); }   // its first frame always writes zero: put the reading back
+    }
+    if (!p) { st.tok = (st.tok || 0) + 1; st.odo.textContent = txt; st.wheels = []; st.shape = null; st.val = null; st.txt = txt; lamp(st, null); return; }
+    var first = st.val == null, same = !first && p.units === st.val && txt === st.txt;
+    if (same && !bumped) return;
+    var old = st.val, keep = st.shape === p.pre + '|' + p.body.replace(/\d/g, '0') + '|' + p.suf;
+    if (!keep) build(st, p);
+    st.val = p.units; st.txt = txt; lamp(st, p.units);
+    if (first || same) { replay(st); return; }
+    if (keep && Math.abs(p.units - old) <= 30) {   // a small change ticks over the way the meter on the machine does
+      var d = p.units - old; run(st, 900, 0, function (q) { var x = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; tick(st, old + d * x); }, function () { rest(st, p.units); });
+    } else spin(st, keep ? old : 0, p.units, 1100, 0);
+  }
+  function attach(v) {
+    if (v.__pv) return; var kpi = v.closest ? v.closest('.mx-kpi') : null; if (!kpi || !window.MutationObserver) return;
+    var st = v.__pv = { el: v, kpi: kpi, odo: mk('span', 'pv-odo'), ct: v._ct || 0, val: null, txt: null, wheels: [], shape: null, t: 0 };
+    st.odo.setAttribute('aria-hidden', 'true'); if (v.classList.contains('pv-t')) st.odo.classList.add('pv-t'); v.parentNode.insertBefore(st.odo, v.nextSibling); kpi.classList.add('pv-on'); all.push(st);
+    new MutationObserver(function () { sync(st); }).observe(v, { childList: true, characterData: true, subtree: true });
+    sync(st);
+  }
+  var all = [], timer = null;
+  function scan() {
+    timer = null;
+    each(root.querySelectorAll('.mx-kpi-v'), attach);
+    each(root.querySelectorAll('.mx-table td'), function (td) { var neg = /^[−-]\s?\d/.test((td.textContent || '').trim()); if (neg !== td.classList.contains('pv-neg')) td.classList.toggle('pv-neg', neg); });
+    each(root.querySelectorAll('.mx-row > .mx-note'), function (n) { var c = /^\d[\d,]*\s+[a-z]+(\s[a-z]+)?$/i.test((n.textContent || '').trim()); if (c !== n.classList.contains('pv-count')) n.classList.toggle('pv-count', c); });
+    var df = root.querySelector('#dofirst'), card = df && df.closest ? df.closest('.mx-do') : null;
+    if (card) { var clear = /^nothing urgent/i.test((df.textContent || '').trim()); if (clear !== card.classList.contains('pv-clear')) card.classList.toggle('pv-clear', clear); }
+  }
+  if (window.MutationObserver) new MutationObserver(function () { if (!timer) timer = setTimeout(scan, 180); }).observe(root, { childList: true, subtree: true, characterData: true });
+  scan();
+
+  // the page in view, for its own canvas light
+  function where() { var b = root.querySelector('.mx-tab[aria-selected="true"]'), p = b ? b.getAttribute('data-page') : ''; if (p && root.getAttribute('data-pv-page') !== p) root.setAttribute('data-pv-page', p); }
+  var nav = root.querySelector('.mx-tabs'); if (nav && window.MutationObserver) new MutationObserver(where).observe(nav, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
+  where();
+
+  // coming back to a page: its meters roll again
+  document.addEventListener('click', function (e) {
+    if (!(e.target && e.target.closest && e.target.closest('.mx .mx-tab'))) return;
+    setTimeout(function () { var t = now(); all.forEach(function (st) { var sec = st.kpi.closest('.mx-page'); if (sec && !sec.hidden && st.val != null && t - st.t > 700) replay(st); }); }, 90);
+  }, true);
+
+  // pointer light on the cluster, the worklist tiles and the warning bar
+  document.addEventListener('pointermove', function (e) {
+    var c = e.target && e.target.closest && e.target.closest('.mx .mx-kpi, .mx .mx-wc'); if (!c) return;
+    var r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
+    c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+  }, true);
+})();
+</script>
+
+<script>
+(function(){
+  var PHONE = window.matchMedia ? matchMedia('(max-width:600px)') : {matches:false}, all = false, mo = null;
+  function cap(){
+    var ol = document.getElementById('wl'); if (!ol) return;
+    if (mo) mo.disconnect();
+    var old = ol.querySelector('.mx-more'); if (old) old.remove();
+    var L = Array.prototype.filter.call(ol.children, function(li){ return li.classList.contains('mx-wc'); });
+    var on = PHONE.matches && !all && L.length > 8;
+    L.forEach(function(li, i){ li.hidden = on && i >= 8; });
+    if (on) { var b = document.createElement('li'); b.className = 'mx-more'; b.setAttribute('role','button'); b.tabIndex = 0;
+      b.textContent = 'Show all ' + L.length + ' jobs';
+      b.onclick = b.onkeydown = function(e){ if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); all = true; cap(); };
+      ol.appendChild(b); }
+    if (mo) mo.observe(ol, {childList:true});
+  }
+  function hook(){ var ol = document.getElementById('wl'); if (!ol) return setTimeout(hook, 300);
+    mo = new MutationObserver(cap); cap(); }
+  if (PHONE.addEventListener) PHONE.addEventListener('change', cap);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
+</script>
+<div class="pub-foot">Ranfurlie Golf Club machinery · shared copy · <span id="pub-built">rebuilt through the day</span></div>
+</div></body></html>
