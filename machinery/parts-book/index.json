@@ -1,10 +1,11 @@
 {
  "updated": "2026-12-07",
- "source": "Toro Master Parts Viewer (Intelli360), captured per model",
+ "source": "Toro Master Parts Viewer (Intelli360), captured per model and serial range",
  "names": {
   "toro_workman_gtx": "Workman GTX",
   "toro_reelmaster_5010h": "Reelmaster 5010-H",
-  "toro_etriflex_3370": "Greensmaster eTriFlex 3370"
+  "toro_etriflex_3370": "Greensmaster eTriFlex 3370",
+  "toro_procore_648s": "ProCore 648s"
  },
  "catalogues": {
   "09960C": {
@@ -14,12 +15,89 @@
    "captured": "2026-12-07",
    "assemblies": 31,
    "parts": 768
+  },
+  "03950": {
+   "name": "Reelmaster 5010-H Traction Unit",
+   "label": "s/n 418274365-419044401",
+   "serial": "418274365-419044401",
+   "captured": "2026-12-07",
+   "assemblies": 76,
+   "parts": 1520
+  },
+  "03950-420": {
+   "name": "Reelmaster 5010-H Traction Unit",
+   "label": "s/n 420000000-421999999",
+   "serial": "420000000-421999999",
+   "captured": "2026-12-07",
+   "assemblies": 76,
+   "parts": 1522
+  },
+  "04591": {
+   "name": "Greensmaster eTriFlex 3370 Traction Unit",
+   "label": "eTriFlex 3370",
+   "serial": "420000000-420799999",
+   "captured": "2026-12-07",
+   "assemblies": 32,
+   "parts": 585
+  },
+  "07043": {
+   "name": "Workman GTX Electric Utility Vehicle with Bucket Seat",
+   "label": "GTX Electric (lead-acid)",
+   "serial": "405454141-999999999",
+   "captured": "2026-12-07",
+   "assemblies": 22,
+   "parts": 423
+  },
+  "07433TC": {
+   "name": "Workman GTX Lithium Utility Vehicle",
+   "label": "GTX Lithium",
+   "serial": "419000000-999999999",
+   "captured": "2026-12-07",
+   "assemblies": 21,
+   "parts": 411
   }
  },
  "slugs": {
   "toro_procore_648s": [
    "09960C"
+  ],
+  "toro_reelmaster_5010h": [
+   "03950",
+   "03950-420"
+  ],
+  "toro_etriflex_3370": [
+   "04591"
+  ],
+  "toro_workman_gtx": [
+   "07043",
+   "07433TC"
   ]
  },
- "units": {}
+ "units": {
+  "Reelmaster 5010 Fairway Mower 1": [
+   "03950"
+  ],
+  "Reelmaster 5010 Fairway Mower 2": [
+   "03950-420"
+  ],
+  "Reelmaster 5010 Fairway Mower 3": [
+   "03950"
+  ],
+  "Toro Greens Mower 1": [],
+  "Toro Greens Mower 2": [
+   "04591"
+  ],
+  "Workman GTX 1": [
+   "07043"
+  ],
+  "Workman GTX 2": [
+   "07043"
+  ],
+  "Workman GTX 3": [
+   "07433TC"
+  ],
+  "Workman GTX 4": [
+   "07433TC"
+  ]
+ }
 }
