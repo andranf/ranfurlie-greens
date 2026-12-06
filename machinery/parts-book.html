@@ -244,7 +244,7 @@ async function boot(){
 const M=()=>MACH.find(m=>m.slug===slug);
 function fleetBar(){
   $('#fleet').innerHTML=MACH.map(m=>{const n=m.cats.reduce((a,c)=>a+((IDX.catalogues[c]||{}).assemblies||0),0);
-    return `<button class="mc${m.cats.length?'':' off'}" data-m="${esc(m.slug)}" aria-pressed="${m.slug===slug}"><b>${esc(m.name)}</b><span class="u mut">${m.units.map(u=>esc(u.fleet)).join(', ')}</span><span class="st">${m.cats.length?n+' assemblies':'Breakdown not loaded yet'}</span></button>`}).join('');
+    return `<button class="mc${m.cats.length?'':' off'}" data-m="${esc(m.slug)}" aria-pressed="${m.slug===slug}"><b>${esc(m.name)}</b><span class="u mut">${m.units.map(u=>esc(u.fleet)).join(', ')}</span><span class="st">${m.cats.length>1?m.cats.length+' breakdowns':m.cats.length?n+' assemblies':'Breakdown not loaded yet'}</span></button>`}).join('');
 }
 async function main(){
   const m=M();if(!m){$('#main').innerHTML='<div class="empty"><h3>No machines found</h3><p>Couldn\'t read the fleet list.</p></div>';return}
@@ -254,7 +254,7 @@ async function main(){
   let cat;try{cat=await getCat(c)}catch(e){$('#main').innerHTML='<div class="empty"><h3>Couldn\'t load this parts list</h3><p>Check the connection and reload.</p></div>';return}
   if(M()!==m)return;curCat=cat;
   const parts=cat.asm.reduce((a,x)=>a+x.rows.length,0),units=m.units.filter(u=>u.cats.includes(c));
-  $('#main').innerHTML=`<div class="mhead"><div><h2>${esc(m.name)}</h2><div class="facts mut"><span>Model ${esc(c)}${cat.serial?` · serial range ${esc(cat.serial)}`:''}</span><span>${cat.asm.length} assemblies · ${parts} parts</span><span>${units.map(u=>esc(u.fleet)+(u.serial?` (s/n ${esc(u.serial)})`:'')).join(', ')}</span></div></div>
+  $('#main').innerHTML=`<div class="mhead"><div><h2>${esc(m.name)}</h2><div class="facts mut"><span>Model ${esc(c.split('-')[0])}${cat.serial?` · serial range ${esc(cat.serial)}`:''}</span><span>${cat.asm.length} assemblies · ${parts} parts</span><span>${units.map(u=>esc(u.fleet)+(u.serial?` (s/n ${esc(u.serial)})`:'')).join(', ')}</span></div></div>
   <div class="search"><input id="q" type="search" placeholder="Search part no. or name, e.g. ${esc((cat.asm[0].rows.find(r=>r.pn)||{}).pn||'filter')} or filter" aria-label="Search parts"></div></div>
   ${m.cats.length>1?`<div class="cats">${m.cats.map(k=>{const ci=IDX.catalogues[k]||{};return `<button data-cat="${esc(k)}" aria-pressed="${k===c}" class="${ci.assemblies?'':'off'}">${esc(ci.label||ci.name||k)} · ${esc(k)}</button>`}).join('')}</div>`:''}
   <div id="res"></div>
@@ -311,7 +311,7 @@ $('#unitSel').addEventListener('change',e=>{unitPick[curCat.model]=e.target.valu
 $('#addSel').onclick=()=>{
   const a=curCat.asm[cur],unit=$('#unitSel').value;let n=0;
   $('#rows').querySelectorAll('tr').forEach(tr=>{const ck=tr.querySelector('.ck');if(!ck||!ck.checked)return;const r=a.rows[+tr.dataset.j];const q=Math.max(1,parseInt(tr.querySelector('.oq input').value)||1);
-    addLine({pn:r.pn,desc:r.desc,qty:q,unit,model:curCat.model,machine:M().name,asm:a.name,ref:r.ref});ck.checked=false;tr.querySelector('.oq input').value=1;n++});
+    addLine({pn:r.pn,desc:r.desc,qty:q,unit,model:curCat.model.split('-')[0],machine:M().name,asm:a.name,ref:r.ref});ck.checked=false;tr.querySelector('.oq input').value=1;n++});
   $('#all').checked=false;selUpd();toast(`${n} part${n>1?'s':''} added for ${unit}`);
 };
 $('#closeSheet').onclick=closeAsm;$('#prev').onclick=()=>openAsm(cur-1);$('#next').onclick=()=>openAsm(cur+1);
