@@ -1,11 +1,18 @@
 {
  "updated": "2026-12-07",
- "source": "Toro Master Parts Viewer (Intelli360), captured per model and serial range",
+ "source": "Toro Master Parts Viewer (Intelli360), captured per model and serial range; John Deere links go to partscatalog.deere.com",
  "names": {
   "toro_workman_gtx": "Workman GTX",
   "toro_reelmaster_5010h": "Reelmaster 5010-H",
   "toro_etriflex_3370": "Greensmaster eTriFlex 3370",
-  "toro_procore_648s": "ProCore 648s"
+  "toro_procore_648s": "ProCore 648s",
+  "small_power_equipment": "Small power equipment",
+  "trailers": "Trailers",
+  "jd_hd200_sprayer": "John Deere HD200 sprayer",
+  "jd_2550_precisioncut": "John Deere 2550 PrecisionCut",
+  "jd_3520": "John Deere 3520 tractor",
+  "jd_8000a": "John Deere 8000A E-Cut",
+  "jd_z997r": "John Deere Z997R ZTrak"
  },
  "catalogues": {
   "09960C": {
@@ -55,6 +62,30 @@
    "captured": "2026-12-07",
    "assemblies": 21,
    "parts": 411
+  },
+  "07235TC": {
+   "name": "Workman MDX Utility Vehicle",
+   "label": "Workman MDX",
+   "serial": "417900000-999999999",
+   "captured": "2026-12-07",
+   "assemblies": 27,
+   "parts": 550
+  },
+  "30864": {
+   "name": "Groundsmaster 4300-D Traction Unit",
+   "label": "Groundsmaster 4300-D",
+   "serial": "415242350-999999999",
+   "captured": "2026-12-07",
+   "assemblies": 78,
+   "parts": 1751
+  },
+  "41393": {
+   "name": "Multi Pro 5800-D Turf Sprayer with ExcelaRate Spray System",
+   "label": "Multi Pro 5800-D",
+   "serial": "402650001-403460000",
+   "captured": "2026-12-07",
+   "assemblies": 87,
+   "parts": 1903
   }
  },
  "slugs": {
@@ -71,6 +102,15 @@
   "toro_workman_gtx": [
    "07043",
    "07433TC"
+  ],
+  "toro_workman_mdx": [
+   "07235TC"
+  ],
+  "toro_groundsmaster_4300d": [
+   "30864"
+  ],
+  "toro_multipro_5800": [
+   "41393"
   ]
  },
  "units": {
@@ -98,6 +138,48 @@
   ],
   "Workman GTX 4": [
    "07433TC"
+  ]
+ },
+ "links": {
+  "JD Greens Mower 1": [
+   {
+    "label": "John Deere parts catalogue",
+    "url": "https://partscatalog.deere.com/jdrc/navigation/pin/1TC2550HVNT030138/equipment/20390"
+   }
+  ],
+  "Tractor 1": [
+   {
+    "label": "John Deere parts catalogue",
+    "url": "https://partscatalog.deere.com/jdrc/navigation/pin/LV3520H358251/equipment/3576"
+   }
+  ],
+  "Tractor 2": [
+   {
+    "label": "John Deere 3520 catalogues",
+    "url": "https://partscatalog.deere.com/jdrc/search/type/model/term/3520"
+   }
+  ],
+  "Surrounds Mower 1": [
+   {
+    "label": "John Deere parts catalogue",
+    "url": "https://partscatalog.deere.com/jdrc/navigation/equipment/22007"
+   }
+  ],
+  "JD Sprayer 1": [
+   {
+    "label": "HD200 sprayer catalogue",
+    "url": "https://partscatalog.deere.com/jdrc/navigation/pin/1TC200GXHNT130078/equipment/5868"
+   },
+   {
+    "label": "ProGator 2030A catalogues",
+    "url": "https://partscatalog.deere.com/jdrc/search/type/model/term/2030A"
+   }
+  ],
+  "Z-trac 1": [
+   {
+    "label": "John Deere Z997R catalogues",
+    "url": "https://partscatalog.deere.com/jdrc/search/type/model/term/Z997R"
+   }
   ]
  }
 }
