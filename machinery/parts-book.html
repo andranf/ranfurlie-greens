@@ -236,7 +236,7 @@ async function boot(){
   MACH=Object.keys(bySlug).map(sl=>{const m=models.find(x=>x.slug===sl)||{};
     const L=IDX.links||{};
     const units=bySlug[sl].map(f=>({fleet:f.fleet,model:f.model,serial:f.serial,cats:IDX.units[f.fleet]||IDX.slugs[sl]||[],links:L[f.fleet]||L[sl]||[]}));
-    const cats=[...new Set(units.flatMap(u=>u.cats).concat(IDX.slugs[sl]||[]))];
+    const cats=[...new Set((IDX.slugs[sl]||[]).concat(units.flatMap(u=>u.cats)))];
     const f0=bySlug[sl][0],nm=(IDX.names||{})[sl]||((f0.make==='Toro'?'':f0.make+' ')+f0.model.split(' (')[0]);
     return {slug:sl,make:f0.make,name:nm,nums:m.model_numbers||[],units,cats,links:units.some(u=>u.links.length)}})
     .sort((a,b)=>(b.cats.length>0)-(a.cats.length>0)||(b.links-a.links)||a.name.localeCompare(b.name));
@@ -274,7 +274,7 @@ async function main(){
   const parts=cat.asm.reduce((a,x)=>a+x.rows.length,0),units=m.units.filter(u=>u.cats.includes(c));
   $('#main').innerHTML=`<div class="mhead"><div><h2>${esc(m.name)}</h2><div class="facts mut"><span>Model ${esc(c.split('-')[0])}${cat.serial?` · serial range ${esc(cat.serial)}`:''}</span><span>${cat.asm.length} assemblies · ${parts} parts</span><span>${units.map(u=>esc(u.fleet)+(u.serial?` (s/n ${esc(u.serial)})`:'')).join(', ')}</span></div></div>
   <div class="search"><input id="q" type="search" placeholder="Search part no. or name, e.g. ${esc((cat.asm[0].rows.find(r=>r.pn)||{}).pn||'filter')} or filter" aria-label="Search parts"></div></div>
-  ${m.cats.length>1?`<div class="cats">${m.cats.map(k=>{const ci=IDX.catalogues[k]||{};return `<button data-cat="${esc(k)}" aria-pressed="${k===c}" class="${ci.assemblies?'':'off'}">${esc(ci.label||ci.name||k)} · ${esc(k)}</button>`}).join('')}</div>`:''}
+  ${m.cats.length>1?`<div class="cats">${m.cats.map(k=>{const ci=IDX.catalogues[k]||{};return `<button data-cat="${esc(k)}" aria-pressed="${k===c}" class="${ci.assemblies?'':'off'}">${esc(ci.label||k)}</button>`}).join('')}</div>`:''}
   <div id="res"></div>
   <div class="grid">${cat.asm.map((a,i)=>`<button class="tile" data-a="${i}"><div class="thumb">${a.img?`<img loading="lazy" src="${IMG+esc(a.img)}.gif" alt="">`:''}</div><b>${esc(a.name)}</b><span class="mut">${a.rows.length} parts</span></button>`).join('')}</div>`;
   $('#q').addEventListener('input',search);
