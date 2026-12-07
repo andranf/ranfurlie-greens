@@ -52,7 +52,7 @@
     [
       "stock",
       "Enough in the shed for all seven tanks",
-      "Azoxy 250 10.7 L, Terreplex 23.3 L, Remediator 232.5 L. Short? Call Andy before you fill"
+      "Azoxy 250 10.7 L, Terreplex 23.3 L, Remediator 116.3 L. Short? Call Andy before you fill"
     ],
     [
       "prog24",
@@ -78,8 +78,8 @@
     },
     {
       "id": "remediator",
-      "rate": "50 L/ha",
-      "rate_lha": 50,
+      "rate": "25 L/ha",
+      "rate_lha": 25,
       "unit": "L",
       "sheet": 3,
       "fill_to": 650,
@@ -99,12 +99,12 @@
     "No runoff. If water is sheeting or ponding, stop that program and call Andy",
     "4th is on the Lynx, by hand: green heads 12 sets of 2:30 with 3-minute soaks, surround and approach heads 3 sets of 7:30. 8G3 and 18G5 are suspended and won't fire: hose those areas",
     "Putting green program runs two heads at a time, so it takes about two hours",
-    "Tank 7 is only 150 L: Terreplex 750 mL, Azoxy 250 345 mL, Remediator 7.5 L",
+    "Tank 7 is only 150 L: Terreplex 750 mL, Azoxy 250 345 mL, Remediator 3.75 L",
     "Forecast: NNW to NW 6 km/h, gusts 11 to 13, from 5 to 8 am. West 11 to 15 km/h, gusts 22 to 24, by late morning. Stop if the wind is over 20 km/h or gusting over 30, and call Andy",
     "Never spray a green with golfers on or near it. Keep people off each green until its water-in has finished",
     "Tell Andy when the last hole is watered in"
   ],
-  "spray_more": "Azoxy 250 info sheet: tank water pH 5 to 7, no more than 2 consecutive applications. Remediator label: curative 50–100 L/ha, irrigate with at least 3 mm, not with sulfates or phosphates.",
+  "spray_more": "Azoxy 250 info sheet: tank water pH 5 to 7, no more than 2 consecutive applications. Remediator label: maintenance rate 25 L/ha, irrigate with at least 3 mm, not with sulfates or phosphates.",
   "post_checks": [
     [
       "waterin",
@@ -128,12 +128,6 @@
       "t": "Third Group 11 fungicide in a row on greens",
       "d": "Lexicon Intrinsic (pyraclostrobin) went on the greens on 18 Nov and Evolution Advance (azoxystrobin + tebuconazole) on 30 Nov. Azoxy 250's info sheet says no more than 2 consecutive applications, so the next greens fungicide should come from a different group.",
       "s": "GreenKeeper sheets 18 and 30 Nov · Turf Culture Azoxy 250 info sheet"
-    },
-    {
-      "c": "",
-      "t": "Remediator: 232.5 L needed, GreenKeeper shows 222 L",
-      "d": "Seven tanks at 50 L/ha need 232.5 L. If the shed count is right, the last 150 L tank (7.5 L) and part of tank 6 go short.",
-      "s": "GreenKeeper inventory, 7 Dec"
     },
     {
       "c": "",
