@@ -49,13 +49,15 @@ button{cursor:pointer}
 </div></header>
 
 <style>
-.fleet{display:flex;gap:10px;overflow-x:auto;padding:16px 0 6px;scroll-snap-type:x proximity}
-.mc{flex:0 0 230px;scroll-snap-align:start;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}
-.mc b{font-family:"Barlow Semi Condensed";font-size:19px;line-height:1.1}
-.mc .u{font-size:12.5px}
-.mc .st{font-size:12px;font-weight:600;color:var(--acc)}
-.mc.off .st{color:var(--mut);font-weight:500}
-.mc[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--acc2)}
+.fleet{display:grid;gap:12px;padding:16px 0 6px}
+.fg h3{font-size:15px;margin:0 0 6px;font-family:Inter,sans-serif;font-weight:600}
+details.fg summary{cursor:pointer;list-style:none}details.fg summary::-webkit-details-marker{display:none}details.fg summary h3{display:inline}details.fg summary h3::after{content:" ▸";color:var(--mut)}details.fg[open] summary h3::after{content:" ▾"}details.fg .chips{margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.mc{min-height:38px;padding:6px 12px;border-radius:19px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13.5px;text-align:left}
+.mc .n{font-weight:500;color:var(--mut)}
+.mc.off{font-weight:500}
+.mc[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.mc[aria-pressed=true] .n{color:#d8eceb}
 </style>
 <nav class="wrap"><div class="fleet" id="fleet" aria-label="Machines"></div></nav>
 
@@ -82,6 +84,9 @@ button{cursor:pointer}
 .cats button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .cats button.off{color:var(--mut);font-weight:500}
 .load{padding:40px 0;color:var(--mut)}
+.ulink{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ulink a.btn{display:inline-grid;place-items:center;text-decoration:none;color:var(--acc)}
+.empty .qa{margin-top:10px}
 </style>
 <main class="wrap" id="main"></main>
 
@@ -226,13 +231,15 @@ async function boot(){
   const models=data&&data.m_models||[];
   ALLUNITS=fleet.map(f=>f.fleet);
   const bySlug={};
-  fleet.forEach(f=>{if(!f.slug)return;(bySlug[f.slug]=bySlug[f.slug]||[]).push(f)});
+  const keyOf=f=>f.slug||('x_'+(f.make+' '+f.model).toLowerCase().replace(/[^a-z0-9]+/g,'_'));
+  fleet.forEach(f=>{const k=keyOf(f);(bySlug[k]=bySlug[k]||[]).push(f)});
   MACH=Object.keys(bySlug).map(sl=>{const m=models.find(x=>x.slug===sl)||{};
-    const units=bySlug[sl].map(f=>({fleet:f.fleet,model:f.model,serial:f.serial,cats:IDX.units[f.fleet]||IDX.slugs[sl]||[]}));
+    const L=IDX.links||{};
+    const units=bySlug[sl].map(f=>({fleet:f.fleet,model:f.model,serial:f.serial,cats:IDX.units[f.fleet]||IDX.slugs[sl]||[],links:L[f.fleet]||L[sl]||[]}));
     const cats=[...new Set(units.flatMap(u=>u.cats).concat(IDX.slugs[sl]||[]))];
-    return {slug:sl,make:bySlug[sl][0].make,name:(IDX.names||{})[sl]||bySlug[sl][0].model.split(' (')[0],nums:m.model_numbers||[],units,cats}})
-    .filter(x=>x.make==='Toro'||x.cats.length)
-    .sort((a,b)=>(b.cats.length>0)-(a.cats.length>0)||a.name.localeCompare(b.name));
+    const f0=bySlug[sl][0],nm=(IDX.names||{})[sl]||((f0.make==='Toro'?'':f0.make+' ')+f0.model.split(' (')[0]);
+    return {slug:sl,make:f0.make,name:nm,nums:m.model_numbers||[],units,cats,links:units.some(u=>u.links.length)}})
+    .sort((a,b)=>(b.cats.length>0)-(a.cats.length>0)||(b.links-a.links)||a.name.localeCompare(b.name));
   if(!MACH.length){ // data.json unreachable (e.g. opened as a file): fall back to the catalogues alone
     MACH=Object.keys(IDX.catalogues).map(k=>({slug:k,make:'Toro',name:IDX.catalogues[k].name,nums:[k],units:[{fleet:IDX.catalogues[k].name,cats:[k]}],cats:[k]}));
     document.querySelectorAll('script[type="text/plain"][data-model]').forEach(e=>{if(!MACH.some(x=>x.slug===e.dataset.model)){IDX.catalogues[e.dataset.model]={name:e.dataset.name,serial:e.dataset.serial};MACH.push({slug:e.dataset.model,make:'Toro',name:e.dataset.name,nums:[e.dataset.model],units:[{fleet:e.dataset.name,cats:[e.dataset.model]}],cats:[e.dataset.model]})}});
@@ -243,12 +250,23 @@ async function boot(){
 }
 const M=()=>MACH.find(m=>m.slug===slug);
 function fleetBar(){
-  $('#fleet').innerHTML=MACH.map(m=>{const n=m.cats.reduce((a,c)=>a+((IDX.catalogues[c]||{}).assemblies||0),0);
-    return `<button class="mc${m.cats.length?'':' off'}" data-m="${esc(m.slug)}" aria-pressed="${m.slug===slug}"><b>${esc(m.name)}</b><span class="u mut">${m.units.map(u=>esc(u.fleet)).join(', ')}</span><span class="st">${m.cats.length>1?m.cats.length+' breakdowns':m.cats.length?n+' assemblies':'Breakdown not loaded yet'}</span></button>`}).join('');
+  const grp=[['Parts diagrams',m=>m.cats.length],['On the maker\'s site',m=>!m.cats.length&&m.links],['Order by part number',m=>!m.cats.length&&!m.links]];
+  $('#fleet').innerHTML=grp.map(([h,f])=>{const ms=MACH.filter(f);if(!ms.length)return'';
+    const chips=`<div class="chips">${ms.map(m=>{const n=m.cats.reduce((a,c)=>a+((IDX.catalogues[c]||{}).assemblies||0),0);
+      return `<button class="mc${m.cats.length?'':' off'}" data-m="${esc(m.slug)}" aria-pressed="${m.slug===slug}" title="${esc(m.units.map(u=>u.fleet).join(', '))}">${esc(m.name)}${m.units.length>1?` <span class="n">×${m.units.length}</span>`:''}</button>`}).join('')}</div>`;
+    if(h.startsWith('Order')) return `<details class="fg"${ms.some(m=>m.slug===slug)?' open':''}><summary><h3>${esc(h)} <span class="mut">${ms.length}</span></h3></summary>${chips}</details>`;
+    return `<div class="fg"><h3>${esc(h)} <span class="mut">${ms.length}</span></h3>${chips}</div>`}).join('');
 }
 async function main(){
   const m=M();if(!m){$('#main').innerHTML='<div class="empty"><h3>No machines found</h3><p>Couldn\'t read the fleet list.</p></div>';return}
-  if(!m.cats.length){$('#main').innerHTML=`<div class="mhead"><div><h2>${esc(m.name)}</h2><div class="facts mut"><span>${esc(m.nums.join(' · '))}</span></div></div></div><div class="empty"><h3>Breakdown not loaded yet</h3><p>${esc(m.units.map(u=>u.fleet).join(', '))}. Until it's added, use <b>Add a part by number</b> in the cart.</p></div>`;return}
+  if(!m.cats.length){
+    $('#main').innerHTML=`<div class="mhead"><div><h2>${esc(m.name)}</h2><div class="facts mut"><span>${esc(m.make)}</span>${m.nums.length?`<span>${esc(m.nums.join(' · '))}</span>`:''}</div></div></div>
+    <div class="empty"><h3>${m.links?'Parts diagrams are on the maker\'s site':'No online parts breakdown for this machine'}</h3>
+    ${m.units.map(u=>`<div class="ulink"><b>${esc(u.fleet)}</b>${u.serial?` <span class="mut">s/n ${esc(u.serial)}</span>`:''}${u.links.map(l=>` <a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>`).join('')}
+    <p>${m.links?'Find the part there, then add it below by part number.':'Add the part by number (from the operator manual, the old part or the dealer).'}</p>
+    <form class="qa" id="qa2"><select id="qa2u" aria-label="For unit">${m.units.map(u=>`<option>${esc(u.fleet)}</option>`).join('')}</select><input id="qa2p" placeholder="Part no." required><input id="qa2d" placeholder="Description"><input id="qa2q" type="number" min="1" value="1" aria-label="Quantity"><button class="btn pri">Add</button></form></div>`;
+    $('#qa2').addEventListener('submit',e=>{e.preventDefault();const pn=$('#qa2p').value.trim();if(!pn)return;addLine({pn,desc:$('#qa2d').value.trim()||'(no description)',qty:Math.max(1,parseInt($('#qa2q').value)||1),unit:$('#qa2u').value,machine:m.name});$('#qa2p').value='';$('#qa2d').value='';$('#qa2q').value=1;toast('Added to cart')});
+    return}
   const c=catSel[m.slug]&&m.cats.includes(catSel[m.slug])?catSel[m.slug]:m.cats[0];
   $('#main').innerHTML='<div class="load">Loading parts list…</div>';
   let cat;try{cat=await getCat(c)}catch(e){$('#main').innerHTML='<div class="empty"><h3>Couldn\'t load this parts list</h3><p>Check the connection and reload.</p></div>';return}
