@@ -1290,5 +1290,29 @@
   ],
   "why": "Micro-emulsion fungicide: pour into moving water. You're at {before} L.",
   "src": "Living Turf tech sheet: Headway Maxx"
+ },
+ "azoxy250": {
+  "name": "Azoxy 250",
+  "gk_name": "Azoxy 250",
+  "sig": "CAUTION",
+  "sigc": "caution",
+  "form": "Suspension concentrate (SC)",
+  "what": "Fungicide: azoxystrobin 250 g/L (Group 11)",
+  "haz": "Label PPE not on file: overalls, gloves and goggles when you pour it.",
+  "soft": true,
+  "hazFull": "Turf Culture Azoxy 250 T&O Fungicide, APVMA 85461. Schedule 5, CAUTION. The label PDF could not be opened on 7 Dec 2026: read the drum label for PPE and restraints before use. Turf Culture info sheet: 350–1000 L/ha of water for turf, tank water pH 5 to 7 to avoid hydrolysis, shake the closed drum before pouring, no more than 2 consecutive applications, test tank mixes before mixing commercial quantities.",
+  "ppe": [
+   "overalls",
+   "gloves",
+   "goggles"
+  ],
+  "how": [
+   "Shake the drum hard",
+   "Measure {amt}",
+   "Pour into moving water, agitator on",
+   "Rinse the measure 3 times into the tank"
+  ],
+  "why": "A suspension concentrate: it goes in before the big-volume Remediator so it disperses properly. You're at {before} L.",
+  "src": "Turf Culture Azoxy 250 T&O info sheet · <a href=\"https://nuturf.com.au/images/product-tech-sds/azoxy250_InfoSheet.pdf\" target=\"_blank\" rel=\"noopener\">info sheet</a>"
  }
 }
