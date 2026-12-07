@@ -25,7 +25,7 @@
   },
   "03950": {
    "name": "Reelmaster 5010-H Traction Unit",
-   "label": "s/n 418274365-419044401",
+   "label": "03950 \u00b7 s/n 418274365-419044401",
    "serial": "418274365-419044401",
    "captured": "2026-12-07",
    "assemblies": 76,
@@ -33,15 +33,15 @@
   },
   "03950-420": {
    "name": "Reelmaster 5010-H Traction Unit",
-   "label": "s/n 420000000-421999999",
+   "label": "03950 \u00b7 s/n 420000000-421999999",
    "serial": "420000000-421999999",
    "captured": "2026-12-07",
    "assemblies": 76,
    "parts": 1522
   },
   "04591": {
-   "name": "Greensmaster eTriFlex 3370 Traction Unit",
-   "label": "eTriFlex 3370",
+   "name": "Greensmaster eTriFlex 3370 Traction Unit (04591 HyperCell)",
+   "label": "04591 \u00b7 s/n 420000000-420799999 (Greens Mower 2)",
    "serial": "420000000-420799999",
    "captured": "2026-12-07",
    "assemblies": 32,
@@ -49,7 +49,7 @@
   },
   "07043": {
    "name": "Workman GTX Electric Utility Vehicle with Bucket Seat",
-   "label": "GTX Electric (lead-acid)",
+   "label": "GTX Electric 07043 (GTX 1-2)",
    "serial": "405454141-999999999",
    "captured": "2026-12-07",
    "assemblies": 22,
@@ -57,7 +57,7 @@
   },
   "07433TC": {
    "name": "Workman GTX Lithium Utility Vehicle",
-   "label": "GTX Lithium",
+   "label": "GTX Lithium 07433TC (GTX 3-4)",
    "serial": "419000000-999999999",
    "captured": "2026-12-07",
    "assemblies": 21,
@@ -86,6 +86,94 @@
    "captured": "2026-12-07",
    "assemblies": 87,
    "parts": 1903
+  },
+  "04358": {
+   "name": "Greensmaster 3150 2-Wheel Drive Traction Unit",
+   "label": "Traction unit",
+   "serial": "402990001-403410000",
+   "captured": "2026-12-07",
+   "assemblies": 41,
+   "parts": 1006
+  },
+  "08703": {
+   "name": "Sand Pro 3040 Traction Unit",
+   "label": "Sand Pro 3040",
+   "serial": "402940001-403405000",
+   "captured": "2026-12-07",
+   "assemblies": 23,
+   "parts": 603
+  },
+  "08705": {
+   "name": "Sand Pro 5040 Traction Unit",
+   "label": "Sand Pro 5040",
+   "serial": "408784374-999999999",
+   "captured": "2026-12-07",
+   "assemblies": 23,
+   "parts": 612
+  },
+  "04044": {
+   "name": "Greensmaster Flex 2120 Traction Unit",
+   "label": "Traction unit 04044",
+   "serial": "401381001-403070000",
+   "captured": "2026-12-07",
+   "assemblies": 24,
+   "parts": 537
+  },
+  "04290": {
+   "name": "21in 11-Blade EdgeSeries Cutting Unit (Flex/eFlex 2120)",
+   "label": "Cutting unit 04290",
+   "serial": "400527133-403460000",
+   "captured": "2026-12-07",
+   "assemblies": 7,
+   "parts": 118
+  },
+  "44552": {
+   "name": "Pro Force Debris Blower",
+   "label": "Pro Force (s/n 418130590+)",
+   "serial": "418130590-999999999",
+   "captured": "2026-12-07",
+   "assemblies": 14,
+   "parts": 299
+  },
+  "02616": {
+   "name": "HoverPro 450",
+   "label": "HoverPro 450 (s/n 420000000+)",
+   "serial": "420000000-999999999",
+   "captured": "2026-12-07",
+   "assemblies": 3,
+   "parts": 42
+  },
+  "04591-413": {
+   "name": "Greensmaster eTriFlex 3370 Traction Unit (04591 HyperCell)",
+   "label": "04591 \u00b7 s/n 413000000-414993800",
+   "serial": "413000000-414993800",
+   "captured": "2026-12-07",
+   "assemblies": 32,
+   "parts": 609
+  },
+  "04590": {
+   "name": "Greensmaster eTriFlex 3370 Traction Unit (04590 original lithium)",
+   "label": "04590 \u00b7 s/n 410400000-414199999",
+   "serial": "410400000-414199999",
+   "captured": "2026-12-07",
+   "assemblies": 37,
+   "parts": 621
+  },
+  "04238": {
+   "name": "TransPro 80 Tow-Behind Trailer \u2013 Transport Frame",
+   "label": "TransPro 80 trailer",
+   "serial": "400000000-402900000",
+   "captured": "2026-12-07",
+   "assemblies": 3,
+   "parts": 50
+  },
+  "30931ANZ": {
+   "name": "Range Pro 100 Robotic Ball Picker (ANZ)",
+   "label": "Range Pro 100",
+   "serial": "325000000-999999999",
+   "captured": "2026-12-07",
+   "assemblies": 7,
+   "parts": 213
   }
  },
  "slugs": {
@@ -97,7 +185,9 @@
    "03950-420"
   ],
   "toro_etriflex_3370": [
-   "04591"
+   "04591",
+   "04591-413",
+   "04590"
   ],
   "toro_workman_gtx": [
    "07043",
@@ -111,6 +201,31 @@
   ],
   "toro_multipro_5800": [
    "41393"
+  ],
+  "toro_greensmaster_3150": [
+   "04358"
+  ],
+  "toro_sandpro_3040": [
+   "08703"
+  ],
+  "toro_sandpro_5040": [
+   "08705"
+  ],
+  "toro_flex_2120": [
+   "04044",
+   "04290"
+  ],
+  "toro_proforce_44552": [
+   "44552"
+  ],
+  "toro_hoverpro_450": [
+   "02616"
+  ],
+  "trailers": [
+   "04238"
+  ],
+  "toro_range_pro_100": [
+   "30931ANZ"
   ]
  },
  "units": {
@@ -123,7 +238,10 @@
   "Reelmaster 5010 Fairway Mower 3": [
    "03950"
   ],
-  "Toro Greens Mower 1": [],
+  "Toro Greens Mower 1": [
+   "04591-413",
+   "04590"
+  ],
   "Toro Greens Mower 2": [
    "04591"
   ],
@@ -138,7 +256,16 @@
   ],
   "Workman GTX 4": [
    "07433TC"
-  ]
+  ],
+  "Greensmower Trailers 1": [
+   "04238"
+  ],
+  "Greensmower Trailers 2": [
+   "04238"
+  ],
+  "Trailer 1": [],
+  "Trailer 2": [],
+  "Trailer 3": []
  },
  "links": {
   "JD Greens Mower 1": [
