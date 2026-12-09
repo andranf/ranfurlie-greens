@@ -1337,5 +1337,30 @@
   ],
   "why": "An EC: goes in after the Firepower and before the Biffo. You're at {before} L.",
   "src": "ADAMA Bronco MA-X label, APVMA 69186 · <a href=\"https://www.adama.com/australia/en/media/9031/download\" target=\"_blank\" rel=\"noopener\">label</a>"
+ },
+ "mnsulphate": {
+  "name": "Manganese Sulphate",
+  "gk_name": "Manganese Sulphate",
+  "sig": "No label on file",
+  "sigc": "",
+  "form": "Soluble powder",
+  "what": "Manganese sulphate: soluble manganese in the sulphate form",
+  "haz": "No SDS on file: don't breathe the dust. Dust mask, goggles and gloves when you tip it.",
+  "soft": true,
+  "hazFull": "No SDS on file for this product: read the bag. Dust mask, goggles and gloves when tipping. Keep it out of drains and water.",
+  "ppe": [
+   "overalls",
+   "gloves",
+   "goggles",
+   "mask"
+  ],
+  "l_per_kg": 0.35,
+  "how": [
+   "Agitator on",
+   "Add {amt} slowly",
+   "Let it dissolve fully. No lumps left on the strainer"
+  ],
+  "why": "Goes in once the iron sulphate has fully dissolved. You're at {before} L.",
+  "src": "No label or SDS on file · GreenKeeper inventory"
  }
 }
