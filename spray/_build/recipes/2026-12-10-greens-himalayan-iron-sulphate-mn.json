@@ -22,7 +22,7 @@
     "JD HD200 · White Wilger SR110-08 · 3.9 km/h · 4.1 bar",
     "750 L/ha",
     "TANK 1: full tank, 750 L, does 1.0 ha. Iron sulphate 50 kg, manganese sulphate 3 kg",
-    "TANK 2: part tank, 575 L, does the last 0.77 ha. Half fill to 290 L, iron sulphate 38.3 kg, manganese sulphate 2.3 kg, top up to 575 L",
+    "TANK 2: part tank, 600 L, does the last 0.8 ha. Half fill to 300 L, iron sulphate 40 kg, manganese sulphate 2.4 kg, top up to 600 L",
     "All greens, the PPG and the Himalayan. NO 4TH GREEN"
   ],
   "last_load": "Yesterday's 4th green and Himalayan tank (Greenmaxx, Floratine, Dacogreen): flush the tank, boom and filters with clean water first",
@@ -51,7 +51,7 @@
     ],
     [
       "stock",
-      "88.3 kg of iron sulphate in the shed for both tanks",
+      "90 kg of iron sulphate in the shed for both tanks",
       "GreenKeeper shows 97.5 kg. Short? Call Andy before you fill"
     ],
     [
@@ -67,7 +67,7 @@
       "rate_lha": 50,
       "unit": "kg",
       "sheet": 1,
-      "note": "Tank 2: 38.3 kg",
+      "note": "Tank 2: 40 kg",
       "why": "Into a half-full tank with the agitator running, so it dissolves properly. You're at {before} L."
     },
     {
@@ -76,7 +76,7 @@
       "rate_lha": 3,
       "unit": "kg",
       "sheet": 2,
-      "note": "Tank 2: 2.3 kg"
+      "note": "Tank 2: 2.4 kg"
     }
   ],
   "ppe_note": "Iron sulphate dust stings the eyes and the mix rust-stains everything: goggles, gloves and a dust mask when you tip the bags. Manganese sulphate has no SDS on file: same kit, and don't breathe the dust.",
@@ -88,7 +88,7 @@
   "spray_rules": [
     "All greens, the PPG and the Himalayan. NOT the 4th green",
     "WATER IN OR LEAVE ON: settle it with Andy before the first green. On 28 Oct each green was watered in straight after it was sprayed, 2 to 3 minutes",
-    "Tank 1 does 1.0 ha. When it's empty, mix tank 2 (575 L) for the last 0.77 ha",
+    "Tank 1 does 1.0 ha. When it's empty, mix tank 2 (600 L) for the last 0.8 ha",
     "Two-tee start from 7:00 off the 1st and 10th, with no clear nine: work between groups, never in front of them",
     "Mowing and hole changing stay ahead of you: don't spray a green until they're done on it",
     "Boom OFF over paths and concrete. Hose off any drips straight away: iron sulphate stains",
@@ -99,8 +99,8 @@
   "post_checks": [
     [
       "tank2",
-      "Tank 2 mixed and sprayed out: 575 L for the last 0.77 ha",
-      "Iron sulphate 38.3 kg, manganese sulphate 2.3 kg"
+      "Tank 2 mixed and sprayed out: 600 L for the last 0.8 ha",
+      "Iron sulphate 40 kg, manganese sulphate 2.4 kg"
     ],
     [
       "water",
@@ -124,18 +124,6 @@
       "t": "Water in or leave on: settle it with Andy before the first green",
       "d": "The sheet doesn't say. On 28 Oct the iron sulphate was watered in on each green straight after spraying, 2 to 3 minutes.",
       "s": "GreenKeeper sheet, 10 Dec · Ranfurlie recipe 28 Oct"
-    },
-    {
-      "c": "",
-      "t": "No magnesium sulphate in this tank",
-      "d": "The sheet's notes still list it in the mix order, but it is not in the product table. Iron sulphate, then manganese sulphate, then top up.",
-      "s": "GreenKeeper sheet, 10 Dec"
-    },
-    {
-      "c": "",
-      "t": "Nozzles: white Wilgers, not the floodjets",
-      "d": "The bottom of the sheet prints the old floodjet setup. Use the settings in the notes: white SR110-08, 3.9 km/h, 4.1 bar.",
-      "s": "GreenKeeper sheet, 10 Dec"
     },
     {
       "c": "",
