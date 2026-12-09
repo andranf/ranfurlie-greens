@@ -23,7 +23,8 @@
     "750 L/ha",
     "TANK 1: full tank, 750 L, does 1.0 ha. Iron sulphate 50 kg, manganese sulphate 3 kg",
     "TANK 2: part tank, 600 L, does the last 0.8 ha. Half fill to 300 L, iron sulphate 40 kg, manganese sulphate 2.4 kg, top up to 600 L",
-    "All greens, the PPG and the Himalayan. NO 4TH GREEN"
+    "All greens, the PPG and the Himalayan. NO 4TH GREEN",
+    "LEAVE IT ON THE LEAF: DO NOT water in"
   ],
   "last_load": "Yesterday's 4th green and Himalayan tank (Greenmaxx, Floratine, Dacogreen): flush the tank, boom and filters with clean water first",
   "site_check": "Nobody on a green while it's being sprayed. The 4th green is NOT sprayed",
@@ -45,9 +46,9 @@
       "3.7 L is 750 L/ha at 3.9 km/h on 75 cm spacing. Under 3.4 L or over 4.1 L: stop and call Andy before you fill"
     ],
     [
-      "water",
-      "Water in or leave on: settled with Andy before you fill",
-      "On 28 Oct each green was watered in straight after it was sprayed, 2 to 3 minutes"
+      "nowater",
+      "No watering in: it stays on the leaf",
+      "No irrigation or hand watering on a sprayed green without checking with Andy first"
     ],
     [
       "stock",
@@ -87,13 +88,13 @@
   ],
   "spray_rules": [
     "All greens, the PPG and the Himalayan. NOT the 4th green",
-    "WATER IN OR LEAVE ON: settle it with Andy before the first green. On 28 Oct each green was watered in straight after it was sprayed, 2 to 3 minutes",
+    "LEAVE IT ON THE LEAF: DO NOT water in. No irrigation or hand watering on a sprayed green without checking with Andy first",
     "Tank 1 does 1.0 ha. When it's empty, mix tank 2 (600 L) for the last 0.8 ha",
     "Two-tee start from 7:00 off the 1st and 10th, with no clear nine: work between groups, never in front of them",
     "Mowing and hole changing stay ahead of you: don't spray a green until they're done on it",
     "Boom OFF over paths and concrete. Hose off any drips straight away: iron sulphate stains",
     "Gusts to 31 km/h forecast this morning. Stop if the wind is over 20 km/h or gusting over 30, and call Andy",
-    "Light shower possible this morning (about 0.5 mm): keep going unless it's running off the green"
+    "Light shower possible this morning (about 0.5 mm). If it rains on a freshly sprayed green, tell Andy"
   ],
   "spray_more": "Iron sulphate SDS: keep it away from alkalis. It stains concrete, paths, paintwork and clothing.",
   "post_checks": [
@@ -103,9 +104,9 @@
       "Iron sulphate 40 kg, manganese sulphate 2.4 kg"
     ],
     [
-      "water",
-      "Water-in done as agreed with Andy",
-      ""
+      "nowater",
+      "Sprayed greens NOT watered in",
+      "No irrigation or hand watering on them without checking with Andy first"
     ],
     [
       "flush2",
@@ -119,12 +120,6 @@
     ]
   ],
   "flags": [
-    {
-      "c": "red",
-      "t": "Water in or leave on: settle it with Andy before the first green",
-      "d": "The sheet doesn't say. On 28 Oct the iron sulphate was watered in on each green straight after spraying, 2 to 3 minutes.",
-      "s": "GreenKeeper sheet, 10 Dec · Ranfurlie recipe 28 Oct"
-    },
     {
       "c": "",
       "t": "Wind: gusts to 31 km/h this morning",
