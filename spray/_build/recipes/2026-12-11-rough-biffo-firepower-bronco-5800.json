@@ -1,0 +1,158 @@
+{
+  "slug": "2026-12-11-rough-biffo-firepower-bronco-5800",
+  "title": "Rough Herbicide: Biffo + Firepower + Bronco MA-X",
+  "sheet_name": "5800 300L/Ha - Rough - Glufosinate (Biffo) + Firepower",
+  "sprayer": "Toro 5800",
+  "applicator": [
+    "Mitch Mahoney",
+    "U08K55E3QJU"
+  ],
+  "date": "Fri 11 Dec",
+  "date_long": "Fri 11 Dec 2026",
+  "date_iso": "2026-12-11",
+  "area_ha": 2.0,
+  "rate_lha": 300,
+  "mix_l": 600,
+  "tank_cap_l": 1200,
+  "fill_l": 300,
+  "nozzles": "Red AIC",
+  "speed": "6.9 km/h",
+  "pressure": "4 bar",
+  "facts": [
+    "Toro 5800 · Red AIC · 6.9 km/h · 4 bar",
+    "300 L/ha",
+    "2.0 ha in each 600 L (part tank). Same mix again for every tank",
+    "Rough only. Log the actual area sprayed"
+  ],
+  "last_load": "Rinse the tank, boom and filters with clean water before you fill",
+  "site_check": "Section control ON with the rough boundaries loaded. No overlap onto fairways, tees, surrounds or greens",
+  "weather": "Delta T 2–8 · wind 3–20 km/h · dew off · no rain for 6 h",
+  "extra_checks": [
+    [
+      "lastload",
+      "5800 rinsed out with clean water",
+      "Tank, boom and filters before you fill"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4 bar",
+      "About 1.8 L. If it's well out, call Andy before you fill"
+    ],
+    [
+      "gps",
+      "Section control ON, rough boundaries loaded",
+      "Biffo burns everything green and Firepower kills couch and bent: nothing on fairways, tees, surrounds or greens"
+    ],
+    [
+      "mask",
+      "Mist mask, face shield and elbow gloves on",
+      "Bronco MA-X is a Dangerous Poison: wear them to mix and to spray"
+    ],
+    [
+      "dew",
+      "Dew gone from the rough before you start",
+      "Biffo label: not on dew, fog or mist. Heavy dew this morning"
+    ],
+    [
+      "deltat",
+      "Delta T is 2 or more and there is some breeze before you start",
+      "It was 0.8 and calm at 4:40 am: inversion and drift risk. Hold the boom until it lifts"
+    ]
+  ],
+  "products": [
+    {
+      "id": "buffit",
+      "rate": "600 mL/ha",
+      "rate_lha": 0.6,
+      "unit": "mL",
+      "sheet": 1
+    },
+    {
+      "id": "firepower",
+      "rate": "500 mL/ha",
+      "rate_lha": 0.5,
+      "unit": "mL",
+      "sheet": 2,
+      "why": "An EC: goes in after the Buff-It and before the Bronco MA-X. You're at {before} L."
+    },
+    {
+      "id": "bronco",
+      "rate": "4.3 L/ha",
+      "rate_lha": 4.3,
+      "unit": "L",
+      "sheet": 5
+    },
+    {
+      "id": "biffo",
+      "rate": "600 mL/ha",
+      "rate_lha": 0.6,
+      "unit": "mL",
+      "sheet": 3
+    },
+    {
+      "id": "hasten",
+      "rate": "1.0 L/ha",
+      "rate_lha": 1.0,
+      "unit": "L",
+      "sheet": 4,
+      "fill_to": 550,
+      "note": "Goes in last, with most of the water in."
+    }
+  ],
+  "ppe_note": "Bronco MA-X is a Dangerous Poison: overalls, elbow-length chemical-resistant gloves, face shield or goggles and a disposable mist mask, to mix AND to spray. Firepower 900 is a Schedule 6 poison: impervious elbow gloves and a face shield when you pour it. Biffo: elbow-length PVC gloves, washable hat, and goggles or a face shield. Buff-It has no SDS on file: goggles.",
+  "spray_ppe": [
+    "overalls",
+    "gloves",
+    "shield",
+    "mask",
+    "hat"
+  ],
+  "spray_rules": [
+    "Rough only, inside the rough boundaries. Boom OFF over clean fescue and anything seeded this season",
+    "BIFFO IS NON-SELECTIVE: it burns fescue, couch and bent. Firepower kills couch and bent. Section control ON: no overlap or drift onto fairways, tees, surrounds or greens",
+    "HOLD THE BOOM EARLY. Delta T was 0.8 and it was calm at 4:40 am: inversion and drift risk, and it won't dry on. Start once the dew has lifted, Delta T is 2 or more and there is some breeze: likely mid-morning",
+    "Forecast: gusts about 18 km/h to 10 am, peaking about 23 km/h from 10 am to 4 pm. Boom off when a fairway, tee or green is on the downwind side. Stop if the wind is over 20 km/h",
+    "1st tee only from 7:00: the back nine is clear until about 8:50, and again from about 1:30 pm. Never spray near golfers: work in the gaps. Keep people off sprayed areas until dry",
+    "Same mix for every tank: 600 L does 2 ha. Log the actual area sprayed",
+    "No rain or irrigation on the rough for at least 6 h (Biffo label): none tonight. No mowing the sprayed rough for 2 days (Bronco label), and don't collect clippings from the first 3 mows",
+    "Decontaminate the 5800 after: tank cleaner and a triple rinse through tank, boom and filters before it goes on fairways, tees or greens"
+  ],
+  "spray_more": "Bronco MA-X label: 4.3 L/ha in turf, no rain within 3 h, no mowing for 2 days, a slight browning of grasses may occur in hot conditions. Firepower 900: Schedule 6, impervious elbow gloves and eye or face protection. Biffo label: not on dew, fog or mist; no rain within 6 h and no irrigation for 6 h after; wind 3–20 km/h. Hasten: add last and keep agitating until it's sprayed out.",
+  "post_checks": [
+    [
+      "decon",
+      "5800 decontaminated before anything else goes in it",
+      "Tank cleaner, then triple rinse through tank, boom and filters. Firepower and Biffo residue kill couch and bent"
+    ],
+    [
+      "log",
+      "Areas sprayed logged",
+      ""
+    ],
+    [
+      "irrig",
+      "No irrigation on the rough tonight",
+      "Biffo: none for at least 6 h"
+    ]
+  ],
+  "flags": [
+    {
+      "c": "red",
+      "t": "Hold the boom early: wait for Delta T 2 or more",
+      "d": "Delta T was 0.8 with calm wind at 4:40 am. That is inversion and drift risk with a tank that kills fairway and green turf. Likely right by mid-morning.",
+      "s": "Daily course setup brief, 4:54 am Fri 11 Dec"
+    },
+    {
+      "c": "red",
+      "t": "Decontaminate the 5800 before anything else goes in it",
+      "d": "Firepower and Biffo residue both kill couch and bent. Tank cleaner and a triple rinse through tank, boom and filters. It's on the post-application checklist.",
+      "s": "Firepower 900 and Biffo labels"
+    },
+    {
+      "c": "",
+      "t": "Mix order: follow the notes, not the product table",
+      "d": "Buff-It, Firepower, Bronco MA-X, Biffo, top up, Hasten last. The sheet's product table lists them in a different order.",
+      "s": "GreenKeeper sheet, 11 Dec"
+    }
+  ]
+}
