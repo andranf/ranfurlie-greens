@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fungicide group guide</title>
-<meta name="claude:search" content="A reference matrix of turf fungicide actives against the diseases each one carries on its Australian label. Rows are actives and mixtures, columns are diseases, and each cell shows the shortest label re-treat interval in days. Cells can be coloured by product, by resistance group or by disease, a row of group buttons spotlights one group at a time, a suggest button ranks what to spray next on the greens by which group has rested longest, and clicking a cell lists the products, rates and water-in instructions. Also called a fungicide rotation chart or FRAC group chart.">
+<meta name="claude:search" content="A reference matrix of turf fungicide actives against the diseases each one carries on its Australian label. Rows are actives and mixtures, columns are diseases, and each cell shows the shortest label re-treat interval in days. Cells can be coloured by product, by resistance group or by disease, a row of group buttons spotlights one group at a time, a suggest button ranks what to spray next on the greens by which group has rested longest, a look-forward plan projects the next eight weeks of cover as a timeline, and clicking a cell lists the products, rates and water-in instructions. Also called a fungicide rotation chart or FRAC group chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -107,12 +107,50 @@ button{font:inherit;color:inherit}
 </style>
 <section class="sug" aria-label="Suggest the next spray">
   <div class="sugbar"><button type="button" class="go" id="go">Suggest the next spray</button><span class="asat" id="asat"></span></div>
+  <div class="opts"><label for="o-shed"><input type="checkbox" id="o-shed" checked> Only what is in the shed</label><label for="o-prop"><input type="checkbox" id="o-prop" checked> Hold propiconazole while PoaCure runs</label><label for="o-turf"><input type="checkbox" id="o-turf" checked> Turf-labelled products only for DMIs and strobilurins</label></div>
   <div id="sugbody" hidden>
     <div><div class="lab" style="margin-bottom:6px">Cover these on the greens</div><div class="dis" id="dis"></div></div>
-    <div class="opts"><label for="o-shed"><input type="checkbox" id="o-shed" checked> Only what is in the shed</label><label for="o-prop"><input type="checkbox" id="o-prop" checked> Hold propiconazole while PoaCure runs</label></div>
     <div id="res" aria-live="polite"></div>
     <p class="why">Ranked by the group that has rested longest on the greens, then by how many of the ticked diseases the label covers, then by the group used least this year. If the first pick leaves a ticked disease uncovered, the next most rested group that covers it is added. A mixture is only as rested as its most recently used group. Nothing here rates how well a product works.</p>
   </div>
+</section>
+<style>
+.fw{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:12px}
+.fw h2{font-size:21px}
+.keep{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kp{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 11px;cursor:pointer;font-size:13px;transition:background .15s,color .15s}
+.kp[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.gantt{overflow-x:auto}
+.gin{min-width:900px}
+.gax,.grow{display:grid;grid-template-columns:200px 1fr}
+.grow{border-top:1px solid var(--line);align-items:center}
+.grow.off .gl{color:var(--ink2)}
+.gl{font-size:13px;font-weight:600;padding:3px 8px 3px 0;line-height:1.2}
+.gl small{display:block;font-weight:400;color:var(--ink2);font-size:11px}
+.gt{position:relative;height:36px}
+.gax .gt{height:38px}
+.gtick{position:absolute;top:2px;font:500 11px var(--cond);color:var(--ink2);transform:translateX(-50%);white-space:nowrap}
+.gline{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.gnow{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);z-index:2}
+.gtick.now{top:19px;font-weight:600;background:var(--ink);color:var(--surface);border-radius:3px;padding:0 5px}
+.gbar{position:absolute;top:6px;height:20px;border-radius:5px;font:600 11px/20px var(--body);padding:0 6px;white-space:nowrap;overflow:hidden;transform-origin:left;animation:grow .5s cubic-bezier(.2,.8,.2,1) both}
+.gbar.proj{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 6px,rgba(255,255,255,0) 6px 12px);outline:1.5px dashed var(--ink);outline-offset:-1.5px}
+@keyframes grow{from{transform:scaleX(0);opacity:.3}to{transform:none;opacity:1}}
+.gdot{position:absolute;bottom:2px;width:9px;height:4px;border-radius:2px;transform:translateX(-50%)}
+.plw{overflow-x:auto}
+.pl{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+.pl th{text-align:left;font:600 12px var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);padding:6px 8px;border-bottom:1px solid var(--ink2)}
+.pl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.pl td.d{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;border-left:8px solid var(--pc)}
+.pl small{color:var(--ink2);font-size:12px}
+.pl tbody tr{animation:rise .3s ease both}
+</style>
+<section class="fw" aria-label="Look-forward plan">
+  <div><h2>Look-forward plan</h2><p class="why" style="margin-top:4px">The next 8 weeks on the greens, projected from today's cover with the same rotation rule as the suggest button. Each date is when cover runs out, so spray on or before it. Hatched bars are projected. This is a guide, not a spray sheet: label caps, weather and anything already sheeted in GreenKeeper are not in it.</p></div>
+  <div class="keep" id="keep"><span class="lab">Keep covered</span></div>
+  <div class="gantt"><div class="gin" id="gantt"></div></div>
+  <div class="plw"><table class="pl" id="plan"></table></div>
+  <div id="fwnotes"></div>
 </section>
 <section aria-label="Spotlight a group">
   <div class="strip" id="strip"><span class="lab">Spotlight a group</span></div>
@@ -170,7 +208,7 @@ table.mx{border-collapse:separate;border-spacing:0;font-size:13px}
 .mx tfoot th{left:0;text-align:left;padding:6px 10px;font:600 12px var(--cond);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);z-index:5;vertical-align:middle}
 tr.hide{display:none}
 @media (max-width:700px){.mx tbody th.rowh{min-width:200px;max-width:200px}.rowbtn{padding:6px 8px}}
-@media print{.wrap{max-height:none;overflow:visible}.ctl,.strip,.stripnote,#card,#tip{display:none!important}body{padding:0;background:#fff}.mx tfoot td,.mx tfoot th{position:static}}
+@media print{.wrap{max-height:none;overflow:visible}.ctl,.strip,.stripnote,.sug,#card,#tip{display:none!important}body{padding:0;background:#fff}.mx tfoot td,.mx tfoot th{position:static}}
 </style>
 <section class="wrap" id="wrap" aria-label="Fungicide matrix" tabindex="0">
   <table class="mx" id="mx"><caption style="position:absolute;left:-9999px">Actives by disease, shortest label re-treat interval in days</caption></table>
@@ -366,7 +404,7 @@ function wire(){
   $('strip').addEventListener('click',function(e){var b=e.target.closest('[data-spot]');if(!b)return;spot=spot===b.dataset.spot?null:b.dataset.spot;filter()});
 }
 // ---- suggest the next spray -------------------------------------------------
-var S={ticked:{},shed:true,prop:true,log:[],seeded:false},GM={},LV={none:0,low:1,moderate:2,high:3};
+var S={ticked:{},shed:true,prop:true,turf:true,log:[],seeded:false},GM={},LV={none:0,low:1,moderate:2,high:3};
 function iso(t){return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function loadLog(){try{S.log=JSON.parse(localStorage.getItem('fgg-log')||'[]').filter(function(e){return e&&e.d>D.ledgerTo&&e.gs})}catch(e){S.log=[]}}
@@ -380,14 +418,36 @@ function rowCss(r){return css(productCol(r.parts[0].a,r.parts[0].g))}
 function claim(r,k){var x=r.cells[k];if(x&&!x.q)return{t:'full',x:x};
   var u=r.cells.pythium_unspecified;if(/^pythium_(blight|root_rot|root_dysfunction)$/.test(k)&&u&&!u.q)return{t:'gen',x:u};
   return x?{t:'weak',x:x}:null}
-function rank(keys){var out=[];
+function daysBetween(a,b){var p=a.split('-'),q=b.split('-');return Math.round((new Date(+q[0],+q[1]-1,+q[2]).getTime()-new Date(+p[0],+p[1]-1,+p[2]).getTime())/864e5)}
+function addDays(d,n){var p=d.split('-');return iso(new Date(+p[0],+p[1]-1,+p[2]+n))}
+function heldName(r,gk){var out='';(gk||'').split(';').forEach(function(n){n=n.trim().replace(/ \(AU\)$/,'').toLowerCase();
+  (r.heldAs||[]).forEach(function(h){if(h.toLowerCase()===n&&!out)out=h})});return out}
+function offer(r,keys,needInt){
+  var byP={},cellCl=[],strict=S.turf&&r.parts.some(function(p){return p.g==='3'||p.g==='11'});
+  keys.forEach(function(k,i){var q=claim(r,k);if(!q||q.t==='weak')return;
+    if(!(needInt&&!q.x.d))cellCl[i]={t:q.t,d:q.x.d,w:q.x.w};
+    q.x.items.forEach(function(it){if(it.q||(needInt&&it.dmin==null))return;
+      var o=byP[it.p]||(byP[it.p]={p:it.p,held:heldName(r,it.gk),cl:[],n:0,sum:0});
+      if(!o.cl[i]){o.cl[i]={t:q.t,d:it.dmin,w:it.w};o.n++;o.sum+=it.dmin||0}})});
+  var all=Object.keys(byP).map(function(k){return byP[k]}),c=all;
+  if(S.shed){c=all.filter(function(o){return o.held});
+    if(!c.length){if(strict||!r.held)return null;
+      var n=0;cellCl.forEach(function(q){if(q)n++});if(!n)return null;
+      return{name:r.heldAs[0],cl:cellCl,n:n,fb:true}}}
+  if(!c.length)return null;
+  c.sort(function(a,b){return b.n-a.n||b.sum-a.sum||(a.p<b.p?-1:1)});
+  return{name:c[0].held||short(c[0].p),cl:c[0].cl,n:c[0].n,fb:false}}
+function rank(keys,ctx,needInt){var out=[];
+  function L(g){return ctx&&ctx.last[g]?ctx.last[g]:gLast(g)}
+  function U(g){return ctx&&ctx.uses[g]!=null?ctx.uses[g]:gUses(g)}
+  function R(d){return d?(ctx?daysBetween(d,ctx.now):daysAgo(d)):Infinity}
   D.rows.forEach(function(r){
     if(S.shed&&!r.held)return;
     if(S.prop&&r.parts.some(function(p){return p.a==='propiconazole'}))return;
-    var cl=keys.map(function(k){return claim(r,k)}),n=0,nf=0;
-    cl.forEach(function(c){if(c&&c.t!=='weak'){n++;if(c.t==='full')nf++}});if(!n)return;
+    var o=offer(r,keys,needInt);if(!o)return;
+    var nf=0;keys.forEach(function(k,i){if(o.cl[i]&&o.cl[i].t==='full')nf++});
     var gs=uniq(r.parts.map(function(p){return p.g}));
-    out.push({r:r,cl:cl,n:n,nf:nf,gs:gs,rest:Math.min.apply(null,gs.map(function(g){return rest(gLast(g))})),uses:Math.max.apply(null,gs.map(gUses)),own:rest(rLast(r))})});
+    out.push({r:r,o:o,cl:o.cl,n:o.n,nf:nf,gs:gs,rest:Math.min.apply(null,gs.map(function(g){return R(L(g))})),uses:Math.max.apply(null,gs.map(U)),own:R(ctx&&ctx.rlast[r.id]?ctx.rlast[r.id]:rLast(r))})});
   out.sort(function(a,b){return cmpInf(b.rest,a.rest)||b.n-a.n||b.nf-a.nf||a.uses-b.uses||cmpInf(b.own,a.own)||(a.r.mix-b.r.mix)||(a.r.name<b.r.name?-1:1)});
   return out}
 function colLabel(k){return D.cols[colIdx[k]].label}
@@ -399,13 +459,12 @@ function dueText(keys){var gaps=[],soon=null;
   if(soon){var left=-daysAgo(soon.until);t.push(cap(colLabel(soon.k).toLowerCase())+' cover runs out '+fmt(soon.until)+(left>=0?', in '+left+(left===1?' day':' days'):', already lapsed')+(soon.by?' ('+esc(soon.by.replace(/ \(AU\)$/,''))+(soon.applied?', applied '+fmt(soon.applied):'')+')':'')+'.')}
   return t.join(' ')||'No cover date on record for these.'}
 function pickCard(c,keys,eyebrow,i){var r=c.r,h='<div class="pick" style="--pc:'+rowCss(r)+';animation-delay:'+(i*90)+'ms"><div class="eyebrow">'+esc(eyebrow)+'</div><h3>'+esc(r.name)+c.gs.map(gbadge).join('')+'</h3><dl class="facts">';
-  h+='<dt>Product</dt><dd>'+(r.held?'In the shed as '+esc(r.heldAs.join(', '))+'.':'Not in the shed. Sold as '+esc(uniq(r.prods.map(function(p){return short(p.n)})).slice(0,4).join(', '))+'.')+(r.noTurfHeld&&r.noTurfHeld.length?' '+esc(r.noTurfHeld.join(', '))+' has no turf claim on its own label.':'')+'</dd>';
+  h+='<dt>Product</dt><dd>'+(r.held&&S.shed?'In the shed as '+esc(c.o.name)+'.':'Sold as '+esc(c.o.name)+'.'+(r.held?' In the shed as '+esc(r.heldAs.join(', '))+'.':' Not in the shed.'))+(c.o.fb?' Its own label has no turf rows in the library, so these claims come from other labels of the same active.':'')+'</dd>';
   h+='<dt>Rotation</dt><dd>'+c.gs.map(restText).join('<br>')+(r.mix?'<br>Spends '+c.gs.length+' groups in one pass.':'')+'</dd>';
   h+='<dt>Covers</dt><dd>'+keys.map(function(k,j){var q=c.cl[j],L=esc(colLabel(k));
-    if(!q)return '<span class="cov">✗ '+L+': no claim</span>';
-    if(q.t==='weak')return '<span class="cov">✗ '+L+': '+(q.x.q==='suppr'?'suppression only':'generic wording')+'</span>';
-    return '<span class="cov">✓ '+L+(q.x.d?', re-treat '+q.x.d+' d':'')+', '+wetWord(q.x.w).toLowerCase()+(q.t==='gen'?', label says Pythium only':'')+'</span>'}).join('')+'</dd>';
-  var ws={};keys.forEach(function(k,j){var q=c.cl[j];if(q&&q.t!=='weak'&&(q.x.w==='wet'||q.x.w==='dry'))(ws[q.x.w]=ws[q.x.w]||[]).push(colLabel(k).toLowerCase())});
+    if(!q){var wk=claim(r,k);return '<span class="cov">✗ '+L+': '+(wk&&wk.t==='weak'?(wk.x.q==='suppr'?'suppression only':'generic wording'):'no claim')+'</span>'}
+    return '<span class="cov">✓ '+L+(q.d?', re-treat '+q.d+' d':'')+', '+wetWord(q.w).toLowerCase()+(q.t==='gen'?', label says Pythium only':'')+'</span>'}).join('')+'</dd>';
+  var ws={};keys.forEach(function(k,j){var q=c.cl[j];if(q&&(q.w==='wet'||q.w==='dry'))(ws[q.w]=ws[q.w]||[]).push(colLabel(k).toLowerCase())});
   if(ws.wet&&ws.dry)h+='<dt>Passes</dt><dd>Two passes: water in for '+esc(ws.wet.join(', '))+', leave on the leaf for '+esc(ws.dry.join(', '))+'.</dd>';
   h+='<dt>Due</dt><dd>'+dueText(keys)+'</dd></dl><div class="btns"><button type="button" class="btn" data-log="'+r.id+'">Log as sprayed today</button><button type="button" class="btn ghost" data-find="'+r.id+'">Show in the matrix</button></div></div>';
   return h}
@@ -414,13 +473,79 @@ function suggest(){
   if(!keys.length){$('res').innerHTML='<p class="why">Nothing is at watch level today. Tick a disease above to see what is next in line for it.</p>';return}
   var picks=[],left=keys.slice(),first=null;
   while(left.length&&picks.length<3){var rk=rank(left);if(!rk.length)break;if(!first)first=rk;var top=rk[0];picks.push({c:top,keys:left.slice()});
-    left=left.filter(function(k,i){var q=top.cl[i];return !(q&&q.t!=='weak')})}
+    left=left.filter(function(k,i){return !top.cl[i]})}
   picks.forEach(function(p,i){h+=pickCard(p.c,p.keys,i?'Add this for '+p.keys.map(colLabel).join(', ').toLowerCase():'Suggested next spray',i)});
   if(left.length)h+='<p class="why">Nothing '+(S.shed?'in the shed ':'')+'carries a full label claim for '+esc(left.map(colLabel).join(', ').toLowerCase())+'.'+(S.shed?' Untick the shed box to see what else is on the market.':'')+'</p>';
   if(first&&first.length>1){h+='<div class="eyebrow">Next in line</div>';
-    first.slice(1,6).forEach(function(c,i){var r=c.r;h+='<div class="nrow" style="--pc:'+rowCss(r)+';animation-delay:'+((i+picks.length)*70)+'ms"><span class="rk">'+(i+2)+'</span><div><b>'+esc(r.name)+'</b>'+c.gs.map(gbadge).join('')+'<small>'+(c.rest===Infinity?'Not on the greens since '+fmt(D.ledgerFrom):'Rested '+c.rest+' days')+' · covers '+c.n+' of '+keys.length+(r.held?' · '+esc(r.heldAs.join(', ')):' · not in the shed')+'</small></div><button type="button" class="btn ghost" data-find="'+r.id+'">Show</button></div>'})}
+    first.slice(1,6).forEach(function(c,i){var r=c.r;h+='<div class="nrow" style="--pc:'+rowCss(r)+';animation-delay:'+((i+picks.length)*70)+'ms"><span class="rk">'+(i+2)+'</span><div><b>'+esc(r.name)+'</b>'+c.gs.map(gbadge).join('')+'<small>'+(c.rest===Infinity?'Not on the greens since '+fmt(D.ledgerFrom):'Rested '+c.rest+' days')+' · covers '+c.n+' of '+keys.length+' · '+esc(c.o.name)+(r.held?'':' · not in the shed')+'</small></div><button type="button" class="btn ghost" data-find="'+r.id+'">Show</button></div>'})}
   if(S.log.length)h+='<p class="why">Logged on this device: '+S.log.map(function(e,i){return fmt(e.d)+' '+esc(e.name)+' <button type="button" class="btn ghost" style="padding:1px 8px;font-size:12px" data-undo="'+i+'">Undo</button>'}).join(' · ')+'</p>';
   $('res').innerHTML=h}
+var P={keep:{}},NM=null;
+function nameMap(){if(NM)return NM;NM={};
+  D.rows.forEach(function(r){(r.heldAs||[]).forEach(function(n){NM[n.toLowerCase()]=r});
+    r.prods.forEach(function(p){(p.used||'').split(';').forEach(function(n){n=n.trim().replace(/ \(AU\)$/,'');if(n)NM[n.toLowerCase()]=r})})});
+  return NM}
+function rowLook(r){var c=productCol(r.parts[0].a,r.parts[0].g);return{bg:css(c),ink:ink(c.l)}}
+function buildPlan(today,end){
+  var kept=D.greens.filter(function(g){return P.keep[g.k]}),cover={},dead={},visits=[],ctx={now:today,last:{},uses:{},rlast:{}},guard=0;
+  kept.forEach(function(g){cover[g.k]=g.status==='covered'&&g.until&&g.until>today?g.until:today});
+  while(guard++<16){
+    var due=null;kept.forEach(function(g){if(!dead[g.k]&&(!due||cover[g.k]<due))due=cover[g.k]});
+    if(!due||due>end)break;
+    var lim=addDays(due,6),left=kept.filter(function(g){return !dead[g.k]&&cover[g.k]<=lim}).map(function(g){return g.k}),picks=[];
+    ctx.now=due;
+    while(left.length&&picks.length<4){
+      var rk=rank(left,ctx,true);if(!rk.length)break;
+      var top=rk[0],cov=[];
+      left=left.filter(function(k,i){var q=top.cl[i];if(q&&q.d){cov.push({k:k,until:addDays(due,q.d),w:q.w,gen:q.t==='gen'});return false}return true});
+      if(!cov.length)break;
+      picks.push({c:top,cov:cov});
+      top.gs.forEach(function(g){ctx.uses[g]=(ctx.uses[g]!=null?ctx.uses[g]:gUses(g))+1;ctx.last[g]=due});ctx.rlast[top.r.id]=due;
+      cov.forEach(function(c){cover[c.k]=c.until})}
+    left.forEach(function(k){dead[k]=true});
+    if(picks.length)visits.push({d:due,picks:picks})}
+  return{visits:visits,dead:Object.keys(dead)}}
+function renderPlan(){
+  var today=iso(new Date()),start=addDays(today,-14),end=addDays(today,56),span=daysBetween(start,end),plan=buildPlan(today,end),nm=nameMap();
+  function x(d){return Math.max(0,Math.min(100,daysBetween(start,d)/span*100))}
+  var mons=[];for(var i=0;i<=span;i++){var d=addDays(start,i),q=d.split('-');if(new Date(+q[0],+q[1]-1,+q[2]).getDay()===1)mons.push(d)}
+  var lines=mons.map(function(d){return '<i class="gline" style="left:'+x(d)+'%"></i>'}).join('');
+  var h='<div class="gax"><div></div><div class="gt">'+mons.map(function(d){return '<span class="gtick" style="left:'+x(d)+'%">'+fmt(d)+'</span>'}).join('')+'<span class="gtick now" style="left:'+x(today)+'%">Today</span></div></div>',n=0;
+  function bar(a,b,label,look,proj,tip){if(b<=start||a>=end)return '';var l=x(a>start?a:start),w=x(b)-l;
+    return '<div class="gbar'+(proj?' proj':'')+'" title="'+esc(tip)+'" style="left:'+l+'%;width:'+w+'%;background-color:'+look.bg+';color:'+look.ink+';animation-delay:'+((n++)*35)+'ms">'+esc(label)+'</div>'}
+  var dotc={none:'var(--line)',low:'#0aac23',moderate:'#fbb315',high:'#dc3c3d'};
+  D.greens.forEach(function(g,gi){var kept=!!P.keep[g.k];
+    h+='<div class="grow'+(kept?'':' off')+'"><div class="gl">'+esc(colLabel(g.k))+'<small>'+(g.status==='covered'&&g.until?'covered to '+fmt(g.until):(g.status==='gap'?'no cover now':esc(g.status)))+(g.inSeason||g.status==='out of season'?'':' · out of season')+'</small></div><div class="gt">'+lines+'<i class="gnow" style="left:'+x(today)+'%"></i>';
+    if(g.status==='covered'&&g.until){var by=(g.by||'').replace(/ \(AU\)$/,''),r=nm[by.toLowerCase()];
+      h+=bar(g.applied||start,g.until,by,r?rowLook(r):{bg:'var(--ink2)',ink:'#fff'},false,by+(r?' ('+r.name+')':'')+': '+(g.applied?fmt(g.applied)+' to ':'to ')+fmt(g.until))}
+    plan.visits.forEach(function(v){v.picks.forEach(function(pk){pk.cov.forEach(function(c){if(c.k===g.k)h+=bar(v.d,c.until,pk.c.o.name,rowLook(pk.c.r),true,'Projected: '+pk.c.o.name+' ('+pk.c.r.name+'), '+fmt(v.d)+' to '+fmt(c.until))})})});
+    var w=D.watch[g.k];if(w)w.days.forEach(function(q){if(q.d>=start&&q.d<=end)h+='<i class="gdot" title="'+fmt(q.d)+': '+esc(q.l)+' pressure" style="left:'+x(q.d)+'%;background:'+dotc[q.l]+'"></i>'});
+    h+='</div></div>'});
+  $('gantt').innerHTML=h;
+  var t='';
+  if(plan.visits.length){t='<thead><tr><th scope="col">Spray by</th><th scope="col">Product</th><th scope="col">Group</th><th scope="col">Renews cover on</th><th scope="col">After spraying</th><th scope="col"></th></tr></thead><tbody>';var k=0;
+    plan.visits.forEach(function(v){v.picks.forEach(function(pk){var r=pk.c.r,ws={};
+      pk.cov.forEach(function(c){(ws[c.w]=ws[c.w]||[]).push(colLabel(c.k).toLowerCase())});
+      var after=ws.wet&&ws.dry?'Two passes: water in for '+esc(ws.wet.join(', '))+'; leave on the leaf for '+esc(ws.dry.join(', ')):(ws.wet?'Water in':(ws.dry?'Leave on the leaf':(ws.light?'Light watering':'Label does not say')));
+      t+='<tr style="--pc:'+rowCss(r)+';animation-delay:'+((k++)*45)+'ms"><td class="d">'+(v.d<=today?'Now':fmt(v.d))+'</td><td><b>'+esc(pk.c.o.name)+'</b><br><small>'+esc(r.name)+(r.held?'':' · not in the shed')+(pk.c.o.fb?' · claims from other labels of this active':'')+'</small></td><td>'+pk.c.gs.map(gbadge).join('')+'<br><small>'+(pk.c.rest===Infinity?'not used since '+fmt(D.ledgerFrom):'rested '+pk.c.rest+' days')+'</small></td><td>'+pk.cov.map(function(c){return esc(colLabel(c.k))+' to '+fmt(c.until)+(c.gen?' <small>(label says Pythium only)</small>':'')}).join('<br>')+'</td><td>'+after+'</td><td><button type="button" class="btn ghost" data-find="'+r.id+'">Show</button></td></tr>'})});
+    t+='</tbody>'}
+  $('plan').innerHTML=t;
+  var keptN=D.greens.filter(function(g){return P.keep[g.k]}).length,notes='';
+  if(!keptN)notes='<p class="why">Nothing is ticked to keep covered. Tick a disease above to plan it.</p>';
+  else if(!plan.visits.length&&!plan.dead.length)notes='<p class="why">Everything ticked is covered past the next 8 weeks.</p>';
+  if(plan.dead.length)notes+='<p class="why">Not planned: '+esc(plan.dead.map(colLabel).join(', ').toLowerCase())+'. Nothing '+(S.shed?'in the shed ':'')+'carries a label claim with a re-treat interval for '+(plan.dead.length>1?'these':'it')+'.'+(S.shed?' Untick the shed box to see what else could cover '+(plan.dead.length>1?'them':'it')+'.':'')+'</p>';
+  $('fwnotes').innerHTML=notes}
+function findRow(id){var btn=$('rb-'+id),tr=btn&&btn.closest('tr');if(!tr)return;
+  if(tr.classList.contains('hide')){show='all';filter()}
+  tr.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}
+function initPlan(){
+  var saved=null;try{saved=JSON.parse(localStorage.getItem('fgg-keep')||'null')}catch(e){}
+  D.greens.forEach(function(g){P.keep[g.k]=Array.isArray(saved)?saved.indexOf(g.k)>=0:!!g.inSeason});
+  $('keep').insertAdjacentHTML('beforeend',D.greens.map(function(g){return '<button type="button" class="kp" id="kp-'+g.k+'" data-keep="'+g.k+'" aria-pressed="'+(!!P.keep[g.k])+'">'+esc(colLabel(g.k))+'</button>'}).join(''));
+  $('keep').addEventListener('click',function(e){var b=e.target.closest('[data-keep]');if(!b)return;var k=b.dataset.keep;P.keep[k]=!P.keep[k];b.setAttribute('aria-pressed',!!P.keep[k]);
+    try{localStorage.setItem('fgg-keep',JSON.stringify(Object.keys(P.keep).filter(function(q){return P.keep[q]})))}catch(e){}renderPlan()});
+  $('plan').addEventListener('click',function(e){var b=e.target.closest('[data-find]');if(b)findRow(b.dataset.find)});
+  renderPlan()}
 function overlayLive(root){
   if(!root||!Array.isArray(root.disease_watch)||!Array.isArray(root.coverage))return;
   var w={},g=[],as='';
@@ -444,15 +569,15 @@ function initSuggest(){
   $('dis').innerHTML=h;
   $('go').addEventListener('click',function(){$('sugbody').hidden=false;suggest()});
   $('dis').addEventListener('click',function(e){var b=e.target.closest('[data-dis]');if(!b)return;var k=b.dataset.dis;S.ticked[k]=!S.ticked[k];b.setAttribute('aria-pressed',!!S.ticked[k]);suggest()});
-  $('o-shed').addEventListener('change',function(){S.shed=this.checked;suggest()});
-  $('o-prop').addEventListener('change',function(){S.prop=this.checked;suggest()});
+  $('o-shed').addEventListener('change',function(){S.shed=this.checked;suggest();renderPlan()});
+  $('o-prop').addEventListener('change',function(){S.prop=this.checked;suggest();renderPlan()});
+  $('o-turf').addEventListener('change',function(){S.turf=this.checked;suggest();renderPlan()});
   $('res').addEventListener('click',function(e){
     var b=e.target.closest('[data-log]');
-    if(b){var r=D.rows.filter(function(x){return x.id===b.dataset.log})[0];S.log.push({d:iso(new Date()),id:r.id,gs:uniq(r.parts.map(function(p){return p.g})),name:r.name});saveLog();suggest();return}
-    b=e.target.closest('[data-undo]');if(b){S.log.splice(+b.dataset.undo,1);saveLog();suggest();return}
-    b=e.target.closest('[data-find]');if(b){var btn=$('rb-'+b.dataset.find),tr=btn&&btn.closest('tr');if(!tr)return;
-      if(tr.classList.contains('hide')){show='all';filter()}
-      tr.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}});
+    if(b){var r=D.rows.filter(function(x){return x.id===b.dataset.log})[0];S.log.push({d:iso(new Date()),id:r.id,gs:uniq(r.parts.map(function(p){return p.g})),name:r.name});saveLog();suggest();renderPlan();return}
+    b=e.target.closest('[data-undo]');if(b){S.log.splice(+b.dataset.undo,1);saveLog();suggest();renderPlan();return}
+    b=e.target.closest('[data-find]');if(b)findRow(b.dataset.find)});
+  initPlan();
 }
 try{var m=localStorage.getItem('fgg-colour');if(m==='product'||m==='group'||m==='disease')mode=m}catch(e){}
 fetch('data.json').then(function(r){return r.json()}).then(function(d){D=d;build();wire();filter();
