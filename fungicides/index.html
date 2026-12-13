@@ -57,6 +57,19 @@ button{font:inherit;color:inherit}
 @keyframes pulse{0%{opacity:.9;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.18,1.5)}}
 .stripnote{margin:0;font-size:13px;color:var(--ink2)}
 </style>
+<style>
+.al{border:1px solid var(--line);border-left:10px solid var(--ink2);border-radius:12px;background:var(--surface);padding:12px 16px;display:grid;gap:8px}
+.al.hi{border-color:#dc3c3d;background:color-mix(in oklch,#dc3c3d 9%,var(--surface))}
+.al h2{font-size:20px;display:flex;align-items:center;gap:10px}
+.al .beat{position:relative;width:12px;height:12px;border-radius:50%;background:#dc3c3d;flex:none}
+.al .beat::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #dc3c3d;animation:pulse 1.8s ease-out infinite}
+.alrow{display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--line);font-size:14px}
+.alrow .t{font:600 17px var(--cond)}
+.alrow small,.al .foot{color:var(--ink2);font-size:12px}
+.al p{margin:0;font-size:14px}
+.al .lvl{display:inline-block;border-radius:999px;padding:0 8px;font:600 12px var(--cond);letter-spacing:.04em;text-transform:uppercase;border:1.5px solid currentColor;margin-right:6px}
+</style>
+<section class="al" id="alerts" aria-label="Disease pressure alerts" aria-live="polite" hidden></section>
 <section class="ctl" aria-label="View options">
   <div class="grp"><span class="lab" id="lab-colour">Colour by</span>
     <div class="seg" role="group" aria-labelledby="lab-colour">
@@ -604,6 +617,7 @@ function buildPlan(today,end){
     if(picks.length)visits.push({d:due,picks:picks})}
   return{visits:visits,dead:Object.keys(dead)}}
 function renderPlan(){
+  renderAlerts();
   var today=iso(new Date()),start=addDays(today,-14),end=addDays(today,56),span=daysBetween(start,end),plan=buildPlan(today,end),nm=nameMap();
   function x(d){return Math.max(0,Math.min(100,daysBetween(start,d)/span*100))}
   var mons=[];for(var i=0;i<=span;i++){var d=addDays(start,i),q=d.split('-');if(new Date(+q[0],+q[1]-1,+q[2]).getDay()===1)mons.push(d)}
@@ -663,6 +677,35 @@ function renderPlan(){
   else sh+='<p class="why">The stock page shows enough of everything in this plan.</p>';
   if(unk.length)sh+='<p class="why">No stock figure for '+esc(uniq(unk).join(', '))+'. Check the shelf.</p>';
   $('shop').innerHTML=sh}
+function dayName(d){var p=d.split('-');return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(+p[0],+p[1]-1,+p[2]).getDay()]+' '+fmt(d)}
+function coverTxt(g,through){
+  if(g.status==='covered'&&g.until){var by=g.by?' ('+esc(g.by.replace(/ \(AU\)$/,''))+')':'';
+    return g.until>through?'Greens are covered to '+fmt(g.until)+by+', past these days.':'Greens cover runs out '+fmt(g.until)+by+', before the pressure eases.'}
+  return g.status==='gap'?'No cover on the greens.':'Greens cover: '+esc(g.status)+'.'}
+function renderAlerts(){
+  var el=$('alerts'),today=iso(new Date()),hi=[],mod=[],last='',n=0;
+  D.greens.forEach(function(g){var w=D.watch[g.k];if(!w)return;n++;
+    var days=w.days.filter(function(q){return q.d>=today});
+    days.forEach(function(q){if(q.d>last)last=q.d});
+    var H=days.filter(function(q){return q.l==='high'}),M=days.filter(function(q){return LV[q.l]>=2});
+    if(H.length)hi.push({g:g,from:H[0],to:H[H.length-1],n:H.length});else if(M.length)mod.push({g:g,from:M[0],to:M[M.length-1]})});
+  if(!n){el.hidden=true;return}
+  var h='',need=[],stale=D.asOf<today?' The pressure data is from '+fmt(D.asOf)+', not today.':'';
+  if(!last){el.className='al';el.hidden=false;el.innerHTML='<h2>Disease pressure</h2><p>No outlook for today.'+stale+' The course dashboard has not been rebuilt since '+fmt(D.asOf)+'.</p>';return}
+  if(hi.length){
+    h='<h2><i class="beat"></i>High disease pressure</h2>';
+    hi.forEach(function(a){var g=a.g,open=!(g.status==='covered'&&g.until&&g.until>a.to.d),t='';
+      if(open){need.push(g.k);var rk=rank([g.k]),top=rk[0];
+        if(top){var o=top.o;t='Next in the rotation: <b>'+esc(o.name)+'</b> ('+esc(top.r.name)+', Group '+top.gs.join(' + ')+', '+(top.rest===Infinity?'not on the greens since '+fmt(D.ledgerFrom):'rested '+top.rest+' days')+').'+
+          (STK.n?(o.st==='ok'?' Enough in the shed.':(o.st==='short'?' Short in the shed, so the spray note below says what to buy.':' Check the shelf for it.')):'')}
+        else t='Nothing '+(S.shed?'in the shed ':'')+'carries a full label claim for it.'+(S.shed&&STK.n?' The spray note below says what to buy.':'')}
+      h+='<div class="alrow"><span class="t">'+esc(colLabel(g.k))+': high '+(a.from.d<=today?'today':'from '+dayName(a.from.d))+(a.n>1?', '+a.n+' of the next '+D.watch[g.k].days.filter(function(q){return q.d>=today}).length+' days':'')+'</span>'+
+        (a.from.n?'<small>'+esc(a.from.n)+'</small>':'')+'<span>'+coverTxt(g,a.to.d)+(t?' '+t:(open?'':' No spray needed for it on current cover.'))+'</span></div>'});
+    if(need.length)h+='<div class="btns"><button type="button" class="btn" data-al="'+need.join(',')+'">Show the spray for '+(need.length>1?'these':'this')+'</button></div>'}
+  else h='<h2>No high disease pressure</h2>';
+  mod.forEach(function(a){var g=a.g;h+='<div class="alrow"><span><span class="lvl">Watch</span><b>'+esc(colLabel(g.k))+'</b>: moderate '+(a.from.d<=today?'today':'from '+dayName(a.from.d))+'. '+coverTxt(g,a.to.d)+'</span>'+(a.from.n?'<small>'+esc(a.from.n)+'</small>':'')+'</div>'});
+  h+='<p class="foot">Outlook to '+dayName(last)+', from the course dashboard\u2019s pressure models (dollar spot, anthracnose, brown patch, Pythium blight), data of '+fmt(D.asOf)+(D.live?', read live':', saved copy')+'.'+stale+'</p>';
+  el.className='al'+(hi.length?' hi':'');el.hidden=false;el.innerHTML=h}
 function findRow(id){var btn=$('rb-'+id),tr=btn&&btn.closest('tr');if(!tr)return;
   if(tr.classList.contains('hide')){show='all';filter()}
   tr.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}
@@ -674,11 +717,16 @@ function initPlan(){
     try{localStorage.setItem('fgg-keep',JSON.stringify(Object.keys(P.keep).filter(function(q){return P.keep[q]})))}catch(e){}renderPlan()});
   $('plan').addEventListener('click',function(e){var b=e.target.closest('[data-find]');if(b)findRow(b.dataset.find)});
   renderPlan()}
+function overlayHist(root){var h=root&&root.fungicide_guide;
+  if(!h||!h.rows||!h.groups||!h.ledgerTo||h.ledgerTo<D.ledgerTo)return;
+  D.groups.forEach(function(g){var x=h.groups[g.code];if(x){g.last=x.last||'';g.n=x.n||0;g.lastProd=x.lastProd||''}});
+  D.rows.forEach(function(r){var x=h.rows[r.id];if(!x)return;['used','lastGreens','lastAny','lastProd','n','held','heldAs'].forEach(function(k){if(x[k]!==undefined)r[k]=x[k]})});
+  D.ledgerFrom=h.ledgerFrom||D.ledgerFrom;D.ledgerTo=h.ledgerTo;D.histLive=true}
 function overlayLive(root){
   if(!root||!Array.isArray(root.disease_watch)||!Array.isArray(root.coverage))return;
   var w={},g=[],as='';
   root.disease_watch.forEach(function(x){if(colIdx[x.disease]==null||!LV.hasOwnProperty(x.level_today)||!LV.hasOwnProperty(x.level_peak))return;
-    w[x.disease]={today:x.level_today,peak:x.level_peak,peakDate:x.peak_date,note:x.note_today,days:(x.days||[]).map(function(q){return{d:q.date,l:q.level}})};
+    w[x.disease]={today:x.level_today,peak:x.level_peak,peakDate:x.peak_date,note:x.note_today,days:(x.days||[]).map(function(q){return{d:q.date,l:q.level,n:q.note}})};
     if(x.as_of&&x.as_of>as)as=x.as_of});
   root.coverage.forEach(function(c){if(c.zone!=='greens')return;var k=String(c.id).split('|')[1];if(colIdx[k]==null)return;
     g.push({k:k,label:c.disease,inSeason:c.in_season,status:c.status,until:c.covered_until||'',by:c.by||'',applied:c.applied||''})});
@@ -686,7 +734,7 @@ function overlayLive(root){
   D.watch=w;D.greens=g;D.asOf=as;D.live=true}
 function initSuggest(){
   D.groups.forEach(function(g){GM[g.code]=g});loadLog();shedFromStock();
-  $('asat').textContent='Pressure and cover from your disease watch, '+fmt(D.asOf)+(D.live?', read live from the course dashboard':'')+'. Spray history to '+fmt(D.ledgerTo)+'.'+(STK.n?' Stock from the shed stock page, '+fmt(STK.built.slice(0,10))+STK.built.slice(10)+(STK.live?', read live':'')+'.':'');
+  $('asat').textContent='Pressure and cover from your disease watch, '+fmt(D.asOf)+(D.live?', read live from the course dashboard':'')+'. Spray history to '+fmt(D.ledgerTo)+(D.histLive?', read live':'')+'.'+(STK.n?' Stock from the shed stock page, '+fmt(STK.built.slice(0,10))+STK.built.slice(10)+(STK.live?', read live':'')+'.':'');
   try{var av=parseFloat(localStorage.getItem('fgg-area'));if(av>=0.1&&av<=9)S.area=av}catch(e){}
   $('o-area').value=S.area;
   $('o-area').addEventListener('change',function(){var v=parseFloat(this.value);if(!(v>=0.1&&v<=9)){this.value=S.area;return}S.area=v;try{localStorage.setItem('fgg-area',String(v))}catch(e){}if(!$('sugbody').hidden)suggest();renderPlan()});
@@ -694,6 +742,9 @@ function initSuggest(){
   $('o-rate').value=S.top?'top':'low';
   $('o-rate').addEventListener('change',function(){S.top=this.value!=='low';try{localStorage.setItem('fgg-rate',S.top?'top':'low')}catch(e){}if(!$('sugbody').hidden)suggest();renderPlan()});
   $('shop').addEventListener('click',function(e){var b=e.target.closest('[data-ord]');if(b)copyOrd(b)});
+  $('alerts').addEventListener('click',function(e){var b=e.target.closest('[data-al]');if(!b)return;var ks=b.dataset.al.split(',');
+    D.greens.forEach(function(g){var on=ks.indexOf(g.k)>=0;S.ticked[g.k]=on;var c=$('dc-'+g.k);if(c)c.setAttribute('aria-pressed',on)});
+    $('sugbody').hidden=false;suggest();$('res').scrollIntoView({block:'start',behavior:still?'auto':'smooth'})});
   var dotc={none:'var(--ink2)',low:'#0aac23',moderate:'#fbb315',high:'#dc3c3d'},h='';
   D.greens.forEach(function(g){var w=D.watch[g.k],p='No pressure model';
     if(w){p='<i class="dot" style="background:'+dotc[w.today]+'"></i>'+cap(w.today);
@@ -716,8 +767,11 @@ function initSuggest(){
   initPlan();
 }
 try{var m=localStorage.getItem('fgg-colour');if(m==='product'||m==='group'||m==='disease')mode=m}catch(e){}
-fetch('data.json').then(function(r){return r.json()}).then(function(d){D=d;build();wire();filter();
-  return fetch('../data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(overlayLive).catch(function(){})}).then(function(){
+fetch('data.json').then(function(r){return r.json()}).then(function(d){D=d;
+  return fetch('../data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}).then(function(root){
+  try{overlayHist(root)}catch(e){}
+  build();wire();filter();
+  try{overlayLive(root)}catch(e){}
   return fetch('../stock.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(raw){if(!loadStock(raw,true))loadStock(D.stock,false)}).catch(function(){loadStock(D.stock,false)})}).then(function(){if(D)initSuggest()}).catch(function(){
   $('sub').textContent='The guide data did not load. Reload the page to try again.'});
 })();

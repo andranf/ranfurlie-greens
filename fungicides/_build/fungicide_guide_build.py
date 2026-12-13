@@ -1,13 +1,35 @@
-"""Build data.json for the fungicide group guide from the Ranfurlie fungicide library.
+"""Build the fungicide group guide's data from the Ranfurlie fungicide library (Andy, 13 Dec 2026).
 
-Usage: python3 -I build_data.py "<Turf Data root>" <out.json>
-Everything in the output comes from the library files; nothing is typed in by hand
-except the FRAC code per active, which is checked against the library's own frac field.
+The guide is the page at fungicides/ on the public site (andranf.github.io/ranfurlie-greens/fungicides/), also the Fungicides tab on
+Greens Live. It reads three things:
+  fungicides/data.json   this script's full output: every active against the diseases on its Australian label, label rates per
+                         hectare, FRAC groups, trade names, plus a saved copy of spray history, pressure, cover and stock.
+                         Rebuild and republish it only when the label library changes.
+  ../data.json           the Greens Live public data, read live on every page load: disease pressure (disease_watch), cover
+                         (coverage) and the guide's spray history (fungicide_guide, written by build_public_dash.py from
+                         `--history` below on every turf run).
+  ../stock.json          the shed stock page's data, read live: on hand, suppliers, invoice prices, re-order list.
+
+Usage (from the Turf Data folder):
+  python3 automation/fungicide_guide_build.py              writes public_dash/fungicides/data.json
+  python3 automation/fungicide_guide_build.py --history    prints only the spray-history block as JSON (what build_public_dash.py calls)
+  python3 automation/fungicide_guide_build.py <Turf Data root> <out.json> [stock.json]    explicit paths
+
+Everything in the output comes from the library and ledger files; nothing is typed in by hand except the FRAC code per active,
+which is checked against the library's own frac field.
 """
-import csv, json, re, sys, collections, datetime
+import csv, json, os, re, sys, collections, datetime
 
-base, out = sys.argv[1], sys.argv[2]
-stock_path = sys.argv[3] if len(sys.argv) > 3 else base + '/public_dash/stock.json'
+HIST = '--history' in sys.argv
+_args = [a for a in sys.argv[1:] if not a.startswith('--')]
+base = _args[0] if _args else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+out = _args[1] if len(_args) > 1 else os.path.join(base, 'public_dash', 'fungicides', 'data.json')
+stock_path = _args[2] if len(_args) > 2 else base + '/public_dash/stock.json'
+
+
+def log(*a):
+    """Progress lines: stdout normally, stderr in --history mode so stdout carries only the JSON."""
+    print(*a, file=sys.stderr if HIST else sys.stdout)
 
 _NUM = r'(\d+(?:\.\d+)?)'
 _RNG = _NUM + r'(?:\s*(?:-|–|to)\s*' + _NUM + r')?\s*(mL|ml|L|l|g|kg)'
@@ -306,7 +328,7 @@ watch_raw = json.load(open(base + '/live_dash/disease_watch.json'))
 cov_raw = json.load(open(base + '/live_dash/coverage.json'))
 watch = {w['disease']: {'today': w['level_today'], 'peak': w['level_peak'], 'peakDate': w['peak_date'],
                         'note': w['note_today'], 'rule': w['rule_note'],
-                        'days': [{'d': x['date'], 'l': x['level']} for x in w['days']]}
+                        'days': [{'d': x['date'], 'l': x['level'], 'n': x.get('note', '')} for x in w['days']]}
          for w in watch_raw if w['disease'] in colkeys}
 as_of = max(w['as_of'] for w in watch_raw)
 greens = []
@@ -334,35 +356,46 @@ data = {
     'counts': {'products': len(eq), 'labelRows': sum(len(c['items']) for r in ordered for c in r['cells'].values()),
                'droppedVic': dropped_vic},
 }
+# Spray history only (13 Dec 2026, Andy: "this will have to pull that data daily and update it accordingly"): the part of the guide
+# that changes with every spray. build_public_dash.py puts it in the public data.json as `fungicide_guide` on every turf run and the
+# page lays it over its saved copy, so the rotation (which group has rested longest) is always worked from the current ledger.
+if HIST:
+    print(json.dumps({
+        'built': data['built'], 'ledgerFrom': data['ledgerFrom'], 'ledgerTo': data['ledgerTo'],
+        'groups': {g['code']: {'last': g['last'], 'n': g['n'], 'lastProd': g['lastProd']} for g in data['groups']},
+        'rows': {r['id']: {k: r[k] for k in ('used', 'lastGreens', 'lastAny', 'lastProd', 'n', 'held', 'heldAs')} for r in ordered},
+    }, ensure_ascii=False, separators=(',', ':')))
+    sys.exit(0)
+
 # Stock snapshot (13 Dec 2026, Andy: "if we dont have the appropriate fungicides in stock, suggest what, where and how to buy").
 # The page reads ../stock.json live (the shed stock page's data: on hand, invoice prices, suppliers, re-order list) and falls back
 # to this trimmed copy of the same file, fungicides only, same field names.
-import os
 if os.path.exists(stock_path):
     sj = json.load(open(stock_path, encoding='utf-8'))
     keep = ('id', 'name', 'type', 'unit', 'expected', 'low', 'price', 'price_src', 'price_pack', 'buy', 'group')
     data['stock'] = {'built': sj.get('built', ''), 'snapshot': sj.get('snapshot', ''),
                      'items': [{k: i.get(k) for k in keep} for i in sj.get('items', []) if i.get('type') == 'Fungicide'],
                      'inbox': [{'key': x.get('key', ''), 'product': x.get('product', '')} for x in sj.get('inbox', [])]}
-    print('stock snapshot', data['stock']['built'], len(data['stock']['items']), 'fungicides')
+    log('stock snapshot', data['stock']['built'], len(data['stock']['items']), 'fungicides')
 else:
-    print('NO stock.json at', stock_path, '- page will rely on the live file')
-json.dump(data, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
-print('rates not parsed', sorted(rate_unparsed))
-print('rate conflicts (per-100 m2 figure used)', sorted(rate_conflicts))
+    log('NO stock.json at', stock_path, '- page will rely on the live file')
+os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+json.dump(data, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+log('rates not parsed', sorted(rate_unparsed))
+log('rate conflicts (per-100 m2 figure used)', sorted(rate_conflicts))
 
-print('rows', len(ordered), 'singles', sum(1 for r in ordered if not r['mix']))
-print('label rows kept', data['counts']['labelRows'], 'dropped (not Vic)', dropped_vic)
-print('unmatched label products', sorted(unmatched))
-print('problems', problems)
-print('shed fungicides not mapped', shed_unmapped)
-print('zones', dict(zones)); print('statuses', dict(statuses))
-print('group last on greens', {g['code']: (g['last'], g['lastProd']) for g in data['groups']})
-print('used rows', [(r['name'], r['lastGreens']) for r in ordered if r['used']])
-print('modes', collections.Counter(r['mode'] for r in ordered))
-import os
-print('bytes', os.path.getsize(out))
-print('watch', {k: (v['today'], v['peak'], v['peakDate']) for k, v in watch.items()}, 'asOf', as_of)
-print('greens', [(g['k'], g['status'], g['until']) for g in greens])
-print('held rows', [(r['name'], r['heldAs']) for r in ordered if r['held']])
-print('group uses on greens', {g['code']: g['n'] for g in data['groups']})
+log('rows', len(ordered), 'singles', sum(1 for r in ordered if not r['mix']))
+log('label rows kept', data['counts']['labelRows'], 'dropped (not Vic)', dropped_vic)
+log('unmatched label products', sorted(unmatched))
+log('problems', problems)
+log('shed fungicides not mapped', shed_unmapped)
+log('zones', dict(zones)); log('statuses', dict(statuses))
+log('group last on greens', {g['code']: (g['last'], g['lastProd']) for g in data['groups']})
+log('used rows', [(r['name'], r['lastGreens']) for r in ordered if r['used']])
+log('modes', collections.Counter(r['mode'] for r in ordered))
+log('bytes', os.path.getsize(out))
+log('watch', {k: (v['today'], v['peak'], v['peakDate']) for k, v in watch.items()}, 'asOf', as_of)
+log('greens', [(g['k'], g['status'], g['until']) for g in greens])
+log('held rows', [(r['name'], r['heldAs']) for r in ordered if r['held']])
+log('group uses on greens', {g['code']: g['n'] for g in data['groups']})
+log('fungicide guide data written:', out, '| ledger', data['ledgerFrom'], 'to', data['ledgerTo'], '| problems', len(problems))
