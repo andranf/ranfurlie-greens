@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salt and EC: Ranfurlie greens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: title band, status panel, one card per Spiio probe with its EC history, then what to do, the standing program, products, TDR walks, water, and where the thresholds come from. */
+:root{--plane:#f1f3ee;--surface:#fff;--ink:#1b1d1a;--ink2:#5c625a;--line:#dde0d8;--wash:#eceee8;--band1:#12324a;--band2:#2b6f8f;
+  --ok:#0a8f2a;--watch:#c98a00;--act:#e8590c;--danger:#dc3c3d;--plot:#2b6f8f;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--cond:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--plane:#0e100e;--surface:#191b19;--ink:#eceee9;--ink2:#a1a79e;--line:#32362f;--wash:#232622;--band1:#0d2536;--band2:#1f5470;--plot:#6fb3d2}}
+:root[data-theme="dark"]{color-scheme:dark;--plane:#0e100e;--surface:#191b19;--ink:#eceee9;--ink2:#a1a79e;--line:#32362f;--wash:#232622;--band1:#0d2536;--band2:#1f5470;--plot:#6fb3d2}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--plane);color:var(--ink);font:400 15px/1.45 var(--body);padding:20px 16px 80px}
+main{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--cond);font-weight:600;margin:0;text-wrap:balance}
+h2{font-size:21px}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.head{color:#fff;border-radius:14px;padding:22px 24px;background:repeating-linear-gradient(100deg,rgba(255,255,255,.06) 0 56px,rgba(255,255,255,0) 56px 112px),linear-gradient(120deg,var(--band1),var(--band2))}
+.head h1{font-size:32px;line-height:1.1}
+.head p{margin:6px 0 0;color:rgba(255,255,255,.85);max-width:78ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.sub{font-size:13px;color:var(--ink2);margin:0;max-width:95ch}
+.st{border-left:10px solid var(--lc,var(--ink2))}
+.st.l-watch{background:color-mix(in oklch,var(--watch) 8%,var(--surface))}
+.st.l-act{background:color-mix(in oklch,var(--act) 9%,var(--surface))}
+.st.l-danger{background:color-mix(in oklch,var(--danger) 10%,var(--surface))}
+.st h2{display:flex;align-items:center;gap:10px;font-size:23px}
+.beat{position:relative;width:12px;height:12px;border-radius:50%;background:var(--lc);flex:none}
+.l-act .beat::after,.l-danger .beat::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--lc);animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{opacity:.9;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.6)}}
+.st ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--lc,var(--line));border-radius:999px;padding:1px 10px;font:600 12px var(--cond);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;background:var(--surface)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--lc,var(--ink2))}
+.l-ok{--lc:var(--ok)}.l-watch{--lc:var(--watch)}.l-act{--lc:var(--act)}.l-danger{--lc:var(--danger)}.l-stale{--lc:var(--ink2)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 13px;cursor:pointer;font-weight:500;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.lab{font:500 13px var(--cond);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);margin-right:8px}
+.probes{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.pc{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--lc,var(--ink2));border-radius:12px;padding:12px 14px;display:grid;gap:6px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pc .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pc h3{font-size:18px}
+.pc .big{font:600 34px/1 var(--cond);font-variant-numeric:tabular-nums}
+.pc .big small{font:500 14px var(--body);color:var(--ink2);margin-left:4px}
+.pc .meta{font-size:13px;color:var(--ink2)}
+.plot{position:relative}
+.plot svg{display:block;width:100%;height:auto;overflow:visible}
+.plot .tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:6px;padding:3px 8px;font-size:12px;white-space:nowrap;transform:translateX(-50%);display:none}
+.todo{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:n}
+.todo li{counter-increment:n;display:grid;grid-template-columns:30px 1fr;gap:4px 8px;border:1px solid var(--line);border-left:8px solid var(--lc,var(--ink2));border-radius:8px;padding:8px 12px;background:var(--surface)}
+.todo li::before{content:counter(n);font:600 17px var(--cond);color:var(--ink2);grid-row:span 2}
+.todo b{font:600 16px var(--cond)}
+.todo span{font-size:14px;grid-column:2}
+.tag{font:500 11px var(--cond);letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:600 12px var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);padding:6px 8px;border-bottom:1px solid var(--ink2);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td small{color:var(--ink2);font-size:12px;display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0}
+.kv dt{color:var(--ink2)}.kv dd{margin:0}
+.src{margin:0;padding-left:18px;font-size:13px;display:grid;gap:4px}
+</style>
+</head>
+<body>
+<main>
+<header class="head">
+  <h1>Salt and EC</h1>
+  <p id="sub">Live greens EC from the Spiio probes and the TDR walks, set against thresholds, with what to do next and the program that keeps it down.</p>
+</header>
+
+<section class="card st" id="status" aria-live="polite" aria-label="EC status"><h2>Loading the readings</h2></section>
+
+<section aria-label="Spiio probes" style="display:grid;gap:10px">
+  <div class="bar"><h2>Spiio probes</h2><div><span class="lab">History</span><span class="seg" id="range"><button type="button" data-d="30" aria-pressed="false">30 days</button><button type="button" data-d="90" aria-pressed="true">90 days</button><button type="button" data-d="180" aria-pressed="false">180 days</button></span></div></div>
+  <div class="probes" id="probes"></div>
+  <p class="sub" id="plotnote"></p>
+</section>
+
+<section class="card" aria-label="What to do now"><h2>What to do now</h2><ol class="todo" id="todo"></ol></section>
+
+<section class="card" aria-label="Program"><h2>The program that keeps it down</h2>
+  <p class="sub">Standing jobs, when each was last done and when it falls due. Dates come from the spray records, the rain gauge and the PoaCure clock.</p>
+  <div class="tw"><table id="prog"></table></div></section>
+
+<section class="card" aria-label="Products"><h2>Products</h2>
+  <p class="sub">What each one does for salt, what the stock page shows on hand, and where it was last bought. Water does the leaching; these help it get in and help calcium push sodium off the soil.</p>
+  <div class="tw"><table id="prods"></table></div></section>
+
+<div class="two">
+  <section class="card" aria-label="TDR walks"><h2>TDR walks</h2><p class="sub" id="tdrnote"></p><div class="tw"><table id="tdr"></table></div></section>
+  <section class="card" aria-label="Water and leaching"><h2>Water and leaching</h2><dl class="kv" id="water"></dl><div class="tw"><table id="wq"></table></div></section>
+</div>
+
+<section class="card" aria-label="Thresholds and sources"><h2>Thresholds and where they come from</h2>
+  <div class="tw"><table id="thr"></table></div>
+  <p class="sub" id="thrnote"></p>
+  <ul class="src">
+    <li><a href="https://www.usga.org/content/usga/home-page/course-care/green-section-record/64/issue-08/managing-salinity-in-putting-greens.html" target="_blank" rel="noopener">USGA Green Section Record: Managing salinity in putting greens</a></li>
+    <li><a href="https://www.usga.org/content/usga/home-page/course-care/regional-updates/west-region/2019/strategies-to-control-soluble-salt-buildup-in-putting-greens-.html" target="_blank" rel="noopener">USGA: Strategies to control soluble salt buildup in putting greens (2019)</a></li>
+    <li><a href="https://www.usga.org/content/usga/home-page/course-care/regional-updates/west-region/2018/it-s-never-too-early-to-start-checking-salinity-on-greens.html" target="_blank" rel="noopener">USGA: It's never too early to start checking salinity on greens (2018)</a></li>
+    <li><a href="https://gcsaa.org/docs/default-source/Environment/ipm-planning-guide/monitor_salinity.pdf" target="_blank" rel="noopener">GCSAA IPM planning guide: Monitoring soil salinity</a></li>
+  </ul>
+</section>
+</main>
+
+<script>
+(function(){
+var D,ST={},days=90,PR=88,$=function(id){return document.getElementById(id)};
+var LV={ok:0,watch:1,act:2,danger:3},LN={ok:'OK',watch:'Watch',act:'Act',danger:'Danger',stale:'No data'};
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pd(d){var p=String(d).slice(0,10).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function iso(t){return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
+function add(d,n){var t=pd(d);t.setDate(t.getDate()+n);return iso(t)}
+function gap(a,b){return Math.round((pd(b)-pd(a))/864e5)}
+var TODAY=iso(new Date());
+function fmt(d){if(!d)return '';var t=pd(d);return t.getDate()+' '+MON[t.getMonth()]+(t.getFullYear()!==new Date().getFullYear()?' '+String(t.getFullYear()).slice(2):'')}
+function dfmt(d){return d?DOW[pd(d).getDay()]+' '+fmt(d):''}
+function q(v,n){return v==null?'':Number(v).toFixed(n==null?2:n)}
+function money(v){return '$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function lvl(v,t){return v==null?null:(v>=t.danger?'danger':v>=t.act?'act':v>=t.watch?'watch':'ok')}
+function chip(l,txt){return '<span class="chip l-'+l+'"><i></i>'+esc(txt||LN[l])+'</span>'}
+function gname(g){return /^\d+$/.test(g)?'Green '+g:g}
+function ago(n){return n===0?'today':n===1?'yesterday':n+' days ago'}
+function mean(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null}
+function nk(n){return String(n||'').toLowerCase().replace(/\(au\)/g,'').replace(/[^a-z0-9]/g,'')}
+function stock(name){var k=nk(name);if(ST[k])return ST[k];var ks=Object.keys(ST);for(var i=0;i<ks.length;i++){if(k.length>=7&&(ks[i].indexOf(k)===0||k.indexOf(ks[i])===0))return ST[ks[i]]}return null}
+
+// ---- the readings, worked into levels
+function analyse(){
+  var S=D.salt,T=S.thresholds,latest={};
+  (D.spiio||[]).forEach(function(r){var g=String(r.green);if(r.salinity_ds_m==null)return;if(!latest[g]||r.time>latest[g].t)latest[g]={t:r.time,sal:r.salinity_ds_m,vwc:r.moisture_pct,temp:r.soil_temp_c}});
+  var out=S.probes.map(function(p){var L=latest[p.green];if(!L||(p.last&&p.last.t>L.t))L=p.last;
+    var hrs=L?(Date.now()-new Date(+L.t.slice(0,4),+L.t.slice(5,7)-1,+L.t.slice(8,10),+L.t.slice(11,13),+L.t.slice(14,16)).getTime())/36e5:null,
+        stale=hrs==null||hrs>S.program.stale,c7=add(TODAY,-7),c28=add(TODAY,-28),a=[],b=[];
+    p.days.forEach(function(x){if(x[0]>c7)a.push(x[1]);else if(x[0]>c28)b.push(x[1])});
+    var m7=a.length>=3?mean(a):null,m21=b.length>=3?mean(b):null,rise=!stale&&m7!=null&&m21!=null&&m7>=m21*T.rise.ratio&&m7-m21>=T.rise.min;
+    return{p:p,L:L,stale:stale,level:stale?'stale':lvl(L.sal,T.spiio),m7:m7,m21:m21,rise:rise}});
+  var w=S.tdr,age=w.date?gap(w.date,TODAY):null,wmax=null;(w.last||[]).forEach(function(x){if(!wmax||x.ec>wmax.ec)wmax=x});
+  var tdrFresh=age!=null&&age<=21,tl=tdrFresh&&wmax?lvl(wmax.ec,T.tdr):null,top='ok';
+  out.forEach(function(o){if(LV[o.level]>LV[top])top=o.level});if(tl&&LV[tl]>LV[top])top=tl;
+  var R=(D.salinity_risk||[])[0]||{};
+  return{probes:out,tdrAge:age,tdrFresh:tdrFresh,tdrLevel:tl,tdrMax:wmax,top:top,rising:out.filter(function(o){return o.rise}),risk:R}}
+
+// ---- the dates the program runs on
+function program(A){
+  var S=D.salt,P=S.program,R=A.risk,g=function(a){return a.zone.toLowerCase()==='greens'};
+  var fl=S.apps.filter(function(a){return a.flush&&g(a)}).map(function(a){return a.d}).pop()||'',
+      rem=S.apps.filter(function(a){return g(a)&&a.items.some(function(i){return /remediator/i.test(i.p)})}).map(function(a){return a.d}),
+      rem30=rem.filter(function(d){return d>add(TODAY,-30)}).length,lastRem=rem[rem.length-1]||'',
+      leach=R.last_leach||'',lastWash=fl>leach?fl:leach,washWhat=fl>leach?'flush':'leaching rain',
+      wa=(D.wetting_agent||[]).filter(function(x){return x.zone==='greens'})[0]||{},
+      salts=S.apps.filter(function(a){return g(a)&&a.d>add(TODAY,-30)&&a.items.some(function(i){return i.k==='salt'})}),
+      pc=S.poacure,apps=pc.applied.slice(),lastTine=S.tine[S.tine.length-1]||'';
+  while(apps.length&&apps.length<pc.apps)apps.push(add(apps[apps.length-1],pc.interval));
+  var clear=[],open='';
+  if(apps.length){for(var i=0;i<apps.length-1;i++){var a=add(apps[i],P.tineHold),b=add(apps[i+1],-P.tineHold);if(a<=b&&b>=TODAY)clear.push(a===b?dfmt(a):dfmt(a<TODAY?TODAY:a)+' to '+dfmt(b))}
+    open=add(apps[apps.length-1],P.tineHold);if(open<TODAY)open=''}
+  return{fl:fl,leach:leach,lastWash:lastWash,washWhat:washWhat,flushDue:lastWash?add(lastWash,P.flush):'',rem:rem,rem30:rem30,lastRem:lastRem,remDue:lastRem?add(lastRem,P.remediator):'',
+    wa:wa,salts:salts,poa:apps,poaDone:pc.applied.length,clear:clear,open:open,lastTine:lastTine,tineDue:lastTine?add(lastTine,P.tine):'',tdrDue:S.tdr.date?add(S.tdr.date,P.tdr):'',dry:R.et30!=null&&R.rain30!=null&&R.et30>R.rain30}}
+
+function due(d){if(!d)return '';var n=gap(TODAY,d);return n<0?'<b>overdue by '+(-n)+(n===-1?' day':' days')+'</b>':n===0?'<b>due today</b>':dfmt(d)+', in '+n+(n===1?' day':' days')}
+
+function disease(){var w=(D.disease_watch||[]).filter(function(x){return x.disease==='pythium_blight'})[0],
+    c=(D.coverage||[]).filter(function(x){return x.zone==='greens'&&String(x.id).split('|')[1]==='pythium_blight'})[0];
+  if(!w)return null;var hot=(w.days||[]).filter(function(x){return x.level==='moderate'||x.level==='high'})[0];
+  return{hot:hot,cover:c&&c.status==='covered'&&c.covered_until?c.covered_until:''}}
+
+// ---- status panel
+function status(A,G){
+  var T=D.salt.thresholds,el=$('status'),top=A.top,rs=[],title;
+  A.probes.forEach(function(o){var n=gname(o.p.green);
+    if(o.stale)rs.push('No reading from the '+esc(n)+' probe since '+(o.L?fmt(o.L.t):'it was set up')+'.');
+    else if(LV[o.level]>0)rs.push(esc(n)+': <b>'+q(o.L.sal)+' dS/m</b>, over the '+o.level+' line of '+q(T.spiio[o.level])+'.');
+    if(o.rise)rs.push(esc(n)+' is creeping up: 7-day mean '+q(o.m7)+' against '+q(o.m21)+' for the three weeks before.')});
+  if(A.tdrLevel&&LV[A.tdrLevel]>0)rs.push('TDR walk of '+fmt(D.salt.tdr.date)+': highest '+q(A.tdrMax.ec)+' dS/m on '+esc(gname(A.tdrMax.green))+', over the '+A.tdrLevel+' line of '+q(T.tdr[A.tdrLevel])+'.');
+  if(A.tdrAge!=null&&!A.tdrFresh)rs.push('The last TDR walk was '+A.tdrAge+' days ago ('+fmt(D.salt.tdr.date)+'), so the handheld picture is out of date. The probes are the only live reading.');
+  if(G.dry&&A.risk.days_since_leach!=null)rs.push('ET is ahead of rain over the last 30 days ('+q(A.risk.et30,0)+' mm against '+q(A.risk.rain30,0)+' mm), and the last leaching rain was '+ago(A.risk.days_since_leach)+'. This is when salt builds.');
+  var live=A.probes.filter(function(o){return !o.stale}),hi=live.slice().sort(function(a,b){return b.L.sal-a.L.sal})[0];
+  if(top==='ok')title=A.rising.length?'EC is under every line, but creeping up':'EC is under every line';
+  else title={watch:'Watch: EC is up',act:'Act: flush within two days',danger:'Danger: flush tonight'}[top];
+  if(top==='ok'&&hi)rs.unshift('Highest live probe: '+esc(gname(hi.p.green))+' at <b>'+q(hi.L.sal)+' dS/m</b> (watch line '+q(T.spiio.watch)+').');
+  el.className='card st l-'+top;
+  el.innerHTML='<h2><i class="beat"></i>'+esc(title)+'</h2><ul>'+rs.map(function(r){return '<li>'+r+'</li>'}).join('')+'</ul><p class="sub">Readings '+(D.live?'read live from the course dashboard, built '+esc(D._built||''):'from the saved copy')+'. Probe history and spray records to '+fmt(D.salt.built)+' '+esc(String(D.salt.built).slice(11,16))+(D.saltLive?'':' (saved copy, live from the next turf run)')+'.</p>'}
+
+// ---- probe cards with history
+function plot(o,ymax,from){
+  var W=600,H=190,L=6,Rr=PR,Tt=10,B=28,T=D.salt.thresholds.spiio,pts=o.p.days.filter(function(x){return x[0]>=from}),span=Math.max(1,gap(from,TODAY));
+  function X(d){return L+(W-L-Rr)*gap(from,d)/span}function Y(v){return Tt+(H-Tt-B)*(1-Math.min(v,ymax)/ymax)}
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="EC history for '+esc(gname(o.p.green))+'" data-g="'+esc(o.p.green)+'">';
+  ['watch','act','danger'].forEach(function(k){if(T[k]>ymax)return;var y=Y(T[k]);
+    s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--'+k+')" stroke-width="1.5" stroke-dasharray="5 4"/><text x="'+(W-Rr+5)+'" y="'+(y+4)+'" font-size="15" fill="var(--ink2)">'+LN[k]+' '+q(T[k])+'</text>'});
+  s+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--line)"/>';
+  var path='',prev=null;pts.forEach(function(x){path+=(prev&&gap(prev,x[0])<=3?'L':'M')+X(x[0]).toFixed(1)+' '+Y(x[1]).toFixed(1);prev=x[0]});
+  if(path)s+='<path d="'+path+'" fill="none" stroke="var(--plot)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+  D.salt.apps.forEach(function(a){if(a.d<from||!/green/i.test(a.zone))return;var ca=a.items.some(function(i){return i.k==='ca'});if(!ca&&!a.flush)return;var x=X(a.d),y=H-B+2;
+    s+='<path d="M'+x+' '+y+'l6 10h-12z" fill="var(--ink)"><title>'+esc(fmt(a.d)+': '+a.name)+'</title></path>'});
+  var ticks=span<=31?7:span<=92?21:45;for(var i=0;i<=span;i+=ticks){var d=add(from,i);s+='<text x="'+X(d)+'" y="'+(H-3)+'" font-size="13" fill="var(--ink2)" text-anchor="middle">'+fmt(d)+'</text>'}
+  if(pts.length){var e=pts[pts.length-1];s+='<circle cx="'+X(e[0])+'" cy="'+Y(e[1])+'" r="4" fill="var(--plot)" stroke="var(--surface)" stroke-width="2"/>'}
+  s+='<line class="cur" y1="'+Tt+'" y2="'+(H-B)+'" stroke="var(--ink2)" stroke-width="1" style="display:none"/></svg><div class="tip"></div>';
+  return s}
+function cards(A){
+  var from=add(TODAY,-days),T=D.salt.thresholds.spiio,mx=T.danger;
+  A.probes.forEach(function(o){o.p.days.forEach(function(x){if(x[0]>=from&&x[1]>mx)mx=x[1]})});mx*=1.08;
+  $('probes').innerHTML=A.probes.map(function(o,i){var L=o.L,n=gname(o.p.green);
+    return '<article class="pc l-'+o.level+'" style="animation-delay:'+(i*60)+'ms"><div class="top"><h3>'+esc(n)+'</h3>'+chip(o.level,o.rise&&o.level==='ok'?'OK, creeping up':null)+'</div>'+
+      '<div class="big">'+(L?q(L.sal):'n/a')+'<small>dS/m</small></div>'+
+      '<div class="meta">'+(L?(o.stale?'Last reading ':'')+dfmt(L.t)+' '+esc(L.t.slice(11,16))+' · moisture '+q(L.vwc,0)+'% · soil '+q(L.temp,0)+' °C':'No reading')+'</div>'+
+      '<div class="meta">'+[o.m7!=null?'7-day mean '+q(o.m7):'',o.m21!=null?'three weeks before '+q(o.m21):'',o.p.peak?'highest on record '+q(o.p.peak.sal)+' ('+fmt(o.p.peak.d)+')':''].filter(Boolean).join(' · ')+'</div>'+
+      '<div class="plot">'+plot(o,mx,from)+'</div></article>'}).join('');
+  $('plotnote').textContent='Daily probe EC in dS/m, all on the same scale. Dashed lines are the watch, act and danger thresholds. Black triangles mark a flush or a calcium product on the greens: hover or tap one for the job. Bulk EC reads higher when the profile is wet, so read it with the moisture figure.'}
+function hover(e){var svg=e.target.closest('svg[data-g]');if(!svg)return;var o=null;LASTA.probes.forEach(function(x){if(x.p.green===svg.dataset.g)o=x});if(!o)return;
+  var r=svg.getBoundingClientRect(),from=add(TODAY,-days),span=Math.max(1,gap(from,TODAY)),fx=(e.clientX-r.left)/r.width*600,d=add(from,Math.round((fx-6)/(600-6-PR)*span)),best=null;
+  o.p.days.forEach(function(x){if(x[0]<from)return;var g=Math.abs(gap(x[0],d));if(!best||g<best.g)best={g:g,x:x}});
+  var cur=svg.querySelector('.cur'),tip=svg.parentNode.querySelector('.tip');if(!best||best.g>3){cur.style.display='none';tip.style.display='none';return}
+  var px=6+(600-6-PR)*gap(from,best.x[0])/span;cur.setAttribute('x1',px);cur.setAttribute('x2',px);cur.style.display='';
+  tip.textContent=dfmt(best.x[0])+': '+q(best.x[1])+' dS/m'+(best.x[2]!=null?', moisture '+q(best.x[2],0)+'%':'');tip.style.display='block';tip.style.left=Math.max(70,Math.min(r.width-70,px/600*r.width))+'px'}
+function unhover(e){var p=e.target.closest('.plot');if(!p)return;var c=p.querySelector('.cur'),t=p.querySelector('.tip');if(c)c.style.display='none';if(t)t.style.display='none'}
+
+// ---- what to do now
+function todo(A,G){
+  var S=D.salt,P=S.program,top=A.top,L=[],dz=disease();
+  function it(l,t,d,tag){L.push('<li class="l-'+l+'"><b>'+t+(tag?'<span class="tag">'+tag+'</span>':'')+'</b><span>'+d+'</span></li>')}
+  var hot=A.probes.filter(function(o){return LV[o.level]>0}).map(function(o){return gname(o.p.green)}).join(', ');
+  if(top==='danger')it('danger','Flush tonight, and be ready to go again tomorrow night','Cycle and soak so the water goes down and through, not off the side. Read EC the morning after and keep going until '+esc(hot||'the green')+(hot.indexOf(',')>=0?' are':' is')+' back under the watch line. Hold iron, manganese and ammonium sulphate until it is.','USGA');
+  else if(top==='act')it('act','Flush within two days','Cycle and soak on '+esc(hot||'the greens')+' at least, then read EC the morning after. A second night is sometimes needed.','USGA');
+  else if(top==='watch')it('watch','Plan a flush this week','Start with '+esc(hot)+'. Confirm with a TDR walk first: one probe is one spot on the green.','Proposed');
+  else it('ok','No flush needed on EC today',(G.lastWash?'The last '+G.washWhat+' was '+fmt(G.lastWash)+', '+ago(gap(G.lastWash,TODAY))+'. ':'')+(G.dry?'With ET ahead of rain, the next routine flush falls due '+due(G.flushDue)+'.':'Rain is ahead of ET over the last 30 days, so the rain is doing the leaching for now.'),'Proposed');
+  if(A.rising.length&&top==='ok')it('watch','Keep an eye on '+esc(A.rising.map(function(o){return gname(o.p.green)}).join(', ')),'The 7-day mean is at least half as high again as the three weeks before. Bring the next flush forward if it keeps climbing.','Proposed');
+  if(A.tdrAge==null||A.tdrAge>P.tdr)it(top==='ok'?'watch':top,'Do a TDR EC walk','The last one was '+(A.tdrAge==null?'never logged':fmt(S.tdr.date)+', '+A.tdrAge+' days ago')+'. Through summer take it weekly at the front, middle and back of each green, and the morning after a flush. The probes cover '+A.probes.filter(function(o){return !o.stale}).length+' greens; the TDR covers the rest.','USGA');
+  if(G.rem30>=2)it('watch','Remediator is running ahead of its label interval','It has gone on the greens '+G.rem30+' times in the last 30 days ('+G.rem.filter(function(d){return d>add(TODAY,-30)}).map(fmt).join(', ')+'). The label is 25 L/ha every 30 days for maintenance, 50 to 100 L/ha for a problem. It is a chloride salt itself, so every application needs water behind it. Next by the 30-day interval: '+due(G.remDue)+'. Gypsum is the rotation partner that adds no chloride.','Label');
+  if(G.wa.due_date)it(G.wa.days_to_due!=null&&G.wa.days_to_due<=7?'watch':'ok','Wetting agent before the next flush','Last on the greens '+fmt(G.wa.last_app)+' ('+esc(String(G.wa.product||'').replace(/ \(AU\)$/,''))+'); your ET model has it due '+due(G.wa.due_date)+'. A flush moves more salt when the profile wets evenly.','USGA');
+  if(S.poacure.applied.length&&(G.clear.length||G.open))it('ok','Solid tine before a flush, when PoaCure allows','Venting opens the surface so the flush water goes in. Your rule is no solid tining within a week of a PoaCure application'+(G.clear.length?', which leaves only '+G.clear.join(' and ')+' clear between applications':'')+(G.open?'. The greens are open again from '+dfmt(G.open):'')+'.'+(S.tineLogged?'':' No tining is logged anywhere the dashboard can read, so this tab cannot date the last one.'),'Your rule');
+  else it('ok','Solid tine before a flush','Venting opens the surface so the flush water goes in. A needle or 8 mm solid tine every '+P.tine+' days through summer is the proposed cadence.'+(G.lastTine?' Last logged '+fmt(G.lastTine)+'; next '+due(G.tineDue)+'.':' No tining is logged anywhere the dashboard can read, so this tab cannot date the last one.'),'Proposed');
+  if(G.salts.length)it('ok','Count the salt going on','Sulphate products have gone on the greens '+G.salts.length+(G.salts.length===1?' time':' times')+' in the last 30 days ('+G.salts.map(function(a){return fmt(a.d)+' '+a.items.filter(function(i){return i.k==='salt'}).map(function(i){return i.p.split(' ').slice(0,2).join(' ')}).join(' + ')}).join('; ')+'). They add to EC until they are watered through. Check the probes two or three days after each.','Proposed');
+  if(dz&&dz.hot)it('watch','Mind Pythium when you flush','Pythium blight pressure is '+dz.hot.level+(dz.hot.date<=TODAY?' today':' from '+dfmt(dz.hot.date))+'. A flush leaves the profile wet, so run it to finish before sunrise rather than through a warm evening'+(dz.cover?'; greens are covered to '+fmt(dz.cover):'; there is no Pythium blight cover on the greens')+'. The <a href="../fungicides/">fungicide guide</a> has the next spray.','Disease');
+  $('todo').innerHTML=L.join('')}
+
+// ---- standing program
+function prog(A,G){
+  var S=D.salt,P=S.program,rows=[];
+  function row(a,b,c,d){rows.push('<tr><td><b>'+a+'</b><small>'+b+'</small></td><td>'+c+'</td><td>'+d+'</td></tr>')}
+  row('Deep flush, cycle and soak','Every '+P.flush+' days while ET is ahead of rain; sooner on a watch or act reading. USGA: every two to four weeks through summer, and check EC the day after.',
+    (G.fl?'Flush '+fmt(G.fl):'No flush logged')+(G.leach?'<small>Leaching rain (20 mm over 3 days) '+fmt(G.leach)+'</small>':''),A.top!=='ok'?'<b>Now</b><small>on the '+A.top+' reading</small>':(G.dry?due(G.flushDue):'Rain is ahead of ET: not due'));
+  row('Remediator','Calcium to push sodium off the soil, with a surfactant. Label: 25 L/ha every 30 days, 50 to 100 L/ha for a problem.',
+    (G.lastRem?fmt(G.lastRem):'Not logged')+'<small>'+G.rem30+' in the last 30 days</small>',G.remDue?due(G.remDue):'');
+  row('Wetting agent or penetrant','So the flush wets evenly and gets through the thatch. USGA: monthly, or half rates fortnightly.',
+    G.wa.last_app?fmt(G.wa.last_app)+'<small>'+esc(String(G.wa.product||'').replace(/ \(AU\)$/,''))+'</small>':'Not logged',G.wa.due_date?due(G.wa.due_date)+'<small>from your ET model</small>':'');
+  row('Solid tine venting','Needle or 8 mm solid tines ahead of a flush, every '+P.tine+' days through summer (proposed). No solid tining within '+P.tineHold+' days of a PoaCure application (your rule).',
+    G.lastTine?fmt(G.lastTine):'Not logged',S.poacure.applied.length&&(G.clear.length||G.open)?(G.clear.length?'Clear '+G.clear.join(', ')+'<small>between PoaCure applications</small>':'')+(G.open?'<small>Open from '+dfmt(G.open)+'</small>':''):(G.tineDue?due(G.tineDue):'When you choose'));
+  row('TDR EC walk','Front, middle and back of every green. Weekly through summer and the morning after a flush (USGA).',
+    S.tdr.date?fmt(S.tdr.date)+'<small>'+S.tdr.last.length+' readings</small>':'Not logged',G.tdrDue?due(G.tdrDue):'');
+  row('Dusting','Light sand keeps the surface open between tinings.',S.dust.length?fmt(S.dust[S.dust.length-1]):'Not logged','Your Monday or Tuesday dusting');
+  $('prog').innerHTML='<thead><tr><th>Job</th><th>Last done</th><th>Next</th></tr></thead><tbody>'+rows.join('')+'</tbody>'}
+
+// ---- products
+function prods(){
+  var PL=[
+   {n:'Remediator',role:'Calcium flush',what:'AQUA-AID. Calcium chloride 25% with polyacrylamide and a surfactant. Label: 25 L/ha in 800 L of water every 30 days; 50 to 100 L/ha for a problem.',per:[31.25,'at 25 L/ha over 1.25 ha']},
+   {n:'Terreplex Carbon Rich Accidifier',show:'Terreplex',role:'Acidifier',what:'Carbon-rich acidifier, 55% plant-derived organic acid. Works on the bicarbonate and high pH in the water so calcium stays available.'},
+   {n:'Pervade',role:'Penetrant',what:'Floratine soil penetrant. Sheet: 2.5 to 5 L/ha in 600 to 800 L/ha of water, watered in well, every 3 to 5 weeks.',per:[6.25,'at 5 L/ha over 1.25 ha']},
+   {n:'HydroForce Ultra',role:'Wetting agent',what:'Block co-polymer soil surfactant. Irrigate after application to move it into the root zone.'},
+   {n:'Gypsum',role:'Calcium, no chloride',what:'Not on the stock page. Calcium sulphate does the same job on sodium as Remediator without adding chloride, more slowly. Your Turf Forensics water tests (Jul and Sep 2026) put the gypsum need at about 350 to 410 kg per megalitre of dam water. A fine or solution grade suits greens. Worth pricing as the rotation partner.',buy:true}];
+  $('prods').innerHTML='<thead><tr><th>Product</th><th>What it does for salt</th><th>On hand</th><th>Last bought</th></tr></thead><tbody>'+PL.map(function(p){var s=p.buy?null:stock(p.n),u=s&&s.buy&&(s.buy.usual||s.buy.last),oh='';
+    if(s){oh=q(Math.max(0,s.expected),1)+' '+esc(s.unit);if(p.per&&s.expected>0)oh+='<small>about '+Math.floor(s.expected/p.per[0])+' greens applications '+p.per[1]+'</small>';if(!(s.expected>0))oh='<b>None</b>'}
+    else oh=p.buy?'Not stocked':'No figure';
+    return '<tr><td><b>'+esc(p.show||p.n)+'</b><small>'+esc(p.role)+'</small></td><td>'+esc(p.what)+'</td><td>'+oh+'</td><td>'+(u?esc(u.s)+'<small>'+money(u.pp)+' per '+esc(u.pack)+' ex GST</small>':(p.buy?'Ask your suppliers for a price':''))+'</td></tr>'}).join('')+'</tbody>'}
+
+// ---- TDR, water, thresholds
+function tdr(A){
+  var S=D.salt,T=S.thresholds.tdr,w=S.tdr;
+  $('tdrnote').innerHTML=w.date?'Last walk '+dfmt(w.date)+', '+ago(A.tdrAge)+': '+w.last.length+' readings, highest '+q(A.tdrMax.ec)+' dS/m on '+esc(gname(A.tdrMax.green))+'. '+(A.tdrFresh?'':'Too old to judge today’s EC from. '):'No TDR walk on record.';
+  $('tdr').innerHTML='<thead><tr><th>Walk</th><th>Readings</th><th>Mean</th><th>Highest</th><th></th></tr></thead><tbody>'+w.walks.slice().reverse().map(function(x){
+    return '<tr><td>'+fmt(x.d)+'</td><td>'+x.n+'</td><td>'+q(x.mean)+'</td><td>'+q(x.max)+' <small style="display:inline">'+esc(gname(x.maxGreen))+'</small></td><td>'+chip(lvl(x.max,T))+'</td></tr>'}).join('')+'</tbody>'}
+function water(A){
+  var R=A.risk,wq=D.water_quality||[],ld='';wq.forEach(function(x){if(x.test_date>ld)ld=x.test_date});
+  $('water').innerHTML='<dt>Irrigation water</dt><dd>EC '+q(R.ecw,1)+' dS/m, SAR '+q(R.sar,1)+(ld?' (test of '+fmt(ld)+')':'')+'. USGA sees most greens trouble above 1.5 dS/m, so the risk here is build-up through a dry spell and sodium, more than the water’s own salt.</dd>'+
+    '<dt>Leaching need</dt><dd>'+q(R.lr_pct,1)+'% extra water on routine irrigation keeps the soil under 3.0 dS/m on a lab test (Rhoades). Some superintendents add 10 to 20% to routine irrigation through summer instead of flushing (USGA).</dd>'+
+    '<dt>Last 30 days</dt><dd>Rain '+q(R.rain30,0)+' mm, ET '+q(R.et30,0)+' mm.'+(R.last_leach?' Last leaching rain '+fmt(R.last_leach)+', '+ago(R.days_since_leach)+'.':'')+'</dd>';
+  var rated=wq.filter(function(x){return x.test_date===ld&&x.rating});
+  $('wq').innerHTML=rated.length?'<thead><tr><th>Water test '+fmt(ld)+'</th><th>Value</th><th>FAO rating</th></tr></thead><tbody>'+rated.map(function(x){return '<tr><td>'+esc(x.item)+'<small>'+esc(x.what)+'</small></td><td>'+esc(x.value)+'</td><td>'+esc(x.rating)+'</td></tr>'}).join('')+'</tbody>':''}
+function thr(){
+  var S=D.salt,T=S.thresholds,st=S.stats;
+  $('thr').innerHTML='<thead><tr><th>Instrument</th><th>Watch</th><th>Act</th><th>Danger</th><th>Basis</th></tr></thead><tbody>'+
+   '<tr><td><b>Spiio probe</b><small>in the ground, continuous</small></td><td>'+q(T.spiio.watch)+'</td><td>'+q(T.spiio.act)+'</td><td>'+q(T.spiio.danger)+'</td><td>Proposed from your own record. The probes sit at 0.00 to 0.12 most days'+(st.spiioMax?'; the highest daily value on record is '+q(st.spiioMax.sal)+' on '+esc(gname(st.spiioMax.green))+', '+fmt(st.spiioMax.d):'')+'. No published Spiio thresholds were found.</td></tr>'+
+   '<tr><td><b>TDR-350</b><small>handheld walk</small></td><td>'+q(T.tdr.watch)+'</td><td>'+q(T.tdr.act)+'</td><td>'+q(T.tdr.danger)+'</td><td>Danger is the alert line the dashboard already uses. USGA’s trigger for a portable meter is 0.7, about 2.7 dS/m on a lab test, with damage to Poa and bent from 3.0. Watch is about the 90th percentile of your '+st.tdrN+' readings since '+fmt(st.tdrFrom)+' ('+q(st.tdrP90)+'); '+st.tdrOver.watch+' of them were over watch, '+st.tdrOver.act+' over act, '+st.tdrOver.danger+' over danger.</td></tr></tbody>';
+  $('thrnote').textContent='All figures are bulk EC in dS/m as each instrument reports it. The two instruments read differently in the same green, so each has its own scale. “Creeping up” means the last 7 days average at least '+T.rise.ratio+' times the three weeks before and '+q(T.rise.min)+' dS/m higher. The Spiio lines are a starting point: a few TDR walks and one lab paste test taken beside a probe would pin them down.'}
+
+var LASTA;
+function render(){var A=analyse(),G=program(A);LASTA=A;status(A,G);cards(A);todo(A,G);prog(A,G);prods();tdr(A);water(A);thr()}
+
+fetch('../data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(root){
+  var need=!root||!root.salt;
+  return (need?fetch('snapshot.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null)).then(function(snap){
+    if(!root&&!snap)throw new Error('no data');
+    D={};['spiio','salinity_risk','tdr','water_quality','wetting_agent','disease_watch','coverage','_built'].forEach(function(k){D[k]=root&&root[k]!=null?root[k]:(snap?snap[k]:null)});
+    D.salt=(root&&root.salt)||(snap&&snap.salt);D.live=!!root;D.saltLive=!!(root&&root.salt);
+    if(!D.salt)throw new Error('no salt block');
+    return fetch('../stock.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})}).then(function(stk){
+  ((stk&&stk.items)||[]).forEach(function(i){if(i&&i.name&&typeof i.expected==='number')ST[nk(i.name)]=i});
+  render();
+  $('range').addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;days=+b.dataset.d;
+    this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});cards(LASTA)});
+  $('probes').addEventListener('pointermove',hover);$('probes').addEventListener('pointerleave',unhover,true);
+}).catch(function(){$('status').innerHTML='<h2>The readings did not load</h2><p class="sub">Reload the page to try again.</p>'});
+})();
+</script>
+</body>
+</html>
