@@ -1,0 +1,189 @@
+{
+  "slug": "2026-12-14-greens-surrounds-foliar-fert-pgr",
+  "title": "Foliar Fert + PGR, Greens + Surrounds",
+  "sheet_name": "JD 300L/Ha - Greens - Foliar Fert (Floratine) + N + PGR - GPS",
+  "sprayer": "JD HD200",
+  "applicator": [
+    "Nathan Ferguson",
+    "U06H9J0LBEC"
+  ],
+  "date": "Mon 14 Dec",
+  "date_long": "Mon 14 Dec 2026",
+  "date_iso": "2026-12-14",
+  "area_ha": 2.5,
+  "rate_lha": 300,
+  "mix_l": 750,
+  "tank_cap_l": 757,
+  "fill_l": 375,
+  "nozzles": "Grey Wilger SR110-06",
+  "speed": "7.8 km/h",
+  "pressure": "4.1 bar",
+  "facts": [
+    "JD HD200 · Grey Wilger SR110-06 · 7.8 km/h · 4.1 bar",
+    "300 L/ha",
+    "Greens + surrounds (2.5 ha) in ONE full 750 L tank",
+    "Foliar: DO NOT water in"
+  ],
+  "last_load": "Rinse the tank, boom and filters with clean water before you fill",
+  "site_check": "Dew broomed ahead of you (green plus 2 laps of collar) and blown clean. No spraying over clip or heavy dew",
+  "weather": "Delta T 2–8 · wind under 15 km/h · dry leaf",
+  "extra_checks": [
+    [
+      "rinse",
+      "Clean water run through the boom first",
+      "Rinse out whatever the JD carried last before you fill"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4.1 bar",
+      "About 2.8 L. If it's well out, call Andy before you fill"
+    ],
+    [
+      "jar",
+      "Jar test before you fill",
+      "Tank water in a clear jar with each product in order at the sheet ratio. Shake, wait 10 min. Curdling, lumps or a layer on the bottom: stop and call Andy"
+    ],
+    [
+      "stock",
+      "22.5 L of Astron and 45 L of ProteSyn in the shed",
+      "This tank takes all of both. Short? Call Andy before you fill"
+    ],
+    [
+      "nomow",
+      "Greens not mown in the last 6 hours",
+      "Shadow Ultra label: spray at least 6 h before or after mowing. No greens mow today"
+    ]
+  ],
+  "products": [
+    {
+      "id": "buffit",
+      "rate": "0.45 L/ha",
+      "rate_lha": 0.45,
+      "unit": "mL",
+      "sheet": 6,
+      "why": "Goes in first, into the half tank of water. You're at {before} L."
+    },
+    {
+      "id": "urea",
+      "rate": "15 kg/ha",
+      "rate_lha": 15,
+      "unit": "kg",
+      "sheet": 5,
+      "why": "Big solid: goes in early so it's fully dissolved before anything else. 37.5 kg turns the tank cold and dissolves slowly. Nothing left on the strainer before the next product. You're at {before} L."
+    },
+    {
+      "id": "shadow",
+      "rate": "1.0 L/ha",
+      "rate_lha": 1.0,
+      "unit": "L",
+      "sheet": 1,
+      "fill_to": 500,
+      "note": "Amigo 120ME is the same active (trinexapac-ethyl 120 g/L): use the same amount if you're short."
+    },
+    {
+      "id": "astron",
+      "rate": "9 L/ha",
+      "rate_lha": 9,
+      "unit": "L",
+      "sheet": 2,
+      "why": "Strainer out before this one. Floratine order: Astron, GlycoFuze, ProteSyn. High in solids: shake the drum hard. You're at {before} L."
+    },
+    {
+      "id": "glyco",
+      "rate": "20 L/ha",
+      "rate_lha": 20,
+      "unit": "L",
+      "sheet": 3,
+      "why": "Floratine order, 2nd of their products. You're at {before} L."
+    },
+    {
+      "id": "protesyn",
+      "rate": "18 L/ha",
+      "rate_lha": 18,
+      "unit": "L",
+      "sheet": 4,
+      "why": "Last of the Floratine products, by their order. You're at {before} L."
+    },
+    {
+      "id": "phozfight",
+      "rate": "5 L/ha",
+      "rate_lha": 5,
+      "unit": "L",
+      "sheet": 7,
+      "why": "Near neutral and its SDS says keep it from strong acids, so it goes in LAST, into a well-diluted tank. You're at {before} L."
+    }
+  ],
+  "ppe_note": "Astron causes serious eye damage: goggles and face shield when you pour it. Buff-It has no label on file: treat it as an acid. Elbow-length PVC gloves and overalls for the lot.",
+  "spray_ppe": [
+    "overalls",
+    "gloves",
+    "goggles"
+  ],
+  "spray_rules": [
+    "Greens + surrounds, ONE full tank (2.5 ha). Spray each green first, as straight as possible, no misses",
+    "Then box out 1 m in front of the green and the bunker edges of the surround, then pick up as much of the surround around the back as you can",
+    "Brodie's 5800 runs each fairway up to the front of the green and overlaps your box-out: no gap between the two",
+    "Boom window: Delta T under 1 and still at first light, about 1.6 at 8 am, 2.6 to 4.3 from 9 to 11 am. Wind W/WSW 11 to 15 km/h, no rain. Take your own wind and Delta T read at mix time. Start time is Andy's call",
+    "10th tee start, first group 7:00: the back nine has golf from 7, the front nine is clear until about 9. Never spray a green with golfers on or near it. Keep people off each green until it's dry",
+    "Stay behind the dew broom: each green plus 2 laps of collar is broomed and blown ahead of you. Dry leaf before you spray",
+    "Foliar pass: do NOT water in. No irrigation or hand watering on greens or surrounds for at least 2 h after the last green",
+    "No mowing within 6 h either side (Shadow Ultra label)"
+  ],
+  "spray_more": "Floratine labels: 200–350 L/ha, fine spray, strainer out, don't water in for at least 2 h. Shadow Ultra: no rain or irrigation within 1 h, at least 6 h before or after mowing. Phoz Fight label: 5–10 L/ha every 14–28 days.",
+  "post_checks": [
+    [
+      "noirrig",
+      "No irrigation or hand watering on greens or surrounds for at least 2 h after the last green",
+      "Floratine labels"
+    ],
+    [
+      "nomowafter",
+      "No greens mowing for 6 h after spraying",
+      "Shadow Ultra label"
+    ]
+  ],
+  "flags": [
+    {
+      "c": "",
+      "t": "Boom window against a 6 am start",
+      "d": "This morning's setup brief has Delta T under 1 and still at first light, about 1.6 at 8 am and 2.6 to 4.3 from 9 to 11 am, and calls it not a boom morning before 8 to 9 am. The sheet is timed 6:00. Back nine has golf from 7:00.",
+      "s": "Daily course setup brief, 4:56 am Mon 14 Dec"
+    },
+    {
+      "c": "",
+      "t": "Astron and ProteSyn empty the shelf",
+      "d": "The tank takes 22.5 L of Astron and 45 L of ProteSyn. GreenKeeper shows 22.53 L and 45.07 L. Rates are 9 and 18 L/ha (10 and 20 on 1 Dec) so one full tank fits what's there.",
+      "s": "GreenKeeper inventory and sheet, 14 Dec 4:50 am"
+    },
+    {
+      "c": "info",
+      "t": "Phoz Fight 13 days after the last",
+      "d": "Label: 5–10 L/ha every 14–28 days in 700 L of water. Greens had 5 L/ha on 1 Dec. 5 L/ha here, in 300 L.",
+      "s": "Oasis Turf Grass Roots Phoz Fight label · GreenKeeper"
+    },
+    {
+      "c": "info",
+      "t": "Shadow Ultra 1.0 L/ha on greens and surrounds",
+      "d": "Trinexapac due (221 of 200 GDD). Shadow label golf water volume is 350–500 L/ha; 300 here. Amigo 120ME is trinexapac-ethyl 120 g/L, the same as Shadow Ultra, so it swaps 1:1.",
+      "s": "Shadow Ultra label APVMA 88267 · #spraying week ahead, 13 Dec"
+    },
+    {
+      "c": "info",
+      "t": "Nutrient load: about 8.6 kg N/ha",
+      "d": "GroMaxx 6.9, ProteSyn 1.2, GlycoFuze 0.5 kg N/ha, plus phosphite from Phoz Fight. About 134 L of product plus 37.5 kg of urea in 750 L.",
+      "s": "Floratine info sheets · sheet"
+    },
+    {
+      "c": "info",
+      "t": "Mixing order follows Floratine's wheel",
+      "d": "Floratine foliar wheel, lowest number first: Astron (4), GlycoFuze (6), ProteSyn (6). Phoz Fight last.",
+      "s": "Floratine Asia Pacific catalogue"
+    },
+    {
+      "c": "info",
+      "t": "Boom setup: about 285 L/ha",
+      "d": "Grey Wilger SR110-06 is rated 0.6 US gpm at 2.8 bar, so about 2.8 L/min at 4.1 bar. On 75 cm spacing at 7.8 km/h that's about 285 L/ha, 5% under 300. Expect a little left in the tank at the end.",
+      "s": "Wilger rated flows · GreenKeeper JD 300 L/ha Grey config"
+    }
+  ]
+}
