@@ -1,0 +1,206 @@
+{
+  "slug": "2026-12-14-fairways-tees-pgr-liquid-n-iron-5800",
+  "title": "PGR + Liquid N + Iron + Pigment, Fairways + Tees",
+  "sheet_name": "5800 300L/Ha - Fairways + Tees - PGR + Liquid N + Iron + Pigment",
+  "sprayer": "Toro 5800",
+  "applicator": [
+    "Brodie Macdonald",
+    "U0839HLQA8G"
+  ],
+  "date": "Mon 14 Dec",
+  "date_long": "Mon 14 Dec 2026",
+  "date_iso": "2026-12-14",
+  "area_ha": 4.0,
+  "rate_lha": 300,
+  "mix_l": 1200,
+  "tank_cap_l": 1200,
+  "fill_l": 800,
+  "nozzles": "Red AIC",
+  "speed": "6.9 km/h",
+  "pressure": "4 bar",
+  "facts": [
+    "Toro 5800 · Red AIC · 6.9 km/h · 4 bar",
+    "300 L/ha",
+    "4 ha in each full 1,200 L tank. Same mix again for every tank: about 4 tanks",
+    "Foliar: DO NOT water in"
+  ],
+  "last_load": "Rough herbicide on Fri 11 Dec: the 5800 must be decontaminated (tank cleaner + triple rinse) before this goes in",
+  "site_check": "Section control ON. Boom OFF at the putting surface, paths and concrete (iron stains)",
+  "weather": "Delta T 2–8 · wind 3–20 km/h · no rain",
+  "extra_checks": [
+    [
+      "decon",
+      "5800 decontaminated since Friday's rough herbicide tank",
+      "Biffo and Firepower residue kill couch and bent. Not sure it was done? Tank cleaner and a triple rinse through tank, boom and filters before you fill"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4 bar",
+      "About 1.8 L. If it's well out, call Andy before you fill"
+    ],
+    [
+      "jar",
+      "Jar test before the first tank",
+      "Tank water in a clear jar with each product in order at the sheet ratio. Shake, wait 10 min. Curdling, lumps or a layer on the bottom: stop and call Andy"
+    ],
+    [
+      "gps",
+      "Section control ON",
+      "Boom off at the putting surface, paths and concrete"
+    ],
+    [
+      "stock",
+      "Product counted for all 4 tanks",
+      "Shadow Ultra 24 L, Ambient Plus 16 L, Seasol 96 L, Pro Kelp 48 L, GreenMaxx 320 L, MP Manganite 80 L. Short on anything but kelp? Call Andy"
+    ],
+    [
+      "deltat",
+      "Your own wind and Delta T read before you start",
+      "Delta T was under 1 and still at first light. Wind 3 to 20 km/h to spray"
+    ]
+  ],
+  "products": [
+    {
+      "id": "greenmaxx",
+      "rate": "20 L/ha",
+      "rate_lha": 20,
+      "unit": "L",
+      "sheet": 2,
+      "why": "Stir the IBC first. It's acidic with iron in it, so it goes into two thirds of a tank of water before anything else. You're at {before} L."
+    },
+    {
+      "id": "manganite",
+      "rate": "5 L/ha",
+      "rate_lha": 5,
+      "unit": "L",
+      "sheet": 6,
+      "why": "Micronutrient liquid, in after the GreenMaxx. You're at {before} L."
+    },
+    {
+      "id": "shadow",
+      "rate": "1.5 L/ha",
+      "rate_lha": 1.5,
+      "unit": "L",
+      "sheet": 1,
+      "note": "Amigo 120ME is the same active (trinexapac-ethyl 120 g/L): use the same amount if you're short."
+    },
+    {
+      "id": "ambient",
+      "rate": "1 L/ha",
+      "rate_lha": 1,
+      "unit": "L",
+      "sheet": 3,
+      "why": "Pigment, in after the Shadow. Shake it first. You're at {before} L."
+    },
+    {
+      "id": "seasol",
+      "rate": "6 L/ha",
+      "rate_lha": 6,
+      "unit": "L",
+      "sheet": 4,
+      "fill_to": 1160,
+      "why": "Alkaline kelp: goes in near the end with the tank nearly full, slowly, agitator on. Never pour kelp and GreenMaxx in together neat. You're at {before} L."
+    },
+    {
+      "id": "prokelp",
+      "rate": "3 L/ha",
+      "rate_lha": 3,
+      "unit": "L",
+      "sheet": 5,
+      "why": "Alkaline kelp: LAST, slowly, agitator on. Runs out? Carry on without it. You're at {before} L.",
+      "how": [
+        "Agitate the drum",
+        "Pour {amt} in slowly with the agitator running",
+        "Rinse the drum into the tank"
+      ]
+    }
+  ],
+  "ppe_note": "MP Manganite causes serious eye damage: goggles or face shield when you pour it. GreenMaxx irritates skin and eyes: apron, elbow-length PVC gloves and goggles to mix. Seasol and Pro Kelp are alkaline: gloves and eye protection. Boots on to mix.",
+  "spray_ppe": [
+    "overalls",
+    "gloves",
+    "goggles"
+  ],
+  "spray_rules": [
+    "Fairways + tees + approaches. Tees as you go",
+    "Run each fairway right up to the front of the green to overlap the JD's box-out: no gap. Boom OFF at the putting surface",
+    "Boom OFF over paths and concrete: the iron in GreenMaxx stains",
+    "Boom window: Delta T under 1 and still at first light, about 1.6 at 8 am, 2.6 to 4.3 from 9 to 11 am. Wind W/WSW 11 to 15 km/h, no rain. Take your own wind and Delta T read at mix time. Stop if the wind is over 20 km/h. Start time is Andy's call",
+    "10th tee start, first group 7:00: the back nine has golf from 7, the front nine is clear until about 9. Never spray near golfers: work in the gaps. Keep people off sprayed areas until dry",
+    "Same mix for every full tank: 1,200 L does 4 ha. Fairways + tees is 15.6 ha, about 4 tanks. Kelp runs out: carry on without it. Log the area sprayed",
+    "Foliar pass: do NOT water in. No irrigation on fairways or tees for 3 h. No mowing within 6 h either side"
+  ],
+  "spray_more": "Shadow Ultra: add to a tank at least two thirds full, no rain or irrigation within 1 h, at least 6 h before or after mowing. GreenMaxx label 20–50 L/ha. MP Manganite label 10–20 L/ha. Seasol label 10 L/ha, not with calcium nitrate, apply within 24 h of diluting. Pro Kelp label 20–50 L/ha.",
+  "post_checks": [
+    [
+      "noirrig",
+      "No irrigation on fairways or tees for 3 h after the last tank",
+      "Sheet"
+    ],
+    [
+      "nomowafter",
+      "No mowing of sprayed fairways or tees for 6 h",
+      "Shadow Ultra label"
+    ],
+    [
+      "stains",
+      "Paths and concrete checked for spray, hosed off if hit",
+      "GreenMaxx iron stains if it dries on"
+    ],
+    [
+      "log",
+      "Tanks used and areas sprayed logged",
+      ""
+    ]
+  ],
+  "flags": [
+    {
+      "c": "red",
+      "t": "5800's last tank was Friday's rough herbicide",
+      "d": "Biffo, Firepower and Bronco MA-X went through the 5800 on Fri 11 Dec. Firepower and Biffo residue kill couch and bent. The rig check has Brodie confirm the decontamination before he fills. Not checked against the sign-off record.",
+      "s": "Rough recipe, 11 Dec"
+    },
+    {
+      "c": "",
+      "t": "Boom window against a 6 am start",
+      "d": "This morning's setup brief has Delta T under 1 and still at first light, about 1.6 at 8 am and 2.6 to 4.3 from 9 to 11 am, and calls it not a boom morning before 8 to 9 am. The sheet is timed 6:00. Live BOM wind is W/WSW 11 to 15 km/h; yesterday's forecast of gusts over 30 from 9 am has eased.",
+      "s": "Daily course setup brief, 4:56 am Mon 14 Dec"
+    },
+    {
+      "c": "",
+      "t": "Count the shelf: Shadow Ultra, Ambient Plus, Seasol, Pro Kelp",
+      "d": "Four full tanks need Shadow Ultra 24 L, Ambient Plus 16 L, Seasol 96 L and Pro Kelp 48 L. GreenKeeper shows 0, 3.6 L, 30 L and 43.3 L. Shadow Ultra and Ambient Plus deliveries are not booked in.",
+      "s": "GreenKeeper inventory, 14 Dec 4:50 am"
+    },
+    {
+      "c": "",
+      "t": "Sheet area is fairways + tees: approaches are extra",
+      "d": "15.6 ha is 3.9 tanks. Four full tanks cover 16 ha and use 320 of the 359 L of GreenMaxx, leaving about 39 L, enough for roughly 2 ha more.",
+      "s": "GreenKeeper sheet and inventory"
+    },
+    {
+      "c": "",
+      "t": "Fairway mowing and the 6 h line",
+      "d": "The sheet says no mowing within 6 h either side. Fairways mown ahead of the 5800 this morning sit inside that.",
+      "s": "Sheet"
+    },
+    {
+      "c": "info",
+      "t": "Kelp with GreenMaxx: jar test first",
+      "d": "Seasol (pH 10.5–11.4) and Pro Kelp (pH 10–12.5) are alkaline. GreenMaxx is pH 2–3 with 6% iron as sulphate. Both kelps go in last, into a nearly full tank.",
+      "s": "Seasol SDS May 2022 · Pro Kelp SDS Nov 2025 · GreenMaxx SDS"
+    },
+    {
+      "c": "info",
+      "t": "Rates against labels",
+      "d": "Shadow Ultra 1.5 L/ha: the Amigo 120ME label has couch fairways at 0.8–1.6 and fescue or rye fairways at 1.6–3 L/ha. GreenMaxx 20 L/ha (label 20–50). MP Manganite 5 L/ha (label 10–20). Seasol 6 L/ha (label 10). Pro Kelp 3 L/ha (label 20–50).",
+      "s": "Labels"
+    },
+    {
+      "c": "info",
+      "t": "Overlap strip gets both tanks",
+      "d": "Where the 5800 overlaps the JD's box-out the turf gets 2.5 L/ha of trinexapac. Golf greens stop at 2 L/ha on the label, so the 5800 stays off the putting surface.",
+      "s": "Amigo 120ME label"
+    }
+  ]
+}
