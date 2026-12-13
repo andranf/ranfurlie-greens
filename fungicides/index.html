@@ -102,16 +102,26 @@ button{font:inherit;color:inherit}
 .nrow .rk{font:600 15px var(--cond);color:var(--ink2);text-align:center}
 .nrow small{color:var(--ink2);display:block;font-size:12px}
 .why{font-size:13px;color:var(--ink2);margin:0;max-width:90ch}
+.buy{border:1.5px dashed var(--ink2);border-radius:8px;padding:9px 11px;background:var(--surface);display:grid;gap:6px}
+.buy .eyebrow{color:var(--ink)}
+.how{display:block;color:var(--ink2);font-size:12px;margin-top:5px}
+.btns a.btn{text-decoration:none;display:inline-block}
+.ordtxt{display:block;width:100%;min-height:78px;margin-top:6px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--wash);color:var(--ink)}
+.opts select{padding:2px 5px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+.opts input[type=number]{width:4.8em;padding:2px 5px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit}
+.stk{font-size:12px;border-radius:999px;padding:0 7px;border:1.5px solid #dc3c3d;white-space:nowrap;color:var(--ink)}
+.shop{display:grid;gap:8px}
+.shop .pl{min-width:640px}
 .mx tbody tr.flash th.rowh,.mx tbody tr.flash td{animation:flash 1.6s ease}
 @keyframes flash{0%,55%{background:color-mix(in oklch,var(--tint) 50%,var(--surface))}}
 </style>
 <section class="sug" aria-label="Suggest the next spray">
   <div class="sugbar"><button type="button" class="go" id="go">Suggest the next spray</button><span class="asat" id="asat"></span></div>
-  <div class="opts"><label for="o-shed"><input type="checkbox" id="o-shed" checked> Only what is in the shed</label><label for="o-prop"><input type="checkbox" id="o-prop" checked> Hold propiconazole while PoaCure runs</label><label for="o-turf"><input type="checkbox" id="o-turf" checked> Turf-labelled products only for DMIs and strobilurins</label></div>
+  <div class="opts"><label for="o-shed"><input type="checkbox" id="o-shed" checked> Only what is in the shed</label><label for="o-prop"><input type="checkbox" id="o-prop" checked> Hold propiconazole while PoaCure runs</label><label for="o-turf"><input type="checkbox" id="o-turf" checked> Turf-labelled products only for DMIs and strobilurins</label><label for="o-area">Area sprayed <input type="number" id="o-area" min="0.1" max="9" step="0.05" value="1.25" inputmode="decimal"> ha</label><label for="o-rate">Quantities at the <select id="o-rate"><option value="top">top of the label range</option><option value="low">bottom of the label range</option></select></label></div>
   <div id="sugbody" hidden>
     <div><div class="lab" style="margin-bottom:6px">Cover these on the greens</div><div class="dis" id="dis"></div></div>
     <div id="res" aria-live="polite"></div>
-    <p class="why">Ranked by the group that has rested longest on the greens, then by how many of the ticked diseases the label covers, then by the group used least this year. If the first pick leaves a ticked disease uncovered, the next most rested group that covers it is added. A mixture is only as rested as its most recently used group. Nothing here rates how well a product works.</p>
+    <p class="why">Ranked by the group that has rested longest on the greens, then by how many of the ticked diseases the label covers, then by the group used least this year. If the first pick leaves a ticked disease uncovered, the next most rested group that covers it is added. A mixture is only as rested as its most recently used group. Nothing here rates how well a product works. Stock on hand, suppliers and prices come from the shed stock page and your invoices: a pick that is short there gets a note on what to buy, where and how.</p>
   </div>
 </section>
 <style>
@@ -151,6 +161,7 @@ button{font:inherit;color:inherit}
   <div class="gantt"><div class="gin" id="gantt"></div></div>
   <div class="plw"><table class="pl" id="plan"></table></div>
   <div id="fwnotes"></div>
+  <div class="shop" id="shop"></div>
 </section>
 <section aria-label="Spotlight a group">
   <div class="strip" id="strip"><span class="lab">Spotlight a group</span></div>
@@ -404,7 +415,83 @@ function wire(){
   $('strip').addEventListener('click',function(e){var b=e.target.closest('[data-spot]');if(!b)return;spot=spot===b.dataset.spot?null:b.dataset.spot;filter()});
 }
 // ---- suggest the next spray -------------------------------------------------
-var S={ticked:{},shed:true,prop:true,turf:true,log:[],seeded:false},GM={},LV={none:0,low:1,moderate:2,high:3};
+var S={ticked:{},shed:true,prop:true,turf:true,log:[],seeded:false,area:1.25,top:true},GM={},LV={none:0,low:1,moderate:2,high:3};
+var STK={by:{},keys:[],inbox:[],built:'',live:false,main:'',n:0},ORD={},SR={ok:0,unk:1,norec:1,short:2},SLACK='https://ranfurliegolfclub.slack.com/archives/C0B8JMTP0MP';
+function nk(n){return String(n||'').toLowerCase().replace(/\(au\)/g,'').replace(/[^a-z0-9]/g,'')}
+function loadStock(raw,live){
+  if(!raw||!Array.isArray(raw.items))return false;
+  var by={},cnt={},n=0,w=0,main='';
+  raw.items.forEach(function(i){if(!i||i.type!=='Fungicide'||typeof i.expected!=='number'||!i.name)return;by[nk(i.name)]=i;n++;
+    var u=i.buy&&(i.buy.usual||i.buy.last);if(u&&u.s){cnt[u.s]=(cnt[u.s]||0)+1;w++}});
+  if(!n)return false;
+  Object.keys(cnt).forEach(function(k){if(!main||cnt[k]>cnt[main])main=k});
+  STK={by:by,keys:Object.keys(by),inbox:Array.isArray(raw.inbox)?raw.inbox:[],built:String(raw.built||''),live:!!live,main:main,mainN:cnt[main]||0,withInv:w,n:n};return true}
+function stockFind(names){var i,j,k,q;
+  for(i=0;i<names.length;i++){k=nk(names[i]);if(k&&STK.by[k])return STK.by[k]}
+  for(i=0;i<names.length;i++){k=nk(names[i]);if(k.length<8)continue;
+    for(j=0;j<STK.keys.length;j++){q=STK.keys[j];if(q.length>=8&&(q.indexOf(k)===0||k.indexOf(q)===0))return STK.by[q]}}
+  return null}
+function stockEval(o){
+  if(o.stk===undefined)o.stk=STK.n?stockFind([o.held].concat(String(o.gk||'').split(';'),o.p?[short(o.p)]:[])):null;
+  var s=o.stk,lo=null;(o.rl||[]).forEach(function(v){if(v!=null)lo=Math.max(lo||0,v)});o.lo=lo!=null&&o.rate!=null&&lo<o.rate-1e-9?lo:null;
+  o.use=o.rate!=null?(S.top||o.lo==null?o.rate:o.lo):null;o.have=s?s.expected:null;o.need=o.use!=null?o.use*S.area:null;
+  o.st=!s?'norec':(o.have<=0?'short':(o.need==null||o.ru!==s.unit?'unk':(o.have>=o.need-1e-9?'ok':'short')));return o}
+function shedFromStock(){if(!STK.n)return;
+  D.rows.forEach(function(r){r.prods.forEach(function(p){
+    var s=stockFind([short(p.n)].concat(String(p.used||'').split(';')));if(!s||!(s.expected>0))return;
+    var nm=s.name.replace(/ \(AU\)$/,''),k=nk(nm);r.heldAs=r.heldAs||[];
+    if(!r.heldAs.some(function(h){var q=nk(h);return q===k||q.indexOf(k)===0||k.indexOf(q)===0}))r.heldAs.push(nm);
+    r.held=true})})}
+function qf(v){return String(Math.round(v*100)/100)}
+function money(v){return '$'+Number(v).toLocaleString('en-AU',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function packQty(t,unit){var m=/([\d.,]+)\s*(ml|l|g|kg)\b/i.exec(t||'');if(!m)return null;var v=parseFloat(m[1].replace(/,/g,'')),u=m[2].toLowerCase();
+  if(u==='ml'){v/=1000;u='l'}else if(u==='g'){v/=1000;u='kg'}return (u==='l'?'L':'kg')===unit&&v>0?v:null}
+function onList(s){var hit='';STK.inbox.forEach(function(x){var k=String(x.key||''),id='-'+s.id;
+  if(k.indexOf(id+'-')>=0||k.slice(-id.length)===id||(s.group&&k.indexOf('low-g'+s.group+'-')===0)){var m=/\d{4}-\d{2}-\d{2}/.exec(k);hit=m?m[0]:'yes'}});return hit}
+function unshed(fn){var was=S.shed;S.shed=false;try{return fn()}finally{S.shed=was}}
+function mainSup(){return STK.main?' Most of your fungicides come from '+esc(STK.main)+' ('+STK.mainN+' of the '+STK.withInv+' with an invoice), so ask there first.':''}
+function buyInfo(r,o,qty,when){
+  var c=(o.all||[]).filter(function(x){return x.stk&&x.stk.price&&x.stk.buy&&x.rate!=null&&x.ru===x.stk.unit&&x.n>=o.n&&(!S.shed||x.held)});
+  c.forEach(function(x){x.pha=x.use*x.stk.price});c.sort(function(a,b){return a.pha-b.pha});
+  var b=c[0]||o,s=b.stk,f=b!==o&&o.use&&b.use?b.use/o.use:1,q=qty!=null?qty*f:null,
+      out={name:b.held||b.name||short(b.p||''),cost:null,list:'',when:when||'',sub:'',q:q,unit:s?s.unit:b.ru,have:s?Math.max(0,s.expected):null};
+  if(b!==o)out.sub=' Cheapest per hectare on your invoices for this active'+(o.stk&&o.stk.price&&o.rate&&o.ru===o.stk.unit?': '+money(b.pha)+' against '+money(o.use*o.stk.price)+' per ha for '+esc(o.name):'')+'.';
+  if(s){var u=s.buy&&(s.buy.usual||s.buy.last),last=s.buy&&s.buy.last,gap=q!=null?Math.max(0,q-out.have):null,
+        pack=u?packQty(u.pack,s.unit):null,packs=pack&&gap!=null?Math.max(1,Math.ceil(gap/pack-1e-9)):null,nm=s.name.replace(/ \(AU\)$/,'');
+    out.name=nm;
+    out.what='<b>'+(packs?packs+' × '+esc(u.pack)+' ':'')+esc(nm)+'</b>. '+(q!=null?'Needs '+qf(q)+' '+s.unit+' at the '+rateTxt(b)+', ':'')+qf(out.have)+' '+s.unit+' on the stock page.';
+    if(u){var d=last&&last.s===u.s?last.d:'',ch=s.buy.cheap,cheaper=ch&&ch.s!==u.s&&ch.up<u.up;
+      out.where=esc(u.s)+(s.buy.usual?', your usual supplier for it':'')+': '+money(u.pp)+' per '+esc(u.pack)+' ex GST'+(d?' on the last invoice ('+fmt(d)+')':'')+'.'+(packs?' About '+money(packs*u.pp)+' for this order.':'');
+      if(packs)out.cost=packs*u.pp;
+      if(cheaper)out.where+=' Cheapest on your invoices: '+esc(ch.s)+', '+money(ch.pp)+' per '+esc(ch.pack)+' ('+fmt(ch.d)+').';
+      var oth=uniq((s.buy.sup||[]).map(function(x){return x.s}).filter(function(x){return x!==u.s&&!(cheaper&&x===ch.s)}));
+      if(oth.length)out.where+=' Also bought from '+esc(oth.join(', '))+'.'}
+    else out.where='No invoice on record for it.'+(s.price?' GreenKeeper lists it at '+money(s.price)+' per '+s.unit+'.':'')+mainSup();
+    out.list=onList(s);
+    out.line=(packs?packs+' x '+u.pack+' ':'')+nm+(u?', '+u.s:'')+(!packs&&gap?' ('+qf(gap)+' '+s.unit+' short)':'')}
+  else{var pr=r.prods.filter(function(x){return x.n===b.p})[0]||{};
+    out.what='<b>'+esc(out.name)+'</b>.'+(q!=null?' Needs '+qf(q)+' '+b.ru+' at the '+rateTxt(b)+'. It is not on the stock page.':' It is not on the stock page.');
+    out.where=(pr.price?'Seen online: '+esc(pr.price)+' ':'No price on record. ')+(pr.co?'Label holder: '+esc(pr.co)+'.':'')+mainSup();
+    out.line=out.name+(q!=null?' ('+qf(q)+' '+b.ru+')':'')}
+  return out}
+function howHtml(key){return '<span class="btns"><button type="button" class="btn" data-ord="'+key+'">Copy order request</button><a class="btn ghost" href="'+SLACK+'" target="_blank" rel="noopener">Open #sprayconsumables</a></span><small class="how">Paste it in #sprayconsumables. Stock posts there go to Claude Inbox, which drafts the order email in your Outlook.</small>'}
+function listTxt(bi){return bi.list?'Already on the stock re-order list'+(bi.list!=='yes'?' since '+fmt(bi.list):'')+'. ':''}
+function buyHtml(bi,head,key){return '<div class="buy"><div class="eyebrow">'+esc(head)+'</div><dl class="facts"><dt>What</dt><dd>'+bi.what+bi.sub+'</dd><dt>Where</dt><dd>'+bi.where+'</dd><dt>How</dt><dd>'+listTxt(bi)+howHtml(key)+'</dd></dl></div>'}
+function rateTxt(o){return o.lo!=null?(S.top?'top':'bottom')+' of the label range ('+qf(o.lo)+' to '+qf(o.rate)+' '+o.ru+'/ha)':'label rate ('+qf(o.rate)+' '+o.ru+'/ha)'}
+function stockLine(o,r){
+  if(!STK.n)return '';
+  var s=o.stk,u=s?s.unit:'';
+  if(!s)return o.held?' No figure for it on the stock page, so check the shelf.':'';
+  if(o.have<=0)return ' The stock page shows none on hand.';
+  if(o.st==='unk')return ' '+qf(o.have)+' '+u+' on the stock page. The label rate did not read as a per-hectare figure, so check the quantity.';
+  var per='One spray needs '+qf(o.need)+' '+u+' at the '+rateTxt(o)+' over '+qf(S.area)+' ha.';
+  if(o.st==='ok'){var n=Math.floor(o.have/o.need+1e-9);return ' '+qf(o.have)+' '+u+' on the stock page, enough for '+n+(n===1?' spray':' sprays')+'. '+per}
+  return ' Only '+qf(o.have)+' '+u+' on the stock page. '+per+(S.top&&o.lo!=null&&o.have>=o.lo*S.area-1e-9?' There is enough at the bottom of the range.':'')}
+function copyOrd(btn){var t=ORD[btn.dataset.ord]||'',box=btn.closest('dd,div');
+  function shown(ok){btn.textContent=ok?'Copied':'Copy the text below';setTimeout(function(){btn.textContent='Copy order request'},2600)}
+  function manual(){var ta=box.querySelector('.ordtxt');if(!ta){ta=document.createElement('textarea');ta.className='ordtxt';ta.readOnly=true;box.appendChild(ta)}
+    ta.value=t;ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}shown(ok)}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){shown(true)},manual);else manual()}
 function iso(t){return t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function loadLog(){try{S.log=JSON.parse(localStorage.getItem('fgg-log')||'[]').filter(function(e){return e&&e.d>D.ledgerTo&&e.gs})}catch(e){S.log=[]}}
@@ -427,16 +514,17 @@ function offer(r,keys,needInt){
   keys.forEach(function(k,i){var q=claim(r,k);if(!q||q.t==='weak')return;
     if(!(needInt&&!q.x.d))cellCl[i]={t:q.t,d:q.x.d,w:q.x.w};
     q.x.items.forEach(function(it){if(it.q||(needInt&&it.dmin==null))return;
-      var o=byP[it.p]||(byP[it.p]={p:it.p,held:heldName(r,it.gk),cl:[],n:0,sum:0});
+      var o=byP[it.p]||(byP[it.p]={p:it.p,gk:it.gk,held:heldName(r,it.gk),cl:[],rk:[],rl:[],n:0,sum:0,rate:null,ru:''});
+      if(it.rh!=null&&(!o.ru||o.ru===it.ru)){o.ru=it.ru;o.rate=Math.max(o.rate||0,it.rh);o.rk[i]=Math.max(o.rk[i]||0,it.rh);o.rl[i]=o.rl[i]==null?it.rl:Math.min(o.rl[i],it.rl)}
       if(!o.cl[i]){o.cl[i]={t:q.t,d:it.dmin,w:it.w};o.n++;o.sum+=it.dmin||0}})});
-  var all=Object.keys(byP).map(function(k){return byP[k]}),c=all;
+  var all=Object.keys(byP).map(function(k){var o=stockEval(byP[k]);if(!o.held&&o.stk&&o.stk.expected>0)o.held=o.stk.name.replace(/ \(AU\)$/,'');return o}),c=all;
   if(S.shed){c=all.filter(function(o){return o.held});
     if(!c.length){if(strict||!r.held)return null;
       var n=0;cellCl.forEach(function(q){if(q)n++});if(!n)return null;
-      return{name:r.heldAs[0],cl:cellCl,n:n,fb:true}}}
+      return stockEval({name:r.heldAs[0],held:r.heldAs[0],p:'',gk:r.heldAs[0],cl:cellCl,rk:[],rl:[],n:n,fb:true,rate:null,ru:'',all:[]})}}
   if(!c.length)return null;
-  c.sort(function(a,b){return b.n-a.n||b.sum-a.sum||(a.p<b.p?-1:1)});
-  return{name:c[0].held||short(c[0].p),cl:c[0].cl,n:c[0].n,fb:false}}
+  c.sort(function(a,b){return b.n-a.n||SR[a.st]-SR[b.st]||b.sum-a.sum||(a.p<b.p?-1:1)});
+  var o=c[0];o.name=o.held||short(o.p);o.fb=false;o.all=all;return o}
 function rank(keys,ctx,needInt){var out=[];
   function L(g){return ctx&&ctx.last[g]?ctx.last[g]:gLast(g)}
   function U(g){return ctx&&ctx.uses[g]!=null?ctx.uses[g]:gUses(g)}
@@ -458,26 +546,36 @@ function dueText(keys){var gaps=[],soon=null;
   var t=[];if(gaps.length)t.push('No cover on '+gaps.join(', ').toLowerCase()+' now.');
   if(soon){var left=-daysAgo(soon.until);t.push(cap(colLabel(soon.k).toLowerCase())+' cover runs out '+fmt(soon.until)+(left>=0?', in '+left+(left===1?' day':' days'):', already lapsed')+(soon.by?' ('+esc(soon.by.replace(/ \(AU\)$/,''))+(soon.applied?', applied '+fmt(soon.applied):'')+')':'')+'.')}
   return t.join(' ')||'No cover date on record for these.'}
-function pickCard(c,keys,eyebrow,i){var r=c.r,h='<div class="pick" style="--pc:'+rowCss(r)+';animation-delay:'+(i*90)+'ms"><div class="eyebrow">'+esc(eyebrow)+'</div><h3>'+esc(r.name)+c.gs.map(gbadge).join('')+'</h3><dl class="facts">';
-  h+='<dt>Product</dt><dd>'+(r.held&&S.shed?'In the shed as '+esc(c.o.name)+'.':'Sold as '+esc(c.o.name)+'.'+(r.held?' In the shed as '+esc(r.heldAs.join(', '))+'.':' Not in the shed.'))+(c.o.fb?' Its own label has no turf rows in the library, so these claims come from other labels of the same active.':'')+'</dd>';
+function pickCard(c,keys,eyebrow,i,rk){var r=c.r,h='<div class="pick" style="--pc:'+rowCss(r)+';animation-delay:'+(i*90)+'ms"><div class="eyebrow">'+esc(eyebrow)+'</div><h3>'+esc(r.name)+c.gs.map(gbadge).join('')+'</h3><dl class="facts">';
+  h+='<dt>Product</dt><dd>'+(r.held&&S.shed?'In the shed as '+esc(c.o.name)+'.':'Sold as '+esc(c.o.name)+'.'+(r.held?' In the shed as '+esc(r.heldAs.join(', '))+'.':' Not in the shed.'))+stockLine(c.o,r)+(c.o.fb?' Its own label has no turf rows in the library, so these claims come from other labels of the same active.':'')+'</dd>';
   h+='<dt>Rotation</dt><dd>'+c.gs.map(restText).join('<br>')+(r.mix?'<br>Spends '+c.gs.length+' groups in one pass.':'')+'</dd>';
   h+='<dt>Covers</dt><dd>'+keys.map(function(k,j){var q=c.cl[j],L=esc(colLabel(k));
     if(!q){var wk=claim(r,k);return '<span class="cov">✗ '+L+': '+(wk&&wk.t==='weak'?(wk.x.q==='suppr'?'suppression only':'generic wording'):'no claim')+'</span>'}
     return '<span class="cov">✓ '+L+(q.d?', re-treat '+q.d+' d':'')+', '+wetWord(q.w).toLowerCase()+(q.t==='gen'?', label says Pythium only':'')+'</span>'}).join('')+'</dd>';
   var ws={};keys.forEach(function(k,j){var q=c.cl[j];if(q&&(q.w==='wet'||q.w==='dry'))(ws[q.w]=ws[q.w]||[]).push(colLabel(k).toLowerCase())});
   if(ws.wet&&ws.dry)h+='<dt>Passes</dt><dd>Two passes: water in for '+esc(ws.wet.join(', '))+', leave on the leaf for '+esc(ws.dry.join(', '))+'.</dd>';
-  h+='<dt>Due</dt><dd>'+dueText(keys)+'</dd></dl><div class="btns"><button type="button" class="btn" data-log="'+r.id+'">Log as sprayed today</button><button type="button" class="btn ghost" data-find="'+r.id+'">Show in the matrix</button></div></div>';
+  h+='<dt>Due</dt><dd>'+dueText(keys)+'</dd></dl>';
+  if(STK.n&&(c.o.st==='short'||(c.o.st==='norec'&&!c.o.held))){var bi=buyInfo(r,c.o,c.o.need),key='s'+i;
+    ORD[key]='Need to order '+bi.line+'. For the next greens fungicide spray'+(bi.q!=null&&bi.have!=null?': needs '+qf(bi.q)+' '+bi.unit+', '+qf(bi.have)+' '+bi.unit+' on hand':'')+'.';
+    h+=buyHtml(bi,c.o.st==='short'?'Short in the shed: what to buy':'Not in the shed: what to buy',key);
+    var a=(rk||[]).filter(function(x){return x!==c&&x.o.st==='ok'})[0];
+    if(a)h+='<p class="why">Enough in the shed now: <b>'+esc(a.o.name)+'</b> ('+esc(a.r.name)+', Group '+a.gs.join(' + ')+', '+(a.rest===Infinity?'not on the greens since '+fmt(D.ledgerFrom):'rested '+a.rest+' days')+'), covers '+a.n+' of '+keys.length+'. <button type="button" class="btn ghost" style="padding:1px 8px;font-size:12px" data-find="'+a.r.id+'">Show</button></p>'}
+  h+='<div class="btns"><button type="button" class="btn" data-log="'+r.id+'">Log as sprayed today</button><button type="button" class="btn ghost" data-find="'+r.id+'">Show in the matrix</button></div></div>';
   return h}
 function suggest(){
   var keys=D.greens.filter(function(g){return S.ticked[g.k]}).map(function(g){return g.k}),h='';
   if(!keys.length){$('res').innerHTML='<p class="why">Nothing is at watch level today. Tick a disease above to see what is next in line for it.</p>';return}
   var picks=[],left=keys.slice(),first=null;
-  while(left.length&&picks.length<3){var rk=rank(left);if(!rk.length)break;if(!first)first=rk;var top=rk[0];picks.push({c:top,keys:left.slice()});
+  while(left.length&&picks.length<3){var rk=rank(left);if(!rk.length)break;if(!first)first=rk;var top=rk[0];picks.push({c:top,keys:left.slice(),rk:rk});
     left=left.filter(function(k,i){return !top.cl[i]})}
-  picks.forEach(function(p,i){h+=pickCard(p.c,p.keys,i?'Add this for '+p.keys.map(colLabel).join(', ').toLowerCase():'Suggested next spray',i)});
-  if(left.length)h+='<p class="why">Nothing '+(S.shed?'in the shed ':'')+'carries a full label claim for '+esc(left.map(colLabel).join(', ').toLowerCase())+'.'+(S.shed?' Untick the shed box to see what else is on the market.':'')+'</p>';
+  picks.forEach(function(p,i){h+=pickCard(p.c,p.keys,i?'Add this for '+p.keys.map(colLabel).join(', ').toLowerCase():'Suggested next spray',i,p.rk)});
+  if(left.length)h+='<p class="why">Nothing '+(S.shed?'in the shed ':'')+'carries a full label claim for '+esc(left.map(colLabel).join(', ').toLowerCase())+'.'+(S.shed?(STK.n?' What to buy for '+(left.length>1?'them':'it')+' is below.':' Untick the shed box to see what else is on the market.'):'')+'</p>';
+  if(left.length&&S.shed&&STK.n)unshed(function(){var l=left.slice(),g=0,j=picks.length;
+    while(l.length&&g++<3){var fr=rank(l);if(!fr.length)break;var t=fr[0],cv=l.filter(function(k,i){return t.cl[i]});if(!cv.length)break;
+      h+=pickCard(t,l.slice(),'Would cover '+cv.map(colLabel).join(', ').toLowerCase()+' if bought',j++,null);
+      l=l.filter(function(k,i){return !t.cl[i]})}});
   if(first&&first.length>1){h+='<div class="eyebrow">Next in line</div>';
-    first.slice(1,6).forEach(function(c,i){var r=c.r;h+='<div class="nrow" style="--pc:'+rowCss(r)+';animation-delay:'+((i+picks.length)*70)+'ms"><span class="rk">'+(i+2)+'</span><div><b>'+esc(r.name)+'</b>'+c.gs.map(gbadge).join('')+'<small>'+(c.rest===Infinity?'Not on the greens since '+fmt(D.ledgerFrom):'Rested '+c.rest+' days')+' · covers '+c.n+' of '+keys.length+' · '+esc(c.o.name)+(r.held?'':' · not in the shed')+'</small></div><button type="button" class="btn ghost" data-find="'+r.id+'">Show</button></div>'})}
+    first.slice(1,6).forEach(function(c,i){var r=c.r;h+='<div class="nrow" style="--pc:'+rowCss(r)+';animation-delay:'+((i+picks.length)*70)+'ms"><span class="rk">'+(i+2)+'</span><div><b>'+esc(r.name)+'</b>'+c.gs.map(gbadge).join('')+'<small>'+(c.rest===Infinity?'Not on the greens since '+fmt(D.ledgerFrom):'Rested '+c.rest+' days')+' · covers '+c.n+' of '+keys.length+' · '+esc(c.o.name)+(r.held?'':' · not in the shed')+(STK.n&&c.o.st==='short'?' · short in the shed':'')+'</small></div><button type="button" class="btn ghost" data-find="'+r.id+'">Show</button></div>'})}
   if(S.log.length)h+='<p class="why">Logged on this device: '+S.log.map(function(e,i){return fmt(e.d)+' '+esc(e.name)+' <button type="button" class="btn ghost" style="padding:1px 8px;font-size:12px" data-undo="'+i+'">Undo</button>'}).join(' · ')+'</p>';
   $('res').innerHTML=h}
 var P={keep:{}},NM=null;
@@ -497,7 +595,7 @@ function buildPlan(today,end){
     while(left.length&&picks.length<4){
       var rk=rank(left,ctx,true);if(!rk.length)break;
       var top=rk[0],cov=[];
-      left=left.filter(function(k,i){var q=top.cl[i];if(q&&q.d){cov.push({k:k,until:addDays(due,q.d),w:q.w,gen:q.t==='gen'});return false}return true});
+      left=left.filter(function(k,i){var q=top.cl[i];if(q&&q.d){cov.push({k:k,until:addDays(due,q.d),w:q.w,gen:q.t==='gen',rh:top.o.rk?(S.top||top.o.rl[i]==null?top.o.rk[i]:top.o.rl[i]):null});return false}return true});
       if(!cov.length)break;
       picks.push({c:top,cov:cov});
       top.gs.forEach(function(g){ctx.uses[g]=(ctx.uses[g]!=null?ctx.uses[g]:gUses(g))+1;ctx.last[g]=due});ctx.rlast[top.r.id]=due;
@@ -522,19 +620,49 @@ function renderPlan(){
     var w=D.watch[g.k];if(w)w.days.forEach(function(q){if(q.d>=start&&q.d<=end)h+='<i class="gdot" title="'+fmt(q.d)+': '+esc(q.l)+' pressure" style="left:'+x(q.d)+'%;background:'+dotc[q.l]+'"></i>'});
     h+='</div></div>'});
   $('gantt').innerHTML=h;
+  var T={},tord=[];
+  if(STK.n)plan.visits.forEach(function(v){v.picks.forEach(function(pk){var o=pk.c.o,key=o.stk?'i'+o.stk.id:'n'+o.name,rate=null;
+    pk.cov.forEach(function(c){if(c.rh!=null)rate=Math.max(rate||0,c.rh)});
+    var q=T[key];if(!q){q=T[key]={o:o,r:pk.c.r,tot:0,n:0,left:o.stk?Math.max(0,o.stk.expected):0,by:'',unk:false};tord.push(key)}
+    var need=rate!=null&&(!o.stk||o.ru===o.stk.unit)?rate*S.area:null;q.n++;pk.stock='';
+    if(need==null)q.unk=true;else q.tot+=need;
+    if(!o.stk){if(!o.held){pk.stock='short';if(!q.by)q.by=v.d}return}
+    if(need==null){if(o.stk.expected<=0){pk.stock='short';if(!q.by)q.by=v.d}return}
+    if(q.left>=need-1e-9)q.left-=need;else{q.left=0;pk.stock='short';if(!q.by)q.by=v.d}})});
   var t='';
   if(plan.visits.length){t='<thead><tr><th scope="col">Spray by</th><th scope="col">Product</th><th scope="col">Group</th><th scope="col">Renews cover on</th><th scope="col">After spraying</th><th scope="col"></th></tr></thead><tbody>';var k=0;
     plan.visits.forEach(function(v){v.picks.forEach(function(pk){var r=pk.c.r,ws={};
       pk.cov.forEach(function(c){(ws[c.w]=ws[c.w]||[]).push(colLabel(c.k).toLowerCase())});
       var after=ws.wet&&ws.dry?'Two passes: water in for '+esc(ws.wet.join(', '))+'; leave on the leaf for '+esc(ws.dry.join(', ')):(ws.wet?'Water in':(ws.dry?'Leave on the leaf':(ws.light?'Light watering':'Label does not say')));
-      t+='<tr style="--pc:'+rowCss(r)+';animation-delay:'+((k++)*45)+'ms"><td class="d">'+(v.d<=today?'Now':fmt(v.d))+'</td><td><b>'+esc(pk.c.o.name)+'</b><br><small>'+esc(r.name)+(r.held?'':' · not in the shed')+(pk.c.o.fb?' · claims from other labels of this active':'')+'</small></td><td>'+pk.c.gs.map(gbadge).join('')+'<br><small>'+(pk.c.rest===Infinity?'not used since '+fmt(D.ledgerFrom):'rested '+pk.c.rest+' days')+'</small></td><td>'+pk.cov.map(function(c){return esc(colLabel(c.k))+' to '+fmt(c.until)+(c.gen?' <small>(label says Pythium only)</small>':'')}).join('<br>')+'</td><td>'+after+'</td><td><button type="button" class="btn ghost" data-find="'+r.id+'">Show</button></td></tr>'})});
+      t+='<tr style="--pc:'+rowCss(r)+';animation-delay:'+((k++)*45)+'ms"><td class="d">'+(v.d<=today?'Now':fmt(v.d))+'</td><td><b>'+esc(pk.c.o.name)+'</b><br><small>'+esc(r.name)+(r.held?'':' · not in the shed')+(pk.c.o.fb?' · claims from other labels of this active':'')+'</small>'+(pk.stock==='short'&&r.held?' <span class="stk">short in the shed</span>':'')+'</td><td>'+pk.c.gs.map(gbadge).join('')+'<br><small>'+(pk.c.rest===Infinity?'not used since '+fmt(D.ledgerFrom):'rested '+pk.c.rest+' days')+'</small></td><td>'+pk.cov.map(function(c){return esc(colLabel(c.k))+' to '+fmt(c.until)+(c.gen?' <small>(label says Pythium only)</small>':'')}).join('<br>')+'</td><td>'+after+'</td><td><button type="button" class="btn ghost" data-find="'+r.id+'">Show</button></td></tr>'})});
     t+='</tbody>'}
   $('plan').innerHTML=t;
   var keptN=D.greens.filter(function(g){return P.keep[g.k]}).length,notes='';
   if(!keptN)notes='<p class="why">Nothing is ticked to keep covered. Tick a disease above to plan it.</p>';
   else if(!plan.visits.length&&!plan.dead.length)notes='<p class="why">Everything ticked is covered past the next 8 weeks.</p>';
   if(plan.dead.length)notes+='<p class="why">Not planned: '+esc(plan.dead.map(colLabel).join(', ').toLowerCase())+'. Nothing '+(S.shed?'in the shed ':'')+'carries a label claim with a re-treat interval for '+(plan.dead.length>1?'these':'it')+'.'+(S.shed?' Untick the shed box to see what else could cover '+(plan.dead.length>1?'them':'it')+'.':'')+'</p>';
-  $('fwnotes').innerHTML=notes}
+  $('fwnotes').innerHTML=notes;
+  if(!STK.n){$('shop').innerHTML='';return}
+  var rows=[],unk=[],total=0,priced=0;
+  tord.forEach(function(key){var q=T[key],o=q.o;
+    if(!q.by){if(!o.stk&&o.held)unk.push(o.name);return}
+    rows.push({bi:buyInfo(q.r,o,q.unk&&!q.tot?null:q.tot,q.by),why:q.n+(q.n===1?' spray':' sprays')+' in this plan',by:q.by})});
+  var bare=S.shed?plan.dead.filter(function(k){return !rank([k]).length}):[];
+  if(bare.length)unshed(function(){var l=bare.slice(),g=0;
+    while(l.length&&g++<4){var fr=rank(l,null,true);if(!fr.length)break;var top=fr[0],cv=l.filter(function(k,i){return top.cl[i]}),rate=null;if(!cv.length)break;
+      l.forEach(function(k,i){if(top.cl[i]&&top.o.rk&&top.o.rk[i]!=null)rate=Math.max(rate||0,S.top||top.o.rl[i]==null?top.o.rk[i]:top.o.rl[i])});
+      rows.push({bi:buyInfo(top.r,top.o,rate!=null?rate*S.area:null,''),why:'Nothing in the shed claims '+cv.map(colLabel).join(', ').toLowerCase()+': '+top.r.name+', Group '+top.gs.join(' + ')+', one spray',by:''});
+      l=l.filter(function(k,i){return !top.cl[i]})}});
+  var sh='<div class="eyebrow">What to buy for this plan</div>';
+  if(rows.length){
+    sh+='<div class="plw"><table class="pl"><thead><tr><th scope="col">Buy</th><th scope="col">For</th><th scope="col">Needed by</th><th scope="col">Where</th></tr></thead><tbody>'+rows.map(function(x){
+      if(x.bi.cost!=null){total+=x.bi.cost;priced++}
+      return '<tr><td>'+x.bi.what+x.bi.sub+(x.bi.list?'<br><small>'+listTxt(x.bi)+'</small>':'')+'</td><td>'+esc(x.why)+'</td><td style="white-space:nowrap">'+(x.by?(x.by<=today?'Now':fmt(x.by)):'To start cover')+'</td><td>'+x.bi.where+'</td></tr>'}).join('')+'</tbody></table></div>';
+    ORD.p='Need to order for the greens fungicide plan:\n'+rows.map(function(x){return '- '+x.bi.line+(x.by?', needed '+(x.by<=today?'now':'by '+fmt(x.by)):'')}).join('\n');
+    sh+='<p class="why">'+(priced?'About '+money(total)+' ex GST at last invoice prices'+(priced<rows.length?' for the '+priced+' of '+rows.length+' lines with an invoice price':'')+'. ':'')+'Quantities are the '+(S.top?'top':'bottom')+' of each label range over '+qf(S.area)+' ha for every spray in the plan, less what the stock page shows.</p><div>'+howHtml('p')+'</div>'}
+  else sh+='<p class="why">The stock page shows enough of everything in this plan.</p>';
+  if(unk.length)sh+='<p class="why">No stock figure for '+esc(uniq(unk).join(', '))+'. Check the shelf.</p>';
+  $('shop').innerHTML=sh}
 function findRow(id){var btn=$('rb-'+id),tr=btn&&btn.closest('tr');if(!tr)return;
   if(tr.classList.contains('hide')){show='all';filter()}
   tr.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}
@@ -557,8 +685,15 @@ function overlayLive(root){
   if(!g.length||!as)return;
   D.watch=w;D.greens=g;D.asOf=as;D.live=true}
 function initSuggest(){
-  D.groups.forEach(function(g){GM[g.code]=g});loadLog();
-  $('asat').textContent='Pressure and cover from your disease watch, '+fmt(D.asOf)+(D.live?', read live from the course dashboard':'')+'. Spray history to '+fmt(D.ledgerTo)+'.';
+  D.groups.forEach(function(g){GM[g.code]=g});loadLog();shedFromStock();
+  $('asat').textContent='Pressure and cover from your disease watch, '+fmt(D.asOf)+(D.live?', read live from the course dashboard':'')+'. Spray history to '+fmt(D.ledgerTo)+'.'+(STK.n?' Stock from the shed stock page, '+fmt(STK.built.slice(0,10))+STK.built.slice(10)+(STK.live?', read live':'')+'.':'');
+  try{var av=parseFloat(localStorage.getItem('fgg-area'));if(av>=0.1&&av<=9)S.area=av}catch(e){}
+  $('o-area').value=S.area;
+  $('o-area').addEventListener('change',function(){var v=parseFloat(this.value);if(!(v>=0.1&&v<=9)){this.value=S.area;return}S.area=v;try{localStorage.setItem('fgg-area',String(v))}catch(e){}if(!$('sugbody').hidden)suggest();renderPlan()});
+  try{if(localStorage.getItem('fgg-rate')==='low')S.top=false}catch(e){}
+  $('o-rate').value=S.top?'top':'low';
+  $('o-rate').addEventListener('change',function(){S.top=this.value!=='low';try{localStorage.setItem('fgg-rate',S.top?'top':'low')}catch(e){}if(!$('sugbody').hidden)suggest();renderPlan()});
+  $('shop').addEventListener('click',function(e){var b=e.target.closest('[data-ord]');if(b)copyOrd(b)});
   var dotc={none:'var(--ink2)',low:'#0aac23',moderate:'#fbb315',high:'#dc3c3d'},h='';
   D.greens.forEach(function(g){var w=D.watch[g.k],p='No pressure model';
     if(w){p='<i class="dot" style="background:'+dotc[w.today]+'"></i>'+cap(w.today);
@@ -573,7 +708,8 @@ function initSuggest(){
   $('o-prop').addEventListener('change',function(){S.prop=this.checked;suggest();renderPlan()});
   $('o-turf').addEventListener('change',function(){S.turf=this.checked;suggest();renderPlan()});
   $('res').addEventListener('click',function(e){
-    var b=e.target.closest('[data-log]');
+    var b=e.target.closest('[data-ord]');if(b){copyOrd(b);return}
+    b=e.target.closest('[data-log]');
     if(b){var r=D.rows.filter(function(x){return x.id===b.dataset.log})[0];S.log.push({d:iso(new Date()),id:r.id,gs:uniq(r.parts.map(function(p){return p.g})),name:r.name});saveLog();suggest();renderPlan();return}
     b=e.target.closest('[data-undo]');if(b){S.log.splice(+b.dataset.undo,1);saveLog();suggest();renderPlan();return}
     b=e.target.closest('[data-find]');if(b)findRow(b.dataset.find)});
@@ -581,7 +717,8 @@ function initSuggest(){
 }
 try{var m=localStorage.getItem('fgg-colour');if(m==='product'||m==='group'||m==='disease')mode=m}catch(e){}
 fetch('data.json').then(function(r){return r.json()}).then(function(d){D=d;build();wire();filter();
-  return fetch('../data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(overlayLive).catch(function(){})}).then(function(){if(D)initSuggest()}).catch(function(){
+  return fetch('../data.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(overlayLive).catch(function(){})}).then(function(){
+  return fetch('../stock.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(raw){if(!loadStock(raw,true))loadStock(D.stock,false)}).catch(function(){loadStock(D.stock,false)})}).then(function(){if(D)initSuggest()}).catch(function(){
   $('sub').textContent='The guide data did not load. Reload the page to try again.'});
 })();
 </script>

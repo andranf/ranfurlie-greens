@@ -7,6 +7,52 @@ except the FRAC code per active, which is checked against the library's own frac
 import csv, json, re, sys, collections, datetime
 
 base, out = sys.argv[1], sys.argv[2]
+stock_path = sys.argv[3] if len(sys.argv) > 3 else base + '/public_dash/stock.json'
+
+_NUM = r'(\d+(?:\.\d+)?)'
+_RNG = _NUM + r'(?:\s*(?:-|–|to)\s*' + _NUM + r')?\s*(mL|ml|L|l|g|kg)'
+_RATE_HA = re.compile(_RNG + r'\s*/\s*ha\b')
+_RATE_100 = re.compile(_RNG + r'\s*/\s*100\s*m(?:2|²)')
+_RATE_PER100 = re.compile(_RNG + r'\s+(?:in\s+[^()]*?\s)?per\s+100\s*m(?:2|²)')
+
+
+def _rate_set(pat, mult, txt):
+    vals, unit = [], ''
+    for m in pat.finditer(txt or ''):
+        u = m.group(3).lower()
+        k = (0.001 if u in ('ml', 'g') else 1.0) * mult
+        base_u = 'L' if u in ('ml', 'l') else 'kg'
+        if unit and base_u != unit:
+            continue
+        unit = base_u
+        vals += [float(m.group(1)) * k] + ([float(m.group(2)) * k] if m.group(2) else [])
+    return vals, unit
+
+
+def parse_rate(txt):
+    """Product rate per hectare from the label's rate text: (low, high, 'L' or 'kg'), or (None, None, '').
+    Reads the per-hectare figure and the per-100 m2 figure. When both are printed and agree, the cell's lowest and highest
+    figures are used. When they disagree (a label misprint, e.g. '12-24 mL/100 m2 ... or 12 - 24 L/ha'), the per-100 m2
+    figure is used and the cell is listed in rate_conflicts. Active-ingredient figures ('375 g a.i./ha') and water
+    volumes do not match the patterns."""
+    ha, uh = _rate_set(_RATE_HA, 1.0, txt)
+    sq, us = _rate_set(_RATE_100, 100.0, txt)
+    if not sq:
+        sq, us = _rate_set(_RATE_PER100, 100.0, txt)
+    if ha and sq and uh == us:
+        if abs(max(ha) - max(sq)) <= 0.05 * max(sq):
+            v = ha + sq
+            return round(min(v), 4), round(max(v), 4), uh
+        rate_conflicts.add((txt or '')[:110])
+        return round(min(sq), 4), round(max(sq), 4), us
+    v, u = (ha, uh) if ha else (sq, us)
+    if v:
+        return round(min(v), 4), round(max(v), 4), u
+    return None, None, ''
+
+
+rate_conflicts = set()
+rate_unparsed = set()
 lib = base + '/library/fungicides/'
 rows = list(csv.DictReader(open(lib + 'fungicide_label_rows.csv', encoding='utf-8-sig')))
 eq = list(csv.DictReader(open(lib + 'fungicide_equivalents.csv', encoding='utf-8-sig')))
@@ -156,6 +202,11 @@ for r in rows:
         'm': r['max_sequential'], 'vic': r['vic'], 'q': qual, 'u': r['label_source_url'],
         'gk': r['ranfurlie_gk_names'],
     })
+    rl, rh, ru = parse_rate(r['rate'])
+    if rh is not None:
+        cell['items'][-1].update(rl=rl, rh=rh, ru=ru)
+    else:
+        rate_unparsed.add(r['rate'][:60])
 
 for row in out_rows.values():
     for col, cell in row['cells'].items():
@@ -283,7 +334,22 @@ data = {
     'counts': {'products': len(eq), 'labelRows': sum(len(c['items']) for r in ordered for c in r['cells'].values()),
                'droppedVic': dropped_vic},
 }
+# Stock snapshot (13 Dec 2026, Andy: "if we dont have the appropriate fungicides in stock, suggest what, where and how to buy").
+# The page reads ../stock.json live (the shed stock page's data: on hand, invoice prices, suppliers, re-order list) and falls back
+# to this trimmed copy of the same file, fungicides only, same field names.
+import os
+if os.path.exists(stock_path):
+    sj = json.load(open(stock_path, encoding='utf-8'))
+    keep = ('id', 'name', 'type', 'unit', 'expected', 'low', 'price', 'price_src', 'price_pack', 'buy', 'group')
+    data['stock'] = {'built': sj.get('built', ''), 'snapshot': sj.get('snapshot', ''),
+                     'items': [{k: i.get(k) for k in keep} for i in sj.get('items', []) if i.get('type') == 'Fungicide'],
+                     'inbox': [{'key': x.get('key', ''), 'product': x.get('product', '')} for x in sj.get('inbox', [])]}
+    print('stock snapshot', data['stock']['built'], len(data['stock']['items']), 'fungicides')
+else:
+    print('NO stock.json at', stock_path, '- page will rely on the live file')
 json.dump(data, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
+print('rates not parsed', sorted(rate_unparsed))
+print('rate conflicts (per-100 m2 figure used)', sorted(rate_conflicts))
 
 print('rows', len(ordered), 'singles', sum(1 for r in ordered if not r['mix']))
 print('label rows kept', data['counts']['labelRows'], 'dropped (not Vic)', dropped_vic)
