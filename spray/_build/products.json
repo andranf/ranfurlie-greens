@@ -1362,5 +1362,28 @@
   ],
   "why": "Goes in once the iron sulphate has fully dissolved. You're at {before} L.",
   "src": "No label or SDS on file · GreenKeeper inventory"
+ },
+ "seasol": {
+  "name": "Seasol Commercial",
+  "gk_name": "Seasol Commercial (0-0-4)",
+  "sig": "Alkaline",
+  "sigc": "",
+  "form": "Liquid seaweed concentrate",
+  "what": "Seasol Commercial seaweed concentrate: 8% organic matter, 3.7% potassium, alkaline (pH 10.5-11.4 on the Seasol concentrate SDS)",
+  "haz": "Alkaline. May irritate skin and eyes. Keep it apart from the GreenMaxx neat.",
+  "soft": true,
+  "hazFull": "Not classified as hazardous (Seasol Liquid Seaweed Concentrate SDS, May 2022; the Commercial pack is not named on that SDS). pH 10.5-11.4, potassium hydroxide under 0.5%. Impervious gloves, safety glasses or goggles, cotton overalls; apron for large volumes. Label: 10 L/ha on turf; can be mixed with a number of chemicals but not calcium nitrate; apply within 24 h of diluting.",
+  "ppe": [
+   "overalls",
+   "gloves",
+   "goggles"
+  ],
+  "how": [
+   "Shake the drum",
+   "Pour {amt} in slowly with the agitator running",
+   "Rinse the drum into the tank"
+  ],
+  "why": "Alkaline kelp: it goes in near the end, into a nearly full tank, so it never meets the acidic GreenMaxx neat.",
+  "src": "Seasol Commercial 20 L label + Seasol concentrate SDS May 2022 · <a href=\"https://delivery.bunningscontenthub.bunnings.com.au/api/public/content/3421bde670114d3f9d3161ce720cc490\" target=\"_blank\" rel=\"noopener\">label</a> · <a href=\"https://media.bunnings.com.au/api/public/content/0ec10fa81ae441a18b515ce30f6a347c\" target=\"_blank\" rel=\"noopener\">SDS</a>"
  }
 }
