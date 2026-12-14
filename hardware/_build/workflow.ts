@@ -12,7 +12,7 @@ import { z } from "zod";
 //   kind "edit"    label, plan code, condition, size, depth, notes. Hardware newly marked Needs work / Failed gets a post.
 //   kind "fix"     a problem fixed: thread reply, ✅ on the post, record status fixed.
 //   kind "remove"  pin taken off the map (kept in the file as removed).
-//   kind "purge_test" (with __test "1") drops test records and their files.
+//   kind "purge_test" (with __test "1") drops test records and their files (and the test town supply / meter).
 //   kind "net"     a mainline edit from the page: the whole network (pipes, valves, pump, head links) in "net",
 //                  checked and committed as hardware/network.json with a log line (who, what, sid). No Slack post.
 //                  With __test "1" it goes to hardware/network.test.json instead.
@@ -21,6 +21,14 @@ import { z } from "zod";
 //                  Neil tagged, then each morning at 7am; staying off -> each morning at 7am. Stops once all are open.
 //   kind "open"    some or all of a shutdown's valves back on: thread reply; all back on -> ✅ on the post.
 //   kind "keep"    a shutdown is staying off for now (reminders move to the mornings).
+//   kind "town"    town supply feed switched on ("on" 1) or off ("on" 0) from the big button (live.json "town").
+//                  On: a loud post in #irrigation; every day at 6pm while it stays on, a thread reminder tagging
+//                  Andy, Ben and Neil (and whoever turned it on). Off: thread reply with how long it was on, ✅.
+//   kind "meter"   a town water meter reading in kL (live.json "meter"): usage since the last reading, posted as a
+//                  reply on this week's reminder (✅ on it) or as a one-liner in #irrigation.
+//   kind "meter_remind"  sent by the "Town water meter (weekly)" schedule workflow, Monday 7am: unless a reading
+//                  came in the last 2 days, posts the weekly reading job in #irrigation tagging Andy, Ben and Neil,
+//                  then nudges in the thread at 2pm and at 7am the next day if it still hasn't been read.
 // __test "1": Slack goes to Andy's DM instead of the channel and the record is marked test (the page hides it).
 // Every change is one atomic commit through the Git data API, retried if the branch moved underneath it.
 
@@ -41,6 +49,7 @@ const BEN = "U06NBNSR9LG";
 const NEIL = "U06FJ0J1RH8";
 const BOT = "Hardware map";
 const ICON = ":round_pushpin:";
+const TANK_KL = 250;   // the town water tank next to the pump shed
 
 type TypeDef = { cat: "issue" | "asset"; fam: "irr" | "drn"; name: string; emoji?: string };
 const TYPES: Record<string, TypeDef> = {
@@ -119,6 +128,13 @@ function fmtDur(ms: number): string {
   const h = Math.floor(m / 60), r = m % 60;
   if (h < 48) return r ? `${h} h ${r} min` : `${h} h`;
   return `${Math.round(h / 24)} days`;
+}
+// "Mon 8 Dec" in Melbourne (only call inside a step)
+function melDay(d: Date): string {
+  return new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Melbourne", weekday: "short", day: "numeric", month: "short" }).format(d).replace(/,/g, "");
+}
+function fmtKl(n: number): string {
+  return n.toLocaleString("en-AU", { minimumFractionDigits: 0, maximumFractionDigits: 3 });
 }
 function shutUrl(id: string): string {
   return `${PAGES}?shut=${id}`;   // no & in Slack links (Slack escapes it to &amp;)
@@ -361,6 +377,8 @@ const InputSchema = z.object({
   off_n: z.unknown().nullable().optional(),
   off_text: z.unknown().nullable().optional(),
   sent_at: z.unknown().nullable().optional(),
+  on: z.unknown().nullable().optional(),
+  kl: z.unknown().nullable().optional(),
   __fast: z.unknown().nullable().optional(),
   __test: z.unknown().nullable().optional(),
 }).loose();
@@ -381,7 +399,7 @@ const workflow = defineDurable<unknown, unknown>("hardware-map", async (ctx, raw
   const input: any = InputSchema.parse(normalizeInput(rawInput));
 
   const kind = clip(input.kind, 12);
-  if (!["add", "move", "edit", "fix", "remove", "purge_test", "net", "shut", "open", "keep"].includes(kind)) return { skipped: true, reason: "bad-kind" };
+  if (!["add", "move", "edit", "fix", "remove", "purge_test", "net", "shut", "open", "keep", "town", "meter", "meter_remind"].includes(kind)) return { skipped: true, reason: "bad-kind" };
   const isTest = clip(input.__test, 5) === "1";
 
   if (kind === "net") {
@@ -419,6 +437,174 @@ const workflow = defineDurable<unknown, unknown>("hardware-map", async (ctx, raw
     const res = await commit(ctx, "commit-net", `Mainline map: ${note} (${by})${isTest ? " [test]" : ""}`.slice(0, 200), { [path]: b64enc(JSON.stringify(out)) }, null);
     if (!res?.ok) await slackDmAndy(ctx, "dm-net-fail", `Mainline map: an edit from ${slackSafe(by)} didn't save.\n${slackSafe(errs(ctx).join("\n").slice(0, 600))}`, false);
     return { ok: !!res?.ok, kind, test: isTest, updated: nowN.iso, nodes: out.nodes.length, pipes: out.pipes.length, overwrote: over };
+  }
+
+  // ---------------- town supply feed + water meter ----------------
+  if (kind === "town" || kind === "meter" || kind === "meter_remind") {
+    const TKEY = isTest ? "town_test" : "town";
+    const MKEY = isTest ? "meter_test" : "meter";
+    const ev = clip(input.ev, 24) || "";
+    const by = clip(input.by, 60) || "Someone";
+    const bySlackRaw = clip(input.by_slack, 16);
+    const bySlack = /^U[A-Z0-9]{6,14}$/.test(bySlackRaw) ? bySlackRaw : "";
+    const who = bySlack ? `<@${bySlack}>` : slackSafe(by);
+    const note = clip(input.notes, 200);
+    const tagThree = (extra: string) => [ANDY, BEN, NEIL, ...(extra && ![ANDY, BEN, NEIL].includes(extra) ? [extra] : [])].map((u) => `<@${u}>`).join(" ");
+    const send = async (name: string, text: string, threadTs: string | null): Promise<string | null> => {
+      if (isTest) { await slackDmAndy(ctx, name, `Test (would go to #irrigation${threadTs ? ", in the thread" : ""}):\n${text}`, false); return null; }
+      return slackPost(ctx, name, IRR_CH, text, threadTs, false);
+    };
+    const live = await readLive(ctx, `read-live-${kind}`);
+    if (live.__error) { await reportErrors(ctx, kind, isTest); return { ok: false, kind, reason: "read" }; }
+    const now: { iso: string; time: string; day: string; ms: number } = await ctx.step(`capture-now-${kind}`, async () => {
+      const d = new Date();
+      return { iso: d.toISOString(), time: melTime(d), day: melDay(d), ms: d.getTime() };
+    });
+
+    // ----- town supply on / off -----
+    if (kind === "town") {
+      const on = clip(input.on, 2) === "1";
+      const t0: any = live[TKEY] || null;
+      if (t0 && ev && (t0.evs || []).includes(ev)) return { skipped: true, reason: "duplicate" };
+      const wasOn = !!t0?.on;
+      if (on === wasOn) return { skipped: true, reason: on ? "already on" : "already off" };
+
+      if (on) {
+        const id = `TOWN-${Math.floor(now.ms / 1000).toString(36).toUpperCase()}`;
+        const saved = await commit(ctx, "commit-town-on", `Town supply ON (${by})${isTest ? " [test]" : ""}`, {}, (lv) => {
+          const prev = lv[TKEY] || {};
+          lv[TKEY] = { on: true, id, since: now.iso, by, bySlack, note, evs: [ev].filter(Boolean), slack: null, history: (prev.history || []).slice(-60) };
+          lv.events.push({ at: now.iso, kind: "town_on", id, by, ...(isTest ? { test: true } : {}) });
+        });
+        if (!saved?.ok) { await reportErrors(ctx, "town supply", isTest); return { ok: false, kind, on }; }
+        const text = [
+          `:rotating_light: *TOWN SUPPLY FEED ON* :rotating_light:`,
+          `:droplet: Irrigation is drawing from the *${TANK_KL} kL town water tank*.`,
+          `Greens and hand watering only. Fairways, tees and surrounds will empty it. The valve is manual: switch it back at the pump shed when done.`,
+          `On: ${who} · ${now.time}${note ? " · " + slackSafe(note) : ""}`,
+          `<${PAGES}?town=1|Turn it off on the map>`,
+        ].join("\n");
+        const ts = await send("post-town-on", text, null);
+        if (ts) {
+          await commit(ctx, "commit-town-slack", `Town supply: Slack link`, {}, (lv) => {
+            const r = lv[TKEY];
+            if (r && r.id === id) r.slack = { ch: IRR_CH, ts, link: permalink(IRR_CH, ts) };
+          });
+        }
+        await reportErrors(ctx, "town supply", isTest);
+
+        // a reminder at 6pm every day it stays on (before the night programs)
+        const fast = isTest && clip(input.__fast, 2) === "1";
+        for (let i = 0; i < (fast ? 2 : 45); i++) {
+          const plan: { mins: number } = await ctx.step(`plan-town-${i}`, async () => melClock(new Date()));
+          const at = 18 * 60;
+          const waitMin = plan.mins < at - 5 ? at - plan.mins : 24 * 60 - plan.mins + at;
+          await ctx.wait(`wait-town-${i}`, fast ? 20 : Math.max(300, waitMin * 60));
+          const cur: any = await ctx.step(`check-town-${i}`, async () => {
+            try {
+              const g = await gh(`/contents/${LIVE_PATH}?ref=main`, "GET");
+              if (g.status !== 200) return { error: `GET ${g.status}` };
+              const lv = JSON.parse(b64dec(g.json.content));
+              const r = lv[TKEY] || {};
+              return { on: !!r.on && r.id === id, ts: r.slack?.ts ?? null, ms: Date.now(), day: melDay(new Date(r.since || Date.now())) };
+            } catch (e: any) { return { error: String(e?.message ?? e).slice(0, 120) }; }
+          });
+          if (cur.error) continue;
+          if (!cur.on) return { ok: true, kind, id, reminders: i };
+          const msg = `:rotating_light: *Town supply still ON* (since ${cur.day}, ${fmtDur(cur.ms - now.ms)})\nTonight's irrigation draws from the ${TANK_KL} kL tank. Keep fairways, tees and surrounds off unless it's back on lake water. ${tagThree(bySlack)}`;
+          await send(`remind-town-${i}`, msg, isTest ? null : cur.ts);
+        }
+        return { ok: true, kind, id, reminders: "max" };
+      }
+
+      // off
+      const id = t0?.id || "";
+      const sl = t0?.slack || null;
+      const onMs: number = await ctx.step("town-on-for", async () => (t0?.since ? now.ms - Date.parse(t0.since) : 0));
+      const res = await commit(ctx, "commit-town-off", `Town supply OFF (${by})${isTest ? " [test]" : ""}`, {}, (lv) => {
+        const r = lv[TKEY] || {};
+        const hist = (r.history || []).slice(-59);
+        if (r.on) hist.push({ id: r.id, on_at: r.since, on_by: r.by, off_at: now.iso, off_by: by, note: r.note || "" });
+        lv[TKEY] = { on: false, id: r.id || id, since: null, off_at: now.iso, off_by: by, offBySlack: bySlack, evs: [...(r.evs || []), ev].filter(Boolean).slice(-10), slack: r.slack || null, history: hist };
+        lv.events.push({ at: now.iso, kind: "town_off", id: r.id || id, by, ...(isTest ? { test: true } : {}) });
+      });
+      const text = `:white_check_mark: *Town supply OFF* · back on lake water${onMs > 0 ? ` · was on ${fmtDur(onMs)}` : ""} · ${who} · ${now.time}${note ? "\n" + slackSafe(note) : ""}`;
+      await send("post-town-off", text, sl?.ts && !isTest ? sl.ts : null);
+      if (sl?.ts && !isTest) await slackReact(ctx, "react-town-off", sl.ch, sl.ts, "white_check_mark");
+      await reportErrors(ctx, "town supply", isTest);
+      return { ok: !!res?.ok, kind, on };
+    }
+
+    // ----- a meter reading -----
+    const m0: any = live[MKEY] || {};
+    const readings: any[] = Array.isArray(m0.readings) ? m0.readings : [];
+    if (kind === "meter") {
+      const kl = num(input.kl);
+      if (kl === null || kl < 0 || kl > 99999999) return { skipped: true, reason: "bad-reading" };
+      if (ev && readings.some((r: any) => r.ev === ev)) return { skipped: true, reason: "duplicate" };
+      const prev = readings.length ? readings[readings.length - 1] : null;
+      const res = await commit(ctx, "commit-meter", `Water meter ${kl} kL (${by})${isTest ? " [test]" : ""}`, {}, (lv) => {
+        const m = lv[MKEY] || {};
+        const rs = Array.isArray(m.readings) ? m.readings : [];
+        rs.push({ at: now.iso, kl, by, bySlack, note, ev });
+        lv[MKEY] = { ...m, readings: rs.slice(-400) };
+        lv.events.push({ at: now.iso, kind: "meter", kl, by, ...(isTest ? { test: true } : {}) });
+      });
+      if (!res?.ok) { await reportErrors(ctx, "water meter", isTest); return { ok: false, kind }; }
+      const calc: { days: number; prevDay: string; remindAge: number | null } = await ctx.step("meter-calc", async () => ({
+        days: prev ? (now.ms - Date.parse(prev.at)) / 864e5 : 0,
+        prevDay: prev ? melDay(new Date(prev.at)) : "",
+        remindAge: m0.remind?.at ? now.ms - Date.parse(m0.remind.at) : null,
+      }));
+      let usage = "First reading logged.";
+      if (prev && Number.isFinite(prev.kl)) {
+        const used = kl - prev.kl;
+        const days = calc.days, prevDay = calc.prevDay;
+        if (used < 0) usage = `:warning: Lower than the last reading (${fmtKl(prev.kl)} kL on ${prevDay}). Check the number.`;
+        else usage = `+${fmtKl(Math.round(used * 1000) / 1000)} kL since ${prevDay}${days >= 0.5 ? ` (${days >= 1.5 ? Math.round(days) + " days" : "1 day"}, ${fmtKl(Math.round((used / Math.max(days, 0.01)) * 10) / 10)} kL a day)` : ""}`;
+      }
+      const rm = m0.remind || null;
+      const fresh = !!(rm?.ts && calc.remindAge !== null && calc.remindAge < 6 * 864e5 && !rm.done);
+      const text = `:straight_ruler: *Town water meter* · ${fmtKl(kl)} kL\n${usage} · ${who}${note ? "\n" + slackSafe(note) : ""}`;
+      await send("post-meter", text, fresh && !isTest ? rm.ts : null);
+      if (fresh && !isTest) {
+        await slackReact(ctx, "react-meter", IRR_CH, rm.ts, "white_check_mark");
+        await commit(ctx, "commit-meter-done", `Water meter: weekly reading done`, {}, (lv) => { const m = lv[MKEY]; if (m?.remind && m.remind.ts === rm.ts) m.remind.done = now.iso; });
+      }
+      await reportErrors(ctx, "water meter", isTest);
+      return { ok: true, kind, kl };
+    }
+
+    // ----- meter_remind: the weekly reading job (Monday 7am) -----
+    const last = readings.length ? readings[readings.length - 1] : null;
+    const lastAge: number | null = await ctx.step("meter-last-age", async () => (last ? now.ms - Date.parse(last.at) : null));
+    if (lastAge !== null && lastAge < 2 * 864e5) return { skipped: true, reason: "read recently" };
+    const text = [
+      `:straight_ruler: *Weekly job: read the town water meter*`,
+      `It's at the back of the other shed, where the trailers used to be kept. Read the black numbers (kL) and put them in here: <${PAGES}?meter=1|Enter the reading>`,
+      tagThree(""),
+    ].join("\n");
+    const ts = await send("post-meter-remind", text, null);
+    if (ts) await commit(ctx, "commit-meter-remind", `Water meter: weekly reminder`, {}, (lv) => { const m = lv[MKEY] || {}; lv[MKEY] = { ...m, readings: m.readings || [], remind: { ts, at: now.iso } }; });
+    const startMs = now.ms;
+    for (const [i, slot] of [[0, 14 * 60], [1, 7 * 60]] as Array<[number, number]>) {
+      const plan: { mins: number } = await ctx.step(`plan-meter-${i}`, async () => melClock(new Date()));
+      const waitMin = plan.mins < slot - 5 ? slot - plan.mins : 24 * 60 - plan.mins + slot;
+      await ctx.wait(`wait-meter-${i}`, Math.max(300, waitMin * 60));
+      const cur: any = await ctx.step(`check-meter-${i}`, async () => {
+        try {
+          const g = await gh(`/contents/${LIVE_PATH}?ref=main`, "GET");
+          if (g.status !== 200) return { error: `GET ${g.status}` };
+          const lv = JSON.parse(b64dec(g.json.content));
+          const rs = lv[MKEY]?.readings || [];
+          return { done: rs.some((r: any) => Date.parse(r.at) > startMs) };
+        } catch (e: any) { return { error: String(e?.message ?? e).slice(0, 120) }; }
+      });
+      if (cur.error) continue;
+      if (cur.done) return { ok: true, kind, nudges: i };
+      await send(`nudge-meter-${i}`, `:straight_ruler: Meter still needs reading this week: <${PAGES}?meter=1|enter it here>. ${tagThree("")}`, isTest ? null : ts);
+    }
+    return { ok: true, kind, nudges: 2 };
   }
 
   // ---------------- valves shut on the course ----------------
@@ -579,6 +765,7 @@ const workflow = defineDurable<unknown, unknown>("hardware-map", async (ctx, raw
       live.records = (live.records || []).filter((r: any) => !r.test);
       live.events = (live.events || []).filter((e: any) => !e.test);
       live.shuts = (live.shuts || []).filter((r: any) => !r.test);
+      delete live.town_test; delete live.meter_test;
     });
     return { ok: !!res?.ok, purged: gone };
   }
