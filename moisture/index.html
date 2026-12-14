@@ -159,7 +159,7 @@ td.h{font-weight:700}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const STOPS=[[9,[165,0,38]],[12,[215,48,39]],[14,[244,109,67]],[16,[253,174,97]],[18,[254,224,139]],[20,[166,217,106]],[23,[102,189,99]],[26,[26,152,80]],[29,[65,182,196]],[33,[44,127,184]],[38,[37,52,148]]];
+const STOPS=[[5,[165,0,38]],[7.5,[215,48,39]],[10,[244,109,67]],[13,[253,174,97]],[16,[254,224,139]],[19,[166,217,106]],[23,[102,189,99]],[26,[26,152,80]],[29,[65,182,196]],[33,[44,127,184]],[38,[37,52,148]]];
 function rgb(v){if(v==null||isNaN(v))return[142,142,147];if(v<=STOPS[0][0])return STOPS[0][1];for(let i=1;i<STOPS.length;i++){if(v<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i],t=(v-a)/(b-a);return ca.map((c,k)=>Math.round(c+(cb[k]-c)*t))}}return STOPS[STOPS.length-1][1]}
 const LUT=new Uint8ClampedArray(801*3);for(let i=0;i<=800;i++){const c=rgb(5+i*.05);LUT[i*3]=c[0];LUT[i*3+1]=c[1];LUT[i*3+2]=c[2]}
 const col=v=>`rgb(${rgb(v).join(',')})`,ink=v=>{const c=rgb(v);return(.299*c[0]+.587*c[1]+.114*c[2])>150?'#1d1d1f':'#fff'};
@@ -381,7 +381,7 @@ async function load(first){const q='?t='+Date.now();const[d,geo]=await Promise.a
     g.heads.forEach((hd,i)=>hd._lab=o.heads[i]&&o.heads[i]._lab)});if(CR&&CR.names!==(D.fpts||[]).map(f=>f[0]).join()){if(layers.course)map.removeLayer(layers.course);CR=prepCourse();if(CR){layers.course=new CanvasOverlay(CR.cv,[ll(CR.x0,CR.y0),ll(CR.x1,CR.y1)],{pane:'heat',opacity:1,interactive:false});if(show.course)layers.course.addTo(map)}}
   if(keepT)T=D.i_now;T=Math.min(T,D.frames.length-1);ticks();lastSheet='';draw();upd();return}
   D=d;GEO=geo;G=Object.keys(D.greens).sort((a,b)=>(+a)-(+b));T=D.i_now;$('rng').max=D.frames.length-1;
-  const lb=$('lbar'),vals=[34,30,26,22,18,14,10];lb.style.background='linear-gradient(180deg,'+[34,32,30,28,26,24,22,20,18,16,14,12,10].map(v=>col(v)).join(',')+')';$('ltk').innerHTML=vals.map((v,i)=>`<span style="top:${i/(vals.length-1)*100}%">${v}</span>`).join('');
+  const lb=$('lbar'),vals=[34,30,26,22,18,14,10,6];lb.style.background='linear-gradient(180deg,'+[34,32,30,28,26,24,22,20,18,16,14,12,10,8,6].map(v=>col(v)).join(',')+')';$('ltk').innerHTML=vals.map((v,i)=>`<span style="top:${i/(vals.length-1)*100}%">${v}</span>`).join('');
   buildMap();pop();ticks();snap(0);upd();draw()}
 function upd(){const g=new Date(D.generated);$('upd').textContent='Live · '+fmtT(D.generated)+(D.stale?' · no scan today':'')}
 load(true).catch(e=>{$('upd').textContent='Could not load data';console.error(e)});
