@@ -923,6 +923,24 @@ input.field,select.field,textarea.field,.count input,.count .ok,.stepper button,
   .gw::before,#view.enter .gw::before,.gw-road .beam::after,.gw-road .nav,#view.enter .gw-road .nav,#view.enter .gw-road .beam,.gw-list .dolist::after,.ring .comet,#view.enter .gw .alert b{animation:none!important}
   .gw-list .dolist::after,.ring .comet{display:none}
 }
+
+/* town supply feed (15 Dec 2026): state from ../hardware/live.json; the switch and meter live on the hardware map */
+main #town{display:block;padding-block:10px 0}
+main #town:empty{display:none}
+.townbar{width:100%;border:0;cursor:pointer;display:flex;align-items:center;gap:12px;border-radius:999px;padding:8px 12px 8px 8px;min-height:60px;text-align:left;color:var(--fg);background:var(--card);box-shadow:var(--shadow);font-family:var(--body);transition:transform .15s}
+.townbar:active{transform:scale(.985)}
+.townbar .tic{flex:0 0 44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(10,166,220,.14);color:#0a8fc0}
+.townbar .tic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.townbar b{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.05;display:block}
+.townbar small{display:block;font-size:13.5px;opacity:.8;line-height:1.25}
+.townbar .tgl{margin-left:auto;flex:0 0 auto;width:58px;height:34px;border-radius:999px;background:rgba(110,130,140,.38);position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.townbar .tgl::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:left .25s}
+.townbar .due{flex:0 0 auto;font-family:var(--display);font-weight:800;font-size:13px;padding:4px 9px;border-radius:999px;background:rgba(255,176,32,.22);color:#a86000}
+.townbar.on{background:linear-gradient(180deg,#ff8a3d,#e0313b);color:#fff;animation:townpulse 2s ease-out infinite}
+.townbar.on small{opacity:.95}.townbar.on .tic{background:rgba(255,255,255,.24);color:#fff}
+.townbar.on .tgl{background:rgba(255,255,255,.38)}.townbar.on .tgl::after{left:27px}
+@keyframes townpulse{0%{box-shadow:0 0 0 0 rgba(255,96,48,.6),0 12px 28px -10px rgba(224,49,59,.85)}70%{box-shadow:0 0 0 13px rgba(255,96,48,0),0 12px 28px -10px rgba(224,49,59,.85)}100%{box-shadow:0 0 0 0 rgba(255,96,48,0),0 12px 28px -10px rgba(224,49,59,.85)}}
+@media (prefers-reduced-motion: reduce){.townbar.on{animation:none}}
 </style>
 <script defer src="/ranfurlie-greens/glass-kit.js"></script>
 </head>
@@ -944,7 +962,7 @@ input.field,select.field,textarea.field,.count input,.count .ok,.stepper button,
   </div>
 </header>
 <nav class="tabs gut" aria-label="Areas"><div class="bar" id="tabs" role="tablist"></div></nav>
-<main class="gut"><div class="wrap" id="view"><div class="card"><p class="sub">Loading…</p></div></div></main>
+<main class="gut"><div class="wrap" id="town"></div><div class="wrap" id="view"><div class="card"><p class="sub">Loading…</p></div></div></main>
 <div class="foot gut" id="foot"></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div><button class="iconbtn x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="sheetBody"></div></div></div>
 <div class="full" id="full" hidden><div class="bar"><button class="iconbtn" id="fullClose" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="fullTitle">3D map</h3><a class="btn small" id="fullOpen" target="_blank" rel="noopener">Open on its own</a></div><iframe id="fullFrame" title="Full dashboard" loading="lazy"></iframe></div>
@@ -1078,7 +1096,19 @@ async function loadMach(){try{const d=await getJSON(AREAS.machinery.data);const 
   S.mach={sum:(d.m_summary||[])[0]||{},wl:d.m_worklist||[],faults:d.m_faults||[],built:d._built||""};S.machErr=false;
   if(old!==S.mach.built&&$("#sheet").hidden&&$("#full").hidden){if(S.tab==="machinery"||S.tab==="today")render();else renderTabs()}}
   catch(e){S.machErr=true;if(S.tab==="machinery"&&!S.mach)render()}}
-async function loadLive(){try{S.live=await getJSON("live.json")}catch(e){S.live=S.live||{events:[],td:{jobs:[],call:null},stock:{}}}prunePending()}
+async function loadLive(){const tp=loadTown();try{S.live=await getJSON("live.json")}catch(e){S.live=S.live||{events:[],td:{jobs:[],call:null},stock:{}}}await tp;prunePending()}
+/* town supply + meter state, from the hardware map's live.json */
+async function loadTown(){try{const d=await getJSON("../hardware/live.json");const k=TEST?"_test":"";S.town={t:d["town"+k]||{on:false},m:(d["meter"+k]||{}).readings||[]}}catch(e){}}
+const TOWN_URL="../hardware/?town=1"+(TEST?"&test=1":"");
+function townCard(){const T=S.town;if(!T)return "";const t=T.t,r=T.m,last=r[r.length-1];
+  const due=!last||(Date.now()-Date.parse(last.at))/864e5>=6.5;
+  if(!t.on&&S.tab!=="today")return "";
+  const drop='<svg viewBox="0 0 24 24"><path d="M12 3c3.6 4.3 6.2 7.7 6.2 10.8a6.2 6.2 0 0 1-12.4 0C5.8 10.7 8.4 7.3 12 3z"/></svg>';
+  const tap='<svg viewBox="0 0 24 24"><path d="M4 9h9a4 4 0 0 1 4 4v1"/><path d="M4 6v6"/><path d="M8 9V6h3v3"/><path d="M17 17.5c.9 1.2 1.4 2 1.4 2.6a1.4 1.4 0 0 1-2.8 0c0-.6.5-1.4 1.4-2.6z"/></svg>';
+  const mtr=last?`Meter ${Number(last.kl).toLocaleString("en-AU",{maximumFractionDigits:1})} kL, read ${ago(last.at)}`:"No meter reading yet";
+  return `<button class="townbar${t.on?" on":""}" data-act="town" aria-label="Town water supply: switch and meter"><span class="tic">${t.on?tap:drop}</span><span><b>${t.on?"TOWN SUPPLY ON":"Town supply off"}</b><small>${t.on?`Drawing from the 250 kL tank · since ${ago(t.since)}${t.by?" · "+esc(String(t.by).split(" ")[0]):""}`:"On lake water"} · ${esc(mtr)}</small></span>${due?'<span class="due">Meter due</span>':""}<span class="tgl" aria-hidden="true"></span></button>`}
+function openTown(){$("#fullTitle").textContent="Water supply";$("#fullOpen").href=TOWN_URL;$("#fullFrame").src=TOWN_URL;$("#full").hidden=false;document.body.style.overflow="hidden"}
+function renderTown(){const el=$("#town");if(!el)return;el.innerHTML=townCard();const b=el.querySelector("[data-act=town]");if(b)b.onclick=openTown}
 
 /* ------------------------------------------------------------------ jobs, normalised across areas */
 function jobsOf(area){
@@ -1482,7 +1512,7 @@ window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.d
 window.addEventListener("resize",()=>{if(S.big&&S.mapApi[S.big])S.mapApi[S.big].refit()});
 let toastT=null;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3600)}
 function openFull(area){const a=AREAS[area];$("#fullTitle").textContent=a.label+" · 3D map & history";$("#fullOpen").href=a.full;$("#fullFrame").src=a.full;$("#full").hidden=false;document.body.style.overflow="hidden"}
-function closeFull(){$("#full").hidden=true;$("#fullFrame").src="about:blank";document.body.style.overflow="";if(S.tab==="keys"){loadKeys().then(()=>{if(S.tab==="keys")render()})}}
+function closeFull(){$("#full").hidden=true;$("#fullFrame").src="about:blank";document.body.style.overflow="";loadTown().then(renderTown);if(S.tab==="keys"){loadKeys().then(()=>{if(S.tab==="keys")render()})}}
 $("#fullClose").onclick=closeFull;
 
 /* ------------------------------------------------------------------ render */
@@ -1566,11 +1596,11 @@ function countUp(enter){
     requestAnimationFrame(step)}));
 }
 let lastSig="";
-function sig(){return [S.tab,S.sub,S.mach&&S.mach.built,S.keys&&S.keys.at,S.keys&&S.keys.err,S.live&&S.live.updated,...["irrigation","drainage","bunkers","grounds"].map(k=>S.data[k]&&S.data[k].generated),JSON.stringify(pending()),outbox().length].join("|")}
+function sig(){return [S.tab,S.sub,S.town&&JSON.stringify([S.town.t.on,S.town.t.since,S.town.m.length]),S.mach&&S.mach.built,S.keys&&S.keys.at,S.keys&&S.keys.err,S.live&&S.live.updated,...["irrigation","drainage","bunkers","grounds"].map(k=>S.data[k]&&S.data[k].generated),JSON.stringify(pending()),outbox().length].join("|")}
 function render(){
   lastSig=sig();const enter=motionEnter();
   document.body.dataset.area=S.tab;$("#title").textContent=AREAS[S.tab].label;document.title=AREAS[S.tab].label+" · Ranfurlie Course Ops";
-  renderTabs();facts();
+  renderTabs();facts();renderTown();
   const v={map:viewMap,irrigation:viewIrrigation,drainage:viewDrainage,bunkers:viewBunkers,topdressing:viewTopdressing,grounds:viewGrounds,keys:viewKeys,machinery:viewMachinery,today:viewToday,rough:()=>viewEmbed("rough"),safety:()=>viewEmbed("safety")}[S.tab]();
   if(AREAS[S.tab].embed&&$(`#view .mapcard[data-embed="${S.tab}"]`)){/* keep the page as it is */}
   else if(S.tab==="map"&&$("#view .mapcard:not([data-embed])")){/* keep the map frame as it is: reloading it would lose the valves you shut */}
