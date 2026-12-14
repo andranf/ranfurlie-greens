@@ -173,55 +173,64 @@ const ll=(x,y)=>[fr.lat0+y/fr.ky,fr.lon0+x/fr.kx];
 // value of a control point at fractional time
 const pv=(p,t)=>{const i=Math.floor(t),j=Math.min(p.v.length-1,i+1),f=t-i;return p.v[i]*(1-f)+p.v[j]*f};
 const fi=()=>Math.round(T);
-/* ---------- green heat layer: canvas overlay per green ---------- */
+/* ---------- heat surfaces: a smooth field on a coarse grid, stretched up, turf texture laid over it, cut to the outlines ---------- */
 const CanvasOverlay=L.ImageOverlay.extend({_initImage(){const c=this._image=this._url;L.DomUtil.addClass(c,'leaflet-image-layer');if(this._zoomAnimated)L.DomUtil.addClass(c,'leaflet-zoom-animated');c.onselectstart=L.Util.falseFn;c.onmousemove=L.Util.falseFn;this._updateOpacity()}});
-const RES=.3;
-function prepGreen(h){const g=D.greens[h];if(g._px)return;const xs=g.poly.map(p=>p[0]),ys=g.poly.map(p=>p[1]);
-  const x0=Math.min(...xs)-.6,x1=Math.max(...xs)+.6,y0=Math.min(...ys)-.6,y1=Math.max(...ys)+.6,w=Math.ceil((x1-x0)/RES),hh=Math.ceil((y1-y0)/RES);
-  const idx=[],W=[],n=g.pts.length;
-  for(let j=0;j<hh;j++)for(let i=0;i<w;i++){const x=x0+(i+.5)*RES,y=y1-(j+.5)*RES;if(!pip(x,y,g.poly))continue;idx.push(j*w+i);let s=0;const ws=new Array(n);
-    for(let k=0;k<n;k++){const dx=x-g.pts[k].x,dy=y-g.pts[k].y,q=Math.max(dx*dx+dy*dy,.01);ws[k]=1/q;s+=ws[k]}for(let k=0;k<n;k++)W.push(ws[k]/s)}
-  g._px={x0,x1,y0,y1,w,h:hh,idx:Int32Array.from(idx),W:Float32Array.from(W),n};
-  const c=document.createElement('canvas');c.width=w;c.height=hh;g._cv=c;g._ctx=c.getContext('2d');g._img=g._ctx.createImageData(w,hh);
+const HA=.9,WIDE=[[-38.126881,145.23077],[-38.105645,145.263289]],CORE=[[-38.124918,145.237944],[-38.116597,145.251105]];   // aerial extents from automation/make_aerial_tiles.py
+let TEX=null;const mkc=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+// weights of the K nearest control points at (x,y): inverse distance squared, eased to zero at the next point out so there are no seams
+function kern(pts,x,y,K,s2){const ix=[],dq=[];for(let k=0;k<pts.length;k++){const q=(pts[k][0]-x)**2+(pts[k][1]-y)**2;let a=ix.length;if(a<=K||q<dq[a-1]){while(a>0&&dq[a-1]>q)a--;ix.splice(a,0,k);dq.splice(a,0,q);if(ix.length>K+1){ix.pop();dq.pop()}}}
+  const R=ix.length>K?Math.sqrt(dq[K]):0,m=Math.min(K,ix.length),w=new Array(m);let s=0;for(let k=0;k<m;k++){const f=R?Math.max(0,1-Math.sqrt(dq[k])/R):1;w[k]=f*f/Math.max(dq[k]+s2,.01);s+=w[k]}
+  if(!(s>0)){for(let k=0;k<m;k++)w[k]=1/m;s=1}for(let k=0;k<m;k++)w[k]/=s;return[ix.slice(0,m),w]}
+function surface(o){const xs=[],ys=[];o.rings.forEach(r=>r.p.forEach(q=>{xs.push(q[0]);ys.push(q[1])}));const m=o.margin||1,rs=o.res;
+  const x0=Math.min(...xs)-m,y1=Math.max(...ys)+m,w=Math.ceil((Math.max(...xs)+m-x0)/rs),h=Math.ceil((y1-Math.min(...ys)+m)/rs),x1=x0+w*rs,y0=y1-h*rs;
+  const cv=mkc(w,h),ctx=cv.getContext('2d'),tm=mkc(w,h),t=tm.getContext('2d');
+  const path=(c,pp)=>{pp.forEach((q,i)=>{const X=(q[0]-x0)/rs,Y=(y1-q[1])/rs;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath()};
+  // tm: alpha = the shape (holes, bunkers and greens cut out), colour = the turf texture (mid grey where there is none)
+  t.fillStyle='#808080';o.rings.forEach(r=>{t.beginPath();path(t,r.p);(r.i||[]).forEach(q=>path(t,q));t.fill('evenodd')});
+  if(o.cut&&o.cut.length){t.globalCompositeOperation='destination-out';o.cut.forEach(p=>{t.beginPath();path(t,p);t.fill()})}
+  const tg=TEX&&TEX.gi&&TEX.g.cells[o.tx],cl=tg&&x0>=tg[0]&&y0>=tg[1]&&x1<=tg[2]&&y1<=tg[3];
+  if(cl){t.globalCompositeOperation='source-atop';const k=1/TEX.g.res;t.drawImage(TEX.gi,tg[4]+(x0-tg[0])*k,tg[5]+(tg[3]-y1)*k,w*rs*k,h*rs*k,0,0,w,h)}
+  else if(TEX){t.globalCompositeOperation='source-atop';const k=1/TEX.res;t.drawImage(TEX.img,(x0-TEX.x0)*k,(TEX.y1-y1)*k,w*rs*k,h*rs*k,0,0,w,h)}
+  const gs=o.grid,gw=Math.ceil(w*rs/gs),gh=Math.ceil(h*rs/gs),gc=mkc(gw,gh),gx=gc.getContext('2d'),gi=gx.createImageData(gw,gh),n=o.pts.length,K=Math.min(o.K||n,n),s2=(o.soft||0)**2;
+  const NI=new Uint16Array(gw*gh*K),NW=new Float32Array(gw*gh*K);
+  if(n)for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const[ix,wt]=kern(o.pts,x0+(i+.5)*gs,y1-(j+.5)*gs,K,s2),b=(j*gw+i)*K;for(let k=0;k<ix.length;k++){NI[b+k]=ix[k];NW[b+k]=wt[k]}}
+  return{x0,x1,y0,y1,n,cv,rings:o.rings,
+    paint(v){const im=gi.data;for(let a=0,N=gw*gh;a<N;a++){let s=0;const b=a*K;for(let k=0;k<K;k++)s+=NW[b+k]*v[NI[b+k]];let li=Math.round((s-5)*20);li=li<0?0:li>800?800:li;const q=a*4;im[q]=LUT[li*3];im[q+1]=LUT[li*3+1];im[q+2]=LUT[li*3+2];im[q+3]=255}
+      gx.putImageData(gi,0,0);ctx.globalCompositeOperation='copy';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(gc,0,0,gw,gh,0,0,gw*gs/rs,gh*gs/rs);
+      ctx.globalCompositeOperation='hard-light';ctx.drawImage(tm,0,0);ctx.globalCompositeOperation='destination-in';ctx.drawImage(tm,0,0)},
+    hatch(){ctx.globalCompositeOperation='copy';ctx.fillStyle='rgba(150,155,160,.75)';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';ctx.strokeStyle='rgba(208,212,218,.85)';ctx.lineWidth=Math.max(2,.45/rs);ctx.beginPath();
+      for(let d=-h,st=1.2/rs;d<w;d+=st){ctx.moveTo(d,0);ctx.lineTo(d+h,h)}ctx.stroke();ctx.globalCompositeOperation='destination-in';ctx.drawImage(tm,0,0)},
+    at(x,y,v){if(!n)return null;const[ix,wt]=kern(o.pts,x,y,K,s2);let s=0;ix.forEach((k,j)=>s+=wt[j]*v[k]);return s}}}
+// greens are drawn to the GreenKeeper outline; the numbers still come from the model's own outline (g.poly) so they match the hourly run
+function prepGreen(h){const g=D.greens[h];if(g._s)return;const gk=GEO.greens&&GEO.greens[h];g.draw=gk&&pip(g.cx,g.cy,gk)?gk:g.poly;
+  g._s=surface({rings:[{p:g.draw}],tx:h,pts:g.pts.map(p=>[p.x,p.y]),res:.125,grid:.5,margin:.6});const xs=g.poly.map(p=>p[0]),ys=g.poly.map(p=>p[1]);
   // cells (1 m) for stats + head ownership
   g._c=[];for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++)for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++){if(pip(x+.5,y+.5,g.poly))g._c.push([x+.5,y+.5])}
   g._cw=g._c.map(([x,y])=>{let s=0;const ws=g.pts.map(p=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);s+=1/q;return 1/q});return ws.map(v=>v/s)});
   g._own=g._c.map(([x,y])=>{let b=null,bd=1e9;for(const hd of g.heads){const d=(hd.x-x)**2+(hd.y-y)**2;if(d<bd){bd=d;b=hd.n}}return b});
   const r=(g.play||0)*Math.PI/180;g._cos=Math.cos(r);g._sin=Math.sin(r)}
-function paintGreen(h){const g=D.greens[h],P=g._px,img=g._img.data,ok=g.qa!=='none',est=g.qa!=='turfrad';const vals=g.pts.map(p=>pv(p,T));
-  img.fill(0);for(let a=0;a<P.idx.length;a++){const o=P.idx[a]*4;let v=0;const b=a*P.n;for(let k=0;k<P.n;k++)v+=P.W[b+k]*vals[k];
-    if(ok){let li=Math.round((v-5)*20);li=li<0?0:li>800?800:li;img[o]=LUT[li*3];img[o+1]=LUT[li*3+1];img[o+2]=LUT[li*3+2];img[o+3]=est?205:235}
-    else{const s=((P.idx[a]%P.w)+Math.floor(P.idx[a]/P.w))%8<3;img[o]=s?200:150;img[o+1]=s?205:155;img[o+2]=s?210:160;img[o+3]=170}}
-  g._ctx.putImageData(g._img,0,0)}
+function paintGreen(h){const g=D.greens[h];if(g.qa==='none'||!g._s.n)g._s.hatch();else g._s.paint(g.pts.map(p=>pv(p,T)))}
+function ovGreen(h){const g=D.greens[h],s=g._s;if(g._ov)layers.greens.removeLayer(g._ov);g._ov=new CanvasOverlay(s.cv,[ll(s.x0,s.y0),ll(s.x1,s.y1)],{pane:'heat',opacity:g.qa==='turfrad'?HA:.78,interactive:false}).addTo(layers.greens)}
 const cellVals=(g,t)=>{const vals=g.pts.map(p=>pv(p,t));return g._cw.map(w=>w.reduce((s,wk,k)=>s+wk*vals[k],0))};
 function gstats(g,t){if(g.qa==='none')return null;const v=cellVals(g,t);let s=0,mi=1e9,ma=-1e9,mc=0,b=0;v.forEach((x,i)=>{s+=x;if(x<mi){mi=x;mc=i}if(x>ma)ma=x;if(x<D.floor)b++});return{mean:s/v.length,min:mi,max:ma,below:b,at:g._c[mc],own:g._own[mc]}}
 function side(g,x,y){const dx=x-g.cx,dy=y-g.cy,al=dx*g._sin+dy*g._cos,ac=dx*g._cos-dy*g._sin;const fb=al>2?'back':al<-2?'front':'middle',lr=ac>2?'right':ac<-2?'left':'';return lr&&fb!=='middle'?fb+'-'+lr:lr||fb}
-/* ---------- fairways, surrounds, tees, practice surfaces: one predictive canvas ---------- */
-let CR=null;const RC=.8;
-function coursePolys(){const out=[];[['fairway','Fairway'],['approach','Surround'],['tee','Tee']].forEach(([k,l])=>(GEO.layers[k]||[]).forEach(f=>out.push({p:f.p,l,h:f.h})));
-  if(GEO.greens.Practice)out.push({p:GEO.greens.Practice,l:'Practice green'});Object.entries((D.fw||{}).extra_polys||{}).forEach(([l,p])=>out.push({p,l}));return out}
-function prepCourse(){const F=D.fpts||[];if(!F.length)return null;const polys=coursePolys();let xs=[],ys=[];polys.forEach(o=>o.p.forEach(q=>{xs.push(q[0]);ys.push(q[1])}));
-  const x0=Math.min(...xs)-2,x1=Math.max(...xs)+2,y0=Math.min(...ys)-2,y1=Math.max(...ys)+2,w=Math.ceil((x1-x0)/RC),h=Math.ceil((y1-y0)/RC);
-  const mc=document.createElement('canvas');mc.width=w;mc.height=h;const m=mc.getContext('2d');m.fillStyle='#fff';
-  polys.forEach(o=>{m.beginPath();o.p.forEach((q,i)=>{const X=(q[0]-x0)/RC,Y=(y1-q[1])/RC;i?m.lineTo(X,Y):m.moveTo(X,Y)});m.closePath();m.fill()});
-  const A=m.getImageData(0,0,w,h).data,idx=[],al=[];for(let i=0;i<w*h;i++)if(A[i*4+3]>0){idx.push(i);al.push(A[i*4+3])}
-  // bucket the control points (25 m) for nearest-neighbour lookups
-  const B=25,bk=new Map();F.forEach((f,k)=>{const key=Math.floor(f[1]/B)+','+Math.floor(f[2]/B);(bk.get(key)||bk.set(key,[]).get(key)).push(k)});
-  const K=5,NI=new Uint16Array(idx.length*K),NW=new Float32Array(idx.length*K);
-  for(let a=0;a<idx.length;a++){const px=x0+(idx[a]%w+.5)*RC,py=y1-(Math.floor(idx[a]/w)+.5)*RC,bx=Math.floor(px/B),by=Math.floor(py/B);let cand=[];
-    for(let r=1;r<=6&&cand.length<K;r++){cand=[];for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const l=bk.get((bx+i)+','+(by+j));if(l)cand.push(...l)}}
-    if(cand.length<1)cand=F.map((_,k)=>k);
-    const d=cand.map(k=>[k,(F[k][1]-px)**2+(F[k][2]-py)**2]).sort((u,v)=>u[1]-v[1]).slice(0,K);let s=0;
-    d.forEach(([k,q],j)=>{const wt=1/Math.max(q,1);NI[a*K+j]=k;NW[a*K+j]=wt;s+=wt});for(let j=0;j<K;j++)NW[a*K+j]/=s||1}
-  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');
-  return{names:F.map(f=>f[0]).join(),x0,x1,y0,y1,w,h,idx:Int32Array.from(idx),al:Uint8Array.from(al),NI,NW,K,cv:c,ctx,img:ctx.createImageData(w,h),polys}}
-function courseVal(t){const F=D.fpts;return F.map(f=>{const v=f[3],i=Math.floor(t),j=Math.min(v.length-1,i+1);return v[i]*(1-(t-i))+v[j]*(t-i)})}
-function paintCourse(){if(!CR||!show.course)return;const V=courseVal(T),im=CR.img.data,{idx,al,NI,NW,K}=CR;
-  for(let a=0;a<idx.length;a++){let v=0;const b=a*K;for(let j=0;j<K;j++)v+=NW[b+j]*V[NI[b+j]];let li=Math.round((v-5)*20);li=li<0?0:li>800?800:li;const o=idx[a]*4;
-    im[o]=LUT[li*3];im[o+1]=LUT[li*3+1];im[o+2]=LUT[li*3+2];im[o+3]=al[a]*.84}
-  CR.ctx.putImageData(CR.img,0,0)}
-function courseAt(x,y){if(!CR)return null;const i=Math.floor((x-CR.x0)/RC),j=Math.floor((CR.y1-y)/RC);if(i<0||j<0||i>=CR.w||j>=CR.h)return null;const pix=j*CR.w+i;
-  let lo=0,hi=CR.idx.length-1;while(lo<=hi){const m=(lo+hi)>>1;if(CR.idx[m]===pix){const V=courseVal(T);let v=0;for(let k=0;k<CR.K;k++)v+=CR.NW[m*CR.K+k]*V[CR.NI[m*CR.K+k]];return v}if(CR.idx[m]<pix)lo=m+1;else hi=m-1}return null}
+/* ---------- fairways, surrounds and tees share one predictive surface; each practice green has its own, from its own heads ---------- */
+let CR=null;
+function dpoly(x,y,p){let m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const x1=p[j][0],y1=p[j][1],dx=p[i][0]-x1,dy=p[i][1]-y1,q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/q)):0;m=Math.min(m,Math.hypot(x-x1-t*dx,y-y1-t*dy))}return m}
+function prepCourse(){const F=D.fpts||[];if(!F.length||!GEO.course)return null;const used=new Set(),S=[],cut=GEO.bunkers.concat(G.map(h=>D.greens[h].draw||D.greens[h].poly));
+  Object.entries(GEO.extra||{}).forEach(([l,a])=>{const ks=[];F.forEach((f,k)=>{if(pip(f[1],f[2],a.p)||(/^19/.test(f[0])&&dpoly(f[1],f[2],a.p)<6)){ks.push(k);used.add(k)}});
+    if(ks.length){S.push({l,ks,s:surface({rings:[a],tx:l,cut:GEO.bunkers,pts:ks.map(k=>[F[k][1],F[k][2]]),res:.25,grid:1.5,soft:3,margin:1})});cut.push(a.p)}});
+  const ks=F.map((_,k)=>k).filter(k=>!used.has(k));
+  S.unshift({l:'Area',ks,s:surface({rings:GEO.course,cut,pts:ks.map(k=>[F[k][1],F[k][2]]),res:.5,grid:3,K:6,soft:8,margin:2})});
+  return{names:F.map(f=>f[0]).join(),S}}
+const fval=(f,t)=>{const v=f[3],i=Math.floor(t),j=Math.min(v.length-1,i+1);return v[i]*(1-(t-i))+v[j]*(t-i)};
+function paintCourse(){if(!CR||!show.course)return;CR.S.forEach(o=>o.s.paint(o.ks.map(k=>fval(D.fpts[k],T))))}
+function mountCourse(){if(layers.course)map.removeLayer(layers.course);layers.course=L.layerGroup();if(!CR)return;
+  CR.S.forEach(o=>new CanvasOverlay(o.s.cv,[ll(o.s.x0,o.s.y0),ll(o.s.x1,o.s.y1)],{pane:'heat',opacity:HA,interactive:false}).addTo(layers.course));if(show.course)layers.course.addTo(map)}
+function courseAt(x,y){if(!CR||GEO.bunkers.some(b=>pip(x,y,b)))return null;for(let n=CR.S.length-1;n>=0;n--){const o=CR.S[n],a=o.s.rings.find(r=>pip(x,y,r.p)&&!(r.i||[]).some(q=>pip(x,y,q)));
+    if(a)return{v:o.s.at(x,y,o.ks.map(k=>fval(D.fpts[k],T))),l:a.l||o.l,h:a.h}}return null}
+// zoom-out and pan stop at the edge of the aerial (on a phone the sheet hides the bottom, so the south is left open)
+function limits(){const b=L.latLngBounds(WIDE);if(innerWidth<900)b.extend([WIDE[0][0]-.03,WIDE[0][1]]);map.setMinZoom(13);map.setMinZoom(Math.max(innerWidth<900?15:14,map.getBoundsZoom(b,true)));map.setMaxBounds(b)}
 /* ---------- wind particles ---------- */
 const wc=document.createElement('canvas');wc.id='wind';let wctx,parts=[];
 function windAt(t){const a=D.weather[Math.floor(t)],b=D.weather[Math.min(D.weather.length-1,Math.floor(t)+1)];if(!a||a.wind==null)return null;return{wind:a.wind+(b.wind-a.wind)*(t%1),dir:a.dir}}
@@ -236,25 +245,25 @@ function windLoop(now){requestAnimationFrame(windLoop);const dt=Math.min(.05,(no
     if(p.a>3.5||nx<-10||ny<-10||nx>W+10||ny>H+10){p.x=Math.random()*W;p.y=Math.random()*H;p.a=0}}wctx.stroke()}
 /* ---------- map ---------- */
 function buildMap(){
-  fr=D.frame;map=window.MMAP=L.map('map',{zoomControl:false,attributionControl:true,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:90,minZoom:15,maxZoom:21.5,maxBoundsViscosity:.8,inertiaDeceleration:2400});
-  L.tileLayer('tiles/{z}/{x}/{y}.jpg',{minZoom:15,maxNativeZoom:19,maxZoom:21.5,errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',bounds:[[-38.12491773,145.23794403],[-38.11659685,145.25110513]],attribution:'Aerial: MetroMap 6 Jan 2026 · Moisture: TurfRad, Spiio, Open-Meteo',keepBuffer:4,className:'aer'}).addTo(map);
-  map.setMaxBounds([[-38.1275,145.2345],[-38.1135,145.2545]]);
-  map.createPane('heat').style.zIndex=410;map.createPane('lines').style.zIndex=420;
-  // course layer from the scan
-  CR=prepCourse();if(CR){paintCourse();layers.course=new CanvasOverlay(CR.cv,[ll(CR.x0,CR.y0),ll(CR.x1,CR.y1)],{pane:'heat',opacity:1,interactive:false}).addTo(map)}
-  Object.values((D.fw||{}).extra_polys||{}).forEach(p=>L.polygon(p.map(q=>ll(q[0],q[1])),{pane:'lines',color:'rgba(255,255,255,.7)',weight:1,fill:false,interactive:false}).addTo(map));
+  fr=D.frame;map=window.MMAP=L.map('map',{zoomControl:false,attributionControl:true,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:90,minZoom:15,maxZoom:21.5,maxBoundsViscosity:.9,inertiaDeceleration:2400});
+  const TL={maxZoom:22,keepBuffer:4,className:'aer',errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='};
+  L.tileLayer('tiles/{z}/{x}/{y}.jpg',{...TL,minZoom:13,minNativeZoom:15,maxNativeZoom:17,bounds:WIDE,attribution:'Aerial: MetroMap 6 Jan 2026 · Moisture: TurfRad, Spiio, Open-Meteo'}).addTo(map);   // the wider area
+  L.tileLayer('tiles/{z}/{x}/{y}.jpg',{...TL,minZoom:18,maxNativeZoom:19,bounds:CORE}).addTo(map);   // the course itself, full detail
+  map.createPane('heat').style.zIndex=410;map.createPane('heads').style.zIndex=415;map.createPane('lines').style.zIndex=420;
+  // course layer from the scan (the greens' outlines first: they are cut out of it)
+  G.forEach(prepGreen);CR=prepCourse();paintCourse();mountCourse();
   // outlines
-  const ol=L.layerGroup();const P=pp=>pp.map(p=>ll(p[0],p[1]));
-  [['fairway','rgba(255,255,255,.45)',.8],['approach','rgba(255,255,255,.32)',.6],['tee','rgba(255,255,255,.45)',.8],['bunker','rgba(255,236,190,.85)',1]].forEach(([k,c,w])=>(GEO.layers[k]||[]).forEach(f=>L.polygon(P(f.p),{pane:'lines',color:c,weight:w,fill:false,interactive:false}).addTo(ol)));
+  const ol=L.layerGroup();const P=pp=>pp.map(p=>ll(p[0],p[1])),ln=(pp,c,w,o)=>L.polygon(pp,{pane:'lines',color:c,weight:w,fill:false,interactive:false,...o}).addTo(ol);
+  (GEO.course||[]).concat(Object.values(GEO.extra||{})).forEach(a=>ln([P(a.p),...(a.i||[]).map(P)],'rgba(255,255,255,.4)',a.l==='Surround'?.6:.8));
+  (GEO.other||[]).forEach(a=>ln(P(a.p),'rgba(255,255,255,.4)',.8,{dashArray:'4 5'}));(GEO.bunkers||[]).forEach(p=>ln(P(p),'rgba(255,236,190,.7)',.8));
   ol.addTo(map);layers.lines=ol;
   // greens
   layers.greens=L.layerGroup().addTo(map);layers.glines=L.layerGroup().addTo(map);layers.badges=L.layerGroup().addTo(map);
-  G.forEach(h=>{const g=D.greens[h];prepGreen(h);paintGreen(h);const P2=g._px;
-    g._ov=new CanvasOverlay(g._cv,[ll(P2.x0,P2.y0),ll(P2.x1,P2.y1)],{pane:'heat',opacity:1,interactive:false}).addTo(layers.greens);
-    L.polygon(P(g.poly),{pane:'lines',color:'#fff',weight:1.6,opacity:.9,dashArray:g.qa!=='turfrad'?'5 5':null,fill:true,fillOpacity:0}).on('click',()=>select(h)).addTo(layers.glines);
+  G.forEach(h=>{const g=D.greens[h];paintGreen(h);ovGreen(h);
+    L.polygon(P(g.draw),{pane:'lines',color:'#fff',weight:1.6,opacity:.9,dashArray:g.qa!=='turfrad'?'5 5':null,fill:true,fillOpacity:0}).on('click',()=>select(h)).addTo(layers.glines);
     g._bd=L.marker(ll(g.cx,g.cy),{icon:L.divIcon({className:'',html:`<div class="gbadge glass" data-h="${h}"><i>${h}</i><span class="pc"></span></div>`,iconSize:null}),zIndexOffset:500}).on('click',()=>select(h)).addTo(layers.badges)});
   // sprinklers (canvas renderer) + green head labels
-  const rend=L.canvas({padding:.5});layers.heads=L.layerGroup();layers.hlabs=L.layerGroup();
+  const rend=L.canvas({padding:.5,pane:'heads'});layers.heads=L.layerGroup();layers.hlabs=L.layerGroup();
   const tr={};D.fairways.forEach(f=>tr[f[0]]=f);
   GEO.sprinklers.forEach(([n,x,y])=>{const gm=/^(\d+)G/.exec(n);const m=L.circleMarker(ll(x,y),{renderer:rend,radius:3.6,color:'#0b1a22',weight:1.2,fillColor:gm?'#0a84ff':'#fff',fillOpacity:.95});
     m.bindTooltip(()=>{let t=`<b>${n}</b>`;if(gm&&D.greens[gm[1]]){const hd=D.greens[gm[1]].heads.find(q=>q.n===n);const v=headVal(gm[1],n);if(v!=null)t+=` · ${v.toFixed(1)}% <span style="opacity:.6">green</span>`}else if(tr[n])t+=` · ${tr[n][3].toFixed(1)}% <span style="opacity:.6">at scan</span>`;return t},{className:'gl',direction:'top',offset:[0,-4]});
@@ -265,10 +274,10 @@ function buildMap(){
   layers.probes.addTo(map);layers.spots=L.layerGroup().addTo(map);
   $('map').appendChild(wc);sizeWind();map.on('resize',sizeWind);
   map.on('click',e=>{const x=(e.latlng.lng-fr.lon0)*fr.kx,y=(e.latlng.lat-fr.lat0)*fr.ky;let txt=null;
-    for(const h of G){const g=D.greens[h];if(pip(x,y,g.poly)&&g.qa!=='none'){let n=0,d=0;g.pts.forEach(p=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);n+=pv(p,T)/q;d+=1/q});txt=`<b>${ord(h)} green</b> · ${(n/d).toFixed(1)}%${g.qa!=='turfrad'?' est.':''}`;break}}
-    if(!txt&&CR&&show.course){const v=courseAt(x,y);if(v!=null){const a=CR.polys.find(o=>pip(x,y,o.p));txt=`<b>${a?(a.h&&a.l!=='Fairway'?ord(a.h)+' ':'')+a.l:'Area'}</b> · ${v.toFixed(1)}%`}}
+    for(const h of G){const g=D.greens[h];if(pip(x,y,g.draw)&&g.qa!=='none'){let n=0,d=0;g.pts.forEach(p=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);n+=pv(p,T)/q;d+=1/q});txt=`<b>${ord(h)} green</b> · ${(n/d).toFixed(1)}%${g.qa!=='turfrad'?' est.':''}`;break}}
+    if(!txt&&CR&&show.course){const c=courseAt(x,y);if(c&&c.v!=null)txt=`<b>${(c.h?ord(c.h)+' ':'')+c.l}</b> · ${c.v.toFixed(1)}%`}
     if(window._tt)map.removeLayer(window._tt);window._tt=null;if(txt)window._tt=L.tooltip({className:'gl',direction:'top',offset:[0,-6]}).setLatLng(e.latlng).setContent(txt).addTo(map)});
-  map.on('zoomend',zoomDeco);home(false);zoomDeco();requestAnimationFrame(windLoop);
+  map.on('zoomend',zoomDeco);limits();map.on('resize',limits);home(false);zoomDeco();requestAnimationFrame(windLoop);
 }
 function zoomDeco(){const z=map.getZoom();
   toggle(layers.heads,show.heads&&z>=17.5);toggle(layers.hlabs,show.heads&&z>=19.75);toggle(layers.probes,show.probes&&z>=16);
@@ -319,7 +328,7 @@ function sheet(){const t=T,sc=$('sc');let html;
   const st=sc.scrollTop;sc.innerHTML=html;sc.scrollTop=st;
   if(sel){$('bk').onclick=()=>select(null);spark(sel)}
   else{sc.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>select(e.dataset.h));sc.querySelectorAll('.gc canvas').forEach(cv=>mini(cv,cv.parentNode.dataset.h))}}
-function mini(cv,h){const g=D.greens[h],ctx=cv.getContext('2d'),W=cv.width;const pr=g.poly.map(p=>{const dx=p[0]-g.cx,dy=p[1]-g.cy;return[dx*g._cos-dy*g._sin,dx*g._sin+dy*g._cos]});
+function mini(cv,h){const g=D.greens[h],ctx=cv.getContext('2d'),W=cv.width;const pr=g.draw.map(p=>{const dx=p[0]-g.cx,dy=p[1]-g.cy;return[dx*g._cos-dy*g._sin,dx*g._sin+dy*g._cos]});
   const ext=Math.max(...pr.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))))+1,s=(W/2-4)/ext;ctx.clearRect(0,0,W,W);
   const off=document.createElement('canvas'),R=56;off.width=off.height=R;const oc=off.getContext('2d'),im=oc.createImageData(R,R),vals=g.pts.map(p=>pv(p,T)),ok=g.qa==='turfrad';
   for(let j=0;j<R;j++)for(let i=0;i<R;i++){const rx=(i+.5)/R*2*ext-ext,ry=ext-(j+.5)/R*2*ext,x=g.cx+rx*g._cos+ry*g._sin,y=g.cy-rx*g._sin+ry*g._cos;let n=0,d=0;g.pts.forEach((p,k)=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);n+=vals[k]/q;d+=1/q});const c=ok?rgb(n/d):[150,155,160],o=(j*R+i)*4;im.data.set([c[0],c[1],c[2],255],o)}
@@ -332,7 +341,7 @@ function spark(h){const cv=$('spk');if(!cv)return;const r=devicePixelRatio||1,W=
   const s=gstats(g,T);ctx.fillStyle=css.color;ctx.beginPath();ctx.arc(T/(n-1)*W,Y(s.mean),4*r,0,7);ctx.fill();
   ctx.font=`600 ${10.5*r}px -apple-system,Inter,sans-serif`;ctx.fillStyle=css.getPropertyValue('--sec');ctx.textAlign='left';ctx.fillText(fmtT(D.frames[0]),0,H-2*r);ctx.textAlign='right';ctx.fillText(fmtT(D.frames[n-1]),W,H-2*r);
   ctx.textAlign='center';ctx.fillStyle='#0a84ff';ctx.fillText('average',W/2-30*r,H-2*r);ctx.fillStyle='#ff9500';ctx.fillText('driest',W/2+30*r,H-2*r)}
-function select(h){sel=h;lastSheet='';if(h){if(innerWidth<900)snap(1);const g=D.greens[h],P=g._px;map.flyToBounds([ll(P.x0-8,P.y0-8),ll(P.x1+8,P.y1+8)],{paddingTopLeft:pad()[0],paddingBottomRight:pad()[1],duration:1.2,maxZoom:21})}else home();$('sc').scrollTop=0;draw()}
+function select(h){sel=h;lastSheet='';if(h){if(innerWidth<900)snap(1);const g=D.greens[h],P=g._s;map.flyToBounds([ll(P.x0-8,P.y0-8),ll(P.x1+8,P.y1+8)],{paddingTopLeft:pad()[0],paddingBottomRight:pad()[1],duration:1.2,maxZoom:21})}else home();$('sc').scrollTop=0;draw()}
 /* ---------- sheet: peek / half / full, drag from anywhere on it (Apple Maps style) ---------- */
 const sh=$('sheet'),scr=$('sc');let det=0;
 const dets=()=>[214,Math.round(innerHeight*.52),Math.round(innerHeight*.9)];
@@ -375,12 +384,13 @@ function pop(){$('pop').innerHTML=LY.map(([k,l])=>`<div class="row" data-k="${k}
 $('lyr').onclick=e=>{e.stopPropagation();$('pop').classList.toggle('on')};document.addEventListener('click',e=>{if(!$('pop').contains(e.target))$('pop').classList.remove('on')});
 $('home').onclick=()=>{sel=null;lastSheet='';home();draw()};
 /* ---------- boot ---------- */
-async function load(first){const q='?t='+Date.now();const[d,geo]=await Promise.all([fetch('data.json'+q).then(r=>r.json()),first?fetch('geo_lite.json'+q).then(r=>r.json()):Promise.resolve(GEO)]);
-  if(!first){const keepT=Math.abs(T-D.i_now)<.05;D.greens&&Object.values(D.greens).forEach(g=>{});const old=D;D=d;G.forEach(h=>{const g=D.greens[h],o=old.greens[h];if(!g||!o)return;Object.assign(g,{_px:o._px,_cv:o._cv,_ctx:o._ctx,_img:o._img,_c:o._c,_own:o._own,_ov:o._ov,_bd:o._bd,_cos:o._cos,_sin:o._sin});
-    g._cw=g._c.map(([x,y])=>{let s=0;const ws=g.pts.map(p=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);s+=1/q;return 1/q});return ws.map(v=>v/s)});const P=g._px;if(P&&g.pts.length!==P.n){g._px=null;prepGreen(h)}
-    g.heads.forEach((hd,i)=>hd._lab=o.heads[i]&&o.heads[i]._lab)});if(CR&&CR.names!==(D.fpts||[]).map(f=>f[0]).join()){if(layers.course)map.removeLayer(layers.course);CR=prepCourse();if(CR){layers.course=new CanvasOverlay(CR.cv,[ll(CR.x0,CR.y0),ll(CR.x1,CR.y1)],{pane:'heat',opacity:1,interactive:false});if(show.course)layers.course.addTo(map)}}
+const im=u=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u});
+async function load(first){const q='?t='+Date.now();const[d,geo,ti,tgi]=await Promise.all([fetch('data.json'+q).then(r=>r.json()),first?fetch('geo2.json'+q).then(r=>r.json()):Promise.resolve(GEO),first?im('tex.jpg'):null,first?im('texg.jpg'):null]);
+  if(!first){const keepT=Math.abs(T-D.i_now)<.05;D.greens&&Object.values(D.greens).forEach(g=>{});const old=D;D=d;G.forEach(h=>{const g=D.greens[h],o=old.greens[h];if(!g||!o)return;Object.assign(g,{_s:o._s,draw:o.draw,_c:o._c,_own:o._own,_ov:o._ov,_bd:o._bd,_cos:o._cos,_sin:o._sin});
+    g._cw=g._c.map(([x,y])=>{let s=0;const ws=g.pts.map(p=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);s+=1/q;return 1/q});return ws.map(v=>v/s)});if(g._s&&g.pts.length!==g._s.n){g._s=null;prepGreen(h);ovGreen(h)}
+    g.heads.forEach((hd,i)=>hd._lab=o.heads[i]&&o.heads[i]._lab)});if(!CR||CR.names!==(D.fpts||[]).map(f=>f[0]).join()){CR=prepCourse();mountCourse()}
   if(keepT)T=D.i_now;T=Math.min(T,D.frames.length-1);ticks();lastSheet='';draw();upd();return}
-  D=d;GEO=geo;G=Object.keys(D.greens).sort((a,b)=>(+a)-(+b));T=D.i_now;$('rng').max=D.frames.length-1;
+  D=d;GEO=geo;if(ti&&geo.tex)TEX={img:ti,gi:tgi,...geo.tex};G=Object.keys(D.greens).sort((a,b)=>(+a)-(+b));T=D.i_now;$('rng').max=D.frames.length-1;
   const lb=$('lbar'),vals=[34,30,26,22,18,14,10,6];lb.style.background='linear-gradient(180deg,'+[34,32,30,28,26,24,22,20,18,16,14,12,10,8,6].map(v=>col(v)).join(',')+')';$('ltk').innerHTML=vals.map((v,i)=>`<span style="top:${i/(vals.length-1)*100}%">${v}</span>`).join('');
   buildMap();pop();ticks();snap(0);upd();draw()}
 function upd(){const g=new Date(D.generated);$('upd').textContent='Live · '+fmtT(D.generated)+(D.stale?' · no scan today':'')}
