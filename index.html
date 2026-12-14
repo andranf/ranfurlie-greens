@@ -267,6 +267,7 @@ and the ethephon window opens <b data-source="eth_window" data-field="opens">—
 <style>
 #stock,#st-layer{--st-low:var(--color-bad);--st-watch:var(--color-warn);--st-ok:var(--color-ok);--st-acc:var(--tm-tank,#0aa6dc)}
 :is(#stock,#st-layer) .st-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+:is(#stock,#st-layer) .st-arrived{margin-left:auto;font:inherit;font-weight:700;font-size:15px;color:#fff;background:#2e8b57;border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;box-shadow:0 2px 8px rgba(46,139,87,.35)}:is(#stock,#st-layer) .st-arrived:hover{background:#277a4c}:is(#stock,#st-layer) .st-arrived[aria-pressed="true"]{outline:3px solid rgba(46,139,87,.35);outline-offset:2px}
 :is(#stock,#st-layer) .st-asof{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 :is(#stock,#st-layer) .st-asof.stale{color:var(--color-warn);font-weight:600}
 :is(#stock,#st-layer) .rg-kpi-v small{font-size:.45em;color:var(--color-fg-muted);margin-left:2px}
@@ -356,7 +357,7 @@ and the ethephon window opens <b data-source="eth_window" data-field="opens">—
 }
 @media (prefers-reduced-motion:reduce){:is(#stock,#st-layer) .st-cov i{transition:none}}
 </style>
-<div class="st-top"><div class="rg-btns" role="group" aria-label="Stock views"><button class="rg-btn" data-v="overview" aria-pressed="true">Overview</button><button class="rg-btn" data-v="count" aria-pressed="false">Do a stocktake</button></div><span class="st-asof" id="st-asof">Loading stock…</span></div>
+<div class="st-top"><div class="rg-btns" role="group" aria-label="Stock views"><button class="rg-btn" data-v="overview" aria-pressed="true">Overview</button><button class="rg-btn" data-v="count" aria-pressed="false">Do a stocktake</button></div><button class="st-arrived" type="button" data-v="arrived" aria-pressed="false">+ Stock arrived</button><span class="st-asof" id="st-asof">Loading stock…</span></div>
 <div id="st-overview" style="display:flex;flex-direction:column;gap:var(--cds-gap-lg)"><div class="st-empty">Loading stock…</div></div>
 <div id="st-count" hidden><div class="rg-card"><div id="st-framebox"></div><p class="rg-note">Wrong container size? Put it in the product's note (e.g. "20 L container") and it's fixed on the next run. Send count emails it to Andy and it's processed on the next morning or afternoon run.</p></div></div>
 <div id="st-layer"><div class="st-sheet" id="st-sheet" role="dialog" aria-modal="true" aria-labelledby="st-ro-title"><div class="st-card" id="st-ro"></div></div>
@@ -542,15 +543,19 @@ and the ethephon window opens <b data-source="eth_window" data-field="opens">—
   window.addEventListener('online', flush);
   // ---------- views ----------
   function setView(v) {
-    view = v; $$('.st-top .rg-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
-    $('#st-overview').hidden = v !== 'overview'; $('#st-count').hidden = v !== 'count';
-    if (v === 'count' && !$('#st-frame')) {
-      const f = document.createElement('iframe'); f.id = 'st-frame'; f.className = 'st-frame'; f.title = 'Shed stocktake'; f.src = BASE + 'stock.html?embed=1';
+    view = v; $$('.st-top [data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    $('#st-overview').hidden = v !== 'overview'; $('#st-count').hidden = v === 'overview';
+    // 15 Dec 2026 (Andy: "nice to have stock arrived at that first page"): the Stock arrived button sits on the front of the tab and
+    // opens the delivery form straight away; Do a stocktake opens the count. Each loads its own copy of stock.html.
+    const want = v === 'arrived' ? 'stock.html?embed=1&form=arrived#arrived' : 'stock.html?embed=1';
+    if (v !== 'overview' && $('#st-frame') && !$('#st-frame').src.endsWith(want)) $('#st-framebox').innerHTML = '';
+    if (v !== 'overview' && !$('#st-frame')) {
+      const f = document.createElement('iframe'); f.id = 'st-frame'; f.className = 'st-frame'; f.title = v === 'arrived' ? 'Stock arrived' : 'Shed stocktake'; f.src = BASE + want;
       $('#st-framebox').appendChild(f);
       const note = document.createElement('p'); note.className = 'rg-note'; note.innerHTML = `Trouble with the count here? <a href="${BASE || 'https://andranf.github.io/ranfurlie-greens/'}stock.html" target="_blank" rel="noopener">Open the stocktake on its own page</a>.`; $('#st-framebox').appendChild(note);
     }
   }
-  $$('.st-top .rg-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.v)));
+  $$('.st-top [data-v]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.v)));
   const shown = () => { if (!root.hidden) { load(); setView('overview'); flush(); } };
   new MutationObserver(shown).observe(root, { attributes: true, attributeFilter: ['hidden'] });
   shown();
