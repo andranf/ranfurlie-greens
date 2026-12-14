@@ -267,6 +267,45 @@ body.shaping .shapebar{display:block}body.shaping .mlbar{display:none}
 .loading{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;background:var(--bg);font-family:var(--display);font-weight:700;font-size:22px;color:var(--muted);transition:opacity .4s}
 .loading.gone{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* town supply feed + water meter (15 Dec 2026) */
+.townrow{pointer-events:auto;max-width:760px;margin:0 auto;padding-top:2px}
+body.placing .townrow{display:none}
+.town{width:100%;border:0;cursor:pointer;border-radius:999px;display:flex;align-items:center;gap:10px;padding:6px 10px 6px 7px;min-height:52px;text-align:left;font-family:var(--display);color:var(--fg);transition:transform .15s var(--ease)}
+.town:active{transform:scale(.985)}
+.town .tic{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--tank-soft);color:var(--tank-deep)}
+.town .tic svg,.tstate .tic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.town b{font-weight:800;font-size:19px;line-height:1.05;display:block;letter-spacing:.01em}
+.town small{font-family:var(--body);font-size:13px;color:var(--muted);display:block;line-height:1.2}
+.town .tgl{margin-left:auto;flex:0 0 auto;width:56px;height:32px;border-radius:999px;background:rgba(110,130,140,.38);position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.town .tgl::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:left .25s var(--ease)}
+.town.on{background:linear-gradient(180deg,#ff8a3d,#e0313b);color:#fff;animation:townpulse 2s ease-out infinite}
+.town.on small{color:rgba(255,255,255,.94)}
+.town.on .tic{background:rgba(255,255,255,.24);color:#fff}
+.town.on .tgl{background:rgba(255,255,255,.38)}
+.town.on .tgl::after{left:27px}
+.town.pend small::after{content:" · sending…"}
+@keyframes townpulse{0%{box-shadow:0 0 0 0 rgba(255,96,48,.6),0 12px 28px -10px rgba(224,49,59,.85)}70%{box-shadow:0 0 0 13px rgba(255,96,48,0),0 12px 28px -10px rgba(224,49,59,.85)}100%{box-shadow:0 0 0 0 rgba(255,96,48,0),0 12px 28px -10px rgba(224,49,59,.85)}}
+.toast{top:calc(186px + var(--safe-t))}
+.tool{top:calc(182px + var(--safe-t))}
+.btn.townon{background:linear-gradient(180deg,#ff8a3d,#e0313b);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -12px #e0313b}
+.tstate{display:flex;align-items:center;gap:12px;border-radius:22px;padding:14px;margin:4px 0 10px;background:var(--tank-soft)}
+.tstate .tic{flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--glass-lo);color:var(--tank-deep)}
+.tstate .tic svg{width:28px;height:28px}
+.tstate b{font-family:var(--display);font-weight:800;font-size:27px;line-height:1;display:block}
+.tstate small{display:block;font-size:14px;color:var(--muted);margin-top:4px;line-height:1.3}
+.tstate.on{background:linear-gradient(180deg,#ff8a3d,#e0313b);color:#fff;animation:townpulse 2s ease-out infinite}
+.tstate.on small{color:rgba(255,255,255,.94)}
+.tstate.on .tic{background:rgba(255,255,255,.24);color:#fff}
+hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0 6px}
+.mstats{display:flex;gap:8px;margin:8px 0 4px}
+.mstat{flex:1 1 0;min-width:0;border-radius:16px;padding:10px 12px;background:var(--glass-lo);box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px var(--rim2)}
+.mstat b{font-family:var(--display);font-size:23px;font-weight:800;display:block;line-height:1.05;font-variant-numeric:tabular-nums}
+.mstat small{color:var(--muted);font-size:12.5px;display:block;line-height:1.25}
+.mstat.due{background:var(--caution-bg)}.mstat.due b{color:var(--caution)}
+.mchart{margin:10px 0 2px}.mchart svg{width:100%;height:auto;display:block}
+.mchart .bar{fill:var(--tank)}.mchart .bar.on{fill:#ff6a3d}.mchart text{font-family:var(--body);font-size:10px;fill:var(--faint)}
+.mchart .v{font-family:var(--display);font-weight:700;font-size:11px;fill:var(--muted)}
+.mrow{display:flex;gap:8px;align-items:stretch}.mrow .in{flex:1 1 auto;min-height:54px;font-size:22px;font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
 </style>
 
 <div id="map" aria-label="Course map"></div>
@@ -279,6 +318,7 @@ body.shaping .shapebar{display:block}body.shaping .mlbar{display:none}
     <button class="ib" id="bMenu" aria-label="Lists and Cirrus Pro layers"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 17 9.5 5 9.5-5"/></svg></button>
   </div>
   <div class="row2"><div class="seg glass" id="seg" role="group" aria-label="Map"><button data-m="hw" aria-pressed="true">Hardware</button><button data-m="ml" aria-pressed="false">Mainline</button></div><nav class="chips" id="chips" aria-label="Show on the map"></nav></div>
+  <div class="townrow"><button class="town glass" id="bTown" aria-label="Town water supply: switch and meter"></button></div>
 </header>
 
 <div class="fabs">
@@ -306,7 +346,7 @@ var PAGE="https://andranf.github.io/ranfurlie-greens/hardware/";
 var PREVIEW=!/github\.io$/.test(location.hostname);
 var QS=new URLSearchParams(location.search);
 var TEST=QS.get("test")==="1";
-var CREW=[["Andy Anderson","U06BCCG4HT9"],["Ben Hartley","U06NBNSR9LG"],["Neil Harper","U06FJ0J1RH8"],["Kyle Craig","U06FWK6ND5X"],["Nathan Drew","U06FJ0J5DS6"],["Nathan Ferguson","U06H9J0LBEC"],["Brodie Macdonald","U0839HLQA8G"],["Nicholas Debrincat","U07QSB7MDK5"],["Flynn Sinclair","U08C1SVFSFR"],["James King","U08D57N6JSC"],["Joshua Cope","U08ENB28AQZ"],["Mitch Mahoney","U08K55E3QJU"],["Samuel Cope","U09LN1Q8QH2"],["Tremayne Gallagher","U09V6AVPUDP"],["Michael K","U07QSB7HVM1"]];
+var CREW=[["Andy Anderson","U06BCCG4HT9"],["Ben Hartley","U06NBNSR9LG"],["Neil Harper","U06FJ0J1RH8"],["Nathan Drew","U06FJ0J5DS6"],["Nathan Ferguson","U06H9J0LBEC"],["Brodie Macdonald","U0839HLQA8G"],["Nicholas Debrincat","U07QSB7MDK5"],["Flynn Sinclair","U08C1SVFSFR"],["James King","U08D57N6JSC"],["Mitch Mahoney","U08K55E3QJU"],["Samuel Cope","U09LN1Q8QH2"],["Tremayne Gallagher","U09V6AVPUDP"],["Michael K","U07QSB7HVM1"]];
 var CIRRUS_SMALL=200; /* Cirrus Pro calls a layer Small under 200 points */
 
 /* ---------- icons ---------- */
@@ -1330,11 +1370,88 @@ function netKml(S){var c=kmlColor(S.col);var body;
   return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>'+xesc(S.name)+'</name><Style id="s"><IconStyle><color>'+c+'</color><scale>0.8</scale></IconStyle><LineStyle><color>'+c+'</color><width>3</width></LineStyle></Style>\n'+body+'\n</Document></kml>\n'}
 function kmlCount(S){return S.lines?S.lines.reduce(function(a,p){return a+cirrusLL(p).length},0):S.pts.length}
 
+/* ---------- town supply feed + water meter (15 Dec 2026) ----------
+   The big button under the top bar says which water the irrigation is on. Switching it posts to #irrigation through
+   the hook (kind "town"); a meter reading goes as kind "meter". State lives in live.json "town" / "meter"
+   ("town_test" / "meter_test" in test mode). Sends that haven't shown up are re-sent like pins. */
+var TANK_KL=250;
+var TOWNPEND=ls("hw.townpend")||[];   /* [{ev,t,last,p}] */
+var DROP='<svg viewBox="0 0 24 24"><path d="M12 3c3.6 4.3 6.2 7.7 6.2 10.8a6.2 6.2 0 0 1-12.4 0C5.8 10.7 8.4 7.3 12 3z"/></svg>';
+var TAP='<svg viewBox="0 0 24 24"><path d="M4 9h9a4 4 0 0 1 4 4v1"/><path d="M4 6v6"/><path d="M8 9V6h3v3"/><path d="M17 17.5c.9 1.2 1.4 2 1.4 2.6a1.4 1.4 0 0 1-2.8 0c0-.6.5-1.4 1.4-2.6z"/></svg>';
+function townKey(){return TEST?"town_test":"town"}
+function meterKey(){return TEST?"meter_test":"meter"}
+function townSettled(x,t){return !!t&&!!t.on===(x.p.on==="1")&&Date.now()-x.t>180000}
+function townState(){var t=LIVE[townKey()]||{on:false};
+  var p=TOWNPEND.filter(function(x){return x.p.kind==="town"}).pop();
+  if(p&&(t.evs||[]).indexOf(p.ev)<0&&!townSettled(p,t)){var on=p.p.on==="1",at=new Date(p.t).toISOString();return {on:on,since:on?at:null,by:p.p.by,off_at:on?null:at,off_by:p.p.by,history:t.history||[],pend:true}}
+  return t}
+function readings(){var m=LIVE[meterKey()]||{};var r=(m.readings||[]).slice();
+  TOWNPEND.forEach(function(x){if(x.p.kind==="meter"&&!r.some(function(y){return y.ev===x.ev}))r.push({at:new Date(x.t).toISOString(),kl:+x.p.kl,by:x.p.by,ev:x.ev,pend:true})});
+  return r.sort(function(a,b){return Date.parse(a.at)-Date.parse(b.at)})}
+function fmtKl(n){return (+n).toLocaleString("en-AU",{maximumFractionDigits:3})}
+function first(n){return n?String(n).split(" ")[0]:""}
+var TOWN_READY=false;
+function renderTown(){var b=$("#bTown");if(!b)return;
+  if(!TOWN_READY){b.className="town glass";b.innerHTML='<span class="tic">'+DROP+'</span><span><b>Water supply</b><small>checking…</small></span>';return}
+  var t=townState();
+  b.className="town"+(t.on?" on":" glass")+(t.pend?" pend":"");b.setAttribute("aria-pressed",t.on?"true":"false");
+  b.innerHTML='<span class="tic">'+(t.on?TAP:DROP)+'</span><span><b>'+(t.on?"TOWN SUPPLY ON":"Town supply off")+'</b><small>'
+    +(t.on?"Drawing from the "+TANK_KL+" kL tank · since "+esc(when(t.since))+(t.by?" · "+esc(first(t.by)):""):"On lake water · tap to switch")+'</small></span><span class="tgl" aria-hidden="true"></span>'}
+/* kL a day between readings, newest last; an interval is orange when town supply was on during it */
+function meterChart(r,hist){if(r.length<2)return "";var iv=[];
+  for(var i=1;i<r.length;i++){var a=r[i-1],b=r[i];var d=(Date.parse(b.at)-Date.parse(a.at))/864e5;if(d<0.25)continue;var used=b.kl-a.kl;if(used<0)continue;
+    var on=(hist||[]).some(function(h){var s=Date.parse(h.on_at),e=h.off_at?Date.parse(h.off_at):Date.now();return s<Date.parse(b.at)&&e>Date.parse(a.at)});
+    iv.push({to:b.at,kld:used/d,used:used,on:on})}
+  iv=iv.slice(-10);if(!iv.length)return "";var W=320,H=120,pad=18,bw=(W-8)/iv.length,mx=Math.max.apply(null,iv.map(function(x){return x.kld}))||1;
+  return '<div class="mchart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Water used, kL a day between readings">'+iv.map(function(x,i){var h=Math.max(2,(H-pad*2)*x.kld/mx),X=4+i*bw+bw*.15,Y=H-pad-h;
+    var d=new Date(x.to);return '<rect class="bar'+(x.on?" on":"")+'" x="'+X.toFixed(1)+'" y="'+Y.toFixed(1)+'" width="'+(bw*.7).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3"><title>'+fmtKl(Math.round(x.used*10)/10)+' kL to '+d.toLocaleDateString("en-AU",{day:"numeric",month:"short"})+'</title></rect><text class="v" x="'+(X+bw*.35).toFixed(1)+'" y="'+(Y-4).toFixed(1)+'" text-anchor="middle">'+(x.kld<10?x.kld.toFixed(1):Math.round(x.kld))+'</text><text x="'+(X+bw*.35).toFixed(1)+'" y="'+(H-4)+'" text-anchor="middle">'+d.getDate()+'/'+(d.getMonth()+1)+'</text>'}).join("")+'</svg></div><p class="muted" style="font-size:12.5px;margin:0 2px">kL a day between readings'+(iv.some(function(x){return x.on})?' · <span style="color:#ff6a3d;font-weight:700">orange</span> = town supply on in that week':'')+'</p>'}
+function meterHtml(){var r=readings();var last=r[r.length-1],prev=r[r.length-2];var t=townState();
+  var age=last?(Date.now()-Date.parse(last.at))/864e5:null;var due=age==null||age>=6.5;
+  var since=last&&prev&&last.kl>=prev.kl?{used:last.kl-prev.kl,days:(Date.parse(last.at)-Date.parse(prev.at))/864e5}:null;
+  return '<h3 id="meterH" style="margin-bottom:2px">Town water meter</h3><div class="mstats">'
+    +'<div class="mstat'+(due?" due":"")+'"><b>'+(last?fmtKl(last.kl):"–")+'<span style="font-size:14px"> kL</span></b><small>'+(last?"read "+esc(when(last.at))+(last.by?" · "+esc(first(last.by)):"")+(last.pend?" · sending…":""):"no reading yet")+(due?" · due":"")+'</small></div>'
+    +'<div class="mstat"><b>'+(since?fmtKl(Math.round(since.used*10)/10):"–")+'<span style="font-size:14px"> kL</span></b><small>'+(since?"used over "+(since.days>=1.5?Math.round(since.days)+" days":"1 day")+" · "+(since.used/Math.max(since.days,.01)).toFixed(1)+" kL a day":"used since the reading before")+'</small></div></div>'
+    +meterChart(r,(t.history||[]).concat(t.on&&t.since?[{on_at:t.since,off_at:null}]:[]))
+    +'<label class="f" for="mKl">Reading now, in kL (the black numbers)</label><div class="mrow"><input class="in" id="mKl" inputmode="decimal" autocomplete="off" placeholder="'+(last?fmtKl(last.kl):"e.g. 1234.5")+'"><button class="btn go" id="mGo">Save</button></div>'
+    +'<p class="muted" style="font-size:13.5px;margin:8px 2px 0">Weekly job (Mondays). The meter is at the back of the other shed, where the trailers used to be kept.</p>'}
+function townSheet(focusMeter){var t=townState();
+  var s=sheet('<h2>Water supply</h2><div class="tstate'+(t.on?" on":"")+'"><span class="tic">'+(t.on?TAP:DROP)+'</span><div><b>'+(t.on?"TOWN SUPPLY ON":"Lake water")+'</b><small>'
+    +(t.on?"Drawing from the "+TANK_KL+" kL town tank · since "+esc(when(t.since))+(t.by?" · "+esc(t.by):""):"Town supply off"+(t.off_at?" since "+esc(when(t.off_at))+(t.off_by?" · "+esc(first(t.off_by)):""):""))+(t.pend?" · sending…":"")+'</small></div></div>'
+    +'<p class="muted" style="margin:0 2px 6px">'+(t.on?"Greens and hand watering only. Fairways, tees and surrounds will empty the tank. Turn this off when the valve at the pump shed goes back to lake water.":"Switch this on when the valve at the pump shed is turned to the town tank. #irrigation gets a post, and a reminder at 6pm every day it stays on.")+'</p>'
+    +whoHtml(t.on?"Who's turning it off":"Who's turning it on")
+    +'<label class="f" for="tNote">Note (optional)</label><input class="in" id="tNote" maxlength="200" style="min-height:0" placeholder="'+(t.on?"e.g. tank about a third full":"e.g. greens on town water for the trial")+'">'
+    +'<button class="btn w '+(t.on?"go":"townon")+'" id="tGo" style="margin-top:14px;min-height:64px;font-size:23px">'+(t.on?"Turn it OFF · back on lake water":"Turn town supply ON")+'</button>'
+    +'<p class="muted" style="font-size:13px;margin:8px 2px 0">The valve is manual: this tells the crew, it doesn\'t move the valve.</p>'
+    +'<hr class="sep"><div id="meterBox">'+meterHtml()+'</div>');
+  wireWho(s);
+  s.querySelector("#tGo").onclick=function(){if(!who()){toast("Pick who you are first");return}var note=s.querySelector("#tNote").value.trim();closeSheet();sendTown(!t.on,note)};
+  wireMeter(s);
+  if(focusMeter)setTimeout(function(){var h=s.querySelector("#meterH");if(h)h.scrollIntoView({behavior:"smooth",block:"start"});var i=s.querySelector("#mKl");if(i)i.focus()},350)}
+function wireMeter(s){var go=s.querySelector("#mGo"),inp=s.querySelector("#mKl");if(!go)return;var armed=null;
+  inp.addEventListener("input",function(){armed=null;go.textContent="Save"});
+  go.onclick=function(){var raw=inp.value.replace(/[\s,]/g,"");var v=parseFloat(raw);
+    if(!raw||!/^\d+(\.\d+)?$/.test(raw)||!isFinite(v)){toast("Type the reading in kL, e.g. 1234.5");return}
+    if(!who()){toast("Pick who you are first (top of this sheet)");return}
+    var r=readings(),last=r[r.length-1];var odd=last&&(v<last.kl?"lower than last time ("+fmtKl(last.kl)+")":v-last.kl>2000?fmtKl(Math.round(v-last.kl))+" kL since last time":"");
+    if(odd&&armed!==raw){armed=raw;go.textContent="Save anyway";toast("That's "+odd+". Check it, then Save anyway.");return}
+    var p=send({kind:"meter",kl:String(v),notes:""});TOWNPEND.push({ev:p.ev,t:Date.now(),p:p});ls("hw.townpend",TOWNPEND);
+    toast("Saved "+fmtKl(v)+" kL");var box=s.querySelector("#meterBox");if(box){box.innerHTML=meterHtml();wireMeter(s)}}}
+function sendTown(on,note){var p=send({kind:"town",on:on?"1":"0",notes:note||""});TOWNPEND.push({ev:p.ev,t:Date.now(),p:p});ls("hw.townpend",TOWNPEND);renderTown();
+  toast(on?"Town supply ON · posted to #irrigation":"Town supply OFF · posted to #irrigation")}
+function townRetry(){var now=Date.now(),ch=false;var t=LIVE[townKey()]||{};var revs=((LIVE[meterKey()]||{}).readings||[]).map(function(r){return r.ev});
+  TOWNPEND=TOWNPEND.filter(function(x){var done=x.p.kind==="town"?(t.evs||[]).indexOf(x.ev)>=0||townSettled(x,t):revs.indexOf(x.ev)>=0;
+    if(done||now-x.t>GIVEUP_MS){ch=true;return false}
+    if(now-(x.last||x.t)>=RETRY_MS){x.last=now;ch=true;resend(x.p)}return true});
+  if(ch)ls("hw.townpend",TOWNPEND);renderTown()}
+$("#bTown").onclick=function(){townSheet(false)};
+renderTown();
+
 /* ---------- load ---------- */
 function loadLive(){return fetch("live.json?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():{records:[]}}).catch(function(){return null})}
 var DEEP=QS.get("pin"),DEEPAT=(QS.get("at")||decodeURIComponent(location.hash.replace(/^#/,""))||"").split(",").map(Number);
 Promise.all([fetch("ref.json",{cache:"no-cache"}).then(function(r){return r.json()}),loadLive()]).then(function(v){
-  REF=v[0];if(v[1])LIVE=v[1];
+  REF=v[0];if(v[1]){LIVE=v[1];TOWN_READY=true}townRetry();
+  if(QS.get("town")==="1"||QS.get("meter")==="1")setTimeout(function(){townSheet(QS.get("meter")==="1")},350);
   HEADS=REF.heads.map(function(h){var p=parseHead(h[0]);return {n:h[0],lat:h[1],lng:h[2],hole:p.hole,area:p.area}});
   buildRef();drawRecords();
   if(MODE==="ml"||QS.get("map")==="mainline"||QS.get("shut"))setMode("ml");
@@ -1354,7 +1471,7 @@ function deepLink(){
   }
 }
 /* refresh the pins every minute while the page is open */
-function liveIn(d){if(!d)return;LIVE=d;drawRecords();if(MODE==="ml"&&NET&&!ML.edit)drawNet();retryUnsent()}
+function liveIn(d){if(!d)return;LIVE=d;TOWN_READY=true;townRetry();drawRecords();if(MODE==="ml"&&NET&&!ML.edit)drawNet();retryUnsent()}
 /* Anything sent that hasn't shown up after 15 minutes goes again (a run can be dropped on Zapier's side); the hook
    ignores repeats by their ev. Gives up after 12 hours. */
 var RETRY_MS=15*60000,GIVEUP_MS=12*3600000;
