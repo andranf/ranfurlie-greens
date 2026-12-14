@@ -83,6 +83,27 @@ else. Post `{"kind":"purge_test","__test":"1"}` to the hook to clear them.
 - Test mode: with `?test=1` it all goes to Andy's DM. `"__fast": "1"` with `__test` runs the three reminders 20 s apart.
   `purge_test` also clears test shutdowns.
 
+## Town supply and the water meter (15 Dec 2026)
+
+The big button under the top bar says which water the irrigation is on: **Town supply off** (lake water) or a pulsing
+orange **TOWN SUPPLY ON** (drawing from the 250 kL town tank next to the pump shed). The valve is manual; the button
+only tells the crew. Course Ops shows the same bar (on every tab while it is on) and opens this page with `?town=1`.
+
+- Tap it, pick who you are, tap **Turn town supply ON** / **Turn it OFF**. The page posts `kind: "town"` (`on` 1 or 0).
+  The workflow keeps it in `live.json` under `town` (on, since, by, slack, history of every on period) and posts a loud
+  message in #irrigation. While it stays on: a thread reminder at 6pm every day tagging Andy, Ben and Neil (and whoever
+  turned it on), up to 45 days. Off: thread reply with how long it was on, ✅ on the post.
+- Spatially Claude reads `town` from `live.json` on every run and puts a warning at the top of both briefs (greens v2.8,
+  course v1.8 in Turf Data/tasks).
+- **Water meter** (same sheet, or `?meter=1`): a reading in kL (the black numbers) posts `kind: "meter"`; kept under
+  `meter.readings`. The sheet shows the last reading, use since the one before and kL a day between readings (orange
+  bars = town supply on that week). A reading lower than the last one, or 2000+ kL more, asks for a second tap.
+- **Weekly job**: the Zapier workflow "Town water meter (weekly)" fires Monday 7am and posts `kind: "meter_remind"` to the
+  hook. Unless a reading came in the last 2 days, #irrigation gets the job (meter at the back of the other shed, where
+  the trailers used to be kept) tagging Andy, Ben and Neil, with nudges in the thread at 2pm and 7am Tuesday. A reading
+  that week replies in that thread and ticks it.
+- Test mode (`?test=1`) uses `town_test` / `meter_test` and Andy's DM; `purge_test` clears them.
+
 ## Aerials
 
 The base map is the MetroMap Jan 2026 aerial that is already in CirrusPRO, cut into tiles (light on phones: only the
