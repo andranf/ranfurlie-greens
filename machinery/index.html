@@ -2541,7 +2541,7 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
   }
   function drawState() {
     var box = $('#ch-state'); if (failed(box, 'm_fleet')) return;
-    var rows = R('m_fleet').filter(function (r) { return r.status === 'Active'; });
+    var rows = R('m_fleet').filter(function (r) { return r.status === 'Active' && !r.gear; });
     var order = ['Fault', 'Overdue', 'Due', 'Soon', 'OK'];
     var colors = { Fault: cssVar('--color-bad'), Overdue: cssVar('--color-bad'), Due: cssVar('--color-warn'), Soon: cssVar('--cds-chart-muted'), OK: cssVar('--color-ok') };
     var cats = d3.groups(rows, function (r) { return r.cat; }).map(function (g) { var o = { cat: g[0], n: g[1].length }; order.forEach(function (k) { o[k] = g[1].filter(function (r) { return r.state === k; }); }); return o; })
@@ -3746,7 +3746,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   var SEGOF = { OK: 'ok', Due: 'due', Soon: 'due', Overdue: 'over', Fault: 'fault' };
   function drawHealth() {
     var box = document.getElementById('vz-health'); if (!box) return;
-    var F = R('m_fleet').filter(function (r) { return r.status === 'Active'; });
+    var F = R('m_fleet').filter(function (r) { return r.status === 'Active' && !r.gear; });   // gear = power tools, workshop equipment, attachments: units, not machines
     if (!F.length) { box.hidden = true; return; }
     var segs = SEG.map(function (s) { var o = {}; for (var k in s) o[k] = s[k]; o.m = F.filter(function (r) { return s.st.indexOf(r.state) >= 0; }); o.n = o.m.length; return o; })
       .filter(function (s) { return s.n > 0 || s.k !== 'fault'; });
