@@ -1,6 +1,6 @@
 {
- "build_label": "week of 15 December 2026",
- "built": "2026-12-15T16:02+1100",
+ "build_label": "week of 16 December 2026",
+ "built": "2026-12-16T02:05+1100",
  "asof": "2026-12-14",
  "asof_label": "Mon 14 Dec",
  "asof_long": "Monday 14 December 2026",
@@ -242,55 +242,44 @@
   "source": "Open-Meteo",
   "days": [
    {
-    "d": "2026-12-15",
-    "dow": "Tue",
-    "lab": "15 Dec",
-    "tmax": 22.7,
-    "tmin": 12.1,
-    "t": 17.4,
-    "c": 0.8943,
-    "w": 0.1515,
-    "hot": false
-   },
-   {
     "d": "2026-12-16",
     "dow": "Wed",
     "lab": "16 Dec",
-    "tmax": 26.8,
-    "tmin": 10.2,
-    "t": 18.5,
-    "c": 0.9635,
-    "w": 0.203,
+    "tmax": 26.6,
+    "tmin": 9.8,
+    "t": 18.2,
+    "c": 0.9479,
+    "w": 0.1879,
     "hot": false
    },
    {
     "d": "2026-12-17",
     "dow": "Thu",
     "lab": "17 Dec",
-    "tmax": 25.8,
-    "tmin": 15.1,
-    "t": 20.4,
-    "c": 0.9967,
-    "w": 0.3212,
+    "tmax": 27.0,
+    "tmin": 15.4,
+    "t": 21.2,
+    "c": 0.9765,
+    "w": 0.3753,
     "hot": false
    },
    {
     "d": "2026-12-18",
     "dow": "Fri",
     "lab": "18 Dec",
-    "tmax": 19.1,
-    "tmin": 12.7,
-    "t": 15.9,
-    "c": 0.7574,
-    "w": 0.0976,
+    "tmax": 18.7,
+    "tmin": 12.5,
+    "t": 15.6,
+    "c": 0.7261,
+    "w": 0.0889,
     "hot": false
    },
    {
     "d": "2026-12-19",
     "dow": "Sat",
     "lab": "19 Dec",
-    "tmax": 22.2,
-    "tmin": 11.0,
+    "tmax": 22.9,
+    "tmin": 10.3,
     "t": 16.6,
     "c": 0.8261,
     "w": 0.1205,
@@ -300,46 +289,57 @@
     "d": "2026-12-20",
     "dow": "Sun",
     "lab": "20 Dec",
-    "tmax": 26.5,
-    "tmin": 10.7,
-    "t": 18.6,
-    "c": 0.9681,
-    "w": 0.2083,
+    "tmax": 27.9,
+    "tmin": 11.2,
+    "t": 19.5,
+    "c": 0.9967,
+    "w": 0.2624,
     "hot": false
    },
    {
     "d": "2026-12-21",
     "dow": "Mon",
     "lab": "21 Dec",
-    "tmax": 35.7,
-    "tmin": 16.2,
-    "t": 26.0,
-    "c": 0.557,
-    "w": 0.7709,
+    "tmax": 36.6,
+    "tmin": 14.7,
+    "t": 25.6,
+    "c": 0.59,
+    "w": 0.7467,
     "hot": true
+   },
+   {
+    "d": "2026-12-22",
+    "dow": "Tue",
+    "lab": "22 Dec",
+    "tmax": 30.7,
+    "tmin": 15.0,
+    "t": 22.9,
+    "c": 0.8744,
+    "w": 0.5077,
+    "hot": false
    }
   ]
  },
  "fc_band": [
-  15.9,
-  26.0
+  15.6,
+  25.6
  ],
  "headline_fc": "Heat on <em>Mon</em> pulls greens growth back",
  "takeaways": [
   {
    "tone": "hot",
    "head": "Greens: heat on Mon",
-   "detail": "Bent and Poa GP drops to 56% on Mon (26.0 °C mean). The week averages 85%."
+   "detail": "Bent and Poa GP drops to 59% on Mon (25.6 °C mean). The week averages 85%."
   },
   {
    "tone": "warm",
    "head": "Couch: waking up",
-   "detail": "Warm-season GP averages 27%, best on Mon at 77%. Couch recovers best once GP holds above 50%."
+   "detail": "Warm-season GP averages 33%, best on Mon at 75%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
    "head": "Couch overtakes the greens on Mon",
-   "detail": "Above a 24.8 °C mean, warm-season GP passes cool-season GP. Mon is forecast at 26.0 °C."
+   "detail": "Above a 24.8 °C mean, warm-season GP passes cool-season GP. Mon is forecast at 25.6 °C."
   }
  ]
 }
