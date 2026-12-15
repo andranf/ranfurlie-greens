@@ -361,7 +361,7 @@ let raf=0;function render(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;d
 function draw(){
   const t=T,f=fi(),fut=t>D.i_now+.01,dt=new Date(D.frames[0]);const ms=new Date(D.frames[0]).getTime()+t*3600e3;
   $('wt').textContent=fmtT(new Date(ms));const ws=$('ws');ws.className=fut?'fc':'';const rI=refI(t),isNow=Math.abs(t-D.i_now)<.05;
-  ws.textContent=dlab(new Date(ms))+' · '+(MODE==='dry'?(isNow?'now':fut?'forecast':'earlier'):isNow?'now':fut?'forecast, no irrigation':t<.05?(D.stale?'last scan':'scan'):'earlier');
+  ws.textContent=dlab(new Date(ms))+' · '+(MODE==='dry'?(isNow?'now':fut?'forecast':'earlier'):isNow?'now':fut?'forecast, no water':t<.05?(D.stale?'last scan':'scan'):'earlier');
   const av=avgAt(t);$('av').textContent=av==null?'–':MODE==='dry'?sgn(av-avgAt(rI)):av.toFixed(1)+'%';$('avl').textContent=MODE==='dry'?'greens, since '+fmtT(new Date(new Date(D.frames[0]).getTime()+rI*3600e3)):'greens average';
   tlDraw();$('jump').querySelectorAll('button').forEach(b=>b.classList.toggle('on',Math.abs(t-(+b.dataset.i))<.05));
   if(document.activeElement!==$('rng'))$('rng').value=t;
