@@ -102,6 +102,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1b22;font-family:va
 .ds span{font-size:11.5px;font-weight:600}.ds .lt{color:var(--orange)}.ds .nw{color:var(--red)}
 .pulse.big{animation:pulseB 1.1s infinite}
 @keyframes pulseB{0%{box-shadow:0 0 0 0 rgba(255,59,48,.9)}70%{box-shadow:0 0 0 36px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+.wleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:11.5px;font-weight:600;color:var(--sec)}.wleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;border:1px solid rgba(255,255,255,.9)}
 .tsp{display:block;width:190px;height:54px;margin:5px 0 1px}
 .live.old{background:var(--orange);animation:none}
 .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
@@ -215,7 +216,7 @@ const ord=h=>{const n=+h;if(isNaN(n))return h;return n+((n%100>=11&&n%100<=13)?'
 const SECT=['N','NE','E','SE','S','SW','W','NW'],sect=d=>SECT[Math.round(((d%360)+360)%360/45)%8];
 function pip(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 let D,GEO,G=[],T=0,playing=false,sel=null,map,fr,L2,layers={},kept=false;
-const show={greens:true,course:true,heads:true,probes:true,wind:true};
+const show={greens:true,course:true,heads:true,probes:true,wind:true,water:false};let WAT=null;
 const ll=(x,y)=>[fr.lat0+y/fr.ky,fr.lon0+x/fr.kx];
 // value of a control point at fractional time
 const pv=(p,t)=>{const i=Math.floor(t),j=Math.min(p.v.length-1,i+1),f=t-i;return p.v[i]*(1-f)+p.v[j]*f};
@@ -391,7 +392,7 @@ function sheet(){const t=T,sc=$('sc');let html;
     <p class="note">A head's number is the average of the green surface closest to it.</p>`}
   else{const sp=[];G.forEach(h=>{const g=D.greens[h],s=gstats(g,t);if(s)sp.push({h,s,g})});sp.sort((a,b)=>a.s.min-b.s.min);const below=sp.filter(x=>x.s.min<D.floor);const avg=sp.length?sp.reduce((a,b)=>a+b.s.mean,0)/sp.length:null;const w=windAt(t);
     const rI=refI(t),dl=sp.map(x=>({h:x.h,d:x.s.mean-gstats(x.g,rI).mean})).sort((a,b)=>a.d-b.d),davg=dl.length?dl.reduce((a,b)=>a+b.d,0)/dl.length:0,since=fmtT(new Date(new Date(D.frames[0]).getTime()+rI*3600e3));
-    html=dsaCard()+(MODE==='dry'&&dl.length?`<div class="card insight">${IC.spark}<div>Since ${since} the greens have ${davg<=-.05?'lost '+Math.abs(davg).toFixed(1):davg>=.05?'gained '+davg.toFixed(1):'not moved'}${Math.abs(davg)>=.05?' points on average':''}. Brown areas on the map have dried the most, teal areas have picked up water.</div></div><div class="dry3">${dl.slice(0,3).map(x=>`<div class="chip" data-h="${x.h}"><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:2px;background:${colD(x.d)}"></i>${sgn(x.d)}</b><span>${ord(x.h)} green</span></div>`).join('')}</div>${learnt(w)}`:'')+`<div class="card insight">${IC.spark}<div>${D.insight||''}</div></div>
+    html=dsaCard()+waterCard()+(MODE==='dry'&&dl.length?`<div class="card insight">${IC.spark}<div>Since ${since} the greens have ${davg<=-.05?'lost '+Math.abs(davg).toFixed(1):davg>=.05?'gained '+davg.toFixed(1):'not moved'}${Math.abs(davg)>=.05?' points on average':''}. Brown areas on the map have dried the most, teal areas have picked up water.</div></div><div class="dry3">${dl.slice(0,3).map(x=>`<div class="chip" data-h="${x.h}"><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:2px;background:${colD(x.d)}"></i>${sgn(x.d)}</b><span>${ord(x.h)} green</span></div>`).join('')}</div>${learnt(w)}`:'')+`<div class="card insight">${IC.spark}<div>${D.insight||''}</div></div>
     <div class="chips"><div class="chip"><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:2px;background:${col(avgAt(t)??avg)}"></i>${(avgAt(t)??avg)!=null?(avgAt(t)??avg).toFixed(1)+'%':'–'}</b><span>Greens</span></div><div class="chip"><b>${D.floor}%</b><span>Water below</span></div><div class="chip"><b>${D.today.et0_total}</b><span>ET mm</span></div><div class="chip"><b>${w?sect(w.dir)+' '+Math.round(w.wind):'–'}</b><span>Wind km/h</span></div></div>
     <h3>${below.length?'Hand water':'Driest spots'}</h3><div class="list">${(below.length?below:sp.slice(0,3)).slice(0,8).map(x=>`<div class="li" data-h="${x.h}"><div class="bdg" style="background:${col(x.s.min)};color:${ink(x.s.min)}">${x.h}</div><div class="m"><b>${ord(x.h)} green · ${side(x.g,x.s.at[0],x.s.at[1])}${x.g.qa!=='turfrad'?' <span style="color:var(--orange);font-weight:600">est.</span>':''}${x.g.qa==='turfrad'&&x.g.anchor_day&&x.g.anchor_day<D.scan_day?' <span style="color:var(--orange);font-weight:600">scan '+(+x.g.anchor_day.slice(8))+'/'+(+x.g.anchor_day.slice(5,7))+'</span>':''}</b><span>${x.s.below?x.s.below+' m² under '+D.floor+'% · ':''}head ${x.s.own}</span></div><div class="v">${x.s.min.toFixed(1)}%</div>${IC.chev}</div>`).join('')}</div>
     ${below.length?'':`<p class="note">Nothing below ${D.floor}% at this time.</p>`}
@@ -400,7 +401,7 @@ function sheet(){const t=T,sc=$('sc');let html;
     <p class="note">Probes read deeper than the surface and in whole numbers, so they sit lower than the map. They tell the map when water has gone on.</p>
     <h3>Data</h3><div class="list">${D.fw&&D.fw.day?`<div class="src"><span class="dot" style="background:${D.fw.age_h>30?'var(--orange)':'var(--green)'}"></span><span><b style="font-weight:600">Fairways, tees & surrounds</b> <span style="color:var(--sec);font-size:13px">${D.fw.source} ${D.fw.day}, carried forward ${D.fw.age_h} h${D.fw.skim_day?' · SkimTurf last pass '+D.fw.skim_day:''}</span></span><span></span></div>`:''}${D.sources.map(s=>`<div class="src"><span class="dot" style="background:${s.state==='ok'?'var(--green)':s.state==='off'?'var(--ter)':'var(--orange)'}"></span><span><b style="font-weight:600">${s.name}</b> <span style="color:var(--sec);font-size:13px">${s.note}</span></span><span style="color:var(--sec);font-size:12px">${s.at&&s.at.length>10?fmtT(s.at.replace(' ','T')):s.at||''}</span></div>`).join('')}</div>
     <details><summary>How this map works</summary><p>Each morning TurfRad on the greens mower measures moisture across every green. That scan is the starting point, set so each green's average matches TurfRad's own green figure.</p><p>From there each green dries hour by hour with the weather: how hard the air is pulling water out (ET) and the wind. The side facing into the wind dries faster, more so when it's blowing.</p><p>The in-ground probes on the 5th, 9th and 15th tell the map when water has gone on so it can wet the greens back up. A TDR walk sets a green's level for the day.</p><p>Fairways, tees, surrounds and the practice greens start from the newest TurfRad fairway scan (or a SkimTurf pass when one is newer) and dry the same way, at a couch rate on fairways and tees. Times after now are a forecast and assume no irrigation. Hand-water line today: ${D.floor}%.</p></details>`}
-  const key=(sel||'')+'|'+MODE+'|'+t.toFixed(2);if(key===lastSheet)return;lastSheet=key;
+  const key=(sel||'')+'|'+MODE+'|'+t.toFixed(2)+'|'+(show.water?1:0)+(WAT?WAT.night:'');if(key===lastSheet)return;lastSheet=key;
   const st=sc.scrollTop;sc.innerHTML=html;sc.scrollTop=st;
   if(sel){$('bk').onclick=()=>select(null);spark(sel)}
   else{sc.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>select(e.dataset.h));sc.querySelectorAll('.gc canvas').forEach(cv=>mini(cv,cv.parentNode.dataset.h));dsaWire(sc)}}
@@ -494,7 +495,7 @@ function dsaCard(){const S=D._spots||[],end=fmtT(D.frames[D.frames.length-1]),nw
   const line=!S.length?`Nothing under ${D.floor}% through to ${end}.`:(nw.length?`${nw.length} green${nw.length>1?'s':''} under ${D.floor}% now, worst the ${ord(nw[0].h)} at ${nw[0].min.toFixed(1)}%`:`None under ${D.floor}% yet`)+(lt.length?` · ${lt.length} more by ${end}`:'')+'.';
   return`<div class="card dsa"><div class="dsh"><b>Dry spots ahead</b>${S.length?`<button id="tour"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span>Tour</span></button>`:''}</div><div class="note">${line}</div>
   ${S.length?`<div class="dsr">${S.map((x,k)=>`<div class="ds" data-s="${k}"><canvas width="132" height="132"></canvas><b>${ord(x.h)} · ${side(D.greens[x.h],x.at[0],x.at[1])}</b><span class="${x.now?'nw':'lt'}">${x.now?x.min.toFixed(1)+'% now':'under by '+fmtT(D.frames[x.i])}</span></div>`).join('')}</div>`:''}</div>`}
-function dsaWire(sc){sc.querySelectorAll('.ds').forEach(e=>{const x=D._spots[+e.dataset.s];if(!x)return;mini(e.querySelector('canvas'),x.h,x.i,x.at);e.onclick=()=>goSpot(x.h,x.i)});const b=$('tour');if(b)b.onclick=()=>document.body.classList.contains('touring')?stopTour():tour()}
+function dsaWire(sc){sc.querySelectorAll('.ds').forEach(e=>{const x=D._spots[+e.dataset.s];if(!x)return;mini(e.querySelector('canvas'),x.h,x.i,x.at);e.onclick=()=>goSpot(x.h,x.i)});const wb=$('wbtn');if(wb)wb.onclick=()=>{show.water=!show.water;waterShow();pop();if(show.water){if(innerWidth<900)snap(0);home()}};const b=$('tour');if(b)b.onclick=()=>document.body.classList.contains('touring')?stopTour():tour()}
 // open a green at the hour it goes under, with its dry spot ringing; quiet = keep the panel as it is (the Tour)
 function goSpot(h,i,quiet){const g=D.greens[h];if(!g)return;hot[h]=performance.now()+(quiet?TOURMS+1600:6000);setTimeout(render,quiet?TOURMS+1700:6100);glide(i==null?T:i);
   if(quiet){const P=g._s;if(P)map.flyToBounds([ll(P.x0-10,P.y0-10),ll(P.x1+10,P.y1+10)],{paddingTopLeft:pad()[0],paddingBottomRight:pad()[1],duration:1.1,maxZoom:21})}else select(h)}
@@ -504,6 +505,20 @@ async function tour(){const S=(D._spots||[]).slice(0,6),my=++tourTok,wait=ms=>ne
   for(const x of S){if(my!==tourTok)return;goSpot(x.h,x.i,true);toast(ord(x.h)+' green · '+(x.now?x.min.toFixed(1)+'% now':'under '+D.floor+'% by '+fmtT(D.frames[x.i])));await wait(1200+TOURMS)}
   if(my!==tourTok)return;stopTour();glide(D.i_now);home()}
 $('map').addEventListener('pointerdown',()=>{if(document.body.classList.contains('touring'))stopTour()});
+/* ---------- last night's water: what each head ran, and which passes failed (water.json, pulled from Cirrus Pro each morning) ---------- */
+const WC={ok:'#0a84ff',short:'#ff9500',none:'#ff3b30',susp:'#8e8e93'},WL={ok:'ran',short:'ran, but passes failed',none:'no water: every pass failed',susp:'suspended in Cirrus'};
+const wst=h=>h[7]?'susp':h[4]&&!h[3]?'none':h[4]?'short':'ok',wmin=s=>(s/60).toFixed(s<600?1:0);
+function wtip(h){const st=wst(h),mm=h[8]!=null&&h[3]?` · about ${(h[3]/3600*h[8]).toFixed(1)} mm`:'';
+  return`<b>${h[0]}</b> · `+(st==='susp'&&!h[3]?'suspended in Cirrus, no water':`ran ${wmin(h[3])}${h[5]!=null?' of '+wmin(h[5]):''} min${mm}`+(h[4]?` · ${h[4]} pass${h[4]>1?'es':''} failed`:'')+(h[6]?` · ${wmin(h[6])} min by hand`:'')+(st==='susp'?' · suspended in Cirrus':''))}
+function waterBuild(){if(!map)return;if(layers.water){map.removeLayer(layers.water);layers.water=null}if(!WAT||!WAT.heads)return;const rend=L.canvas({padding:.5,pane:'heads'});layers.water=L.layerGroup();
+  WAT.heads.filter(h=>h[1]!=null).sort((a,b)=>(wst(a)==='ok'?0:1)-(wst(b)==='ok'?0:1)).forEach(h=>{const st=wst(h);L.circleMarker(ll(h[1],h[2]),{renderer:rend,radius:st==='none'?7:st==='short'?5.5:4.3,color:'#fff',weight:1.5,fillColor:WC[st],fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(()=>wtip(h),{className:'gl',direction:'top',offset:[0,-6]}).addTo(layers.water)});
+  toggle(layers.water,show.water)}
+function waterShow(){toggle(layers.water,show.water);lastSheet='';D&&draw()}
+function waterCard(){if(!WAT||!WAT.totals)return'';const t=WAT.totals,nd=new Date(WAT.night+'T12:00:00'),old=Math.floor((Date.now()-nd.getTime())/864e5)-1,pl=n=>n===1?'':'s';
+  const line=`${DOW[nd.getDay()]} ${nd.getDate()} ${MON[nd.getMonth()]}: ${t.heads_ran} heads ran, ${t.hours} hours in all`+(t.by_hand_heads?` (${t.by_hand_hours} of them by hand, on ${t.by_hand_heads} head${pl(t.by_hand_heads)})`:'')+(t.planned_hours?`; ${t.program_hours} of ${t.planned_hours} program hours ran`:'')+'. '
+    +(t.fault_heads?`${t.fault_heads} head${pl(t.fault_heads)} had passes fail on no feedback (${t.faults} in all)`+(t.nothing.length?`, and ${t.nothing.length} of them got no water: ${t.nothing.join(', ')}`:'')+'.':'No passes failed.')
+    +(t.suspended.length?` Suspended in Cirrus: ${t.suspended.join(', ')}.`:'')+(t.unplaced.length?` No dot for ${t.unplaced.join(', ')}: ${t.unplaced.length>1?'they have':'it has'} no position in Cirrus.`:'')+(old>0?` Not updated for ${old} night${pl(old)}.`:'');
+  return`<div class="card dsa"><div class="dsh"><b>Last night's water</b><button id="wbtn">${show.water?'Hide':'Show on map'}</button></div><div class="note">${line}</div>${show.water?`<div class="wleg">${Object.keys(WC).map(k=>`<span><i style="background:${WC[k]}"></i>${WL[k]}</span>`).join('')}</div>`:''}</div>`}
 /* ---------- tap anywhere: that spot's line through the day ---------- */
 function trendAt(x,y){const n=D.frames.length;
   for(const h of G){const g=D.greens[h];if(pip(x,y,g.draw)&&g.qa!=='none'){const w=g.pts.map(p=>1/Math.max((x-p.x)**2+(y-p.y)**2,.01)),sw=w.reduce((a,b)=>a+b,0),ser=[];for(let i=0;i<n;i++)ser.push(g.pts.reduce((a,p,k)=>a+p.v[i]*w[k],0)/sw);return{name:ord(h)+' green',ser,floor:D.floor}}}
@@ -520,10 +535,10 @@ let pl=0;function stopPlay(){playing=false;$('play').innerHTML='<svg viewBox="0 
 $('play').onclick=()=>{if(playing)return stopPlay();stopTour();playing=true;$('play').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>';if(T>=D.frames.length-1.01)T=0;let last=performance.now();
   const step=n=>{if(!playing)return;T=Math.min(D.frames.length-1,T+(n-last)/1000*1.6);last=n;draw();if(T>=D.frames.length-1){stopPlay();return}requestAnimationFrame(step)};requestAnimationFrame(step)};
 /* ---------- layers popover ---------- */
-const LY=[['greens','Greens heat'],['course','Fairways, surrounds & tees'],['heads','Sprinklers'],['probes','Probes'],['wind','Wind']];
+const LY=[['greens','Greens heat'],['course','Fairways, surrounds & tees'],['heads','Sprinklers'],['probes','Probes'],['wind','Wind'],['water',"Last night's water"]];
 function pop(){$('pop').innerHTML=LY.map(([k,l])=>`<div class="row" data-k="${k}">${l}<span class="sw${show[k]?' on':''}"></span></div>`).join('');
   $('pop').querySelectorAll('.row').forEach(r=>r.onclick=()=>{const k=r.dataset.k;show[k]=!show[k];r.querySelector('.sw').classList.toggle('on',show[k]);
-    if(k==='greens'){toggle(layers.greens,show.greens)}if(k==='course'){toggle(layers.course,show.course);paintCourse()}if(k==='heads'||k==='probes')zoomDeco()})}
+    if(k==='greens'){toggle(layers.greens,show.greens)}if(k==='course'){toggle(layers.course,show.course);paintCourse()}if(k==='heads'||k==='probes')zoomDeco();if(k==='water')waterShow()})}
 $('lyr').onclick=e=>{e.stopPropagation();$('pop').classList.toggle('on')};document.addEventListener('click',e=>{if(!$('pop').contains(e.target))$('pop').classList.remove('on')});
 $('home').onclick=()=>{sel=null;lastSheet='';home();draw()};
 function legend(){const dry=MODE==='dry',st=dry?[-5,-4,-3,-2,-1,0,1,2,3,4,5]:[6,8,10,12,14,16,18,20,22,24,26,28,30,32,34],tk=dry?[-4,-2,0,2,4]:[6,10,14,18,22,26,30,34],lo=st[0],hi=st[st.length-1];
@@ -532,14 +547,14 @@ function legend(){const dry=MODE==='dry',st=dry?[-5,-4,-3,-2,-1,0,1,2,3,4,5]:[6,
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;legend();lastSheet='';draw()});$('loc').onclick=locate;
 /* ---------- boot ---------- */
 const im=u=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u});
-async function load(first){const q='?t='+Date.now();const[d,geo,ti,tgi]=await Promise.all([fetch('data.json'+q).then(r=>{kept=!!r.headers.get('x-kept-copy');return r.json()}),first?fetch('geo2.json'+q).then(r=>r.json()):Promise.resolve(GEO),first?im('tex.jpg'):null,first?im('texg.jpg'):null]);
+async function load(first){const q='?t='+Date.now();fetch('water.json'+q).then(r=>r.ok?r.json():null).catch(()=>null).then(w=>{if(w||!WAT)WAT=w;waterBuild();lastSheet='';D&&map&&draw()});const[d,geo,ti,tgi]=await Promise.all([fetch('data.json'+q).then(r=>{kept=!!r.headers.get('x-kept-copy');return r.json()}),first?fetch('geo2.json'+q).then(r=>r.json()):Promise.resolve(GEO),first?im('tex.jpg'):null,first?im('texg.jpg'):null]);
   if(!first){const keepT=Math.abs(T-D.i_now)<.05;D.greens&&Object.values(D.greens).forEach(g=>{});const old=D;D=d;G.forEach(h=>{const g=D.greens[h],o=old.greens[h];if(!g||!o)return;Object.assign(g,{_s:o._s,draw:o.draw,_c:o._c,_own:o._own,_ov:o._ov,_bd:o._bd,_cos:o._cos,_sin:o._sin});
     g._cw=g._c.map(([x,y])=>{let s=0;const ws=g.pts.map(p=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);s+=1/q;return 1/q});return ws.map(v=>v/s)});if(g._s&&g.pts.length!==g._s.n){g._s=null;prepGreen(h);ovGreen(h)}
     g.heads.forEach((hd,i)=>hd._lab=o.heads[i]&&o.heads[i]._lab)});if(!CR||CR.names!==(D.fpts||[]).map(f=>f[0]).join()){CR=prepCourse();mountCourse()}
   if(keepT)T=D.i_now;T=Math.min(T,D.frames.length-1);series();ticks();lastSheet='';draw();upd();return}
   D=d;GEO=geo;if(ti&&geo.tex)TEX={img:ti,gi:tgi,...geo.tex};G=Object.keys(D.greens).sort((a,b)=>(+a)-(+b));T=D.i_now;$('rng').max=D.frames.length-1;
   legend();
-  buildMap();series();pop();ticks();snap(0);upd();draw();
+  buildMap();waterBuild();series();pop();ticks();snap(0);upd();draw();
   const qs=new URLSearchParams(location.search),qg=qs.get('g'),qt=qs.get('t');if(qt!=null&&qt!==''){for(let i=D.frames.length-1;i>=0;i--)if(new Date(D.frames[i]).getHours()===+qt){T=i;break}draw()}
   if(qg&&D.greens[qg])setTimeout(()=>goSpot(qg,T),700)}
 function upd(){const g=new Date(D.generated),old=kept||navigator.onLine===false||Date.now()-g.getTime()>90*6e4,today=g.toDateString()===new Date().toDateString();$('upd').textContent=(old?'Last update '+(today?'':DOW[g.getDay()]+' '):'Live · ')+fmtT(D.generated)+(D.stale?' · no scan today':'');const dot=document.querySelector('.live');dot&&dot.classList.toggle('old',old)}
