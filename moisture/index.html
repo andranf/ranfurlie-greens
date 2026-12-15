@@ -400,7 +400,7 @@ function sheet(){const t=T,sc=$('sc');let html;
     <h3>Probes</h3><div class="list">${D.sensors.map(s=>`<div class="li" style="cursor:default"><div class="bdg" style="background:var(--fill)"><i style="width:9px;height:9px;border-radius:2px;background:#ffd60a;display:block"></i></div><div class="m"><b>${/^\d+$/.test(s.green)?ord(s.green)+' green':s.green}</b><span>${s.depth} cm · last in ${s.at?fmtT(s.at.replace(' ','T')):'–'}</span></div><div class="v">${s.now??'–'}%</div></div>`).join('')}</div>
     <p class="note">Probes read deeper than the surface and in whole numbers, so they sit lower than the map. They tell the map when water has gone on.</p>
     <h3>Data</h3><div class="list">${D.fw&&D.fw.day?`<div class="src"><span class="dot" style="background:${D.fw.age_h>30?'var(--orange)':'var(--green)'}"></span><span><b style="font-weight:600">Fairways, tees & surrounds</b> <span style="color:var(--sec);font-size:13px">${D.fw.source} ${D.fw.day}, carried forward ${D.fw.age_h} h${D.fw.skim_day?' · SkimTurf last pass '+D.fw.skim_day:''}</span></span><span></span></div>`:''}${D.sources.map(s=>`<div class="src"><span class="dot" style="background:${s.state==='ok'?'var(--green)':s.state==='off'?'var(--ter)':'var(--orange)'}"></span><span><b style="font-weight:600">${s.name}</b> <span style="color:var(--sec);font-size:13px">${s.note}</span></span><span style="color:var(--sec);font-size:12px">${s.at&&s.at.length>10?fmtT(s.at.replace(' ','T')):s.at||''}</span></div>`).join('')}</div>
-    <details><summary>How this map works</summary><p>Each morning TurfRad on the greens mower measures moisture across every green. That scan is the starting point, set so each green's average matches TurfRad's own green figure.</p><p>From there each green dries hour by hour with the weather: how hard the air is pulling water out (ET) and the wind. The side facing into the wind dries faster, more so when it's blowing.</p><p>The in-ground probes on the 5th, 9th and 15th tell the map when water has gone on so it can wet the greens back up. A TDR walk sets a green's level for the day.</p><p>Fairways, tees, surrounds and the practice greens start from the newest TurfRad fairway scan (or a SkimTurf pass when one is newer) and dry the same way, at a couch rate on fairways and tees. Times after now are a forecast and assume no irrigation. Hand-water line today: ${D.floor}%.</p></details>`}
+    <details><summary>How this map works</summary><p>Each morning TurfRad on the greens mower measures moisture across every green. That scan is the starting point, set so each green's average matches TurfRad's own green figure.</p><p>From there each green dries hour by hour with the weather: how hard the air is pulling water out (ET) and the wind. The side facing into the wind dries faster, more so when it's blowing.</p><p>The in-ground probes on the 5th, 9th and 15th tell the map when water has gone on so it can wet the greens back up. A TDR walk sets a green's level for the day.</p><p>Fairways, tees, surrounds and the practice greens start from the newest TurfRad fairway scan (or a SkimTurf pass when one is newer) and dry the same way, at a couch rate on fairways and tees. Times after now are a forecast, through to 9 am tomorrow, and assume no irrigation (tonight's included). Hand-water line today: ${D.floor}%.</p></details>`}
   const key=(sel||'')+'|'+MODE+'|'+t.toFixed(2)+'|'+(show.water?1:0)+(WAT?WAT.night:'');if(key===lastSheet)return;lastSheet=key;
   const st=sc.scrollTop;sc.innerHTML=html;sc.scrollTop=st;
   if(sel){$('bk').onclick=()=>select(null);spark(sel)}
@@ -447,6 +447,7 @@ addEventListener('mouseup',()=>{if(!gm)return;const g=gm;gm=null;if(g.moved)sett
 /* ---------- timeline ---------- */
 const TLP=10,DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dlab=d=>DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
+const fmtW=i=>{const s=D.frames[i],d=new Date(s);return fmtT(s)+(d.toDateString()===new Date(D.generated).toDateString()?'':' '+DOW[d.getDay()])};   // hour i, with the day when it is not today
 const avgAt=t=>{const A=D._avg;if(!A)return null;const i=Math.floor(t),j=Math.min(A.length-1,i+1);return A[i]*(1-(t-i))+A[j]*(t-i)};
 // sunrise and sunset (local clock hours) for the course on the day of ms
 function sun(ms){const d=new Date(ms),N=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),la=fr.lat0*Math.PI/180,g=2*Math.PI/365*(N-1),
@@ -463,7 +464,7 @@ function series(){const n=D.frames.length;let k=0;const A=new Array(n).fill(0);D
 // the time bar: greens average through the span, the hand-water floor, night, rain, windy hours, and where each green goes under
 function tlDraw(){const cv=$('tlc');if(!cv||!D||!D.frames)return;const r=devicePixelRatio||1,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw)return;const W=Math.round(cw*r),H=Math.round(ch*r);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   const c=cv.getContext('2d'),n=D.frames.length-1,cs=getComputedStyle(document.body),v=k=>cs.getPropertyValue(k).trim(),blue=v('--blue')||'#0a84ff',org=v('--orange')||'#ff9500',sec=v('--sec')||'#8e8e93',t0=new Date(D.frames[0]).getTime();
-  const X=i=>(TLP+i/n*(cw-2*TLP))*r,top=10*r,bot=H-8*r,A=D._avg;let lo=D.floor-1.5,hi=D.floor+1.5;if(A){lo=Math.min(lo,Math.min(...A)-.8);hi=Math.max(hi,Math.max(...A)+.8)}const Y=x=>bot-(x-lo)/(hi-lo)*(bot-top);
+  const X=i=>(TLP+tlx(i)*(cw-2*TLP))*r,top=10*r,bot=H-8*r,A=D._avg;let lo=D.floor-1.5,hi=D.floor+1.5;if(A){lo=Math.min(lo,Math.min(...A)-.8);hi=Math.max(hi,Math.max(...A)+.8)}const Y=x=>bot-(x-lo)/(hi-lo)*(bot-top);
   c.clearRect(0,0,W,H);c.fillStyle=sec;c.globalAlpha=.13;
   for(let i=0;i<n;i++){const m=t0+(i+.5)*3600e3,d=new Date(m),hr=d.getHours()+d.getMinutes()/60,s=sun(m);if(hr<s[0]||hr>s[1])c.fillRect(X(i),0,X(i+1)-X(i)+.5,H)}
   (D.weather||[]).forEach((w,i)=>{if(i>n)return;const xa=X(Math.max(0,i-.5)),xb=X(Math.min(n,i+.5));if(w.wind>=25){c.fillStyle=sec;c.globalAlpha=.45;c.fillRect(xa,0,xb-xa,3*r)}
@@ -476,25 +477,29 @@ function tlDraw(){const cv=$('tlc');if(!cv||!D||!D.frames)return;const r=deviceP
   c.fillStyle=sec;c.fillRect(X(D.i_now)-.5*r,H-6*r,r,6*r);
   const x=X(T),ya=A?Y(avgAt(T)):H/2;c.strokeStyle=blue;c.lineWidth=1.5*r;c.beginPath();c.moveTo(x,2*r);c.lineTo(x,H-2*r);c.stroke();
   c.fillStyle='#fff';c.beginPath();c.arc(x,ya,6.5*r,0,7);c.fill();c.fillStyle=blue;c.beginPath();c.arc(x,ya,4.5*r,0,7);c.fill()}
+// the hours joined on past tonight's last hour are drawn at under half width, so today keeps most of the bar
+const TLK=.45;function tlw(){const n=D.frames.length-1,c=D.i_core==null?n:Math.min(D.i_core,n);return[c,c+(n-c)*TLK]}
+function tlx(i){const[c,w]=tlw();return w?(i<=c?i:c+(i-c)*TLK)/w:0}
+function tli(f){const[c,w]=tlw(),u=f*w;return u<=c?u:c+(u-c)/TLK}
 // hour marks under the bar (day names at midnight) and the one-tap jumps
-function ticks(){const n=D.frames.length-1,t0=new Date(D.frames[0]).getTime(),step=n<=18?3:n<=40?6:12,out=[],pos=i=>`left:calc(${TLP}px + (100% - ${2*TLP}px) * ${(i/n).toFixed(4)})`;let last=-99;
+function ticks(){const n=D.frames.length-1,t0=new Date(D.frames[0]).getTime(),step=n<=18?3:n<=40?6:12,out=[],pos=i=>`left:calc(${TLP}px + (100% - ${2*TLP}px) * ${tlx(i).toFixed(4)})`;let last=-99;
   if(n>18){out.push(`<span class="dy" style="${pos(0)};transform:none;margin-left:-${TLP}px">${DOW[new Date(t0).getDay()]}</span>`);last=4}
-  for(let i=0;i<=n;i++){const d=new Date(t0+i*3600e3),h=d.getHours();if(h%step)continue;const pc=i/n*100;if(pc-last<10||pc>97)continue;last=pc;
+  for(let i=0;i<=n;i++){const d=new Date(t0+i*3600e3),h=d.getHours();if(h%step)continue;const pc=tlx(i)*100;if(pc-last<10||pc>97)continue;last=pc;
     out.push(`<span class="${h?'':'dy'}" style="${pos(i)}">${h===0?DOW[d.getDay()]:h===12?'noon':(h%12||12)+' '+(h<12?'am':'pm')}</span>`)}
   $('ticks').innerHTML=out.join('');
-  const seen={},mk=[[D.i_now,'Now'],[0,D.stale?'Last scan':'Scan'],[D.i_16,'4 pm'],[D.i_22,'10 pm']].filter(x=>x[0]!=null&&!(x[0] in seen)&&(seen[x[0]]=1)).sort((a,b)=>a[0]-b[0]);
+  const seen={},mk=[[D.i_now,'Now'],[0,D.stale?'Last scan':'Scan'],[D.i_16,'4 pm'],[D.i_22,'10 pm'],[D.i_am,D.i_am==null?'':DOW[new Date(D.frames[D.i_am]).getDay()]+' 6 am']].filter(x=>x[0]!=null&&!(x[0] in seen)&&(seen[x[0]]=1)).sort((a,b)=>a[0]-b[0]);
   $('jump').innerHTML=mk.map(([i,l])=>`<button data-i="${i}">${l}</button>`).join('');$('jump').querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();stopTour();glide(+b.dataset.i)})}
 $('rng').addEventListener('input',e=>{stopPlay();T=+e.target.value;render()});
 // drag anywhere on the bar to move through the day; let go and it settles on the hour
-{const tl=$('tlc');let scrub=false;const tlT=cx=>{const b=tl.getBoundingClientRect(),n=D.frames.length-1;return Math.max(0,Math.min(n,(cx-b.left-TLP)/(b.width-2*TLP)*n))};window.tlT=tlT;
+{const tl=$('tlc');let scrub=false;const tlT=cx=>{const b=tl.getBoundingClientRect(),n=D.frames.length-1;return Math.max(0,Math.min(n,tli(Math.max(0,Math.min(1,(cx-b.left-TLP)/(b.width-2*TLP))))))};window.tlT=tlT;
   tl.addEventListener('pointerdown',e=>{if(!D)return;scrub=true;try{tl.setPointerCapture(e.pointerId)}catch(_){}stopPlay();stopTour();T=tlT(e.clientX);render();e.preventDefault()});
   tl.addEventListener('pointermove',e=>{if(scrub){T=tlT(e.clientX);render()}});
   ['pointerup','pointercancel','lostpointercapture'].forEach(k=>tl.addEventListener(k,()=>{if(!scrub)return;scrub=false;T=Math.round(T);render()}))}
 /* ---------- dry spots ahead ---------- */
-function dsaCard(){const S=D._spots||[],end=fmtT(D.frames[D.frames.length-1]),nw=S.filter(x=>x.now),lt=S.filter(x=>!x.now);if(!D._avg)return'';
-  const line=!S.length?`Nothing under ${D.floor}% through to ${end}.`:(nw.length?`${nw.length} green${nw.length>1?'s':''} under ${D.floor}% now, worst the ${ord(nw[0].h)} at ${nw[0].min.toFixed(1)}%`:`None under ${D.floor}% yet`)+(lt.length?` · ${lt.length} more by ${end}`:'')+'.';
+function dsaCard(){const S=D._spots||[],end=fmtW(D.frames.length-1),nwt=new Date(D.frames[D.frames.length-1]).toDateString()!==new Date(D.generated).toDateString()?' with no water tonight':'',nw=S.filter(x=>x.now),lt=S.filter(x=>!x.now);if(!D._avg)return'';
+  const line=!S.length?`Nothing under ${D.floor}% through to ${end}${nwt}.`:(nw.length?`${nw.length} green${nw.length>1?'s':''} under ${D.floor}% now, worst the ${ord(nw[0].h)} at ${nw[0].min.toFixed(1)}%`:`None under ${D.floor}% yet`)+(lt.length?` · ${lt.length} more by ${end}${nwt}`:'')+'.';
   return`<div class="card dsa"><div class="dsh"><b>Dry spots ahead</b>${S.length?`<button id="tour"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span>Tour</span></button>`:''}</div><div class="note">${line}</div>
-  ${S.length?`<div class="dsr">${S.map((x,k)=>`<div class="ds" data-s="${k}"><canvas width="132" height="132"></canvas><b>${ord(x.h)} · ${side(D.greens[x.h],x.at[0],x.at[1])}</b><span class="${x.now?'nw':'lt'}">${x.now?x.min.toFixed(1)+'% now':'under by '+fmtT(D.frames[x.i])}</span></div>`).join('')}</div>`:''}</div>`}
+  ${S.length?`<div class="dsr">${S.map((x,k)=>`<div class="ds" data-s="${k}"><canvas width="132" height="132"></canvas><b>${ord(x.h)} · ${side(D.greens[x.h],x.at[0],x.at[1])}</b><span class="${x.now?'nw':'lt'}">${x.now?x.min.toFixed(1)+'% now':'under by '+fmtW(x.i)}</span></div>`).join('')}</div>`:''}</div>`}
 function dsaWire(sc){sc.querySelectorAll('.ds').forEach(e=>{const x=D._spots[+e.dataset.s];if(!x)return;mini(e.querySelector('canvas'),x.h,x.i,x.at);e.onclick=()=>goSpot(x.h,x.i)});const wb=$('wbtn');if(wb)wb.onclick=()=>{show.water=!show.water;waterShow();pop();if(show.water){if(innerWidth<900)snap(0);home()}};const b=$('tour');if(b)b.onclick=()=>document.body.classList.contains('touring')?stopTour():tour()}
 // open a green at the hour it goes under, with its dry spot ringing; quiet = keep the panel as it is (the Tour)
 function goSpot(h,i,quiet){const g=D.greens[h];if(!g)return;hot[h]=performance.now()+(quiet?TOURMS+1600:6000);setTimeout(render,quiet?TOURMS+1700:6100);glide(i==null?T:i);
@@ -502,7 +507,7 @@ function goSpot(h,i,quiet){const g=D.greens[h];if(!g)return;hot[h]=performance.n
 let tourTok=0;const TOURMS=window.TOURMS||2300;
 function stopTour(){tourTok++;document.body.classList.remove('touring')}
 async function tour(){const S=(D._spots||[]).slice(0,6),my=++tourTok,wait=ms=>new Promise(r=>setTimeout(r,ms));if(!S.length)return;stopPlay();document.body.classList.add('touring');if(sel){sel=null;lastSheet=''}if(innerWidth<900)snap(0);
-  for(const x of S){if(my!==tourTok)return;goSpot(x.h,x.i,true);toast(ord(x.h)+' green · '+(x.now?x.min.toFixed(1)+'% now':'under '+D.floor+'% by '+fmtT(D.frames[x.i])));await wait(1200+TOURMS)}
+  for(const x of S){if(my!==tourTok)return;goSpot(x.h,x.i,true);toast(ord(x.h)+' green · '+(x.now?x.min.toFixed(1)+'% now':'under '+D.floor+'% by '+fmtW(x.i)));await wait(1200+TOURMS)}
   if(my!==tourTok)return;stopTour();glide(D.i_now);home()}
 $('map').addEventListener('pointerdown',()=>{if(document.body.classList.contains('touring'))stopTour()});
 /* ---------- last night's water: what each head ran, and which passes failed (water.json, pulled from Cirrus Pro each morning) ---------- */
@@ -547,7 +552,13 @@ function legend(){const dry=MODE==='dry',st=dry?[-5,-4,-3,-2,-1,0,1,2,3,4,5]:[6,
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;legend();lastSheet='';draw()});$('loc').onclick=locate;
 /* ---------- boot ---------- */
 const im=u=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u});
-async function load(first){const q='?t='+Date.now();fetch('water.json'+q).then(r=>r.ok?r.json():null).catch(()=>null).then(w=>{if(w||!WAT)WAT=w;waterBuild();lastSheet='';D&&map&&draw()});const[d,geo,ti,tgi]=await Promise.all([fetch('data.json'+q).then(r=>{kept=!!r.headers.get('x-kept-copy');return r.json()}),first?fetch('geo2.json'+q).then(r=>r.json()):Promise.resolve(GEO),first?im('tex.jpg'):null,first?im('texg.jpg'):null]);
+// the forecast past tonight's last hour (data.json "ext", 16 Dec 2026) is joined on to the end of every hourly list, so the bar, the map
+// and the dry-spot list run on to tomorrow morning. i_core = the last hour the data held before; i_am = 6 am tomorrow (null if not covered)
+function xt(d){d.i_core=d.frames.length-1;const x=d.ext;if(x&&x.frames&&x.frames.length){d.frames=d.frames.concat(x.frames);d.weather=(d.weather||[]).concat(x.weather||[]);
+    const n=d.frames.length,pad=(v,a)=>{v=v.concat(a||[]);while(v.length<n)v.push(v[v.length-1]);return v.slice(0,n)};
+    Object.keys(d.greens).forEach(h=>{const e=(x.greens||{})[h]||{};d.greens[h].pts.forEach((p,k)=>p.v=pad(p.v,(e.pts||[])[k]))});(d.fpts||[]).forEach((f,k)=>f[3]=pad(f[3],(x.fpts||[])[k]))}
+  const g=new Date(d.generated);g.setHours(0,0,0,0);const am=g.getTime()+30*3600e3,k=d.frames.findIndex(f=>new Date(f).getTime()===am);d.i_am=k>d.i_now?k:null;return d}
+async function load(first){const q='?t='+Date.now();fetch('water.json'+q).then(r=>r.ok?r.json():null).catch(()=>null).then(w=>{if(w||!WAT)WAT=w;waterBuild();lastSheet='';D&&map&&draw()});const[d,geo,ti,tgi]=await Promise.all([fetch('data.json'+q).then(r=>{kept=!!r.headers.get('x-kept-copy');return r.json()}).then(xt),first?fetch('geo2.json'+q).then(r=>r.json()):Promise.resolve(GEO),first?im('tex.jpg'):null,first?im('texg.jpg'):null]);
   if(!first){const keepT=Math.abs(T-D.i_now)<.05;D.greens&&Object.values(D.greens).forEach(g=>{});const old=D;D=d;G.forEach(h=>{const g=D.greens[h],o=old.greens[h];if(!g||!o)return;Object.assign(g,{_s:o._s,draw:o.draw,_c:o._c,_own:o._own,_ov:o._ov,_bd:o._bd,_cos:o._cos,_sin:o._sin});
     g._cw=g._c.map(([x,y])=>{let s=0;const ws=g.pts.map(p=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);s+=1/q;return 1/q});return ws.map(v=>v/s)});if(g._s&&g.pts.length!==g._s.n){g._s=null;prepGreen(h);ovGreen(h)}
     g.heads.forEach((hd,i)=>hd._lab=o.heads[i]&&o.heads[i]._lab)});if(!CR||CR.names!==(D.fpts||[]).map(f=>f[0]).join()){CR=prepCourse();mountCourse()}
@@ -555,7 +566,7 @@ async function load(first){const q='?t='+Date.now();fetch('water.json'+q).then(r
   D=d;GEO=geo;if(ti&&geo.tex)TEX={img:ti,gi:tgi,...geo.tex};G=Object.keys(D.greens).sort((a,b)=>(+a)-(+b));T=D.i_now;$('rng').max=D.frames.length-1;
   legend();
   buildMap();waterBuild();series();pop();ticks();snap(0);upd();draw();
-  const qs=new URLSearchParams(location.search),qg=qs.get('g'),qt=qs.get('t');if(qt!=null&&qt!==''){for(let i=D.frames.length-1;i>=0;i--)if(new Date(D.frames[i]).getHours()===+qt){T=i;break}draw()}
+  const qs=new URLSearchParams(location.search),qg=qs.get('g'),qt=qs.get('t');if(qt!=null&&qt!==''){const fr=i=>new Date(D.frames[i]),day=new Date(D.generated).toDateString(),ok=D.frames.map((_,i)=>i).filter(i=>fr(i).getHours()===+qt),k=ok.find(i=>fr(i).toDateString()===day)??ok.find(i=>i>=D.i_now)??ok[ok.length-1];if(k!=null)T=k;draw()}
   if(qg&&D.greens[qg])setTimeout(()=>goSpot(qg,T),700)}
 function upd(){const g=new Date(D.generated),old=kept||navigator.onLine===false||Date.now()-g.getTime()>90*6e4,today=g.toDateString()===new Date().toDateString();$('upd').textContent=(old?'Last update '+(today?'':DOW[g.getDay()]+' '):'Live · ')+fmtT(D.generated)+(D.stale?' · no scan today':'');const dot=document.querySelector('.live');dot&&dot.classList.toggle('old',old)}
 load(true).catch(e=>{$('upd').textContent='Could not load data';console.error(e)});
