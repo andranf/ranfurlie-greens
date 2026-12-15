@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="theme-color" content="#0d1b22">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Moisture">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Ranfurlie Moisture</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,7 +58,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1b22;font-family:va
 .toast{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 124px);transform:translateX(-50%);z-index:1200;border-radius:14px;padding:9px 14px;font:600 13px var(--font);color:var(--label);opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}.toast.on{opacity:1}
 .dry3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 2px}.dry3 .chip{cursor:pointer}
 /* sheet */
-.sheet{position:fixed;left:0;right:0;bottom:0;height:92dvh;z-index:1000;border-radius:28px 28px 0 0;transform:translateY(calc(92dvh - var(--peek,214px)));transition:transform .55s var(--ease);display:flex;flex-direction:column;will-change:transform}
+.sheet{position:fixed;left:0;right:0;bottom:0;height:92dvh;z-index:1000;border-radius:28px 28px 0 0;transform:translateY(calc(92dvh - var(--peek,242px)));transition:transform .55s var(--ease);display:flex;flex-direction:column;will-change:transform}
 .sheet.drag{transition:none}
 .grab{padding:10px 0 8px;cursor:grab;touch-action:none}
 .grab i{display:block;width:38px;height:5px;border-radius:3px;background:var(--ter);margin:0 auto}
@@ -68,13 +73,37 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1b22;font-family:va
 .when b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
 .when small{font-size:12px;font-weight:600;color:var(--sec)}
 .when small.fc{color:var(--orange)}
-.rng{position:relative;height:34px;margin:2px 0 0}
-.rng input{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
+.rng{position:relative;height:60px;margin:2px 0 0;touch-action:none;cursor:ew-resize}
+#tlc{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rng input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
 .track{position:absolute;left:0;right:0;top:15px;height:4px;border-radius:2px;background:var(--fill2);overflow:hidden}
 .track .past{position:absolute;left:0;top:0;bottom:0;background:var(--blue)}
 .track .fut{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(90deg,var(--orange) 0 4px,transparent 4px 7px);opacity:.55}
 .thumb{position:absolute;top:6px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.08);pointer-events:none;transition:left .08s linear}
-.ticks{position:relative;height:16px;font-size:10.5px;font-weight:600;color:var(--sec)}
+.ticks{position:relative;height:14px;font-size:10.5px;font-weight:600;color:var(--sec)}
+.ticks span.dy{color:var(--label);font-weight:700}
+.avg{text-align:right;flex:none}
+.when small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avg b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.avg small{font-size:11px;font-weight:600;color:var(--sec)}
+.jump{display:flex;gap:6px;padding:7px 0 9px;overflow-x:auto;scrollbar-width:none}
+.jump::-webkit-scrollbar,.dsr::-webkit-scrollbar{display:none}
+.jump button,.dsh button{flex:none;border:.5px solid var(--sep);background:var(--mat2);color:var(--label);font:600 12px var(--font);padding:5px 12px;border-radius:999px;cursor:pointer}
+.jump button.on,.touring .dsh button{background:var(--blue);border-color:var(--blue);color:#fff}
+.dsa{padding:12px 14px}
+.dsh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dsh b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.dsh button{display:flex;align-items:center;gap:5px}.dsh button svg{width:10px;height:10px}
+.dsa .note{margin:3px 0 0}
+.dsr{display:flex;gap:8px;overflow-x:auto;margin:10px -14px 0;padding:0 14px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ds{flex:none;width:126px;background:var(--mat2);border:.5px solid var(--sep);border-radius:14px;padding:8px;cursor:pointer}
+.ds canvas{width:100%;aspect-ratio:1;display:block}
+.ds b{display:block;font-size:12.5px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds span{font-size:11.5px;font-weight:600}.ds .lt{color:var(--orange)}.ds .nw{color:var(--red)}
+.pulse.big{animation:pulseB 1.1s infinite}
+@keyframes pulseB{0%{box-shadow:0 0 0 0 rgba(255,59,48,.9)}70%{box-shadow:0 0 0 36px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+.tsp{display:block;width:190px;height:54px;margin:5px 0 1px}
+.live.old{background:var(--orange);animation:none}
 .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .seg{display:flex;gap:2px;padding:2px;border-radius:10px;background:var(--fill);margin:8px 0 2px}
 .seg button{flex:1;border:0;background:transparent;color:var(--label);font:600 13px var(--font);padding:7px 0;border-radius:8px;cursor:pointer;transition:background .3s var(--ease),box-shadow .3s}
@@ -157,9 +186,11 @@ td.h{font-weight:700}
     <div class="tl">
       <button class="play" id="play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
       <div class="when"><b id="wt">–</b><small id="ws"></small></div>
+      <div class="avg"><b id="av">–</b><small id="avl">greens average</small></div>
     </div>
-    <div class="rng"><div class="track"><div class="past" id="tpast"></div><div class="fut" id="tfut"></div></div><div class="thumb" id="thumb"></div><input type="range" id="rng" min="0" max="1" step="0.01" value="0" aria-label="Time"></div>
+    <div class="rng"><canvas id="tlc" aria-hidden="true"></canvas><input type="range" id="rng" min="0" max="1" step="0.01" value="0" aria-label="Time"></div>
     <div class="ticks" id="ticks"></div>
+    <div class="jump" id="jump"></div>
   </div>
   <div class="scroll" id="sc"></div>
 </div>
@@ -183,7 +214,7 @@ const fmtT=s=>{const d=new Date(s);let h=d.getHours(),m=d.getMinutes();const ap=
 const ord=h=>{const n=+h;if(isNaN(n))return h;return n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'))};
 const SECT=['N','NE','E','SE','S','SW','W','NW'],sect=d=>SECT[Math.round(((d%360)+360)%360/45)%8];
 function pip(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
-let D,GEO,G=[],T=0,playing=false,sel=null,map,fr,L2,layers={};
+let D,GEO,G=[],T=0,playing=false,sel=null,map,fr,L2,layers={},kept=false;
 const show={greens:true,course:true,heads:true,probes:true,wind:true};
 const ll=(x,y)=>[fr.lat0+y/fr.ky,fr.lon0+x/fr.kx];
 // value of a control point at fractional time
@@ -248,7 +279,7 @@ function paintCourse(){if(!CR||!show.course)return;CR.S.forEach(o=>o.s.paint(o.k
 function mountCourse(){if(layers.course)map.removeLayer(layers.course);layers.course=L.layerGroup();if(!CR)return;
   CR.S.forEach(o=>new CanvasOverlay(o.s.cv,[ll(o.s.x0,o.s.y0),ll(o.s.x1,o.s.y1)],{pane:'heat',opacity:HA,interactive:false}).addTo(layers.course));if(show.course)layers.course.addTo(map)}
 function courseAt(x,y){if(!CR||GEO.bunkers.some(b=>pip(x,y,b)))return null;for(let n=CR.S.length-1;n>=0;n--){const o=CR.S[n],a=o.s.rings.find(r=>pip(x,y,r.p)&&!(r.i||[]).some(q=>pip(x,y,q)));
-    if(a){const r=refI(T),nm=(GEO.labels||[]).find(q=>pip(x,y,q.p))||a;return{v:o.s.at(x,y,o.ks.map(k=>fval(D.fpts[k],T))),d:o.s.at(x,y,o.ks.map(k=>fval(D.fpts[k],T)-fval(D.fpts[k],r))),l:nm.l||o.l,h:nm.h}}}return null}
+    if(a){const r=refI(T),nm=(GEO.labels||[]).find(q=>pip(x,y,q.p))||a;return{v:o.s.at(x,y,o.ks.map(k=>fval(D.fpts[k],T))),d:o.s.at(x,y,o.ks.map(k=>fval(D.fpts[k],T)-fval(D.fpts[k],r))),l:nm.l||o.l,h:nm.h,f:t=>o.s.at(x,y,o.ks.map(k=>fval(D.fpts[k],t)))}}}return null}
 // pan and zoom-out stop inside the district picture, so no screen ever runs out of aerial
 function limits(){const b=L.latLngBounds(FAR);map.setMinZoom(13);map.setMinZoom(Math.max(14,map.getBoundsZoom(b,true)));map.setMaxBounds(b)}
 /* ---------- wind particles ---------- */
@@ -295,7 +326,7 @@ function buildMap(){
   layers.probes.addTo(map);layers.spots=L.layerGroup().addTo(map);
   $('map').appendChild(wc);sizeWind();map.on('resize',sizeWind);
   map.on('click',e=>{const txt=under(e.latlng);
-    if(window._tt)map.removeLayer(window._tt);window._tt=null;if(txt)window._tt=L.tooltip({className:'gl',direction:'top',offset:[0,-6]}).setLatLng(e.latlng).setContent(txt).addTo(map)});
+    if(window._tt)map.removeLayer(window._tt);window._tt=null;if(txt){const x=(e.latlng.lng-fr.lon0)*fr.kx,y=(e.latlng.lat-fr.lat0)*fr.ky,tr=trendAt(x,y);window._tt=L.tooltip({className:'gl',direction:'top',offset:[0,-6]}).setLatLng(e.latlng).setContent(txt+(tr?'<canvas class="tsp"></canvas>':'')).addTo(map);window._tt._tr=tr;trend()}});
   map.on('zoomend',zoomDeco);map.on('locationfound',onFix);map.on('locationerror',()=>{watching=false;$('loc').classList.remove('on');toast('Location is switched off for this page')});limits();map.on('resize',limits);home(false);zoomDeco();requestAnimationFrame(windLoop);
 }
 // what the map shows under a point: area name, moisture, and the change since 6 am
@@ -328,13 +359,19 @@ function pad(){const wide=innerWidth>=900;return wide?[[440,80],[70,30]]:[[16,12
 let raf=0;function render(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})}
 function draw(){
   const t=T,f=fi(),fut=t>D.i_now+.01,dt=new Date(D.frames[0]);const ms=new Date(D.frames[0]).getTime()+t*3600e3;
-  $('wt').textContent=fmtT(new Date(ms));const ws=$('ws');ws.className=fut?'fc':'';const dayOf=x=>new Date(new Date(D.frames[0]).getTime()+x*3600e3).toDateString(),rI=refI(t);ws.textContent=MODE==='dry'?'Change since '+fmtT(new Date(new Date(D.frames[0]).getTime()+rI*3600e3))+(fut?' · forecast, no irrigation':''):Math.abs(t-D.i_now)<.05?'Now':fut?'Forecast · assumes no irrigation':t<.05?'At the scan':dayOf(t)===dayOf(D.i_now)?'Earlier today':new Date(ms).toLocaleDateString('en-AU',{weekday:'long'});
-  const pc=t/(D.frames.length-1)*100;$('thumb').style.left=pc+'%';$('tpast').style.width=Math.min(pc,D.i_now/(D.frames.length-1)*100)+'%';$('tfut').style.left=D.i_now/(D.frames.length-1)*100+'%';
+  $('wt').textContent=fmtT(new Date(ms));const ws=$('ws');ws.className=fut?'fc':'';const rI=refI(t),isNow=Math.abs(t-D.i_now)<.05;
+  ws.textContent=dlab(new Date(ms))+' · '+(MODE==='dry'?(isNow?'now':fut?'forecast':'earlier'):isNow?'now':fut?'forecast, no irrigation':t<.05?(D.stale?'last scan':'scan'):'earlier');
+  const av=avgAt(t);$('av').textContent=av==null?'–':MODE==='dry'?sgn(av-avgAt(rI)):av.toFixed(1)+'%';$('avl').textContent=MODE==='dry'?'greens, since '+fmtT(new Date(new Date(D.frames[0]).getTime()+rI*3600e3)):'greens average';
+  tlDraw();$('jump').querySelectorAll('button').forEach(b=>b.classList.toggle('on',Math.abs(t-(+b.dataset.i))<.05));
   if(document.activeElement!==$('rng'))$('rng').value=t;
   paintCourse();G.forEach(h=>{paintGreen(h);const g=D.greens[h],s=gstats(g,t),e=g._bd&&g._bd.getElement();if(e){const b=e.querySelector('.gbadge'),dm=s&&MODE==='dry'?s.mean-gstats(g,rI).mean:null;b.querySelector('.pc').textContent=!s?'–':dm!=null?sgn(dm):s.mean.toFixed(1)+'%';b.querySelector('i').style.background=!s?'rgba(0,0,0,.55)':dm!=null?colD(dm):col(s.mean);b.querySelector('i').style.color=!s?'#fff':dm!=null?inkD(dm):ink(s.mean);b.classList.toggle('sel',sel===h)}
     g.heads.forEach(hd=>{const el=hd._lab&&hd._lab.getElement();if(el){const v=headVal(h,hd.n);el.firstChild.textContent=hd.n.replace(/^\d+/,'')+(v!=null?' '+v.toFixed(1):'')}})});
   // dry spots
-  layers.spots.clearLayers();G.forEach(h=>{const g=D.greens[h],s=gstats(g,t);if(s&&s.min<D.floor)L.marker(ll(s.at[0],s.at[1]),{icon:L.divIcon({className:'',html:'<div class="pulse"></div>',iconSize:null}),interactive:false}).addTo(layers.spots)});
+  {const nowMs=performance.now();G.forEach(h=>{const g=D.greens[h],s=gstats(g,t),on=!!(s&&s.min<D.floor);
+    if(on){const p=ll(s.at[0],s.at[1]);if(!g._pm)g._pm=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="pulse"></div>',iconSize:null}),interactive:false});g._pm.setLatLng(p);if(!layers.spots.hasLayer(g._pm))g._pm.addTo(layers.spots);
+      if(playing&&was[h]===false){hot[h]=nowMs+2600;setTimeout(render,2700);toast(ord(h)+' green goes under '+D.floor+'% about '+fmtT(new Date(new Date(D.frames[0]).getTime()+Math.round(t)*3600e3)))}
+      const el=g._pm.getElement();if(el&&el.firstChild)el.firstChild.classList.toggle('big',(hot[h]||0)>nowMs)}
+    else if(g._pm&&layers.spots.hasLayer(g._pm))layers.spots.removeLayer(g._pm);was[h]=on})}
   meLabel();sheet();
 }
 /* ---------- sheet content ---------- */
@@ -354,8 +391,8 @@ function sheet(){const t=T,sc=$('sc');let html;
     <p class="note">A head's number is the average of the green surface closest to it.</p>`}
   else{const sp=[];G.forEach(h=>{const g=D.greens[h],s=gstats(g,t);if(s)sp.push({h,s,g})});sp.sort((a,b)=>a.s.min-b.s.min);const below=sp.filter(x=>x.s.min<D.floor);const avg=sp.length?sp.reduce((a,b)=>a+b.s.mean,0)/sp.length:null;const w=windAt(t);
     const rI=refI(t),dl=sp.map(x=>({h:x.h,d:x.s.mean-gstats(x.g,rI).mean})).sort((a,b)=>a.d-b.d),davg=dl.length?dl.reduce((a,b)=>a+b.d,0)/dl.length:0,since=fmtT(new Date(new Date(D.frames[0]).getTime()+rI*3600e3));
-    html=(MODE==='dry'&&dl.length?`<div class="card insight">${IC.spark}<div>Since ${since} the greens have ${davg<=-.05?'lost '+Math.abs(davg).toFixed(1):davg>=.05?'gained '+davg.toFixed(1):'not moved'}${Math.abs(davg)>=.05?' points on average':''}. Brown areas on the map have dried the most, teal areas have picked up water.</div></div><div class="dry3">${dl.slice(0,3).map(x=>`<div class="chip" data-h="${x.h}"><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:2px;background:${colD(x.d)}"></i>${sgn(x.d)}</b><span>${ord(x.h)} green</span></div>`).join('')}</div>${learnt(w)}`:'')+`<div class="card insight">${IC.spark}<div>${D.insight||''}</div></div>
-    <div class="chips"><div class="chip"><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:2px;background:${col(avg)}"></i>${avg?avg.toFixed(1)+'%':'–'}</b><span>Greens</span></div><div class="chip"><b>${D.floor}%</b><span>Water below</span></div><div class="chip"><b>${D.today.et0_total}</b><span>ET mm</span></div><div class="chip"><b>${w?sect(w.dir)+' '+Math.round(w.wind):'–'}</b><span>Wind km/h</span></div></div>
+    html=dsaCard()+(MODE==='dry'&&dl.length?`<div class="card insight">${IC.spark}<div>Since ${since} the greens have ${davg<=-.05?'lost '+Math.abs(davg).toFixed(1):davg>=.05?'gained '+davg.toFixed(1):'not moved'}${Math.abs(davg)>=.05?' points on average':''}. Brown areas on the map have dried the most, teal areas have picked up water.</div></div><div class="dry3">${dl.slice(0,3).map(x=>`<div class="chip" data-h="${x.h}"><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:2px;background:${colD(x.d)}"></i>${sgn(x.d)}</b><span>${ord(x.h)} green</span></div>`).join('')}</div>${learnt(w)}`:'')+`<div class="card insight">${IC.spark}<div>${D.insight||''}</div></div>
+    <div class="chips"><div class="chip"><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:2px;background:${col(avgAt(t)??avg)}"></i>${(avgAt(t)??avg)!=null?(avgAt(t)??avg).toFixed(1)+'%':'–'}</b><span>Greens</span></div><div class="chip"><b>${D.floor}%</b><span>Water below</span></div><div class="chip"><b>${D.today.et0_total}</b><span>ET mm</span></div><div class="chip"><b>${w?sect(w.dir)+' '+Math.round(w.wind):'–'}</b><span>Wind km/h</span></div></div>
     <h3>${below.length?'Hand water':'Driest spots'}</h3><div class="list">${(below.length?below:sp.slice(0,3)).slice(0,8).map(x=>`<div class="li" data-h="${x.h}"><div class="bdg" style="background:${col(x.s.min)};color:${ink(x.s.min)}">${x.h}</div><div class="m"><b>${ord(x.h)} green · ${side(x.g,x.s.at[0],x.s.at[1])}${x.g.qa!=='turfrad'?' <span style="color:var(--orange);font-weight:600">est.</span>':''}${x.g.qa==='turfrad'&&x.g.anchor_day&&x.g.anchor_day<D.scan_day?' <span style="color:var(--orange);font-weight:600">scan '+(+x.g.anchor_day.slice(8))+'/'+(+x.g.anchor_day.slice(5,7))+'</span>':''}</b><span>${x.s.below?x.s.below+' m² under '+D.floor+'% · ':''}head ${x.s.own}</span></div><div class="v">${x.s.min.toFixed(1)}%</div>${IC.chev}</div>`).join('')}</div>
     ${below.length?'':`<p class="note">Nothing below ${D.floor}% at this time.</p>`}
     <h3>Greens</h3><div class="grid" id="gg">${G.map(h=>{const g=D.greens[h],s=gstats(g,t);return`<div class="gc${s&&s.min<D.floor?' flag':''}" data-h="${h}"><span class="n">${h}</span><canvas width="110" height="110"></canvas><b>${s?s.mean.toFixed(1)+'%':'–'}</b><span>${s?(g.qa!=='turfrad'?'est. ':(g.anchor_day&&g.anchor_day<D.scan_day?'scan '+(+g.anchor_day.slice(8))+'/'+(+g.anchor_day.slice(5,7))+' · ':''))+'low '+s.min.toFixed(1)+'%':'no reliable read'}</span></div>`}).join('')}</div>
@@ -366,12 +403,13 @@ function sheet(){const t=T,sc=$('sc');let html;
   const key=(sel||'')+'|'+MODE+'|'+t.toFixed(2);if(key===lastSheet)return;lastSheet=key;
   const st=sc.scrollTop;sc.innerHTML=html;sc.scrollTop=st;
   if(sel){$('bk').onclick=()=>select(null);spark(sel)}
-  else{sc.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>select(e.dataset.h));sc.querySelectorAll('.gc canvas').forEach(cv=>mini(cv,cv.parentNode.dataset.h))}}
-function mini(cv,h){const g=D.greens[h],ctx=cv.getContext('2d'),W=cv.width;const pr=g.draw.map(p=>{const dx=p[0]-g.cx,dy=p[1]-g.cy;return[dx*g._cos-dy*g._sin,dx*g._sin+dy*g._cos]});
-  const ext=Math.max(...pr.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))))+1,s=(W/2-4)/ext;ctx.clearRect(0,0,W,W);
-  const off=document.createElement('canvas'),R=56;off.width=off.height=R;const oc=off.getContext('2d'),im=oc.createImageData(R,R),vals=g.pts.map(p=>pv(p,T)),ok=g.qa==='turfrad';
+  else{sc.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>select(e.dataset.h));sc.querySelectorAll('.gc canvas').forEach(cv=>mini(cv,cv.parentNode.dataset.h));dsaWire(sc)}}
+function mini(cv,h,tt,mk){const g=D.greens[h],ctx=cv.getContext('2d'),W=cv.width;const pr=g.draw.map(p=>{const dx=p[0]-g.cx,dy=p[1]-g.cy;return[dx*g._cos-dy*g._sin,dx*g._sin+dy*g._cos]});
+  const ext=Math.max(...pr.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))))+1,s=(W/2-4-(mk?W/8:0))/ext;ctx.clearRect(0,0,W,W);
+  const off=document.createElement('canvas'),R=56;off.width=off.height=R;const oc=off.getContext('2d'),im=oc.createImageData(R,R),vals=g.pts.map(p=>pv(p,tt==null?T:tt)),ok=g.qa==='turfrad';
   for(let j=0;j<R;j++)for(let i=0;i<R;i++){const rx=(i+.5)/R*2*ext-ext,ry=ext-(j+.5)/R*2*ext,x=g.cx+rx*g._cos+ry*g._sin,y=g.cy-rx*g._sin+ry*g._cos;let n=0,d=0;g.pts.forEach((p,k)=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);n+=vals[k]/q;d+=1/q});const c=ok?rgb(n/d):[150,155,160],o=(j*R+i)*4;im.data.set([c[0],c[1],c[2],255],o)}
-  oc.putImageData(im,0,0);ctx.save();ctx.beginPath();pr.forEach((p,i)=>{const x=W/2+p[0]*s,y=W/2-p[1]*s;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(off,W/2-ext*s,W/2-ext*s,2*ext*s,2*ext*s);ctx.restore()}
+  oc.putImageData(im,0,0);ctx.save();ctx.beginPath();pr.forEach((p,i)=>{const x=W/2+p[0]*s,y=W/2-p[1]*s;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(off,W/2-ext*s,W/2-ext*s,2*ext*s,2*ext*s);ctx.restore();
+  if(mk){const dx=mk[0]-g.cx,dy=mk[1]-g.cy,mx=W/2+(dx*g._cos-dy*g._sin)*s,my=W/2-(dx*g._sin+dy*g._cos)*s;ctx.lineWidth=W/22;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(mx,my,W/9,0,7);ctx.stroke();ctx.lineWidth=W/40;ctx.strokeStyle='#ff3b30';ctx.beginPath();ctx.arc(mx,my,W/9,0,7);ctx.stroke()}}
 function spark(h){const cv=$('spk');if(!cv)return;const r=devicePixelRatio||1,W=cv.width=cv.clientWidth*r,H=cv.height=80*r,ctx=cv.getContext('2d'),g=D.greens[h];if(g.qa!=='turfrad')return;
   const n=D.frames.length,ser=[];for(let i=0;i<n;i++)ser.push(gstats(g,i));const all=ser.flatMap(s=>[s.mean,s.min]),lo=Math.min(...all,D.floor)-1,hi=Math.max(...all)+1,X=i=>i/(n-1)*W,Y=v=>H-14*r-(v-lo)/(hi-lo)*(H-20*r);
   const css=getComputedStyle(document.body);ctx.fillStyle='rgba(255,149,0,.08)';ctx.fillRect(X(D.i_now),0,W,H-14*r);
@@ -383,7 +421,7 @@ function spark(h){const cv=$('spk');if(!cv)return;const r=devicePixelRatio||1,W=
 function select(h){sel=h;lastSheet='';if(h){if(innerWidth<900)snap(1);const g=D.greens[h],P=g._s;map.flyToBounds([ll(P.x0-8,P.y0-8),ll(P.x1+8,P.y1+8)],{paddingTopLeft:pad()[0],paddingBottomRight:pad()[1],duration:1.2,maxZoom:21})}else home();$('sc').scrollTop=0;draw()}
 /* ---------- sheet: peek / half / full, drag from anywhere on it (Apple Maps style) ---------- */
 const sh=$('sheet'),scr=$('sc');let det=0;
-const dets=()=>[214,Math.round(innerHeight*.52),Math.round(innerHeight*.9)];
+const dets=()=>[242,Math.round(innerHeight*.52),Math.round(innerHeight*.9)];
 const wide=()=>innerWidth>=900;
 function sheetH(){return wide()?0:dets()[det]}
 function setH(h,anim){sh.classList.toggle('drag',!anim);sh.style.setProperty('--peek',Math.round(h)+'px')}
@@ -406,14 +444,80 @@ sh.addEventListener('mousedown',e=>{if(Date.now()-lastTouch<900||wide()||!e.targ
 addEventListener('mousemove',e=>{if(!gm)return;const dy=e.clientY-gm.y0;if(Math.abs(dy)>4)gm.moved=true;if(!gm.moved)return;gm.h=Math.max(120,Math.min(innerHeight*.94,gm.h0-dy));setH(gm.h,false);const now=performance.now();gm.v=(gm.ly-e.clientY)/Math.max(1,now-gm.lt);gm.ly=e.clientY;gm.lt=now});
 addEventListener('mouseup',()=>{if(!gm)return;const g=gm;gm=null;if(g.moved)settle(g);else if(tapToggle(g.tgt))snap(det<2?det+1:0)});
 /* ---------- timeline ---------- */
-function ticks(){const n=D.frames.length-1,mk=[[0,'Scan'],[D.i_now,'Now'],[D.i_16,'4 pm'],[D.i_22,'10 pm']].filter(x=>x[0]!=null);
-  $('ticks').innerHTML=mk.map(([i,l])=>`<span data-i="${i}" style="left:${i/n*100}%;cursor:pointer;padding:2px 4px;${l==='Now'?'color:var(--blue)':''}">${l}</span>`).join('');
-  $('ticks').querySelectorAll('span').forEach(e=>e.onclick=ev=>{ev.stopPropagation();glide(+e.dataset.i)})}
+const TLP=10,DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dlab=d=>DOW[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()];
+const avgAt=t=>{const A=D._avg;if(!A)return null;const i=Math.floor(t),j=Math.min(A.length-1,i+1);return A[i]*(1-(t-i))+A[j]*(t-i)};
+// sunrise and sunset (local clock hours) for the course on the day of ms
+function sun(ms){const d=new Date(ms),N=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5),la=fr.lat0*Math.PI/180,g=2*Math.PI/365*(N-1),
+  dc=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
+  eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
+  ha=Math.acos(Math.cos(90.833*Math.PI/180)/(Math.cos(la)*Math.cos(dc))-Math.tan(la)*Math.tan(dc))*180/Math.PI,noon=(720-4*fr.lon0-eq)/60-d.getTimezoneOffset()/60;return[noon-ha/15,noon+ha/15]}
+// per-frame numbers the time bar and the dry-spot list are built from (once per data load)
+let was={},hot={};
+function series(){const n=D.frames.length;let k=0;const A=new Array(n).fill(0);D._spots=[];was={};hot={};if(layers.spots)layers.spots.clearLayers();
+  G.forEach(h=>{const g=D.greens[h];g._pm=null;g._ser=null;if(g.qa!=='turfrad'||!g._c)return;const s=[];for(let i=0;i<n;i++)s.push(gstats(g,i));g._ser=s;k++;s.forEach((x,i)=>A[i]+=x.mean);
+    let c=-1;for(let i=D.i_now;i<n;i++)if(s[i].min<D.floor){c=i;break}
+    if(c>=0)D._spots.push({h,i:c,now:c===D.i_now,min:s[c].min,at:s[c].at,m2:s[c].below})});
+  D._avg=k?A.map(v=>v/k):null;D._spots.sort((a,b)=>a.now!==b.now?(a.now?1:-1):a.now?a.min-b.min:a.i-b.i||a.min-b.min)}
+// the time bar: greens average through the span, the hand-water floor, night, rain, windy hours, and where each green goes under
+function tlDraw(){const cv=$('tlc');if(!cv||!D||!D.frames)return;const r=devicePixelRatio||1,cw=cv.clientWidth,ch=cv.clientHeight;if(!cw)return;const W=Math.round(cw*r),H=Math.round(ch*r);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const c=cv.getContext('2d'),n=D.frames.length-1,cs=getComputedStyle(document.body),v=k=>cs.getPropertyValue(k).trim(),blue=v('--blue')||'#0a84ff',org=v('--orange')||'#ff9500',sec=v('--sec')||'#8e8e93',t0=new Date(D.frames[0]).getTime();
+  const X=i=>(TLP+i/n*(cw-2*TLP))*r,top=10*r,bot=H-8*r,A=D._avg;let lo=D.floor-1.5,hi=D.floor+1.5;if(A){lo=Math.min(lo,Math.min(...A)-.8);hi=Math.max(hi,Math.max(...A)+.8)}const Y=x=>bot-(x-lo)/(hi-lo)*(bot-top);
+  c.clearRect(0,0,W,H);c.fillStyle=sec;c.globalAlpha=.13;
+  for(let i=0;i<n;i++){const m=t0+(i+.5)*3600e3,d=new Date(m),hr=d.getHours()+d.getMinutes()/60,s=sun(m);if(hr<s[0]||hr>s[1])c.fillRect(X(i),0,X(i+1)-X(i)+.5,H)}
+  (D.weather||[]).forEach((w,i)=>{if(i>n)return;const xa=X(Math.max(0,i-.5)),xb=X(Math.min(n,i+.5));if(w.wind>=25){c.fillStyle=sec;c.globalAlpha=.45;c.fillRect(xa,0,xb-xa,3*r)}
+    if(w.rain>0){c.fillStyle=blue;c.globalAlpha=.5;const hg=Math.max(3*r,Math.min(1,w.rain/4)*H*.5);c.fillRect(xa+r,H-hg,Math.max(r,xb-xa-2*r),hg)}});
+  c.globalAlpha=1;c.setLineDash([3*r,3*r]);c.strokeStyle=org;c.lineWidth=r;c.beginPath();c.moveTo(X(0),Y(D.floor));c.lineTo(X(n),Y(D.floor));c.stroke();c.setLineDash([]);
+  if(A){c.lineWidth=2*r;c.lineJoin='round';c.strokeStyle=blue;c.beginPath();for(let i=0;i<=Math.min(n,D.i_now);i++)i?c.lineTo(X(i),Y(A[i])):c.moveTo(X(i),Y(A[i]));c.stroke();
+    if(D.i_now<n){c.setLineDash([4*r,4*r]);c.beginPath();for(let i=D.i_now;i<=n;i++)i>D.i_now?c.lineTo(X(i),Y(A[i])):c.moveTo(X(i),Y(A[i]));c.stroke();c.setLineDash([])}}
+  (D._spots||[]).forEach(s=>{if(s.now)return;c.fillStyle=org;c.beginPath();c.arc(X(s.i),Y(D.floor),3*r,0,7);c.fill()});
+  c.font=`600 ${10*r}px -apple-system,Inter,sans-serif`;c.fillStyle=org;c.textAlign='left';const up=!!A&&A[0]<=D.floor;c.textBaseline=up?'bottom':'top';c.fillText(D.floor+'% floor',X(0),Y(D.floor)+(up?-2:3)*r);
+  c.fillStyle=sec;c.fillRect(X(D.i_now)-.5*r,H-6*r,r,6*r);
+  const x=X(T),ya=A?Y(avgAt(T)):H/2;c.strokeStyle=blue;c.lineWidth=1.5*r;c.beginPath();c.moveTo(x,2*r);c.lineTo(x,H-2*r);c.stroke();
+  c.fillStyle='#fff';c.beginPath();c.arc(x,ya,6.5*r,0,7);c.fill();c.fillStyle=blue;c.beginPath();c.arc(x,ya,4.5*r,0,7);c.fill()}
+// hour marks under the bar (day names at midnight) and the one-tap jumps
+function ticks(){const n=D.frames.length-1,t0=new Date(D.frames[0]).getTime(),step=n<=18?3:n<=40?6:12,out=[],pos=i=>`left:calc(${TLP}px + (100% - ${2*TLP}px) * ${(i/n).toFixed(4)})`;let last=-99;
+  if(n>18){out.push(`<span class="dy" style="${pos(0)};transform:none;margin-left:-${TLP}px">${DOW[new Date(t0).getDay()]}</span>`);last=4}
+  for(let i=0;i<=n;i++){const d=new Date(t0+i*3600e3),h=d.getHours();if(h%step)continue;const pc=i/n*100;if(pc-last<10||pc>97)continue;last=pc;
+    out.push(`<span class="${h?'':'dy'}" style="${pos(i)}">${h===0?DOW[d.getDay()]:h===12?'noon':(h%12||12)+' '+(h<12?'am':'pm')}</span>`)}
+  $('ticks').innerHTML=out.join('');
+  const seen={},mk=[[D.i_now,'Now'],[0,D.stale?'Last scan':'Scan'],[D.i_16,'4 pm'],[D.i_22,'10 pm']].filter(x=>x[0]!=null&&!(x[0] in seen)&&(seen[x[0]]=1)).sort((a,b)=>a[0]-b[0]);
+  $('jump').innerHTML=mk.map(([i,l])=>`<button data-i="${i}">${l}</button>`).join('');$('jump').querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();stopTour();glide(+b.dataset.i)})}
 $('rng').addEventListener('input',e=>{stopPlay();T=+e.target.value;render()});
-$('ticks').addEventListener('click',e=>{const r=$('ticks').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*(D.frames.length-1);const mk=[0,D.i_now,D.i_16,D.i_22].filter(v=>v!=null);const b=mk.reduce((a,c)=>Math.abs(c-x)<Math.abs(a-x)?c:a,mk[0]);glide(b)});
+// drag anywhere on the bar to move through the day; let go and it settles on the hour
+{const tl=$('tlc');let scrub=false;const tlT=cx=>{const b=tl.getBoundingClientRect(),n=D.frames.length-1;return Math.max(0,Math.min(n,(cx-b.left-TLP)/(b.width-2*TLP)*n))};window.tlT=tlT;
+  tl.addEventListener('pointerdown',e=>{if(!D)return;scrub=true;try{tl.setPointerCapture(e.pointerId)}catch(_){}stopPlay();stopTour();T=tlT(e.clientX);render();e.preventDefault()});
+  tl.addEventListener('pointermove',e=>{if(scrub){T=tlT(e.clientX);render()}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(k=>tl.addEventListener(k,()=>{if(!scrub)return;scrub=false;T=Math.round(T);render()}))}
+/* ---------- dry spots ahead ---------- */
+function dsaCard(){const S=D._spots||[],end=fmtT(D.frames[D.frames.length-1]),nw=S.filter(x=>x.now),lt=S.filter(x=>!x.now);if(!D._avg)return'';
+  const line=!S.length?`Nothing under ${D.floor}% through to ${end}.`:(nw.length?`${nw.length} green${nw.length>1?'s':''} under ${D.floor}% now, worst the ${ord(nw[0].h)} at ${nw[0].min.toFixed(1)}%`:`None under ${D.floor}% yet`)+(lt.length?` · ${lt.length} more by ${end}`:'')+'.';
+  return`<div class="card dsa"><div class="dsh"><b>Dry spots ahead</b>${S.length?`<button id="tour"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><span>Tour</span></button>`:''}</div><div class="note">${line}</div>
+  ${S.length?`<div class="dsr">${S.map((x,k)=>`<div class="ds" data-s="${k}"><canvas width="132" height="132"></canvas><b>${ord(x.h)} · ${side(D.greens[x.h],x.at[0],x.at[1])}</b><span class="${x.now?'nw':'lt'}">${x.now?x.min.toFixed(1)+'% now':'under by '+fmtT(D.frames[x.i])}</span></div>`).join('')}</div>`:''}</div>`}
+function dsaWire(sc){sc.querySelectorAll('.ds').forEach(e=>{const x=D._spots[+e.dataset.s];if(!x)return;mini(e.querySelector('canvas'),x.h,x.i,x.at);e.onclick=()=>goSpot(x.h,x.i)});const b=$('tour');if(b)b.onclick=()=>document.body.classList.contains('touring')?stopTour():tour()}
+// open a green at the hour it goes under, with its dry spot ringing; quiet = keep the panel as it is (the Tour)
+function goSpot(h,i,quiet){const g=D.greens[h];if(!g)return;hot[h]=performance.now()+(quiet?TOURMS+1600:6000);setTimeout(render,quiet?TOURMS+1700:6100);glide(i==null?T:i);
+  if(quiet){const P=g._s;if(P)map.flyToBounds([ll(P.x0-10,P.y0-10),ll(P.x1+10,P.y1+10)],{paddingTopLeft:pad()[0],paddingBottomRight:pad()[1],duration:1.1,maxZoom:21})}else select(h)}
+let tourTok=0;const TOURMS=window.TOURMS||2300;
+function stopTour(){tourTok++;document.body.classList.remove('touring')}
+async function tour(){const S=(D._spots||[]).slice(0,6),my=++tourTok,wait=ms=>new Promise(r=>setTimeout(r,ms));if(!S.length)return;stopPlay();document.body.classList.add('touring');if(sel){sel=null;lastSheet=''}if(innerWidth<900)snap(0);
+  for(const x of S){if(my!==tourTok)return;goSpot(x.h,x.i,true);toast(ord(x.h)+' green · '+(x.now?x.min.toFixed(1)+'% now':'under '+D.floor+'% by '+fmtT(D.frames[x.i])));await wait(1200+TOURMS)}
+  if(my!==tourTok)return;stopTour();glide(D.i_now);home()}
+$('map').addEventListener('pointerdown',()=>{if(document.body.classList.contains('touring'))stopTour()});
+/* ---------- tap anywhere: that spot's line through the day ---------- */
+function trendAt(x,y){const n=D.frames.length;
+  for(const h of G){const g=D.greens[h];if(pip(x,y,g.draw)&&g.qa!=='none'){const w=g.pts.map(p=>1/Math.max((x-p.x)**2+(y-p.y)**2,.01)),sw=w.reduce((a,b)=>a+b,0),ser=[];for(let i=0;i<n;i++)ser.push(g.pts.reduce((a,p,k)=>a+p.v[i]*w[k],0)/sw);return{name:ord(h)+' green',ser,floor:D.floor}}}
+  if(CR&&show.course){const c=courseAt(x,y);if(c&&c.v!=null&&c.f){const ser=[];for(let i=0;i<n;i++)ser.push(c.f(i));return{name:(c.h?ord(c.h)+' ':'')+c.l,ser}}}return null}
+function trend(){const tt=window._tt,el=tt&&tt.getElement&&tt.getElement(),cv=el&&el.querySelector('canvas'),tr=tt&&tt._tr;if(!cv||!tr)return;const r=devicePixelRatio||1,W=cv.width=190*r,H=cv.height=54*r,c=cv.getContext('2d'),n=tr.ser.length-1,cs=getComputedStyle(document.body);
+  const all=tr.floor!=null?tr.ser.concat(tr.floor):tr.ser,lo=Math.min(...all)-.6,hi=Math.max(...all)+.6,X=i=>3*r+i/n*(W-6*r),Y=v=>H-13*r-(v-lo)/(hi-lo)*(H-18*r),blue=cs.getPropertyValue('--blue').trim()||'#0a84ff';
+  if(tr.floor!=null){c.setLineDash([3*r,3*r]);c.strokeStyle=cs.getPropertyValue('--orange').trim()||'#ff9500';c.lineWidth=r;c.beginPath();c.moveTo(X(0),Y(tr.floor));c.lineTo(X(n),Y(tr.floor));c.stroke();c.setLineDash([])}
+  c.strokeStyle=blue;c.lineWidth=2*r;c.lineJoin='round';c.beginPath();for(let i=0;i<=Math.min(n,D.i_now);i++)i?c.lineTo(X(i),Y(tr.ser[i])):c.moveTo(X(i),Y(tr.ser[i]));c.stroke();
+  if(D.i_now<n){c.setLineDash([4*r,3*r]);c.beginPath();for(let i=D.i_now;i<=n;i++)i>D.i_now?c.lineTo(X(i),Y(tr.ser[i])):c.moveTo(X(i),Y(tr.ser[i]));c.stroke();c.setLineDash([])}
+  const ti=Math.max(0,Math.min(n,Math.round(T)));c.fillStyle=blue;c.beginPath();c.arc(X(ti),Y(tr.ser[ti]),3.5*r,0,7);c.fill();
+  c.font=`600 ${10*r}px -apple-system,Inter,sans-serif`;c.fillStyle=cs.getPropertyValue('--sec').trim()||'#8e8e93';c.textBaseline='bottom';c.textAlign='left';c.fillText(fmtT(D.frames[0])+'  '+tr.ser[0].toFixed(1)+'%',X(0),H);c.textAlign='right';c.fillText(tr.ser[n].toFixed(1)+'%  '+fmtT(D.frames[n]),X(n),H)}
 function glide(to){stopPlay();const from=T,t0=performance.now(),d=650;const step=n=>{const k=Math.min(1,(n-t0)/d),e=1-Math.pow(1-k,3);T=from+(to-from)*e;draw();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 let pl=0;function stopPlay(){playing=false;$('play').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>'}
-$('play').onclick=()=>{if(playing)return stopPlay();playing=true;$('play').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>';if(T>=D.frames.length-1.01)T=0;let last=performance.now();
+$('play').onclick=()=>{if(playing)return stopPlay();stopTour();playing=true;$('play').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>';if(T>=D.frames.length-1.01)T=0;let last=performance.now();
   const step=n=>{if(!playing)return;T=Math.min(D.frames.length-1,T+(n-last)/1000*1.6);last=n;draw();if(T>=D.frames.length-1){stopPlay();return}requestAnimationFrame(step)};requestAnimationFrame(step)};
 /* ---------- layers popover ---------- */
 const LY=[['greens','Greens heat'],['course','Fairways, surrounds & tees'],['heads','Sprinklers'],['probes','Probes'],['wind','Wind']];
@@ -428,18 +532,23 @@ function legend(){const dry=MODE==='dry',st=dry?[-5,-4,-3,-2,-1,0,1,2,3,4,5]:[6,
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;legend();lastSheet='';draw()});$('loc').onclick=locate;
 /* ---------- boot ---------- */
 const im=u=>new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=u});
-async function load(first){const q='?t='+Date.now();const[d,geo,ti,tgi]=await Promise.all([fetch('data.json'+q).then(r=>r.json()),first?fetch('geo2.json'+q).then(r=>r.json()):Promise.resolve(GEO),first?im('tex.jpg'):null,first?im('texg.jpg'):null]);
+async function load(first){const q='?t='+Date.now();const[d,geo,ti,tgi]=await Promise.all([fetch('data.json'+q).then(r=>{kept=!!r.headers.get('x-kept-copy');return r.json()}),first?fetch('geo2.json'+q).then(r=>r.json()):Promise.resolve(GEO),first?im('tex.jpg'):null,first?im('texg.jpg'):null]);
   if(!first){const keepT=Math.abs(T-D.i_now)<.05;D.greens&&Object.values(D.greens).forEach(g=>{});const old=D;D=d;G.forEach(h=>{const g=D.greens[h],o=old.greens[h];if(!g||!o)return;Object.assign(g,{_s:o._s,draw:o.draw,_c:o._c,_own:o._own,_ov:o._ov,_bd:o._bd,_cos:o._cos,_sin:o._sin});
     g._cw=g._c.map(([x,y])=>{let s=0;const ws=g.pts.map(p=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);s+=1/q;return 1/q});return ws.map(v=>v/s)});if(g._s&&g.pts.length!==g._s.n){g._s=null;prepGreen(h);ovGreen(h)}
     g.heads.forEach((hd,i)=>hd._lab=o.heads[i]&&o.heads[i]._lab)});if(!CR||CR.names!==(D.fpts||[]).map(f=>f[0]).join()){CR=prepCourse();mountCourse()}
-  if(keepT)T=D.i_now;T=Math.min(T,D.frames.length-1);ticks();lastSheet='';draw();upd();return}
+  if(keepT)T=D.i_now;T=Math.min(T,D.frames.length-1);series();ticks();lastSheet='';draw();upd();return}
   D=d;GEO=geo;if(ti&&geo.tex)TEX={img:ti,gi:tgi,...geo.tex};G=Object.keys(D.greens).sort((a,b)=>(+a)-(+b));T=D.i_now;$('rng').max=D.frames.length-1;
   legend();
-  buildMap();pop();ticks();snap(0);upd();draw()}
-function upd(){const g=new Date(D.generated);$('upd').textContent='Live · '+fmtT(D.generated)+(D.stale?' · no scan today':'')}
+  buildMap();series();pop();ticks();snap(0);upd();draw();
+  const qs=new URLSearchParams(location.search),qg=qs.get('g'),qt=qs.get('t');if(qt!=null&&qt!==''){for(let i=D.frames.length-1;i>=0;i--)if(new Date(D.frames[i]).getHours()===+qt){T=i;break}draw()}
+  if(qg&&D.greens[qg])setTimeout(()=>goSpot(qg,T),700)}
+function upd(){const g=new Date(D.generated),old=kept||navigator.onLine===false||Date.now()-g.getTime()>90*6e4,today=g.toDateString()===new Date().toDateString();$('upd').textContent=(old?'Last update '+(today?'':DOW[g.getDay()]+' '):'Live · ')+fmtT(D.generated)+(D.stale?' · no scan today':'');const dot=document.querySelector('.live');dot&&dot.classList.toggle('old',old)}
 load(true).catch(e=>{$('upd').textContent='Could not load data';console.error(e)});
-setInterval(()=>{if(!playing&&!document.hidden)load(false).catch(()=>{})},5*60*1000);
-addEventListener('resize',()=>{snap(det)});
+setInterval(()=>{if(!playing&&!document.hidden&&!document.body.classList.contains('touring'))load(false).catch(()=>{kept=true;D&&upd()})},5*60*1000);
+addEventListener('offline',()=>{D&&upd()});addEventListener('online',()=>{D&&load(false).catch(()=>{})});
+addEventListener('resize',()=>{snap(det);D&&render()});
+// keeps the last map, aerial and data on the phone so the page still opens with no reception (sw.js)
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
