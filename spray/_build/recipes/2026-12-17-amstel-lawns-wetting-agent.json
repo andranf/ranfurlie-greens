@@ -1,0 +1,83 @@
+{
+  "slug": "2026-12-17-amstel-lawns-wetting-agent",
+  "title": "Wetting Agent, Amstel Lawns",
+  "sheet_name": "Wetting Agent to Amstel Lawns (17 Dec)",
+  "sprayer": "Bertolini 75 L",
+  "method": "boom",
+  "applicator": [
+    "Tremayne Gallagher",
+    "U09V6AVPUDP"
+  ],
+  "date": "Thu 17 Dec",
+  "date_long": "Thu 17 Dec 2026",
+  "date_iso": "2026-12-17",
+  "area_ha": 0.0875,
+  "rate_lha": 400,
+  "mix_l": 35,
+  "tank_cap_l": 75,
+  "fill_l": 30,
+  "nozzles": "Yellow",
+  "speed": "4–4.5 km/h walking",
+  "pressure": "about 20 psi (1.4 bar)",
+  "last_load": "Check what was last in the Bertolini and run clean water through first",
+  "site_check": "Spray signs out at the Amstel lawns",
+  "weather": "Wind under 20 km/h · get it on early, gusts to 47 km/h forecast later today",
+  "facts": [
+    "Bertolini · Yellow · 4–4.5 km/h walking · about 20 psi",
+    "400 L/ha",
+    "875 m² in this 35 L",
+    "Half tank, one fill",
+    "Water in with irrigation after spraying"
+  ],
+  "products": [
+    {
+      "id": "aquapro",
+      "rate": "20 L/ha",
+      "rate_lha": 20.0,
+      "unit": "L",
+      "sheet": 1
+    }
+  ],
+  "ppe_note": "Aquapro has no label or SDS on file: read the IBC label first. Gloves and goggles when you decant and pour it.",
+  "spray_rules": [
+    "Amstel lawns, 875 m², one 35 L fill",
+    "Walk a steady 4–4.5 km/h at about 20 psi with the yellow nozzles. Keep the overlap even so there are no stripes",
+    "Don't leave any product to dry on concrete or paths: hose it off straight away",
+    "Water it in with the irrigation after spraying",
+    "Get it on early: gusts to 47 km/h forecast later today. Stop if the wind is over 20 km/h"
+  ],
+  "post_checks": [
+    [
+      "areas",
+      "Lawns sprayed written below",
+      ""
+    ],
+    [
+      "waterin",
+      "Lawns watered in with the irrigation",
+      ""
+    ]
+  ],
+  "post_fields": [
+    [
+      "areas",
+      "Areas sprayed",
+      "e.g. front lawn, café lawn",
+      "text"
+    ],
+    [
+      "left",
+      "Litres left in the tank",
+      "e.g. 0",
+      "num"
+    ]
+  ],
+  "flags": [
+    {
+      "c": "info",
+      "t": "Aquapro 20 L/ha at 400 L/ha water",
+      "d": "1.75 L in the 35 L fill for 875 m². No label or SDS on file for TPW Aquapro: read the IBC label before use.",
+      "s": "GreenKeeper sheet 17 Dec · Turf Data stock records"
+    }
+  ]
+}
