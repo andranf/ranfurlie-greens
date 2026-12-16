@@ -1,0 +1,120 @@
+{
+  "slug": "2026-12-16-himalayan-root-drench-azoxy",
+  "title": "Root Drench, Himalayan Green: Azoxy 250",
+  "sheet_name": "JD 1000L/Ha - Himalayan - Root Drench (Azoxy 250)",
+  "sprayer": "JD HD200",
+  "applicator": [
+    "Mitch Mahoney",
+    "U08K55E3QJU"
+  ],
+  "date": "Wed 16 Dec",
+  "date_long": "Wed 16 Dec 2026",
+  "date_iso": "2026-12-16",
+  "area_ha": 0.2,
+  "rate_lha": 1000,
+  "mix_l": 200,
+  "tank_cap_l": 757,
+  "fill_l": 100,
+  "nozzles": "Tan Wilger",
+  "speed": "5.1 km/h",
+  "pressure": "4.1 bar",
+  "facts": [
+    "JD HD200 · Tan Wilger · 5.1 km/h · 4.1 bar",
+    "1000 L/ha",
+    "The same 2,000 m² of the Himalayan as the last fungicide: 200 L",
+    "Water it in within 1 hour: 8 mm on Cirrus #24"
+  ],
+  "last_load": "Yesterday's fairway tank (Shadow, Greenmaxx, pigment, kelp): flush the tank, boom and filters with clean water first",
+  "site_check": "Area marked out. Nobody on the Himalayan while you spray or while it waters in",
+  "weather": "Wind under 20 km/h · gusts under 30 · no runoff",
+  "extra_checks": [
+    [
+      "rinse",
+      "Tank, boom and filters flushed with clean water first",
+      "Last JD tank was yesterday's fairway PGR mix: none of that on a green"
+    ],
+    [
+      "nozzles",
+      "Tan nozzles on, not the whites",
+      "Whites at this speed only put out about 580 L/ha"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4.1 bar",
+      "6.4 L is 1000 L/ha at 5.1 km/h. Under 5.8 L or over 7 L: stop and call Andy before you fill"
+    ],
+    [
+      "area",
+      "You know where the last fungicide went on the Himalayan",
+      "The affected patches plus a couple of metres around each, about 2,000 m². Not sure? Ask Andy or Brodie before you fill"
+    ],
+    [
+      "prog24",
+      "Cirrus #24 open on your phone: Himalayan Green program",
+      "You start it once, the moment the last patch is sprayed"
+    ]
+  ],
+  "products": [
+    {
+      "id": "azoxy250",
+      "rate": "23 mL/100 m² (2.3 L/ha)",
+      "rate_lha": 2.3,
+      "unit": "mL",
+      "sheet": 1,
+      "why": "The only product in this tank. You're at {before} L."
+    }
+  ],
+  "ppe_note": "Azoxy 250 is Schedule 5 (CAUTION) and its label PPE is not on file: read the drum label. Until then, overalls, gloves and goggles when you pour it.",
+  "spray_ppe": [
+    "overalls",
+    "gloves",
+    "goggles"
+  ],
+  "spray_rules": [
+    "The same area of the Himalayan that got the last fungicide: the affected patches with a buffer of a couple of metres around each, about 2,000 m² in this 200 L. Mark them out so you can see where you've been",
+    "Root-zone drench: don't let it dry on the leaf. The moment the last patch is sprayed, start the Himalayan Green program on Cirrus #24, once. It must start within 1 hour of the first patch being sprayed",
+    "The program puts on about 8 mm in 12 short bursts with 3-minute soaks and takes about 70 minutes. Let it run to the end: don't stop it early and don't start it twice",
+    "Head 19HPPG19 is suspended and won't fire. If any sprayed patch is under it, hose that patch in by hand",
+    "No runoff. The green was verti-drained and watered today: if water is sheeting or ponding, stop the program and call Andy",
+    "Gusts to 23 km/h this afternoon. Stop if the wind is over 20 km/h or gusting over 30, and call Andy",
+    "Keep people off the Himalayan until the water-in has finished",
+    "Rinse the JD out with clean water straight after"
+  ],
+  "spray_more": "Azoxy 250 label: turf 23 mL/100 m² (2.3 L/ha). Root diseases: about 1000 L/ha of water, washed in within 1 hour. No more than 2 consecutive applications. Tank water pH 5 to 7.",
+  "post_checks": [
+    [
+      "waterin",
+      "Himalayan Green program on #24 started within 1 hour and run to the end",
+      "About 8 mm in 12 bursts, about 70 minutes"
+    ],
+    [
+      "washout",
+      "JD tank, boom and filters rinsed with clean water",
+      ""
+    ],
+    [
+      "mowlast",
+      "Himalayan mown last tomorrow, mower washed down after",
+      "Stops disease being carried to other greens"
+    ],
+    [
+      "told",
+      "Andy told when the water-in has finished",
+      ""
+    ]
+  ],
+  "flags": [
+    {
+      "c": "",
+      "t": "Area: the same patches as the last fungicide",
+      "d": "About 2,000 m²: the affected patches plus a couple of metres around each. If you are not sure where that was, ask Andy or Brodie before you fill.",
+      "s": "Andy, 16 Dec"
+    },
+    {
+      "c": "info",
+      "t": "Azoxy 250: read the drum label for PPE",
+      "d": "The label PPE is not on file. Overalls, gloves and goggles when pouring until you have read it.",
+      "s": "products.json"
+    }
+  ]
+}
