@@ -74,7 +74,7 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
 <dialog id="dlg" aria-labelledby="d-title"><div class="sheet">
   <div class="top"><h2 id="d-title"></h2><button class="x" id="d-close" type="button">Close</button></div>
   <canvas id="d-canvas"></canvas>
-  <div class="legend" id="d-legend" hidden><span><i style="background:#addfff"></i>Under 1%</span><span><i style="background:#8be8bb"></i>1 to 2%</span><span><i style="background:#e5ce68"></i>2 to 3%</span><span><i style="background:#eba167"></i>3 to 4%</span><span><i style="background:#c97469"></i>Over 4%</span><button id="d-slope" type="button">Hide slope</button></div>
+  <div class="legend" id="d-legend" hidden><span><i style="background:#bbe4ff"></i>Under 1%</span><span><i style="background:#88edb5"></i>1 to 2%</span><span><i style="background:#e8d34f"></i>2 to 3%</span><span><i style="background:#f2994e"></i>3 to 4%</span><span><i style="background:#d67161"></i>4 to 6%</span><span><i style="background:#a55254"></i>Over 6%</span><button id="d-slope" type="button">Hide slope</button></div>
   <p class="note" id="d-note" hidden></p>
   <dl id="d-list"></dl>
   <div class="find" id="find" hidden>
@@ -98,7 +98,7 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
   var FRAME = null, SLOPES = null, slopeSrc = '', slopeCache = {}, slopeShown = true, nav = null, raf = 0;
   var DECL = 11.7;            // compass north to true north at Cranbourne, degrees east
   var SLOPE_FOR_ALL = true;   // true: everyone sees the slope maps (Andy, 17 Dec 2026). false: only phones that have opened the page once with ?crew=1.
-  var RAMP = [[173, 223, 255], [139, 232, 187], [229, 206, 104], [235, 161, 103], [201, 116, 105]];   // colour at 0.5, 1.5, 2.5, 3.5 and 4.5 % and over
+  var RAMP = [[187, 228, 255], [136, 237, 181], [232, 211, 79], [242, 153, 78], [214, 113, 97], [165, 82, 84]], ST = [0.5, 1.5, 2.5, 3.5, 5, 7];   // the colours, and the slope (%) each one sits at
   var crew = false, QS = null;
   try { QS = new URLSearchParams(location.search); } catch (e) { QS = null; }
   try { if (QS && QS.get('crew') === '1') localStorage.setItem('rgc-pins-crew', '1'); if (QS && QS.get('crew') === '0') localStorage.removeItem('rgc-pins-crew'); crew = localStorage.getItem('rgc-pins-crew') === '1'; } catch (e) { crew = !!(QS && QS.get('crew') === '1'); }
@@ -116,18 +116,27 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
   // the slope picture for one green: sampled every 12.5 cm, coloured on a smooth ramp, drawn once and kept
   function slopeImage(h, g) {
     if (slopeCache[h] !== undefined) return slopeCache[h];
-    var s = SLOPES[h], x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    var sv = SLOPES[h], rgb = RAMP, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     g.poly.forEach(function (p) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
-    x0 -= 0.5; x1 += 0.5; y0 -= 0.5; y1 += 0.5;
+    x0 -= 1.5; x1 += 1.5; y0 -= 1.5; y1 += 1.5;
     var step = 0.125, w = Math.ceil((x1 - x0) / step), hh = Math.ceil((y1 - y0) / step), cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
-    var cx = cv.getContext('2d'), im = cx.createImageData(w, hh), d = im.data, any = false;
-    for (var j = 0; j < hh; j++) for (var i = 0; i < w; i++) {
-      var sl = slopeAt(s, x0 + (i + 0.5) * step, y1 - (j + 0.5) * step); if (!sl) continue;
-      var t = Math.min(Math.max(sl.pct - 0.5, 0), 3.999), k = Math.floor(t), f = t - k, a = RAMP[k], z = RAMP[k + 1], o = (j * w + i) * 4;
-      d[o] = a[0] + (z[0] - a[0]) * f; d[o + 1] = a[1] + (z[1] - a[1]) * f; d[o + 2] = a[2] + (z[2] - a[2]) * f; d[o + 3] = 255; any = true;
+    var cx = cv.getContext('2d'), im = cx.createImageData(w, hh), d = im.data;
+    var P = new Float32Array(w * hh), any = false, i, j;
+    for (j = 0; j < hh; j++) for (i = 0; i < w; i++) { var sl = slopeAt(sv, x0 + (i + 0.5) * step, y1 - (j + 0.5) * step); P[j * w + i] = sl ? sl.pct : -1; if (sl) any = true; }
+    if (!any) return (slopeCache[h] = null);
+    for (j = 0; j < hh; j++) for (i = 0; i < w; i++) {
+      var n = j * w + i, p = P[n], o = n * 4; if (p < 0) continue;
+      var k = 0; while (k < ST.length - 2 && p > ST[k + 1]) k++;
+      var f = Math.min(Math.max((p - ST[k]) / (ST[k + 1] - ST[k]), 0), 1), a = rgb[k], z = rgb[k + 1], r = a[0] + (z[0] - a[0]) * f, gg = a[1] + (z[1] - a[1]) * f, bb = a[2] + (z[2] - a[2]) * f;
+      var kk = Math.round(p);   // a thin line where the slope crosses each whole percent, so one band can be told from the next
+      if (kk >= 1 && kk <= 4) {
+        var pr = i + 1 < w ? P[n + 1] : -1, pd = j + 1 < hh ? P[n + w] : -1, gr = Math.max(pr < 0 ? 0 : Math.abs(pr - p), pd < 0 ? 0 : Math.abs(pd - p), 0.004), al = Math.max(0, 1 - Math.abs(p - kk) / gr / 0.9) * 0.3;
+        r += (38 - r) * al; gg += (28 - gg) * al; bb += (64 - bb) * al;
+      }
+      d[o] = r; d[o + 1] = gg; d[o + 2] = bb; d[o + 3] = 255;
     }
-    if (any) cx.putImageData(im, 0, 0);
-    return (slopeCache[h] = any ? { cv: cv, x0: x0, x1: x0 + w * step, y0: y1 - hh * step, y1: y1 } : null);
+    cx.putImageData(im, 0, 0);
+    return (slopeCache[h] = { cv: cv, x0: x0, x1: x0 + w * step, y0: y1 - hh * step, y1: y1 });
   }
 
   function fit(g, W, H, pad) {
@@ -136,7 +145,31 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
     var ox = (W - (x1 - x0) * s) / 2 - x0 * s, oy = H - (H - (y1 - y0) * s) / 2 + y0 * s;
     return { s: s, X: function (x) { return ox + x * s; }, Y: function (y) { return oy - y * s; } };
   }
-  function path(c, T, poly) { c.beginPath(); poly.forEach(function (p, i) { if (i) c.lineTo(T.X(p[0]), T.Y(p[1])); else c.moveTo(T.X(p[0]), T.Y(p[1])); }); c.closePath(); }
+  // A hand-traced outline drawn as a smooth curve through its own points (centripetal Catmull-Rom), worked out once per shape.
+  // soft = round the corners first: for the loosely traced approach and surround shapes. Numbers still come from the traced points.
+  function smooth(poly, soft) {
+    if (poly._s) return poly._s;
+    var P = [], i, n; for (i = 0; i < poly.length; i++) { var q = poly[i], l = P[P.length - 1]; if (!l || Math.abs(q[0] - l[0]) + Math.abs(q[1] - l[1]) > 0.05) P.push(q); }
+    if (P.length > 2 && Math.abs(P[0][0] - P[P.length - 1][0]) + Math.abs(P[0][1] - P[P.length - 1][1]) <= 0.05) P.pop();
+    if (soft && P.length > 3) { var C = []; n = P.length; for (i = 0; i < n; i++) { var a = P[i], b = P[(i + 1) % n]; C.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } P = C; }
+    n = P.length; if (n < 4) return (poly._s = poly);
+    var out = [];
+    for (i = 0; i < n; i++) {
+      var p0 = P[(i + n - 1) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n], len = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      var t1 = Math.sqrt(Math.hypot(p1[0] - p0[0], p1[1] - p0[1])) || 0.01, t2 = t1 + (Math.sqrt(len) || 0.01), t3 = t2 + (Math.sqrt(Math.hypot(p3[0] - p2[0], p3[1] - p2[1])) || 0.01);
+      for (var k = 0, steps = Math.max(2, Math.min(24, Math.ceil(len / 0.4))); k < steps; k++) {
+        var t = t1 + (t2 - t1) * k / steps, o = [0, 0];
+        for (var c = 0; c < 2; c++) {
+          var a1 = (t1 - t) / t1 * p0[c] + t / t1 * p1[c], a2 = (t2 - t) / (t2 - t1) * p1[c] + (t - t1) / (t2 - t1) * p2[c], a3 = (t3 - t) / (t3 - t2) * p2[c] + (t - t2) / (t3 - t2) * p3[c];
+          var b1 = (t2 - t) / t2 * a1 + t / t2 * a2, b2 = (t3 - t) / (t3 - t1) * a2 + (t - t1) / (t3 - t1) * a3;
+          o[c] = (t2 - t) / (t2 - t1) * b1 + (t - t1) / (t2 - t1) * b2;
+        }
+        out.push(o);
+      }
+    }
+    return (poly._s = out);
+  }
+  function path(c, T, poly, soft) { poly = smooth(poly, soft); c.beginPath(); poly.forEach(function (p, i) { if (i) c.lineTo(T.X(p[0]), T.Y(p[1])); else c.moveTo(T.X(p[0]), T.Y(p[1])); }); c.closePath(); }
   function chord(y, poly) {
     var xs = []; for (var i = 0; i < poly.length; i++) { var a = poly[i], b = poly[(i + 1) % poly.length]; if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])); }
     return xs.length < 2 ? null : { l: Math.min.apply(null, xs), r: Math.max.apply(null, xs) };
@@ -147,16 +180,16 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
     var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = '#eef6e8'; c.fillRect(0, 0, W, H);
     var T = fit(g, W, H, big ? 18 : 8), ink = '#1d1233';
-    c.fillStyle = '#d8ecd0'; (g.approach || []).forEach(function (q) { path(c, T, q); c.fill(); });
+    c.fillStyle = '#d8ecd0'; (g.approach || []).forEach(function (q) { path(c, T, q, true); c.fill(); });
     c.fillStyle = '#f0e2bd'; (g.bunkers || []).forEach(function (q) { path(c, T, q); c.fill(); });
     path(c, T, g.poly); c.fillStyle = '#a9d9a2'; c.fill();
     var sv = big && slopeShown && SLOPES ? SLOPES[g._h] : null, im = sv ? slopeImage(g._h, g) : null;
     if (im) {
       c.save(); path(c, T, g.poly); c.clip(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
       c.drawImage(im.cv, T.X(im.x0), T.Y(im.y1), T.X(im.x1) - T.X(im.x0), T.Y(im.y0) - T.Y(im.y1));
-      c.strokeStyle = 'rgba(38,28,64,.5)'; c.lineWidth = 1.4;   // arrows: the way the ground falls
+      c.lineWidth = 1.4;   // arrows: the way the ground falls
       for (var ay = 2; ay < g.depth; ay += 3) for (var ax = Math.ceil(im.x0 / 3) * 3; ax < im.x1; ax += 3) {
-        var sl = slopeAt(sv, ax, ay); if (!sl || sl.pct < 0.4) continue;
+        var sl = slopeAt(sv, ax, ay); if (!sl || sl.pct < 0.4) continue; c.strokeStyle = sl.pct >= 5 ? 'rgba(255,255,255,.8)' : 'rgba(38,28,64,.5)';
         var L = Math.min(1.1, 0.35 + sl.pct * 0.2), a0 = T.X(ax), b0 = T.Y(ay), a1 = T.X(ax - sl.gx / sl.pct * L), b1 = T.Y(ay - sl.gy / sl.pct * L), an = Math.atan2(b1 - b0, a1 - a0);
         c.beginPath(); c.moveTo(a0, b0); c.lineTo(a1, b1); c.moveTo(a1, b1); c.lineTo(a1 - 5 * Math.cos(an - 0.5), b1 - 5 * Math.sin(an - 0.5)); c.moveTo(a1, b1); c.lineTo(a1 - 5 * Math.cos(an + 0.5), b1 - 5 * Math.sin(an + 0.5)); c.stroke();
       }
@@ -184,7 +217,7 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
   function showHole(h) {
     stopNav(); var g = GREENS[h], p = PINS[h], sv = SLOPES ? SLOPES[h] : null; open = h; $('d-title').textContent = 'Hole ' + h;
     $('d-legend').hidden = !sv; $('d-note').hidden = !SLOPES; $('d-slope').textContent = slopeShown ? 'Hide slope' : 'Show slope';
-    $('d-note').textContent = !SLOPES ? '' : sv ? 'Arrows point the way the ground falls. ' + slopeSrc + '.' : 'No slope scan for this green yet.';
+    $('d-note').textContent = !SLOPES ? '' : sv ? 'Arrows point the way the ground falls.' : 'No slope scan for this green yet.';
     $('find').hidden = !(p && FRAME && navigator.geolocation);
     var dl = $('d-list'); dl.textContent = '';
     function row(k, v) { dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', '', v)); }
@@ -222,14 +255,16 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
   function navPaint() {
     raf = 0; if (!nav || !nav.me) return;
     var g = GREENS[nav.h], p = PINS[nav.h], me = nav.me, dx = p.x - me.x, dy = p.y - me.y, d = Math.sqrt(dx * dx + dy * dy);
-    var acc = me.acc <= 3 ? 3 : me.acc <= 5 ? 5 : me.acc <= 8 ? 8 : me.acc <= 12 ? 12 : Math.round(me.acc / 5) * 5;
+    var fine = me.acc <= 1;   // a precise receiver paired to the phone: work in centimetres
+    var acc = fine ? Math.max(1, Math.round(me.acc * 100)) + ' cm' : (me.acc <= 3 ? 3 : me.acc <= 5 ? 5 : me.acc <= 8 ? 8 : me.acc <= 12 ? 12 : Math.round(me.acc / 5) * 5) + ' m';
     var brg = g.bearing + Math.atan2(dx, dy) * 180 / Math.PI, hd = nav.head, dist = $('f-dist');
-    dist.textContent = d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km'; dist.appendChild(el('small', '', ' to the pin'));
+    dist.textContent = fine && d < 10 ? d.toFixed(2) + ' m' : d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km'; dist.appendChild(el('small', '', ' to the pin'));
     $('f-dial').classList.toggle('off', hd == null); if (hd != null) $('f-arrow').style.transform = 'rotate(' + (brg - hd).toFixed(1) + 'deg)';
     if (d > 2000) setHint('You are a long way from this green.');
-    else if (me.acc > 15) setHint('GPS is rough right now (within about ' + acc + ' m). Stand in the open and give it a few seconds.');
-    else if (d <= Math.max(me.acc, 3)) setHint('You are on it, as near as a phone can tell (within about ' + acc + ' m). Finish with the measurements: ' + p.on + ' m on, ' + p.from + ' m in from the ' + sideWord(p) + '.');
-    else setHint((hd != null ? 'Follow the arrow.' : 'No compass reading yet: hold the phone flat, or walk and watch your dot on the picture.') + ' GPS is within about ' + acc + ' m.');
+    else if (me.acc > 15) setHint('GPS is rough right now (within about ' + acc + '). Stand in the open and give it a few seconds.');
+    else if (fine && d <= Math.max(me.acc, 0.1)) setHint('On the spot, within about ' + acc + '. Cut here.');
+    else if (!fine && d <= Math.max(me.acc, 3)) setHint('You are on it, as near as a phone can tell (within about ' + acc + '). Finish with the measurements: ' + p.on + ' m on, ' + p.from + ' m in from the ' + sideWord(p) + '.');
+    else setHint((hd != null ? 'Follow the arrow.' : 'No compass reading yet: hold the phone flat, or walk and watch your dot on the picture.') + ' GPS is within about ' + acc + '.');
   }
   function navLater() { if (!raf) raf = requestAnimationFrame(navPaint); }
   function startNav(h) {
