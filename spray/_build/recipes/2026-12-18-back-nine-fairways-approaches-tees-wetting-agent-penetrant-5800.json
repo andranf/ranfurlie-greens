@@ -24,11 +24,11 @@
     "TANKS 1 + 2: full, 1,200 L each, 2 ha a tank. Pervade 15 L, Aquapro 40 L",
     "TANK 3: last tank, 1,040 L. Water to 950 L, Pervade 13 L, Aquapro 34.7 L, top up to 1,040 L",
     "Back nine, holes 10 to 18. BOTH RIGS TOGETHER, same holes, same order. 5800 share 5.7 ha",
-    "Water in before it dries: Cirrus #46, 3 mm, DAM WATER"
+    "Water in before it dries: Cirrus #46, 3 mm, DAM WATER. Only spray holes Ben has cleared"
   ],
   "last_load": "Flush the tank, boom and filters with clean water before you fill",
   "site_check": "Boom OFF at the putting surface",
-  "weather": "Wind under 20 km/h · gusts under 30",
+  "weather": "Early start · gusts over 30 km/h from about 8 am",
   "extra_checks": [
     [
       "rinse",
@@ -61,8 +61,13 @@
       ""
     ],
     [
+      "cleared",
+      "Ben has cleared the holes you're about to spray",
+      "Heads not answering on a hole? Don't spray it"
+    ],
+    [
       "order",
-      "Hole order agreed with Brodie on the JD",
+      "Area left and hole order agreed with Brodie on the JD",
       "Both rigs on the same holes, in the same order, irrigation straight behind"
     ]
   ],
@@ -92,13 +97,14 @@
   ],
   "spray_rules": [
     "Back nine, holes 10 to 18: fairways, approaches + tees, right up to the front of each green. Boom OFF at the putting surface",
+    "ONLY spray holes Ben has cleared. It has to be watered in: if the heads aren't answering, don't spray that hole",
     "BOTH RIGS TOGETHER with Brodie on the JD: same holes, same order, irrigation straight behind",
-    "3 tanks: 2 full (1,200 L, 2 ha each), then the last 1,040 L. 5800 share is 5.7 ha",
+    "Work out together what's left before anyone mixes. The whole back nine is 9.3 ha across both rigs: 5800 2 full tanks (1,200 L, 2 ha each) + the last 1,040 L",
     "LAST TANK, 1,040 L: water to 950 L, Pervade 13 L, then Aquapro 34.7 L LAST and slowly, top up to 1,040 L",
-    "Water in before it dries: Cirrus #46, that hole's tee, fairway and approach, 3 mm. DAM WATER, not the town tank",
+    "Water in before it dries: Cirrus #46 (Spray App Tee/Fwy/Approach), that hole's tee, fairway and approach, 3 mm. DAM WATER, not the town tank: switch the valve at the pump shed first",
     "Foams? Reactor Defoamer",
-    "Social play off the 1st and 10th today, no clear nine: stay ahead of play and never spray near golfers",
-    "Gusts to 37 km/h forecast today. Take your own wind read before you start. Stop if the wind is over 20 km/h or gusting over 30, and call Andy",
+    "Social play today, no clear nine: stay ahead of play and never spray near golfers",
+    "Early start: tanks mixed and out as early as you can. Gusts build to over 30 km/h from about 8 am. Take your own wind read. Gusting over 30: stop and call Andy",
     "Front nine is Mon 21 Dec. Log the tanks used and the holes sprayed"
   ],
   "spray_more": "Pervade (Floratine sheet): 600–800 L/ha water, water in well. Town water, no buffer in this tank.",
@@ -134,9 +140,9 @@
     },
     {
       "c": "",
-      "t": "Wind: gusts to 37 km/h forecast",
-      "d": "Fri 18 Dec forecast high 19.6 °C, gusts to 37 km/h through the day. Page rule: stop over 20 km/h or gusting over 30 and call Andy.",
-      "s": "Forecast, 5:40 am Fri 18 Dec"
+      "t": "Wind: gusts over 30 km/h from about 8 am",
+      "d": "TurfDog job note: gusts under 12 km/h until 6 am, about 20 at 7 am, over 30 from 8 am. Forecast for the day: gusts to 37 km/h. Page rule: gusting over 30, stop and call Andy.",
+      "s": "TurfDog job board 18 Dec · forecast 5:40 am Fri 18 Dec"
     },
     {
       "c": "info",
