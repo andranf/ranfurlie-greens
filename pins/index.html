@@ -69,7 +69,7 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
   <ul class="chips" id="chips" hidden></ul>
   <p class="state" id="state" aria-live="polite">Loading the pins.</p>
   <ul class="grid" id="grid"></ul>
-  <p class="foot" id="foot" hidden>The front of each green is at the bottom of its picture. Distances are in metres: on from the front edge, then in from the nearer side. Tap a green for more detail, and on a phone, an arrow and distance to the pin from where you are standing.</p>
+  <p class="foot" id="foot" hidden>The front of each green is at the bottom of its picture. Distances are in metres: on from the front edge, then in from the nearer side. Tap a green for more detail.</p>
 </main>
 <dialog id="dlg" aria-labelledby="d-title"><div class="sheet">
   <div class="top"><h2 id="d-title"></h2><button class="x" id="d-close" type="button">Close</button></div>
@@ -97,7 +97,8 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
   var ZONE = { F: 'Front', M: 'Middle', B: 'Back' }, GREENS = null, PINS = {}, open = null;
   var FRAME = null, SLOPES = null, slopeSrc = '', slopeCache = {}, slopeShown = true, nav = null, raf = 0;
   var DECL = 11.7;            // compass north to true north at Cranbourne, degrees east
-  var SLOPE_FOR_ALL = true;   // true: everyone sees the slope maps (Andy, 17 Dec 2026). false: only phones that have opened the page once with ?crew=1.
+  var SLOPE_FOR_ALL = true;   // true: everyone sees the slope maps (Andy, 17 Dec 2026). false: staff phones only.
+  // Staff phones: open the page once with ?crew=1 and it sticks on that phone (?crew=0 turns it off). Staff get Take me to this pin.
   var RAMP = [[187, 228, 255], [136, 237, 181], [232, 211, 79], [242, 153, 78], [214, 113, 97], [165, 82, 84]], ST = [0.5, 1.5, 2.5, 3.5, 5, 7];   // the colours, and the slope (%) each one sits at
   var crew = false, QS = null;
   try { QS = new URLSearchParams(location.search); } catch (e) { QS = null; }
@@ -218,7 +219,7 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
     stopNav(); var g = GREENS[h], p = PINS[h], sv = SLOPES ? SLOPES[h] : null; open = h; $('d-title').textContent = 'Hole ' + h;
     $('d-legend').hidden = !sv; $('d-note').hidden = !SLOPES; $('d-slope').textContent = slopeShown ? 'Hide slope' : 'Show slope';
     $('d-note').textContent = !SLOPES ? '' : sv ? 'Arrows point the way the ground falls.' : 'No slope scan for this green yet.';
-    $('find').hidden = !(p && FRAME && navigator.geolocation);
+    $('find').hidden = !(crew && p && FRAME && navigator.geolocation);   // the finder is for staff: phones opened once with ?crew=1
     var dl = $('d-list'); dl.textContent = '';
     function row(k, v) { dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', '', v)); }
     if (p) {
