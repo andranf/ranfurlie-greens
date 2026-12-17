@@ -114,30 +114,60 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
     for (var q = 0; q < 4; q++) { if (s.sx[ks[q]] == null || s.sy[ks[q]] == null) return null; gx += s.sx[ks[q]] * wt[q]; gy += s.sy[ks[q]] * wt[q]; }
     gx /= 10; gy /= 10; return { pct: Math.sqrt(gx * gx + gy * gy), gx: gx, gy: gy };
   }
-  // the slope picture for one green: sampled every 12.5 cm, coloured on a smooth ramp, drawn once and kept
-  function slopeImage(h, g) {
-    if (slopeCache[h] !== undefined) return slopeCache[h];
-    var sv = SLOPES[h], rgb = RAMP, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    g.poly.forEach(function (p) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; });
-    x0 -= 1.5; x1 += 1.5; y0 -= 1.5; y1 += 1.5;
-    var step = 0.125, w = Math.ceil((x1 - x0) / step), hh = Math.ceil((y1 - y0) / step), cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
-    var cx = cv.getContext('2d'), im = cx.createImageData(w, hh), d = im.data;
-    var P = new Float32Array(w * hh), any = false, i, j;
-    for (j = 0; j < hh; j++) for (i = 0; i < w; i++) { var sl = slopeAt(sv, x0 + (i + 0.5) * step, y1 - (j + 0.5) * step); P[j * w + i] = sl ? sl.pct : -1; if (sl) any = true; }
-    if (!any) return (slopeCache[h] = null);
-    for (j = 0; j < hh; j++) for (i = 0; i < w; i++) {
-      var n = j * w + i, p = P[n], o = n * 4; if (p < 0) continue;
-      var k = 0; while (k < ST.length - 2 && p > ST[k + 1]) k++;
-      var f = Math.min(Math.max((p - ST[k]) / (ST[k + 1] - ST[k]), 0), 1), a = rgb[k], z = rgb[k + 1], r = a[0] + (z[0] - a[0]) * f, gg = a[1] + (z[1] - a[1]) * f, bb = a[2] + (z[2] - a[2]) * f;
-      var kk = Math.round(p);   // a thin line where the slope crosses each whole percent, so one band can be told from the next
-      if (kk >= 1 && kk <= 4) {
-        var pr = i + 1 < w ? P[n + 1] : -1, pd = j + 1 < hh ? P[n + w] : -1, gr = Math.max(pr < 0 ? 0 : Math.abs(pr - p), pd < 0 ? 0 : Math.abs(pd - p), 0.004), al = Math.max(0, 1 - Math.abs(p - kk) / gr / 0.9) * 0.3;
-        r += (38 - r) * al; gg += (28 - gg) * al; bb += (64 - bb) * al;
+  // The slope picture, drawn at the screen's own resolution so it stays sharp on any phone or monitor.
+  // 1. Once per green: the survey (0.5 m points) is refined to 12.5 cm with a smooth curve (bicubic), so no creases show.
+  // 2. Each time the picture changes size: one sample per screen pixel, coloured on the ramp, with a fine line at each whole percent.
+  var fineCache = {};
+  function cub(a, b, c, d, t) { return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a))); }
+  function fineGrid(h, sv) {
+    var hit = fineCache[h]; if (hit && hit.sv === sv) return hit;
+    var K = 4, W = sv.w, H = sv.h, w = (W - 1) * K + 1, hh = (H - 1) * K + 1, P = new Float32Array(w * hh), sx = sv.sx, sy = sv.sy, rx = [0, 0, 0, 0], ry = [0, 0, 0, 0];
+    for (var j = 0; j < hh; j++) for (var i = 0; i < w; i++) {
+      var gi = Math.min(Math.floor(i / K), W - 2), gj = Math.min(Math.floor(j / K), H - 2), tx = i / K - gi, ty = j / K - gj, ok = true;
+      for (var r = 0; r < 4 && ok; r++) {
+        var row = Math.min(Math.max(gj + r - 1, 0), H - 1) * W, c0 = row + Math.max(gi - 1, 0), c1 = row + gi, c2 = row + gi + 1, c3 = row + Math.min(gi + 2, W - 1);
+        if (sx[c0] == null || sx[c1] == null || sx[c2] == null || sx[c3] == null || sy[c0] == null || sy[c1] == null || sy[c2] == null || sy[c3] == null) { ok = false; break; }
+        rx[r] = cub(sx[c0], sx[c1], sx[c2], sx[c3], tx); ry[r] = cub(sy[c0], sy[c1], sy[c2], sy[c3], tx);
       }
-      d[o] = r; d[o + 1] = gg; d[o + 2] = bb; d[o + 3] = 255;
+      if (ok) { var vx = cub(rx[0], rx[1], rx[2], rx[3], ty), vy = cub(ry[0], ry[1], ry[2], ry[3], ty); P[j * w + i] = Math.sqrt(vx * vx + vy * vy) * 0.1; }
+      else { var sl = slopeAt(sv, sv.x0 + i / K * sv.res, sv.y0 + j / K * sv.res); P[j * w + i] = sl ? sl.pct : -1; }   // beside a gap in the scan: plain reading, or nothing
+    }
+    return (fineCache[h] = { sv: sv, P: P, w: w, h: hh, x0: sv.x0, y0: sv.y0, step: sv.res / K });
+  }
+  // T = the picture's scale (T.X, T.Y in CSS pixels, T.s pixels per metre), dpr = screen pixels per CSS pixel, slot = which picture ('B' big, 'S' small)
+  function slopeLayer(h, g, sv, T, dpr, rgb, slot) {
+    var bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
+    g.poly.forEach(function (p) { if (p[0] < bx0) bx0 = p[0]; if (p[0] > bx1) bx1 = p[0]; if (p[1] < by0) by0 = p[1]; if (p[1] > by1) by1 = p[1]; });
+    var px0 = Math.floor(T.X(bx0 - 1.5) * dpr), px1 = Math.ceil(T.X(bx1 + 1.5) * dpr), py0 = Math.floor(T.Y(by1 + 1.5) * dpr), py1 = Math.ceil(T.Y(by0 - 1.5) * dpr);
+    var q = 1; while ((px1 - px0) * (py1 - py0) / (q * q) > 2400000) q++;   // a very large picture: every q-th pixel, scaled back up
+    var iw = Math.ceil((px1 - px0) / q), ih = Math.ceil((py1 - py0) / q), key = [px0, py0, iw, ih, q, T.s.toFixed(4), dpr, rgb.join()].join('|'), hit = slopeCache[h + slot];
+    if (hit && hit.sv === sv && hit.key === key) return hit.cv ? hit : null;
+    var F = fineGrid(h, sv), FP = F.P, fw = F.w, fh = F.h, ox = T.X(0), oy = T.Y(0), P = new Float32Array(iw * ih), any = false, i, j, n;
+    for (j = 0; j < ih; j++) {
+      var fy = ((oy - (py0 + (j + 0.5) * q) / dpr) / T.s - F.y0) / F.step, fj = Math.floor(fy), ty = fy - fj;
+      for (i = 0; i < iw; i++) {
+        var fx = (((px0 + (i + 0.5) * q) / dpr - ox) / T.s - F.x0) / F.step, fi = Math.floor(fx), v = -1;
+        if (fi >= 0 && fj >= 0 && fi < fw - 1 && fj < fh - 1) {
+          var k0 = fj * fw + fi, a = FP[k0], b = FP[k0 + 1], c = FP[k0 + fw], d = FP[k0 + fw + 1];
+          if (a >= 0 && b >= 0 && c >= 0 && d >= 0) { var tx = fx - fi; v = (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty; any = true; }
+        }
+        P[j * iw + i] = v;
+      }
+    }
+    if (!any) { slopeCache[h + slot] = { sv: sv, key: key, cv: null }; return null; }
+    var cv = document.createElement('canvas'); cv.width = iw; cv.height = ih; var cx = cv.getContext('2d'), im = cx.createImageData(iw, ih), D = im.data, lw = Math.max(1, 0.7 * dpr / q);
+    for (j = 0; j < ih; j++) for (i = 0; i < iw; i++) {
+      n = j * iw + i; var p = P[n], o = n * 4; if (p < 0) continue;
+      var k = 0; while (k < ST.length - 2 && p > ST[k + 1]) k++;
+      var f = Math.min(Math.max((p - ST[k]) / (ST[k + 1] - ST[k]), 0), 1), A = rgb[k], Z = rgb[k + 1], R = A[0] + (Z[0] - A[0]) * f, G = A[1] + (Z[1] - A[1]) * f, B = A[2] + (Z[2] - A[2]) * f, kk = Math.round(p);
+      if (kk >= 1 && kk <= 4) {   // the line where the slope crosses a whole percent
+        var pr = i + 1 < iw ? P[n + 1] : -1, pd = j + 1 < ih ? P[n + iw] : -1, gr = Math.max(pr < 0 ? 0 : Math.abs(pr - p), pd < 0 ? 0 : Math.abs(pd - p), 0.0005), al = Math.min(Math.max(lw - Math.abs(p - kk) / gr, 0), 1) * 0.3;
+        R += (38 - R) * al; G += (28 - G) * al; B += (64 - B) * al;
+      }
+      D[o] = R; D[o + 1] = G; D[o + 2] = B; D[o + 3] = 255;
     }
     cx.putImageData(im, 0, 0);
-    return (slopeCache[h] = { cv: cv, x0: x0, x1: x0 + w * step, y0: y1 - hh * step, y1: y1 });
+    return (slopeCache[h + slot] = { sv: sv, key: key, cv: cv, px0: px0, py0: py0, w: iw * q, h: ih * q, q: q });
   }
 
   function fit(g, W, H, pad) {
@@ -177,19 +207,19 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
   }
   function draw(cv, g, p, big, me) {
     var W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2.5); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var dpr = Math.min(window.devicePixelRatio || 1, 3); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = '#eef6e8'; c.fillRect(0, 0, W, H);
     var T = fit(g, W, H, big ? 18 : 8), ink = '#1d1233';
     c.fillStyle = '#d8ecd0'; (g.approach || []).forEach(function (q) { path(c, T, q, true); c.fill(); });
     c.fillStyle = '#f0e2bd'; (g.bunkers || []).forEach(function (q) { path(c, T, q); c.fill(); });
     path(c, T, g.poly); c.fillStyle = '#a9d9a2'; c.fill();
-    var sv = big && slopeShown && SLOPES ? SLOPES[g._h] : null, im = sv ? slopeImage(g._h, g) : null;
+    var sv = big && slopeShown && SLOPES ? SLOPES[g._h] : null, im = sv ? slopeLayer(g._h, g, sv, T, dpr, RAMP, 'B') : null;
     if (im) {
-      c.save(); path(c, T, g.poly); c.clip(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-      c.drawImage(im.cv, T.X(im.x0), T.Y(im.y1), T.X(im.x1) - T.X(im.x0), T.Y(im.y0) - T.Y(im.y1));
+      c.save(); path(c, T, g.poly); c.clip();
+      c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = im.q > 1; c.drawImage(im.cv, im.px0, im.py0, im.w, im.h); c.setTransform(dpr, 0, 0, dpr, 0, 0);
       c.lineWidth = 1.4;   // arrows: the way the ground falls
-      for (var ay = 2; ay < g.depth; ay += 3) for (var ax = Math.ceil(im.x0 / 3) * 3; ax < im.x1; ax += 3) {
+      for (var ay = 2; ay < g.depth; ay += 3) for (var ax = Math.ceil(sv.x0 / 3) * 3; ax < sv.x0 + sv.w * sv.res; ax += 3) {
         var sl = slopeAt(sv, ax, ay); if (!sl || sl.pct < 0.4) continue; c.strokeStyle = sl.pct >= 5 ? 'rgba(255,255,255,.8)' : 'rgba(38,28,64,.5)';
         var L = Math.min(1.1, 0.35 + sl.pct * 0.2), a0 = T.X(ax), b0 = T.Y(ay), a1 = T.X(ax - sl.gx / sl.pct * L), b1 = T.Y(ay - sl.gy / sl.pct * L), an = Math.atan2(b1 - b0, a1 - a0);
         c.beginPath(); c.moveTo(a0, b0); c.lineTo(a1, b1); c.moveTo(a1, b1); c.lineTo(a1 - 5 * Math.cos(an - 0.5), b1 - 5 * Math.sin(an - 0.5)); c.moveTo(a1, b1); c.lineTo(a1 - 5 * Math.cos(an + 0.5), b1 - 5 * Math.sin(an + 0.5)); c.stroke();
