@@ -97,7 +97,7 @@ dt{color:var(--mute);font-weight:600}dd{margin:0;font-weight:600}
   var ZONE = { F: 'Front', M: 'Middle', B: 'Back' }, GREENS = null, PINS = {}, open = null;
   var FRAME = null, SLOPES = null, slopeSrc = '', slopeCache = {}, slopeShown = true, nav = null, raf = 0;
   var DECL = 11.7;            // compass north to true north at Cranbourne, degrees east
-  var SLOPE_FOR_ALL = false;  // false: slope maps only on phones that have opened the page once with ?crew=1. true: everyone sees them.
+  var SLOPE_FOR_ALL = true;   // true: everyone sees the slope maps (Andy, 17 Dec 2026). false: only phones that have opened the page once with ?crew=1.
   var RAMP = [[173, 223, 255], [139, 232, 187], [229, 206, 104], [235, 161, 103], [201, 116, 105]];   // colour at 0.5, 1.5, 2.5, 3.5 and 4.5 % and over
   var crew = false, QS = null;
   try { QS = new URLSearchParams(location.search); } catch (e) { QS = null; }
