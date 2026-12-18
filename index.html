@@ -279,7 +279,7 @@ and the ethephon window opens <b data-source="eth_window" data-field="opens">—
 :is(#stock,#st-layer) .st-chip.watch{background:color-mix(in srgb,var(--st-watch) 18%,transparent);color:var(--st-watch)}
 :is(#stock,#st-layer) .st-chip.check{background:transparent;box-shadow:inset 0 0 0 1px var(--color-border-line);color:var(--color-fg-muted)}
 :is(#stock,#st-layer) .st-chip.ok{background:color-mix(in srgb,var(--st-ok) 16%,transparent);color:var(--st-ok)}
-:is(#stock,#st-layer) .st-chip.ord{background:color-mix(in srgb,var(--st-acc) 16%,transparent);color:var(--st-acc)}
+:is(#stock,#st-layer) .st-chip.ord{background:color-mix(in srgb,var(--st-acc) 16%,transparent);color:var(--st-acc)}:is(#stock,#st-layer) .st-chip.arr{background:rgba(46,139,87,.15);color:#2e8b57}:is(#stock,#st-layer) .st-arrl{margin:6px 0 0;padding-left:18px}:is(#stock,#st-layer) .st-arrl li{margin:3px 0}
 :is(#stock,#st-layer) .st-list{display:flex;flex-direction:column}
 :is(#stock,#st-layer) .st-pr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--color-border-line)}
 :is(#stock,#st-layer) .st-pr:first-child{border-top:0}
@@ -383,7 +383,7 @@ and the ethephon window opens <b data-source="eth_window" data-field="opens">—
   const hm = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return ''; const h = +m[1]; return ', ' + (h % 12 || 12) + ':' + m[2] + ' ' + (h < 12 ? 'am' : 'pm'); };   // 20 Nov 2026: time of the last count / arrival
   const wk = (w) => w == null ? '' : w < 1 ? (w * 7 < 1 ? 'out' : Math.round(w * 7) + ' days left') : num(w, 1) + ' wk left';
   let D = null, L = { orders: [] }, loaded = false, view = 'overview', filt = 'often', q = '', open = {}, showAll = false;
-  const BY = {}, ON = {};
+  const BY = {}, ON = {}; let ARR = [], ARRBY = {};
 
   function toast(t) { const el = $('#st-toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
   function load(force) {
@@ -397,11 +397,24 @@ and the ethephon window opens <b data-source="eth_window" data-field="opens">—
   function orders() {
     for (const k in ON) delete ON[k];
     const now = Date.now();
-    (L.orders || []).forEach((o) => { if (o.test || o.status !== 'draft') return; if (now - Date.parse(o.at) > 21 * 864e5) return; ON[o.id] = o; });
+    (L.orders || []).forEach((o) => { if (o.test || o.status !== 'draft') return; if (now - Date.parse(o.at) > 21 * 864e5) return;
+      const r = BY[o.id] && BY[o.id].recv; if (r && r.date >= String(o.at).slice(0, 10)) return;   // 18 Dec 2026: a delivery loaded since the order closes it
+      ON[o.id] = o; });
+    // 18 Dec 2026 (Andy: "this all needs to sync and talk to each other"): Stock arrived lines from the hook (stock_live.json 'arrivals')
+    // that the 2:41pm stock sync hasn't loaded yet (stock.json 'arrived_loaded'). Same list on stock.html. Local copies cover the minute
+    // before the hook's commit shows up.
+    const done = new Set(D.arrived_loaded || []), seen = new Set(); let loc = []; try { loc = JSON.parse(localStorage.getItem('rgc-arr-local') || '[]'); } catch (e) {}
+    ARR = []; for (const k in ARRBY) delete ARRBY[k];
+    [...(L.arrivals || []), ...loc].forEach((a) => { if (!a || !a.sent || a.test) return; const key = a.by + '|' + a.sent; if (seen.has(key) || done.has(a.sent) || now - Date.parse(a.sent) > 4 * 864e5) return; seen.add(key); ARR.push(a); });
+    ARR.sort((a, b) => (a.sent < b.sent ? 1 : -1));
+    const tk = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length >= 3 && /[a-z]/.test(w));
+    const ids = (line) => { const lt = new Set(tk(line)); let c = D.items.filter((i) => { const t = tk(i.name); return t.length && lt.has(t[0]); });
+      for (let k = 1; c.length > 1 && k < 5; k++) { const n = c.filter((i) => { const t = tk(i.name); return !t[k] || lt.has(t[k]); }); if (!n.length) break; c = n; } return c.length === 1 ? [c[0].id] : []; };
+    ARR.forEach((a) => { if ((a.area || 'chem') !== 'chem') return; (a.lines || []).forEach((l) => ids(l).forEach((id) => { (ARRBY[id] = ARRBY[id] || []).push(a); })); });
     LS.get('pending', []).forEach((o) => { if (now - Date.parse(o.at) < 15 * 6e4 && !ON[o.id]) ON[o.id] = Object.assign({ pending: true }, o); });
     D.items.forEach((i) => { if (i.reorder && !ON[i.id]) ON[i.id] = { id: i.id, supplier: '', at: i.reorder.date, by: i.reorder.by, req: true }; });
   }
-  function onOrder(id) { const o = ON[id]; if (!o) return ''; const who = o.supplier ? o.supplier + ' draft' : 'requested'; return `<span class="st-chip ord" title="${esc((o.by || '') + ' · ' + dmon(o.at))}">${o.pending ? 'Sending…' : 'On order · ' + esc(who) + ' ' + dmon(o.at)}</span>`; }
+  function onOrder(id) { const ar = ARRBY[id]; if (ar) return `<span class="st-chip arr" title="${esc(ar[0].by)}">Arrived ${dmon(ar[0].sent)} · in at 2:41pm</span>`; const o = ON[id]; if (!o) return ''; const who = o.supplier ? o.supplier + ' draft' : 'requested'; return `<span class="st-chip ord" title="${esc((o.by || '') + ' · ' + dmon(o.at))}">${o.pending ? 'Sending…' : 'On order · ' + esc(who) + ' ' + dmon(o.at)}</span>`; }
   function priceLine(i) {
     const b = i.buy; if (!b) return i.price ? `about ${money(i.price, 2)}/${esc(i.unit)} (GreenKeeper)` : 'no invoice on file';
     const l = b.last, c = b.cheap;
@@ -422,6 +435,11 @@ and the ethephon window opens <b data-source="eth_window" data-field="opens">—
     if (nx) { const od = nx.status === 'overdue'; h += `<div class="rg-kpi"><span class="rg-kpi-l">Next stocktake</span><span class="rg-kpi-v st-sm"${od ? ' style="color:var(--color-bad)"' : ''}>${dshort(nx.due)}</span><span class="rg-kpi-s">${esc(nx.who)} · ${od ? nx.days + ' days overdue' : nx.days === 0 ? 'due today' : 'in ' + nx.days + ' days'}</span></div>`; }
     if (D.value) h += `<div class="rg-kpi"><span class="rg-kpi-l">Stock on hand</span><span class="rg-kpi-v">${kmoney(D.value.total)}</span><span class="rg-kpi-s">${D.value.priced} products at last invoice price, ex GST</span></div>`;
     h += '</div>';
+    // 18 Dec 2026: just arrived, not loaded yet
+    if (ARR.length) {
+      const tm = (s) => { const d = new Date(s); return DAY[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + hm(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')); };
+      h += `<div class="rg-card"><div class="rg-row"><h3>Just arrived</h3><span class="rg-note">Goes into GreenKeeper and these figures at the 2:41pm stock sync</span></div><ul class="st-arrl">${ARR.map((a) => (a.lines || []).map((l) => `<li>${esc(l)} <span class="rg-note">· ${esc(first(a.by))}, ${tm(a.sent)}${a.area && a.area !== 'chem' ? ' · ' + esc(a.area) : ''}${a.supplier ? ' · ' + esc(a.supplier) : ''}</span></li>`).join('')).join('')}</ul></div>`;
+    }
     // priority
     const plist = pr.filter((p) => p.status !== 'ok');
     h += `<div class="rg-card"><div class="rg-row"><h3>Used often, running low</h3><span class="rg-note">Weeks left at our recent rate of use · marker = ${D.cover_weeks || 4} weeks</span></div><div class="st-list">`;
@@ -543,6 +561,7 @@ and the ethephon window opens <b data-source="eth_window" data-field="opens">—
   window.addEventListener('online', flush);
   // ---------- views ----------
   function setView(v) {
+    if (view === 'arrived' && v === 'overview') { load(true); setTimeout(() => load(true), 30000); setTimeout(() => load(true), 75000); }   // 18 Dec 2026: show what was just logged
     view = v; $$('.st-top [data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
     $('#st-overview').hidden = v !== 'overview'; $('#st-count').hidden = v === 'overview';
     // 15 Dec 2026 (Andy: "nice to have stock arrived at that first page"): the Stock arrived button sits on the front of the tab and
