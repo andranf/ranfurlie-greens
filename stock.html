@@ -98,6 +98,7 @@ html.embed body{background:transparent}html.embed .wrap{max-width:none}html.embe
 .rcv .rseg button+button{border-left:1px solid var(--line)}
 .rcv .rseg button[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
 .rcv [hidden]{display:none!important}
+.arrp{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:12px;padding:10px 14px;margin:12px 0 4px}.arrp h3{margin:0 0 2px;font-size:15px}.arrp ul{margin:6px 0 0;padding-left:18px}.arrp li{margin:3px 0}.arrp .m{color:var(--muted);font-size:13px}.last.just{color:var(--ok);font-weight:600}
 </style>
 <script defer src="/ranfurlie-greens/glass-kit.js"></script>
 </head>
@@ -113,7 +114,7 @@ html.embed body{background:transparent}html.embed .wrap{max-width:none}html.embe
   <div class="bar"><div class="seg" id="view" role="group" aria-label="Organise by"><button data-v="ai">By active ingredient</button><button data-v="product">By product</button></div><select id="aisel" aria-label="Active ingredient"><option value="">All active ingredients</option></select></div>
   <div class="chips" id="chips" role="group" aria-label="Product type"></div>
 </div></header>
-<main><div class="wrap" id="list"></div>
+<main><div class="wrap" id="arrPend" hidden></div><div class="wrap" id="list"></div>
 <div class="wrap"><details><summary>Found something that isn't on the list?</summary>
   <p class="sub">Add it here. Name, amount and unit (e.g. "Banner Maxx, 10 L").</p>
   <textarea id="extra" rows="3" style="width:100%" placeholder="One product per line"></textarea>
@@ -198,7 +199,7 @@ function cardEl(i,inG){
   /* 20 Nov 2026 (Andy): every item shows when its stock was last adjusted (a count or a delivery), and who did it */
   const a=i.adj,cl=i.last_count?`<div class="last">Last counted ${dmy(i.last_count.date)} by ${esc(i.last_count.by)}: ${fmt(i.last_count.counted)} ${i.unit}</div>`:'',rl=i.recv?`<div class="last">Received ${dmy(i.recv.date)} by ${esc(i.recv.by)}: +${fmt(i.recv.qty)} ${i.unit}</div>`:'';
   const last=a?`<div class="last adj">Last adjusted <b>${dmyY(a.date)}${hm(a.time)}</b> by <b>${esc(a.by||'?')}</b> · ${a.kind==='arrived'?'stock arrived, +'+fmt(a.qty):'counted '+fmt(a.qty)} ${i.unit}</div>`+(a.kind==='arrived'?cl:rl):cl+rl;
-  c.innerHTML=`<div class="row"><div>${aiLine(i,inG)}<div class="nm"></div><div class="exp">${expTxt(i)}</div>${i.flag?`<div class="flag">⚠ ${esc(i.flag)}</div>`:''}${last}${metaHtml(i)}${inG?pills(i):''}<div class="lvl"></div>${i.reorder?'<button class="ro req" disabled>✓ On re-order list</button>':`<button class="ro" aria-pressed="${!!s.ro}">${s.ro?'✓ Re-order':'Re-order'}</button>`}</div>
+  c.innerHTML=`<div class="row"><div>${aiLine(i,inG)}<div class="nm"></div><div class="exp">${expTxt(i)}</div>${i.flag?`<div class="flag">⚠ ${esc(i.flag)}</div>`:''}${arrJust(i)}${last}${metaHtml(i)}${inG?pills(i):''}<div class="lvl"></div>${i.reorder?'<button class="ro req" disabled>✓ On re-order list</button>':`<button class="ro" aria-pressed="${!!s.ro}">${s.ro?'✓ Re-order':'Re-order'}</button>`}</div>
     <div class="btns"><button class="b okb" aria-pressed="${s.st==='ok'}" aria-label="Matches">✓</button><button class="b dfb" aria-pressed="${s.st==='diff'}" aria-label="Different">≠</button></div></div>
     <div class="edit">${i.cont?`<label>Full ${fmt(i.cont)} ${i.unit} containers<input type="number" inputmode="decimal" min="0" step="1" class="full" value="${s.full??''}"></label>`:''}
     <label>${i.cont?'Plus part container':'Amount'} (${i.unit})<input type="number" inputmode="decimal" min="0" step="0.1" class="part" value="${s.part??''}"></label>
@@ -295,18 +296,45 @@ document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>setView(b.dat
   ['#rcvSup','#rcvDoc','#rcvList'].forEach(q=>$(q).addEventListener('input',()=>{rs();upd()}));
   $('#rcvWho').addEventListener('input',()=>{if(!$('#who').value.trim()){$('#who').value=$('#rcvWho').value;save()}upd()});
   const clean=(t)=>t.replace(/\|/g,'/').trim();
-  const body=()=>{const del=kind!=='shelf',sup=del?clean($('#rcvSup').value):'',doc=del?clean($('#rcvDoc').value):'';
-    return [`RECEIVED v1 | by ${clean($('#rcvWho').value)} | sent ${new Date().toISOString()}${sup?' | supplier '+sup:''}${doc?' | docket '+doc:''}${area!=='chem'?' | area '+area+' | kind '+kind:''}`,...lines().map(l=>'IN | '+clean(l)),'END','',del?'(Docket photo attached)':'(Already on the shelf - no docket)'].join('\n')};
+  const whoC=()=>clean($('#rcvWho').value).replace(/\s+/g,' ');
+  const body=(sent)=>{const del=kind!=='shelf',sup=del?clean($('#rcvSup').value):'',doc=del?clean($('#rcvDoc').value):'';
+    return [`RECEIVED v1 | by ${whoC()} | sent ${sent||new Date().toISOString()}${sup?' | supplier '+sup:''}${doc?' | docket '+doc:''}${area!=='chem'?' | area '+area+' | kind '+kind:''}`,...lines().map(l=>'IN | '+clean(l)),'END','',del?'(Docket photo attached)':'(Already on the shelf - no docket)'].join('\n')};
   $('#rcvSend').onclick=()=>{const who=$('#rcvWho').value.trim(),n=lines().length;if(!who||!n)return;
     const del=kind!=='shelf',sup=del?$('#rcvSup').value.trim():'',doc=del?$('#rcvDoc').value.trim():'';
     const sub=`Ranfurlie stocktake | ${new Date().toLocaleDateString('en-CA')} | ${who} | ${del?'stock received':'stock on the shelf'}${area!=='chem'?' ('+area+')':''}, ${n} line${n>1?'s':''}${sup?' | '+sup:''}${doc?' #'+doc:''}`;
-    const to=(D&&D.send_to)||'andrew@ranfurlie.com.au';const u=`mailto:${to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body())}`;
-    try{localStorage.setItem(RK+'-last',JSON.stringify({sub,body:body(),at:Date.now()}));localStorage.removeItem(RK)}catch(e){}
+    const sent=new Date().toISOString(),b=body(sent);
+    /* 18 Dec 2026 (Andy: "this all needs to sync and talk to each other"): the same lines go to the Zapier hook, so the stock page and the
+       Greens Live Stock tab show them as just arrived within a minute; the 2:41pm stock sync loads them into GreenKeeper and the KD tab. */
+    postArrival({by:whoC(),sent,supplier:del?clean(sup):'',docket:del?clean(doc):'',area,akind:kind,lines:lines().map(clean)});
+    const to=(D&&D.send_to)||'andrew@ranfurlie.com.au';const u=`mailto:${to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(b)}`;
+    try{localStorage.setItem(RK+'-last',JSON.stringify({sub,body:b,at:Date.now()}));localStorage.removeItem(RK)}catch(e){}
     try{(EMBED?window.top:window).location.href=u}catch(e){location.href=u}
     L.value='';$('#rcvSup').value='';$('#rcvDoc').value='';upd();close();toast(del?'Email opening. Attach the docket photo, then press Send':'Email opening. Press Send');};
   $('#rcvCopy').onclick=async()=>{const t=body();try{await navigator.clipboard.writeText(t);toast('Copied. Paste into an email to Andy with the docket photo')}catch(e){prompt('Copy this text',t)}};
   if(location.hash==='#arrived')setTimeout(open,400);
 })();
+/* ---- Just arrived (18 Dec 2026): stock_live.json 'arrivals' (Zapier "Stock re-order drafts", kind=arrived) not yet loaded by the stock sync
+   (stock.json 'arrived_loaded' = sent times already in stock/received.csv). ?arrtest shows test records. */
+const ARR_HOOK='https://hooks.zapier.com/hooks/catch/18429017/CblSrkh0qtUw56ydr/',ARRK='rgc-arr-local',ARRT=new URLSearchParams(location.search).has('arrtest');
+let ARR=[],ARRBY={},ARRL=null;
+function postArrival(a){const p=new URLSearchParams({kind:'arrived',by:a.by,sent:a.sent,supplier:a.supplier||'',docket:a.docket||'',area:a.area||'chem',akind:a.akind||'delivery',lines:(a.lines||[]).join('\n')});
+  if(ARRT)p.set('__test','1');let ok=false;try{ok=navigator.sendBeacon(ARR_HOOK,p)}catch(e){}
+  if(!ok){try{fetch(ARR_HOOK,{method:'POST',mode:'no-cors',body:p,keepalive:true})}catch(e){}}
+  try{const l=JSON.parse(localStorage.getItem(ARRK)||'[]');l.push(Object.assign({},a,{at:a.sent,local:true,test:ARRT||undefined}));localStorage.setItem(ARRK,JSON.stringify(l.slice(-20)))}catch(e){}
+  arrBuild();setTimeout(arrLoad,30000);setTimeout(arrLoad,75000)}
+const atoks=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>=3&&/[a-z]/.test(w));
+function arrIds(line){if(!D)return[];const lt=new Set(atoks(line));let c=D.items.filter(i=>{const t=atoks(i.name);return t.length&&lt.has(t[0])});
+  for(let k=1;c.length>1&&k<5;k++){const n=c.filter(i=>{const t=atoks(i.name);return !t[k]||lt.has(t[k])});if(!n.length)break;c=n}return c.length===1?[c[0].id]:[]}
+function arrBuild(){if(!D)return;const done=new Set(D.arrived_loaded||[]),now=Date.now(),seen=new Set(),out=[];let loc=[];try{loc=JSON.parse(localStorage.getItem(ARRK)||'[]')}catch(e){}
+  [...((ARRL&&ARRL.arrivals)||[]),...loc].forEach(a=>{if(!a||!a.sent||(a.test&&!ARRT))return;const key=a.by+'|'+a.sent;if(seen.has(key)||done.has(a.sent))return;
+    if(now-Date.parse(a.sent)>4*864e5)return;seen.add(key);out.push(a)});
+  out.sort((a,b)=>a.sent<b.sent?1:-1);ARR=out;ARRBY={};out.forEach(a=>(a.area||'chem')==='chem'&&(a.lines||[]).forEach(l=>arrIds(l).forEach(id=>{(ARRBY[id]=ARRBY[id]||[]).push({l,a})})));
+  const box=$('#arrPend');if(!box)return;if(!out.length){box.hidden=true;box.innerHTML='';if(D)render();return}
+  const when=a=>{const d=new Date(a.sent);return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})};
+  box.hidden=false;box.innerHTML=`<div class="arrp"><h3>Just arrived</h3><div class="m">Goes into GreenKeeper and the figures below at the 2:41pm stock sync.</div><ul>${out.map(a=>(a.lines||[]).map(l=>`<li>${esc(l)} <span class="m">· ${esc(a.by)}, ${when(a)}${a.area&&a.area!=='chem'?' · '+esc(a.area):''}${a.supplier?' · '+esc(a.supplier):''}${a.docket?' #'+esc(a.docket):''}${a.test?' · TEST':''}</span></li>`).join('')).join('')}</ul></div>`;
+  render()}
+function arrJust(i){const x=ARRBY[i.id];if(!x)return'';return x.map(({l,a})=>`<div class="last just">Just arrived: ${esc(l)} (${esc(a.by)}) · goes in at 2:41pm</div>`).join('')}
+function arrLoad(){fetch('stock_live.json?x='+Date.now()).then(r=>r.ok?r.json():null).then(l=>{ARRL=l;arrBuild()}).catch(()=>arrBuild())}
 fetch('stock.json?x='+Date.now()).then(r=>r.json()).then(d=>{D=d;D.items.forEach(i=>{BY[i.id]=i});(d.groups||[]).forEach(g=>{G[g.id]=g});
   const s=load();if(s.snap&&!s.sentAt&&s.at&&Date.now()-s.at<4*864e5){state=s.state||{};$('#extra').value=s.extra||'';started=s.started||''}$('#who').value=s.who||'';if(s.view==='product')view='product';
   document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===view)));
@@ -316,7 +344,7 @@ fetch('stock.json?x='+Date.now()).then(r=>r.json()).then(d=>{D=d;D.items.forEach
   types.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.dataset.t=t;b.setAttribute('aria-pressed',t===type);b.onclick=()=>{type=t;[...C.querySelectorAll('[data-t]')].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));render()};C.appendChild(b)});
   const lw=document.createElement('button');lw.className='chip lowc';lw.textContent='Low stock';lw.setAttribute('aria-pressed','false');lw.onclick=()=>{lowOnly=!lowOnly;lw.setAttribute('aria-pressed',String(lowOnly));render()};C.insertBefore(lw,C.children[1]||null);
   const z=document.createElement('button');z.className='chip';z.textContent='Show zero on record';z.setAttribute('aria-pressed','false');z.onclick=()=>{showZero=!showZero;z.setAttribute('aria-pressed',String(showZero));render()};C.appendChild(z);
-  render();tick();}).catch((e)=>{$('#sub').textContent='Could not load the product list. Check your connection and reload.'});
+  render();tick();arrLoad();}).catch((e)=>{$('#sub').textContent='Could not load the product list. Check your connection and reload.'});
 })();
 </script>
 </body>
