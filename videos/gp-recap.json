@@ -1,6 +1,6 @@
 {
  "build_label": "week of 20 December 2026",
- "built": "2026-12-20T09:17+1100",
+ "built": "2026-12-20T10:21+1100",
  "asof": "2026-12-19",
  "asof_label": "Sat 19 Dec",
  "asof_long": "Saturday 19 December 2026",
@@ -239,107 +239,107 @@
  },
  "headline_hist": "Greens GP is <em>holding</em> steady",
  "forecast": {
-  "source": "Open-Meteo",
+  "source": "MET Norway",
   "days": [
-   {
-    "d": "2026-12-20",
-    "dow": "Sun",
-    "lab": "20 Dec",
-    "tmax": 26.4,
-    "tmin": 10.1,
-    "t": 18.2,
-    "c": 0.9506,
-    "w": 0.1904,
-    "hot": false
-   },
    {
     "d": "2026-12-21",
     "dow": "Mon",
     "lab": "21 Dec",
-    "tmax": 34.2,
-    "tmin": 12.9,
-    "t": 23.6,
-    "c": 0.812,
-    "w": 0.5676,
+    "tmax": 34.5,
+    "tmin": 13.6,
+    "t": 24.1,
+    "c": 0.7625,
+    "w": 0.6109,
     "hot": false
    },
    {
     "d": "2026-12-22",
     "dow": "Tue",
     "lab": "22 Dec",
-    "tmax": 38.1,
-    "tmin": 22.1,
-    "t": 30.1,
-    "c": 0.1852,
-    "w": 0.9918,
+    "tmax": 38.3,
+    "tmin": 23.3,
+    "t": 30.8,
+    "c": 0.1454,
+    "w": 0.9996,
     "hot": true
    },
    {
     "d": "2026-12-23",
     "dow": "Wed",
     "lab": "23 Dec",
-    "tmax": 30.8,
-    "tmin": 12.8,
-    "t": 21.8,
-    "c": 0.9479,
-    "w": 0.4216,
+    "tmax": 23.3,
+    "tmin": 12.9,
+    "t": 18.1,
+    "c": 0.9421,
+    "w": 0.183,
     "hot": false
    },
    {
     "d": "2026-12-24",
     "dow": "Thu",
     "lab": "24 Dec",
-    "tmax": 17.6,
-    "tmin": 12.1,
-    "t": 14.9,
-    "c": 0.6451,
-    "w": 0.0698,
+    "tmax": 17.9,
+    "tmin": 11.5,
+    "t": 14.7,
+    "c": 0.6286,
+    "w": 0.0665,
     "hot": false
    },
    {
     "d": "2026-12-25",
     "dow": "Fri",
     "lab": "25 Dec",
-    "tmax": 23.0,
-    "tmin": 11.4,
-    "t": 17.2,
-    "c": 0.8785,
-    "w": 0.1432,
+    "tmax": 23.1,
+    "tmin": 11.5,
+    "t": 17.3,
+    "c": 0.8865,
+    "w": 0.1473,
     "hot": false
    },
    {
     "d": "2026-12-26",
     "dow": "Sat",
     "lab": "26 Dec",
-    "tmax": 27.0,
-    "tmin": 14.0,
-    "t": 20.5,
-    "c": 0.9959,
-    "w": 0.3247,
+    "tmax": 27.4,
+    "tmin": 14.3,
+    "t": 20.9,
+    "c": 0.9881,
+    "w": 0.3495,
+    "hot": false
+   },
+   {
+    "d": "2026-12-27",
+    "dow": "Sun",
+    "lab": "27 Dec",
+    "tmax": 32.8,
+    "tmin": 15.2,
+    "t": 24.0,
+    "c": 0.7676,
+    "w": 0.6065,
     "hot": false
    }
   ]
  },
  "fc_band": [
-  14.9,
-  30.1
+  14.7,
+  30.8
  ],
  "headline_fc": "Heat on <em>Tue</em> pulls greens growth back",
  "takeaways": [
   {
    "tone": "hot",
    "head": "Greens: heat on Tue",
-   "detail": "Bent and Poa GP drops to 19% on Tue (30.1 °C mean). The week averages 77%."
+   "detail": "Bent and Poa GP drops to 15% on Tue (30.8 °C mean). The week averages 73%."
   },
   {
    "tone": "warm",
    "head": "Couch: waking up",
-   "detail": "Warm-season GP averages 39%, best on Tue at 99%. Couch recovers best once GP holds above 50%."
+   "detail": "Warm-season GP averages 42%, best on Tue at 100%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
    "head": "Couch overtakes the greens on Tue",
-   "detail": "Above a 24.8 °C mean, warm-season GP passes cool-season GP. Tue is forecast at 30.1 °C."
+   "detail": "Above a 24.8 °C mean, warm-season GP passes cool-season GP. Tue is forecast at 30.8 °C."
   }
  ]
 }
