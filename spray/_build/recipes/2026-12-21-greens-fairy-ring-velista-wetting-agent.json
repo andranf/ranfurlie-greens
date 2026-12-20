@@ -1,68 +1,178 @@
 {
   "slug": "2026-12-21-greens-fairy-ring-velista-wetting-agent",
-  "title": "Fairy Ring (Velista) + Pythium + Wetting Agent, All Greens",
+  "title": "Fairy Ring (Velista) + Pythium + Wetting Agent, Greens and Surrounds",
   "sheet_name": "JD 1000L/Ha - Greens - Fairy Ring (Velista) + Wetting Agent",
   "sprayer": "JD HD200",
-  "applicator": ["Mitch Mahoney", "U08K55E3QJU"],
+  "applicator": [
+    "Mitch Mahoney",
+    "U08K55E3QJU"
+  ],
   "date": "Mon 21 Dec",
   "date_long": "Mon 21 Dec 2026",
   "date_iso": "2026-12-21",
-  "area_ha": 0.625,
+  "area_ha": 0.75,
   "rate_lha": 1000,
-  "mix_l": 625,
+  "mix_l": 750,
   "tank_cap_l": 757,
-  "fill_l": 250,
+  "fill_l": 300,
   "nozzles": "Tan Wilger",
   "speed": "5.1 km/h",
   "pressure": "4.1 bar",
   "facts": [
     "JD HD200 · Tan Wilger · 5.1 km/h · 4.1 bar",
     "1000 L/ha",
-    "All greens, 1.25 ha: 2 tanks of 625 L, 0.625 ha a tank. Same mix in both",
-    "Water each green in on Cirrus #24 the moment it's sprayed: 6.5 to 9 mm, starting within 1 hour"
+    "Greens, collars and out to the bunker edges: 2.25 ha. 3 full tanks of 750 L, 0.75 ha a tank. Same mix in all 3",
+    "Water each green and surround in on Cirrus #24 the moment it's sprayed: 6.5 to 9 mm, starting within 1 hour"
   ],
   "last_load": "Last JD tank on record: Friday's fairway wetting agent (Pervade, Aquapro). Flush the tank, boom and filters with clean water first",
-  "site_check": "Spray signs out on every green. Keep people off each green until it's watered in",
+  "site_check": "Spray signs out on every green. Keep people off each green and surround until it's watered in",
   "weather": "Calm all morning · 100% humidity at dawn · 35 °C day · no rain",
   "extra_checks": [
-    ["rinse", "Tank, boom and filters flushed with clean water", "Last JD tank on record was Friday's fairway mix: none of it on a green"],
-    ["nozzles", "Tan nozzles on, not the whites", ""],
-    ["catch", "Bucket test: one nozzle for 1 minute at 4.1 bar", "6.4 L is 1000 L/ha at 5.1 km/h. Under 5.8 L or over 7 L: stop and call Andy before you fill"],
-    ["stock", "Everything on the bench: Velista 1.875 kg, Zeemil 3.75 L, Remediator 31.3 L, HydroForce Ultra 15.6 L", "Sunday's stock count shows only 1.5 kg of Velista. Short? Mix and spray tank 1, then call Andy before tank 2"],
-    ["jar", "Jar test done, in tank order", "Velista, Zeemil, Remediator, HydroForce. Let it stand 10 minutes. Curdles, gels, flakes or separates? Stop and call Andy"],
-    ["prog24", "Cirrus #24 open on your phone", "You start each green the moment it's sprayed"]
+    [
+      "rinse",
+      "Tank, boom and filters flushed with clean water",
+      "Last JD tank on record was Friday's fairway mix: none of it on a green"
+    ],
+    [
+      "nozzles",
+      "Tan nozzles on, not the whites",
+      ""
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4.1 bar",
+      "6.4 L is 1000 L/ha at 5.1 km/h. Under 5.8 L or over 7 L: stop and call Andy before you fill"
+    ],
+    [
+      "stock",
+      "Everything on the bench: Velista 3.375 kg, Zeemil 6.75 L, Remediator 56.3 L, HydroForce Ultra 28.1 L",
+      "Sunday's stock count shows only 1.5 kg of Velista and 4.4 L of Zeemil. Short on anything? Call Andy before you fill"
+    ],
+    [
+      "jar",
+      "Jar test done, in tank order",
+      "Velista, Zeemil, Remediator, HydroForce. Let it stand 10 minutes. Curdles, gels, flakes or separates? Stop and call Andy"
+    ],
+    [
+      "prog24",
+      "Cirrus #24 open on your phone",
+      "You start each green the moment it's sprayed"
+    ]
   ],
   "products": [
-    {"id": "velista", "rate": "1.5 kg/ha", "rate_lha": 1.5, "unit": "g", "sheet": 1},
-    {"id": "zeemil", "rate": "3 L/ha", "rate_lha": 3, "unit": "mL", "sheet": 3, "note": "Goes in 2nd (sheet had it 3rd)."},
-    {"id": "remediator", "rate": "25 L/ha", "rate_lha": 25, "unit": "L", "sheet": 4, "fill_to": 550, "note": "Goes in 3rd, with most of the water in."},
-    {"id": "hydroforce", "rate": "12.5 L/ha", "rate_lha": 12.5, "unit": "L", "sheet": 2, "note": "Goes in last and slowly (sheet had it 2nd). It can foam."}
+    {
+      "id": "velista",
+      "rate": "1.5 kg/ha",
+      "rate_lha": 1.5,
+      "unit": "g",
+      "sheet": 1
+    },
+    {
+      "id": "zeemil",
+      "rate": "3 L/ha",
+      "rate_lha": 3,
+      "unit": "mL",
+      "sheet": 3,
+      "note": "Goes in 2nd (sheet had it 3rd)."
+    },
+    {
+      "id": "remediator",
+      "rate": "25 L/ha",
+      "rate_lha": 25,
+      "unit": "L",
+      "sheet": 4,
+      "fill_to": 650,
+      "note": "Goes in 3rd, with most of the water in."
+    },
+    {
+      "id": "hydroforce",
+      "rate": "12.5 L/ha",
+      "rate_lha": 12.5,
+      "unit": "L",
+      "sheet": 2,
+      "note": "Goes in last and slowly (sheet had it 2nd). It can foam."
+    }
   ],
   "ppe_note": "Velista and Zeemil irritate the eyes and skin, Remediator causes serious eye irritation, Zeemil gives off solvent vapour: stand upwind of the open lid. Overalls, hat, elbow-length gloves and goggles to mix.",
-  "spray_ppe": ["overalls", "gloves", "goggles"],
+  "spray_ppe": [
+    "overalls",
+    "gloves",
+    "goggles"
+  ],
   "spray_rules": [
-    "All greens, 1.25 ha, over 2 tanks of 625 L. Every part of each green: box out each green first, then fill in. Surrounds don't need it",
-    "Water in as you go: the moment a green is sprayed, start that green's program on Cirrus #24 (Spray App Grns/Srds). It must start within 1 hour (Velista label). Every head is set for 6.5 to 9 mm. Let it run to the end and don't start it twice",
-    "4th green is on Lynx, not Cirrus: water it in from Lynx or by hand, about 7 mm, within 1 hour",
+    "Greens, collars and out to the bunker edges: 2.25 ha over 3 full tanks of 750 L. Box out each green and its surround first, then fill in. Not sure how far out to go? Ask Andy before you fill",
+    "Water in as you go: the moment a green and its surround are sprayed, start that green's program on Cirrus #24 (Spray App Grns/Srds). It must start within 1 hour (Velista label). Every head, greens and surrounds, is set for 6.5 to 9 mm. Let it run to the end and don't start it twice",
+    "4th green and surround are on Lynx, not Cirrus: water them in from Lynx or by hand, about 7 mm, within 1 hour",
     "Heads that won't do their share: 8G3 and 18G5 are off, 9P2 and 9P3 didn't run Friday night, Himalayan 19HPPG19 is off and 19HPPG8 only runs about 2 minutes. Hand water around those heads",
     "Calm, 100% humidity at dawn: if mist or fog is sitting over the greens, wait for it to lift before you start. Wind over 20 km/h: stop",
-    "35 °C day: get both tanks out early and every green watered in before the heat",
+    "35 °C day: get all 3 tanks out early and everything watered in before the heat",
     "Never spray near golfers: work in the gaps behind groups. Keep people off each green until it's watered in",
     "Brodie is on the front nine fairways with the 5800 at the same time: agree who's where before you start"
   ],
   "spray_more": "Velista label: wind 3–20 km/h, no spraying in an inversion, medium droplets or coarser, irrigate within 1 hour with 6–10 mm, no more than 2 consecutive applications. Zeemil (metalaxyl): off-label on turf. HydroForce Ultra: irrigate after application. Remediator: irrigate at least 3 mm, not with sulfates or phosphates.",
   "post_checks": [
-    ["tanks", "Both tanks mixed and sprayed out: 2 × 625 L", "Velista 938 g, Zeemil 1,875 mL, Remediator 15.63 L, HydroForce 7.81 L a tank"],
-    ["waterin", "Every green started on #24 within 1 hour of being sprayed", "4th green from Lynx or by hand"],
-    ["hand", "Spots under the heads that won't run hand watered", "8G3, 18G5, 9P2, 9P3, 19HPPG19, 19HPPG8"],
-    ["jdclean", "JD flushed and rinsed", "Rinse water out over a sprayed green"],
-    ["told", "Andy told when the last green is watered in", ""]
+    [
+      "tanks",
+      "All 3 tanks mixed and sprayed out: 3 × 750 L",
+      "Velista 1,125 g, Zeemil 2,250 mL, Remediator 18.75 L, HydroForce 9.38 L a tank"
+    ],
+    [
+      "waterin",
+      "Every green and surround started on #24 within 1 hour of being sprayed",
+      "4th from Lynx or by hand"
+    ],
+    [
+      "hand",
+      "Spots under the heads that won't run hand watered",
+      "8G3, 18G5, 9P2, 9P3, 19HPPG19, 19HPPG8"
+    ],
+    [
+      "jdclean",
+      "JD flushed and rinsed",
+      "Rinse water out over a sprayed green"
+    ],
+    [
+      "told",
+      "Andy told when the last green is watered in",
+      ""
+    ]
   ],
   "flags": [
-    {"c": "red", "t": "Velista: 1.5 kg in stock, 1.875 kg needed", "d": "Sunday's stock count (20 Dec) has 1.5 kg on hand against 1.875 kg for both tanks: 375 g short, enough for about 1.0 ha. Count it before you mix. Short: tank 1 as sheeted, then call Andy before tank 2.", "s": "Stock count 20 Dec · GreenKeeper mixing sheet"},
-    {"c": "", "t": "Wind under the Velista label minimum all morning", "d": "Label: wind 3–20 km/h, no spraying in an inversion. Forecast Mon 21 Dec, 5 to 11 am: 0.5–3.7 km/h, gusts 6–15 km/h, 100% humidity at dawn, max 35.5 °C, no rain.", "s": "Open-Meteo forecast, Sun 20 Dec 10 pm · Velista label APVMA 65718"},
-    {"c": "", "t": "Zeemil 3 L/ha is off-label on turf", "d": "Zeemil 250 EC (metalaxyl 250 g/L) is only registered for pineapples, at 2 L/ha. Left as sheeted.", "s": "Label APVMA 49822 · GreenKeeper sheet"},
-    {"c": "", "t": "Remediator 13 days after the last greens application", "d": "Last on greens 8 Dec at 25 L/ha. Label maintenance rate: 25 L/ha at 30-day intervals. Left as sheeted.", "s": "AQUA-AID Remediator label · spray records"},
-    {"c": "info", "t": "Velista: not a consecutive application", "d": "Last penthiopyrad on greens 18 Nov. Evolution Advance (Group 3 + 11, 30 Nov) and azoxystrobin (Group 11, 8 Dec) since. This takes penthiopyrad on greens to 4.5 of the label's 7.5 kg/ha a year.", "s": "Fungicide group guide · Velista label"}
+    {
+      "c": "red",
+      "t": "Velista: 1.5 kg in stock, 3.375 kg needed",
+      "d": "Sunday's stock count (20 Dec) has 1.5 kg on hand against 3.375 kg for 3 tanks: 1.875 kg short, enough for about 1.0 ha. Count it before you mix.",
+      "s": "Stock count 20 Dec · GreenKeeper mixing sheet 21 Dec"
+    },
+    {
+      "c": "red",
+      "t": "Zeemil: 4.4 L in stock, 6.75 L needed",
+      "d": "Sunday's stock count (20 Dec) has 4.39 L on hand against 6.75 L for 3 tanks (2.25 L a tank): enough for not quite 2 tanks. Count it before you mix.",
+      "s": "Stock count 20 Dec · GreenKeeper mixing sheet 21 Dec"
+    },
+    {
+      "c": "",
+      "t": "Wind under the Velista label minimum all morning",
+      "d": "Label: wind 3–20 km/h, no spraying in an inversion. Forecast Mon 21 Dec, 5 to 11 am: 0.5–3.7 km/h, gusts 6–15 km/h, 100% humidity at dawn, max 35.5 °C, no rain.",
+      "s": "Open-Meteo forecast, Sun 20 Dec 10 pm · Velista label APVMA 65718"
+    },
+    {
+      "c": "",
+      "t": "Zeemil 3 L/ha is off-label on turf",
+      "d": "Zeemil 250 EC (metalaxyl 250 g/L) is only registered for pineapples, at 2 L/ha. Left as sheeted.",
+      "s": "Label APVMA 49822 · GreenKeeper sheet"
+    },
+    {
+      "c": "",
+      "t": "Remediator 13 days after the last greens application",
+      "d": "Last on greens 8 Dec at 25 L/ha. Label maintenance rate: 25 L/ha at 30-day intervals. Left as sheeted.",
+      "s": "AQUA-AID Remediator label · spray records"
+    },
+    {
+      "c": "info",
+      "t": "Velista: not a consecutive application",
+      "d": "Last penthiopyrad on greens 18 Nov. Evolution Advance (Group 3 + 11, 30 Nov) and azoxystrobin (Group 11, 8 Dec) since. This takes penthiopyrad on greens to 4.5 of the label's 7.5 kg/ha a year.",
+      "s": "Fungicide group guide · Velista label"
+    }
   ]
 }
