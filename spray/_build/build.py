@@ -187,6 +187,8 @@ def write_tanks_index():
         if not f.endswith(".json"):
             continue
         r = json.load(open(os.path.join(rdir, f), encoding="utf-8"))
+        if r.get("hidden"):   # 21 Dec 2026: back-up mixes (e.g. Chino if the Zeemil runs out) are reached from their main tank's button only
+            continue
         d = r.get("date_iso") or r["slug"][:10]
         app = r.get("applicator")
         out.append({"slug": r["slug"], "title": r["title"], "sprayer": r["sprayer"], "date_iso": d,

@@ -790,6 +790,7 @@ function todayCard(){
     '<h2>'+esc(R.title)+'</h2>'+
     '<div class="statusline">'+((st.tank||1)>1?'<span class="chip">Tank '+st.tank+'</span>':'')+statusChips()+'</div>'+
     '<div class="facts">'+FACTS.map(function(x){return '<span class="fact">'+esc(x)+'</span>'}).join("")+'</div>'+
+    (R.alt?'<a class="btn '+(R.alt.go?'go':'soft')+' md wide" href="'+esc(R.page_url+R.alt.slug+"/")+'">'+esc(R.alt.label)+'</a>'+(R.alt.note?'<p class="small" style="margin:6px 0 10px">'+esc(R.alt.note)+'</p>':''):'')+
     (st.postSig&&R.date_iso>=TODAY?'<button class="btn go md wide" type="button" data-act="another">Mix another tank</button>':'')+
     (st.mixSig&&!st.postSig&&R.date_iso===TODAY?'<button class="btn go md wide" type="button" data-act="next-tank">Same recipe: mix another tank</button><p class="small" style="margin:6px 0 10px">Tank sprayed out and refilling? Start the next tank here. Do the post-application checklist after the last tank.</p>':'')+
     (showRules?'<ul class="rules">'+(R.spray_rules||[]).map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>':'')+
