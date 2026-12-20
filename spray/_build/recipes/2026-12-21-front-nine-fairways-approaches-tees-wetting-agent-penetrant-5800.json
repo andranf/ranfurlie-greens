@@ -1,0 +1,68 @@
+{
+  "slug": "2026-12-21-front-nine-fairways-approaches-tees-wetting-agent-penetrant-5800",
+  "title": "Wetting Agent + Penetrant, Front Nine Fairways + Approaches + Tees",
+  "sheet_name": "5800 600L/Ha - FRONT NINE Fairways + Approaches + Tees - Wetting Agent + Penetrant",
+  "sprayer": "Toro 5800",
+  "applicator": ["Brodie Macdonald", "U0839HLQA8G"],
+  "date": "Mon 21 Dec",
+  "date_long": "Mon 21 Dec 2026",
+  "date_iso": "2026-12-21",
+  "area_ha": 2.0,
+  "rate_lha": 600,
+  "mix_l": 1200,
+  "tank_cap_l": 1200,
+  "fill_l": 1100,
+  "nozzles": "Blue floodjets",
+  "speed": "8.5 km/h",
+  "pressure": "3.5 bar",
+  "facts": [
+    "Toro 5800 · Blue floodjets · 8.5 km/h · 3.5 bar",
+    "600 L/ha",
+    "TANKS 1 + 2: full, 1,200 L each, 2 ha a tank. Pervade 15 L, Aquapro 40 L",
+    "TANK 3: last tank, 800 L. Water to 730 L, Pervade 10 L, Aquapro 26.7 L, top up to 800 L",
+    "Front nine, holes 1 to 9: 5.33 ha",
+    "Water in before it dries: Cirrus #46, 3 mm, DAM WATER"
+  ],
+  "last_load": "Last 5800 tank on record: Friday's back nine (Pervade, Aquapro). Flush the tank, boom and filters with clean water before you fill",
+  "site_check": "Boom OFF at the putting surface",
+  "weather": "Calm all morning · 35 °C day · no rain",
+  "extra_checks": [
+    ["rinse", "Tank, boom and filters flushed with clean water", ""],
+    ["nozzles", "Blue floodjets on", ""],
+    ["catch", "Bucket test: one nozzle for 1 minute at 3.5 bar", "4.25 L is 600 L/ha at 8.5 km/h. If it's well out, call Andy before you fill"],
+    ["labels", "Pervade drum label and Aquapro IBC label read", "Aquapro has no label or SDS on file"],
+    ["jar", "Jar test done: Pervade and Aquapro in town water", "Curdles, gels or separates? Don't mix: call Andy"],
+    ["townwater", "Filling from town water. No buffer in this tank", ""],
+    ["dam", "Valve at the pump shed switched to DAM before the first #46 water-in", "The fairways must not be watered off the town tank"],
+    ["order", "Hole order agreed with Mitch on the greens", "He's spraying greens with the JD at the same time"]
+  ],
+  "products": [
+    {"id": "pervade", "rate": "7.5 L/ha", "rate_lha": 7.5, "unit": "L", "sheet": 1, "why": "Penetrant first, into a nearly full tank with the agitator running. You're at {before} L."},
+    {"id": "aquapro", "rate": "20 L/ha", "rate_lha": 20, "unit": "L", "sheet": 2, "why": "Aquapro goes in LAST and slowly so the tank doesn't foam. Foams anyway? Reactor Defoamer. You're at {before} L."}
+  ],
+  "ppe_note": "Aquapro has no label or SDS on file: read the IBC label first. Pervade irritates eyes. Overalls, elbow-length gloves and goggles to mix.",
+  "spray_ppe": ["overalls", "gloves", "goggles"],
+  "spray_rules": [
+    "Front nine, holes 1 to 9: fairways, approaches + tees, right up to the front of each green. Boom OFF at the putting surface",
+    "5.33 ha: 2 full tanks (1,200 L, 2 ha each) + the last tank, 800 L (1.33 ha)",
+    "LAST TANK, 800 L: water to 730 L, Pervade 10 L, then Aquapro 26.7 L LAST and slowly, top up to 800 L",
+    "Water in before it dries: Cirrus #46 (Spray App Tee/Fwy/Approach), that hole's tee, fairway and approach, 3 mm. DAM WATER, not the town tank: switch the valve at the pump shed first",
+    "No #46 program for the 4th tee, 4th approach or 5th tee: water those in from Lynx or by hand",
+    "Heads not answering on a hole? Don't spray it: call Andy",
+    "Foams? Reactor Defoamer",
+    "Never spray near golfers: stay ahead of play",
+    "Calm morning, 35 °C day: get all 3 tanks out early and watered in before the heat. Log the tanks used and the holes sprayed"
+  ],
+  "spray_more": "Pervade (Floratine sheet): 600–800 L/ha water, water in well. Town water, no buffer in this tank.",
+  "post_checks": [
+    ["tanks", "All 3 tanks mixed and sprayed out: 2 × 1,200 L + 800 L", "Last tank: Pervade 10 L + Aquapro 26.7 L"],
+    ["waterin", "Every sprayed hole watered in on Cirrus #46: tee, fairway and approach, 3 mm", "Dam water, not the town tank"],
+    ["lynx", "4th tee, 4th approach and 5th tee watered in from Lynx or by hand", ""],
+    ["log", "Tanks used and holes sprayed logged", ""]
+  ],
+  "flags": [
+    {"c": "", "t": "Pervade 7.5 L/ha is above the 2.5–5 L/ha on the Floratine sheet", "d": "Left as sheeted. Product sheet on file: 2.5–5 L/ha in 600–800 L/ha water, watered in.", "s": "Floratine Pervade product sheet · GreenKeeper sheet"},
+    {"c": "info", "t": "Product for the front nine", "d": "3 tanks, 3,200 L: Pervade 40 L, Aquapro 106.7 L. Sunday's stock count: Pervade 144 L, Aquapro 1,000 L.", "s": "GreenKeeper mixing sheet · stock count 20 Dec"},
+    {"c": "info", "t": "Aquapro: no label or SDS on file", "d": "TPW Aquapro (TurfCare IBC). Read the IBC label; handled as a wetting agent concentrate, gloves and goggles.", "s": "Turf Data stock records"}
+  ]
+}
