@@ -535,6 +535,8 @@ var CHECKS=(R.checks||[
 /* Sprayer-specific swaps (build.py from config.json sprayer_checks): one default row -> one or more rows. JD valves, Andy 20 Nov 2026. */
 if(R.check_replace){var _cr=[];CHECKS.forEach(function(r){var x=typeof r!=="string"&&R.check_replace[r[0]];if(x){x.forEach(function(y){_cr.push(y)})}else _cr.push(r)});CHECKS=_cr}
 var CHECK_T=R.check_title||"Sprayer check";
+/* 21 Dec 2026 (Andy): a back-up mix (e.g. Chino if the Zeemil runs out) linked from the rig check, the swapped product's step and the front page. */
+function altBtn(){return R.alt?'<a class="btn soft md wide" href="'+esc(R.page_url+R.alt.slug+"/")+'">'+esc(R.alt.label)+'</a>'+(R.alt.note?'<p class="small" style="margin:6px 0 10px">'+esc(R.alt.note)+'</p>':''):''}
 var FACTS=R.facts||[R.mix_l+" L",R.area_ha.toFixed(2)+" ha",R.rate_lha+" L/ha",R.nozzles,R.speed,R.pressure];
 var POSTF=R.post_fields||[];
 var PAUSEC=R.pause_checks||[
@@ -661,7 +663,7 @@ var lastI=null, shownL=0;
 function render(){
   var s=S[st.i], h="";
   if(s.k==="check"){
-    h=gateHead("check")+'<h2 class="pname">'+esc(CHECK_T)+'</h2>'+ORING+gateCount("checks",CHECKS)+
+    h=gateHead("check")+'<h2 class="pname">'+esc(CHECK_T)+'</h2>'+ORING+altBtn()+gateCount("checks",CHECKS)+
       '<div class="checks">'+CHECKS.map(function(r){return checkBtn("checks",r[0],r[1],r[2])}).join("")+'</div>'+
       '<div id="stopMsg" hidden class="stopmsg"><b>Stop.</b> No chemical. Post the fault in #machinery and tell Ben or Andy.</div>'+
       '<div class="actions"><button class="btn stop" type="button" data-act="problem">Problem</button>'+gateBtn("checks",CHECKS,"All checked · PPE next")+'</div>';
@@ -683,7 +685,7 @@ function render(){
   else if(s.k==="prod"){
     var p=s.p, done=st.added[p.id];
     h='<div class="kicker"><span class="ordn">'+(s.i+1)+' of '+N+'</span><span class="chip '+p.sigc+'">'+p.sig+'</span></div>'+
-      '<h2 class="pname">'+p.name+'</h2>'+
+      '<h2 class="pname">'+p.name+'</h2>'+(R.alt&&R.alt.product===p.id?altBtn():'')+
       '<div class="amount">'+big(p.show,p.u)+tank(beforeAdd(p),afterAdd(p),!!done)+'<div class="sub"><span>'+p.rate+' × '+AREA+'</span><span>tank after <b>'+fmt(afterAdd(p))+' L</b></span></div></div>'+
       (p.note?'<div class="note"><b>Order</b><span>'+p.note+'</span></div>':'')+
       (p.haz?'<div class="haz'+(p.soft?' soft':' hot')+'">'+WARN+'<span>'+p.haz+'</span></div>':'')+
