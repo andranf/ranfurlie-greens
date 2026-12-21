@@ -1,0 +1,156 @@
+{
+  "slug": "2026-12-22-greens-edges-compass-shadow-astron-pigment",
+  "title": "Contact Fungicide (Compass) + PGR + Astron + Pigment, Greens + Edges",
+  "sheet_name": "JD 500L/Ha - Greens + Edges - Contact Fungicide (Compass) + PGR + Astron + Pigment",
+  "sprayer": "JD HD200",
+  "applicator": [
+    "Mitch Mahoney",
+    "U08K55E3QJU"
+  ],
+  "date": "Tue 22 Dec",
+  "date_long": "Tue 22 Dec 2026",
+  "date_iso": "2026-12-22",
+  "area_ha": 1.5,
+  "rate_lha": 500,
+  "mix_l": 750,
+  "tank_cap_l": 757,
+  "fill_l": 500,
+  "nozzles": "White Wilger SR110-08",
+  "speed": "6 km/h",
+  "pressure": "4.1 bar",
+  "facts": [
+    "JD HD200 · White Wilger SR110-08 · 6 km/h · 4.1 bar",
+    "500 L/ha",
+    "Greens + edges: all greens plus the edges and a bit out the front and back, 1.5 ha. 1 full tank of 750 L",
+    "DO NOT WATER IN. No irrigation or mowing until the leaf is fully dry, ideally 24 h"
+  ],
+  "last_load": "Last JD tank: yesterday's fairway wetting agent (Pervade, Aquapro). Flush the tank, boom and filters with clean water first",
+  "site_check": "Greens rolled, NOT mown, today. Spray signs out. Nobody on a green until it's dry",
+  "weather": "Wind 15 km/h, gusts 25–30 km/h from 6 to 8 am, gusts 33+ by 9 · 38 °C · rain Wed from about 5 am",
+  "extra_checks": [
+    [
+      "rinse",
+      "Tank, boom and filters flushed with clean water",
+      "Last JD tank was yesterday's fairway wetting agent"
+    ],
+    [
+      "nozzles",
+      "White Wilger SR110-08 nozzles on, not the tans",
+      "The tans were on for yesterday's fairways"
+    ],
+    [
+      "catch",
+      "Bucket test: one nozzle for 1 minute at 4.1 bar",
+      "3.7 L is 500 L/ha at 6 km/h. Under 3.3 L or over 4.1 L: stop and call Andy before you fill"
+    ],
+    [
+      "stock",
+      "Everything on the bench: Compass 2.25 L, Shadow Ultra 1.13 L, Astron 13.5 L, Green Links Tour 2.25 L",
+      "Compass is the 1 L bottles from the GTS delivery"
+    ],
+    [
+      "jar",
+      "Jar test done, in tank order",
+      "Compass, Shadow Ultra, Astron, Green Links Tour. Let it stand 10 minutes. Curdles, gels, flakes or separates? Stop and call Andy"
+    ],
+    [
+      "mow",
+      "Greens rolled, NOT mown, today",
+      "No mowing within 6 h either side of the spray"
+    ],
+    [
+      "resp",
+      "Half-face respirator on to mix",
+      "Compass label"
+    ]
+  ],
+  "products": [
+    {
+      "id": "compass",
+      "rate": "1.5 L/ha",
+      "rate_lha": 1.5,
+      "unit": "mL",
+      "sheet": 1
+    },
+    {
+      "id": "shadow",
+      "rate": "0.75 L/ha",
+      "rate_lha": 0.75,
+      "unit": "mL",
+      "sheet": 2
+    },
+    {
+      "id": "astron",
+      "rate": "9 L/ha",
+      "rate_lha": 9,
+      "unit": "L",
+      "sheet": 3,
+      "why": "Shake the drums hard and lift the fill strainer out first: it's high in solids. You're at {before} L."
+    },
+    {
+      "id": "greenlinks",
+      "rate": "1.5 L/ha",
+      "rate_lha": 1.5,
+      "unit": "mL",
+      "sheet": 4,
+      "fill_to": 745,
+      "why": "Pigment goes in LAST, after the top-up, with the agitator running. You're at {before} L."
+    }
+  ],
+  "ppe_note": "Compass is a POISON: half-face respirator, cotton overalls buttoned to the neck, washable hat, elbow-length chemical-resistant gloves and goggles to mix. Astron causes serious eye damage: chemical goggles.",
+  "spray_ppe": [
+    "overalls",
+    "gloves",
+    "goggles"
+  ],
+  "spray_rules": [
+    "Greens + edges: all greens plus the edges and a bit out the front and back. 1.5 ha in 1 full tank of 750 L. Box out each green first, then fill in",
+    "DO NOT WATER IN. No irrigation, syringing or hand watering on the sprayed areas until the leaf is fully dry. Hot spots later today: check with Andy before hand watering",
+    "NO MOWING greens within 6 h either side of the spray: roll only today",
+    "Wind 3–20 km/h. Gusts build all morning: start at 6, finished by 9",
+    "Never spray near golfers. Keep people off each green until it's dry"
+  ],
+  "spray_more": "Compass label: 1–1.5 L/ha in 400–800 L/ha, wind 3–20 km/h, don't mow or water until thoroughly dry (ideally 24 h), no entry until dry. Shadow Ultra label: Poa greens 0.4–1 L/ha, bentgrass greens 1–2 L/ha, 350–500 L/ha of water, at least 6 h before or after mowing.",
+  "post_checks": [
+    [
+      "tanks",
+      "Tank mixed and sprayed out: 750 L",
+      "Compass 2,250 mL, Shadow Ultra 1,125 mL, Astron 13.5 L, Green Links Tour 2,250 mL"
+    ],
+    [
+      "nowater",
+      "No irrigation, syringing or hand watering on sprayed areas until dry",
+      "Hot spots: Andy's call"
+    ],
+    [
+      "jdclean",
+      "JD flushed and rinsed",
+      "Rinse water out over a sprayed green"
+    ],
+    [
+      "told",
+      "Andy told when the last green is sprayed",
+      ""
+    ]
+  ],
+  "flags": [
+    {
+      "c": "",
+      "t": "Compass shows 0 L in GreenKeeper",
+      "d": "Added to GreenKeeper on 21 Dec at 0 on the shelf. The 6 × 1 L from the GTS order on 18 Dec aren't loaded yet. Count the bottles before you mix: you need 2.25 L.",
+      "s": "GreenKeeper inventory · GTS SO-00143129"
+    },
+    {
+      "c": "",
+      "t": "Wind and gusts build through the morning",
+      "d": "Forecast Tue 22 Dec: 15 km/h with gusts 25–30 km/h from 6 to 8 am, gusts 33 km/h by 9 and 44 km/h by 10. Compass label: wind 3–20 km/h. Max 37.7 °C.",
+      "s": "Open-Meteo forecast, Tue 22 Dec 5 am"
+    },
+    {
+      "c": "info",
+      "t": "Rain Wednesday from about 5 am",
+      "d": "About 26 mm forecast Wed 23 Dec, starting around 5 am: about 23 h after spraying. Compass label: don't water until thoroughly dry, ideally 24 h.",
+      "s": "Open-Meteo forecast · Compass label"
+    }
+  ]
+}
