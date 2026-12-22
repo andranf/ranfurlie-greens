@@ -172,6 +172,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .gbadge{display:flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border-radius:999px;font:700 12px var(--font);color:var(--label);white-space:nowrap;transform:translate(-50%,-50%);width:max-content;cursor:pointer;transition:transform .35s var(--ease)}
 .gbadge i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff;background:rgba(0,0,0,.55)}
 .gbadge[data-st="1"]{box-shadow:0 0 0 2px #ff9500,var(--shadow)}.gbadge[data-st="2"]{box-shadow:0 0 0 2px #ff3b30,var(--shadow)}
+.gbadge .fg{width:9px;height:13px;flex:none;margin-right:-2px}.gbadge.tiny .fg{width:7px;height:10px;margin-right:-1px}
 .gbadge.small{padding:1px 6px 1px 2px;gap:3px;font-size:11px;border:0}.gbadge.small i{width:17px;height:17px;font-size:10px}.gbadge.tiny{padding:0 4px 0 1px;gap:2px;font-size:10px}.gbadge.tiny i{width:15px;height:15px;font-size:9px}.gbadge.tiny[data-st="1"]{box-shadow:0 0 0 1.5px #ff9500}.gbadge.tiny[data-st="2"]{box-shadow:0 0 0 1.5px #ff3b30}
 .gbadge.sel{transform:translate(-50%,-50%) scale(1.12)}
 .hlab{font:700 11px var(--font);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9);white-space:nowrap;transform:translate(-50%,-150%);width:max-content}
@@ -221,7 +222,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const STOPS=[[5,[165,0,38]],[7.5,[215,48,39]],[10,[244,109,67]],[13,[253,174,97]],[16,[254,224,139]],[19,[166,217,106]],[23,[102,189,99]],[26,[26,152,80]],[29,[65,182,196]],[33,[44,127,184]],[38,[37,52,148]]];
+const STOPS=[[5,[165,0,38]],[7.5,[215,48,39]],[10,[244,109,67]],[13,[253,174,97]],[16,[254,224,139]],[18,[222,219,112]],[20,[148,203,95]],[23,[66,166,87]],[26,[14,128,84]],[29,[65,182,196]],[33,[44,127,184]],[38,[37,52,148]]];
 function rgb(v){if(v==null||isNaN(v))return[142,142,147];if(v<=STOPS[0][0])return STOPS[0][1];for(let i=1;i<STOPS.length;i++){if(v<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i],t=(v-a)/(b-a);return ca.map((c,k)=>Math.round(c+(cb[k]-c)*t))}}return STOPS[STOPS.length-1][1]}
 const LUT=new Uint8ClampedArray(801*3);for(let i=0;i<=800;i++){const c=rgb(5+i*.05);LUT[i*3]=c[0];LUT[i*3+1]=c[1];LUT[i*3+2]=c[2]}
 // Drying view (15 Dec 2026): points lost or gained since 6 am. Brown = drier, teal = wetter, pale = no change. A different colour family
@@ -273,16 +274,15 @@ function surface(o){const xs=[],ys=[];o.rings.forEach(r=>r.p.forEach(q=>{xs.push
       gx.putImageData(gi,0,0);ctx.globalCompositeOperation='copy';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(gc,0,0,gw,gh,0,0,gw*gs/rs,gh*gs/rs);
       ctx.globalCompositeOperation='hard-light';ctx.drawImage(tm,0,0);ctx.globalCompositeOperation='destination-in';ctx.drawImage(tm,0,0)},
     gw,gh,gs,
-    // f = one value per grid cell. Thin line every point, heavy red line where it drops under the hand water line
-    paintF(f,line){const im=gi.data,{lut,lo,n:top}=SC[MODE],iso=MODE!=='dry';for(let j=0,a=0;j<gh;j++)for(let i=0;i<gw;i++,a++){const v=f[a];let li=Math.round((v-lo)*20);li=li<0?0:li>top?top:li;let R=lut[li*3],G_=lut[li*3+1],B=lut[li*3+2];
-      if(iso){const r=i+1<gw?f[a+1]:v,d=j+1<gh?f[a+gw]:v,b=Math.floor(v);if((v<line)!==(r<line)||(v<line)!==(d<line)){R=200;G_=20;B=20}else if(b!==Math.floor(r)||b!==Math.floor(d)){R*=.72;G_*=.72;B*=.72}}const q=a*4;im[q]=R;im[q+1]=G_;im[q+2]=B;im[q+3]=255}
+    // f = one value per grid cell: plain smooth shading, clipped to the outline
+    paintF(f){const im=gi.data,{lut,lo,n:top}=SC[MODE];for(let a=0;a<f.length;a++){let li=Math.round((f[a]-lo)*20);li=li<0?0:li>top?top:li;const q=a*4;im[q]=lut[li*3];im[q+1]=lut[li*3+1];im[q+2]=lut[li*3+2];im[q+3]=255}
       gx.putImageData(gi,0,0);ctx.globalCompositeOperation='copy';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(gc,0,0,gw,gh,0,0,gw*gs/rs,gh*gs/rs);ctx.globalCompositeOperation='destination-in';ctx.drawImage(tm,0,0)},
     hatch(){ctx.globalCompositeOperation='copy';ctx.fillStyle='rgba(150,155,160,.75)';ctx.fillRect(0,0,w,h);ctx.globalCompositeOperation='source-over';ctx.strokeStyle='rgba(208,212,218,.85)';ctx.lineWidth=Math.max(2,.45/rs);ctx.beginPath();
       for(let d=-h,st=1.2/rs;d<w;d+=st){ctx.moveTo(d,0);ctx.lineTo(d+h,h)}ctx.stroke();ctx.globalCompositeOperation='destination-in';ctx.drawImage(tm,0,0)},
     at(x,y,v){if(!n)return null;const[ix,wt]=kern(o.pts,x,y,K,s2);let s=0;ix.forEach((k,j)=>s+=wt[j]*v[k]);return s}}}
 // greens are drawn to the GreenKeeper outline; the numbers still come from the model's own outline (g.poly) so they match the hourly run
 function prepGreen(h){const g=D.greens[h];if(g._s)return;const gk=GEO.greens&&GEO.greens[h];g.draw=gk&&pip(g.cx,g.cy,gk)?gk:g.poly;
-  g._s=surface({rings:[{p:g.draw}],tx:h,pts:g.pts.map(p=>[p.x,p.y]),res:.125,grid:.25,margin:.6});const xs=g.poly.map(p=>p[0]),ys=g.poly.map(p=>p[1]);
+  g._s=surface({rings:[{p:g.draw}],tx:h,pts:g.pts.map(p=>[p.x,p.y]),res:.08,grid:.4,margin:.8});const xs=g.poly.map(p=>p[0]),ys=g.poly.map(p=>p[1]);
   // cells (1 m) for stats + head ownership
   g._c=[];for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++)for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++){if(pip(x+.5,y+.5,g.poly))g._c.push([x+.5,y+.5])}
   g._cw=g._c.map(([x,y])=>{let s=0;const ws=g.pts.map(p=>{const q=Math.max((x-p.x)**2+(y-p.y)**2,.01);s+=1/q;return 1/q});return ws.map(v=>v/s)});
@@ -290,7 +290,7 @@ function prepGreen(h){const g=D.greens[h];if(g._s)return;const gk=GEO.greens&&GE
   const r=(g.play||0)*Math.PI/180;g._cos=Math.cos(r);g._sin=Math.sin(r)}
 /* the 2 m pattern inside each green: today's TurfRad raster (s) fading to the green's long-run pattern (p); fine.w = how far along, per hour */
 function fineOf(g){const F=g.fine;if(!F)return null;if(g._fm&&g._fm.src===F)return g._fm;const mk=a=>{let m=new Map(a.map(q=>[q[0]+','+q[1],q[2]]));for(let r=0;r<4;r++){const add=new Map();for(const k of m.keys()){const[x,y]=k.split(',').map(Number);for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=(x+i)+','+(y+j);if(!m.has(q)){const e=add.get(q)||[0,0];e[0]+=m.get(k);e[1]++;add.set(q,e)}}}add.forEach((e,q)=>m.set(q,e[0]/e[1]))}return m};
-  const P=mk(F.p),S=F.s.length?mk(F.s):P,at=(m,x,y)=>{const u=x/2-.5,w=y/2-.5,a=Math.floor(u),b=Math.floor(w);let n=0,d=0;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const v=m.get((a+i)+','+(b+j));if(v!=null){const k=(1-Math.abs(u-a-i))*(1-Math.abs(w-b-j))+1e-6;n+=k*v;d+=k}}return d?n/d:0};
+  const P=mk(F.p),S=F.s.length?mk(F.s):P,at=(m,x,y)=>{const u=x/2-.5,w=y/2-.5,a=Math.round(u),b=Math.round(w);let n=0,d=0;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const v=m.get((a+i)+','+(b+j));if(v!=null){const k=Math.exp(-((u-a-i)**2+(w-b-j)**2)/1.3);n+=k*v;d+=k}}return d?n/d:0};
   const mean=m=>g._c.length?g._c.reduce((q,c)=>q+at(m,c[0],c[1]),0)/g._c.length:0,mp=mean(P),ms=mean(S);return g._fm={src:F,p:(x,y)=>at(P,x,y)-mp,s:(x,y)=>at(S,x,y)-ms}}
 const wOf=(g,t)=>{const w=g.fine.w,i=Math.floor(t),j=Math.min(w.length-1,i+1);return w[i]*(1-(t-i))+w[j]*(t-i)};
 // how the head zones have moved against each other since the scan, and the green's mean
@@ -300,8 +300,8 @@ const iw=(g,x,y)=>{let s=0;const w=g.pts.map(p=>{const q=1/Math.max((x-p.x)**2+(
 function valAt(g,x,y,t){const w=iw(g,x,y);if(!g.fine)return g.pts.reduce((s,p,k)=>s+w[k]*pv(p,t),0);const F=fineOf(g),{a,mv}=movers(g,t),c=wOf(g,t);return Math.max(3,a+w.reduce((s,q,k)=>s+q*mv[k],0)+(1-c)*F.s(x,y)+c*F.p(x,y))}
 function field(g,t){const S=g._s,n=S.gw*S.gh;let C=g._fc;if(!C||C.src!==g.fine||C.np!==g.pts.length){C=g._fc={src:g.fine,np:g.pts.length,p:new Float32Array(n),s:new Float32Array(n),w:new Float32Array(n*g.pts.length)};const F=fineOf(g);for(let j=0,a=0;j<S.gh;j++)for(let i=0;i<S.gw;i++,a++){const x=S.x0+(i+.5)*S.gs,y=S.y1-(j+.5)*S.gs;C.p[a]=F.p(x,y);C.s[a]=F.s(x,y);iw(g,x,y).forEach((q,k)=>C.w[a*g.pts.length+k]=q)}}
   const{a:m,mv}=movers(g,t),c=wOf(g,t),K=mv.length,o=new Float32Array(n);for(let a=0;a<n;a++){let s=m+(1-c)*C.s[a]+c*C.p[a];for(let k=0;k<K;k++)s+=C.w[a*K+k]*mv[k];o[a]=s}return o}
-function paintGreen(h){const g=D.greens[h];if(g.qa==='none'||!g._s.n)return g._s.hatch();if(!g.fine)return g._s.paint(g.pts.map(p=>mv(p,T)));const f=field(g,T);if(MODE==='dry'){const r=field(g,refI(T));for(let i=0;i<f.length;i++)f[i]-=r[i]}g._s.paintF(f,fl(T))}
-function ovGreen(h){const g=D.greens[h],s=g._s;if(g._ov)layers.greens.removeLayer(g._ov);g._ov=new CanvasOverlay(s.cv,[ll(s.x0,s.y0),ll(s.x1,s.y1)],{pane:'heat',opacity:g.qa==='turfrad'?HA:.78,interactive:false}).addTo(layers.greens)}
+function paintGreen(h){const g=D.greens[h];if(g.qa==='none'||!g._s.n)return g._s.hatch();if(!g.fine)return g._s.paint(g.pts.map(p=>mv(p,T)));const f=field(g,T);if(MODE==='dry'){const r=field(g,refI(T));for(let i=0;i<f.length;i++)f[i]-=r[i]}g._s.paintF(f)}
+function ovGreen(h){const g=D.greens[h],s=g._s;if(g._ov)layers.greens.removeLayer(g._ov);g._ov=new CanvasOverlay(s.cv,[ll(s.x0,s.y0),ll(s.x1,s.y1)],{pane:'heat',opacity:g.qa==='turfrad'?1:.8,interactive:false}).addTo(layers.greens)}
 const cellVals=(g,t)=>{if(g.fine){const F=fineOf(g),{a,mv}=movers(g,t),c=wOf(g,t);if(!g._cf||g._cf.src!==g.fine)g._cf={src:g.fine,p:g._c.map(q=>F.p(q[0],q[1])),s:g._c.map(q=>F.s(q[0],q[1]))};const C=g._cf;return g._cw.map((w,i)=>Math.max(3,a+w.reduce((s,q,k)=>s+q*mv[k],0)+(1-c)*C.s[i]+c*C.p[i]))}const vals=g.pts.map(p=>pv(p,t));return g._cw.map(w=>w.reduce((s,wk,k)=>s+wk*vals[k],0))};
 function gstats(g,t){if(g.qa==='none')return null;const v=cellVals(g,t);let s=0,mi=1e9,ma=-1e9,mc=0,b=0;v.forEach((x,i)=>{s+=x;if(x<mi){mi=x;mc=i}if(x>ma)ma=x;if(x<fl(t))b++});return{mean:s/v.length,min:mi,max:ma,below:b,at:g._c[mc],own:g._own[mc]}}
 function side(g,x,y){const dx=x-g.cx,dy=y-g.cy,al=dx*g._sin+dy*g._cos,ac=dx*g._cos-dy*g._sin;const fb=al>2?'back':al<-2?'front':'middle',lr=ac>2?'right':ac<-2?'left':'';return lr&&fb!=='middle'?fb+'-'+lr:lr||fb}
@@ -354,7 +354,7 @@ function buildMap(){
   layers.greens=L.layerGroup().addTo(map);layers.glines=L.layerGroup().addTo(map);layers.badges=L.layerGroup().addTo(map);
   G.forEach(h=>{const g=D.greens[h];paintGreen(h);ovGreen(h);
     g._ln=L.polygon(P(g.draw),{pane:'lines',color:'#fff',weight:1.6,opacity:.95,dashArray:g.qa!=='turfrad'?'5 5':null,fill:true,fillOpacity:0}).on('click',()=>select(h)).addTo(layers.glines);
-    g._bd=L.marker(ll(...labXY(h)),{icon:L.divIcon({className:'',html:`<div class="gbadge glass" data-h="${h}"><i>${h}</i><span class="pc"></span></div>`,iconSize:null}),zIndexOffset:500}).on('click',()=>select(h)).addTo(layers.badges)});
+    g._bd=L.marker(ll(...labXY(h)),{icon:L.divIcon({className:'',html:`<div class="gbadge glass" data-h="${h}" title="${ord(h)} green average"><i>${h}</i><svg class="fg" viewBox="0 0 10 14" aria-hidden="true"><path d="M2 1v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M2.6 1.2 9.4 4 2.6 6.8z" fill="#ff3b30"/></svg><span class="pc"></span></div>`,iconSize:null}),zIndexOffset:500}).on('click',()=>select(h)).addTo(layers.badges)});
   // sprinklers (canvas renderer) + green head labels
   const rend=L.canvas({padding:.5,pane:'heads'});layers.heads=L.layerGroup();layers.hlabs=L.layerGroup();
   const tr={};D.fairways.forEach(f=>tr[f[0]]=f);
@@ -376,7 +376,8 @@ function under(latlng){const x=(latlng.lng-fr.lon0)*fr.kx,y=(latlng.lat-fr.lat0)
   if(CR&&show.course){const c=courseAt(x,y);if(c&&c.v!=null)return`<b>${(c.h?ord(c.h)+' ':'')+c.l}</b> · ${c.v.toFixed(1)}%${tail(c.d)}`}return null}
 const WN={N:'northerly',NE:'north-easterly',E:'easterly',SE:'south-easterly',S:'southerly',SW:'south-westerly',W:'westerly',NW:'north-westerly'};
 // where a hole's label sits: on its own fairway, about 85 m short of the green, clear of the edges. No fairway (par 3s): 45 m back towards the tee
-function labXY(h){const g=D.greens[h],F=(GEO.labels||[]).concat(GEO.course||[]).filter(a=>a.l==='Fairway'&&String(a.h)===String(h));let b=null,bs=1e9;F.forEach(a=>{const xs=a.p.map(q=>q[0]),ys=a.p.map(q=>q[1]);for(let x=Math.min(...xs);x<=Math.max(...xs);x+=7)for(let y=Math.min(...ys);y<=Math.max(...ys);y+=7){if(!pip(x,y,a.p))continue;const d=Math.hypot(x-g.cx,y-g.cy);if(d<45)continue;const q=Math.abs(d-85)-1.4*Math.min(18,dpoly(x,y,a.p));if(q<bs){bs=q;b=[x,y]}}});
+const LABP=[];function labXY(h){const r=labFind(h);LABP.push(r);return r}
+function labFind(h){const g=D.greens[h],F=(GEO.labels||[]).concat(GEO.course||[]).filter(a=>a.l==='Fairway'&&String(a.h)===String(h));let b=null,bs=1e9;F.forEach(a=>{const xs=a.p.map(q=>q[0]),ys=a.p.map(q=>q[1]);for(let x=Math.min(...xs);x<=Math.max(...xs);x+=7)for(let y=Math.min(...ys);y<=Math.max(...ys);y+=7){if(!pip(x,y,a.p))continue;const d=Math.hypot(x-g.cx,y-g.cy);if(d<45)continue;const q=Math.abs(d-85)-1.4*Math.min(18,dpoly(x,y,a.p))+(LABP.some(l=>Math.abs(l[0]-x)<125&&Math.abs(l[1]-y)<42)?400:0);if(q<bs){bs=q;b=[x,y]}}});
   if(b)return b;const r=(g.play||0)*Math.PI/180;return[g.cx-Math.sin(r)*45,g.cy-Math.cos(r)*45]}
 // 0 = fine through tonight, 1 = goes under the line by 9 pm, 2 = under it now (green average)
 function status(h){const g=D.greens[h];if(!g._ser||g.qa==='none')return 0;const i0=Math.round(T);if(g._ser[i0]&&g._ser[i0].mean<fl(i0))return 2;const e=new Date(D.frames[i0]);e.setHours(21,0,0,0);for(let i=i0;i<D.frames.length&&new Date(D.frames[i])<=e;i++)if(g._ser[i].mean<fl(i))return 1;return 0}
@@ -442,10 +443,10 @@ function sheet(){const t=T,sc=$('sc');let html;
   else{sc.querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>{if(e.dataset.i!=null){T=+e.dataset.i}select(e.dataset.h)});sc.querySelectorAll('canvas[data-c]').forEach(cv=>mini(cv,cv.dataset.c,Math.round(T)));sc.querySelectorAll('.scn button').forEach(e=>e.onclick=()=>setScn(e.dataset.s));const wb=$('wbtn');if(wb)wb.onclick=()=>{show.water=!show.water;waterShow();pop();if(show.water){if(innerWidth<900)snap(0);home()}}}}
 function mini(cv,h,tt,mk){const g=D.greens[h],ctx=cv.getContext('2d'),W=cv.width;const pr=g.draw.map(p=>{const dx=p[0]-g.cx,dy=p[1]-g.cy;return[dx*g._cos-dy*g._sin,dx*g._sin+dy*g._cos]});
   const ext=Math.max(...pr.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))))+1,s=(W/2-4-(mk?W/8:0))/ext;ctx.clearRect(0,0,W,W);
-  const off=document.createElement('canvas'),R=72;off.width=off.height=R;const oc=off.getContext('2d'),im=oc.createImageData(R,R),ok=g.qa==='turfrad',tq=tt==null?T:tt,ln=fl(tq),V=new Float32Array(R*R);
+  const off=document.createElement('canvas'),R=72;off.width=off.height=R;const oc=off.getContext('2d'),im=oc.createImageData(R,R),ok=g.qa==='turfrad',tq=tt==null?T:tt,V=new Float32Array(R*R);
   for(let j=0;j<R;j++)for(let i=0;i<R;i++){const rx=(i+.5)/R*2*ext-ext,ry=ext-(j+.5)/R*2*ext;V[j*R+i]=ok?valAt(g,g.cx+rx*g._cos+ry*g._sin,g.cy-rx*g._sin+ry*g._cos,tq):0}
-  for(let j=0;j<R;j++)for(let i=0;i<R;i++){const v=V[j*R+i],r=i+1<R?V[j*R+i+1]:v,d=j+1<R?V[(j+1)*R+i]:v;let c=ok?rgb(v):[150,155,160];if(ok){if((v<ln)!==(r<ln)||(v<ln)!==(d<ln))c=[200,20,20];else if(Math.floor(v/2)!==Math.floor(r/2)||Math.floor(v/2)!==Math.floor(d/2))c=c.map(q=>q*.74)}im.data.set([c[0],c[1],c[2],255],(j*R+i)*4)}
-  oc.putImageData(im,0,0);ctx.save();ctx.beginPath();pr.forEach((p,i)=>{const x=W/2+p[0]*s,y=W/2-p[1]*s;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.clip();ctx.imageSmoothingEnabled=true;ctx.drawImage(off,W/2-ext*s,W/2-ext*s,2*ext*s,2*ext*s);ctx.restore();
+  for(let q=0;q<R*R;q++){const c=ok?rgb(V[q]):[150,155,160];im.data.set([c[0],c[1],c[2],255],q*4)}
+  oc.putImageData(im,0,0);ctx.save();ctx.beginPath();pr.forEach((p,i)=>{const x=W/2+p[0]*s,y=W/2-p[1]*s;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.clip();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(off,W/2-ext*s,W/2-ext*s,2*ext*s,2*ext*s);ctx.restore();
   if(mk){const dx=mk[0]-g.cx,dy=mk[1]-g.cy,mx=W/2+(dx*g._cos-dy*g._sin)*s,my=W/2-(dx*g._sin+dy*g._cos)*s;ctx.lineWidth=W/22;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(mx,my,W/9,0,7);ctx.stroke();ctx.lineWidth=W/40;ctx.strokeStyle='#ff3b30';ctx.beginPath();ctx.arc(mx,my,W/9,0,7);ctx.stroke()}}
 function spark(h){const cv=$('spk');if(!cv)return;const r=devicePixelRatio||1,W=cv.width=cv.clientWidth*r,H=cv.height=110*r,ctx=cv.getContext('2d'),g=D.greens[h];if(g.qa!=='turfrad')return;
   const n=D.frames.length,ser=[];for(let i=0;i<n;i++)ser.push(gstats(g,i));const all=ser.flatMap(s=>[s.mean,s.min]),lo=Math.min(...all,...D._fl)-1,hi=Math.max(...all)+1,X=i=>i/(n-1)*W,Y=v=>H-14*r-(v-lo)/(hi-lo)*(H-20*r);
@@ -534,7 +535,7 @@ $('rng').addEventListener('input',e=>{stopPlay();T=+e.target.value;render()});
 function closeup(){const i=Math.round(T),n=D.frames.length;const R=G.map(h=>{const g=D.greens[h],s=g._ser&&g._ser[i];if(!s)return{h};let u=null;for(let j=i;j<n;j++)if(g._ser[j].mean<fl(j)){u=j;break}const k=Math.min(n-1,i+1);return{h,s,u,rate:g._ser[k].mean-s.mean,pc:Math.round(100*s.below/g._c.length)}});
   R.sort((a,b)=>(a.s?a.s.mean-fl(i):99)-(b.s?b.s.mean-fl(i):99));
   return`<div class="sech"><h3>Greens up close</h3></div><div class="cu">${R.map(r=>r.s?`<button data-h="${r.h}"><span class="cn">${r.h}</span><canvas width="200" height="200" data-c="${r.h}"></canvas><b>${r.s.mean.toFixed(1)}%</b><small>${r.s.min.toFixed(0)} to ${r.s.max.toFixed(0)}% · ${sgn(r.rate)}/h</small><em class="${r.u===i?'r':r.u!=null&&r.u-i<=9?'o':''}">${r.u===i?r.pc+'% of it under':r.u!=null?'Under by '+fmtW(r.u):'Holds to '+DOW[new Date(D.frames[n-1]).getDay()]}</em></button>`:'').join('')}</div>
-  <p class="note">Driest first. Each shows its average, lowest to highest, and points lost per hour. Lines are every 2 points; inside the red line is under the hand water line. Front of the green is at the bottom. On the map, an orange outline goes under tonight and a red one is under now.</p>`}
+  <p class="note">Driest first. Each shows its average, lowest to highest, and points lost per hour. Yellow to orange is drier, darker green is wetter. Front of the green is at the bottom. On the map, the figure beside each flag is the green, not the fairway. An orange outline goes under tonight and a red one is under now.</p>`}
 /* ---------- the outlook: every green, now to three days out ---------- */
 let SCN='none';
 // columns: now, 4 pm (or 10 pm once it is late), then 6 pm on each day ahead
