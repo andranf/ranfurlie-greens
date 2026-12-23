@@ -1,0 +1,25 @@
+{
+ "name": "Ranfurlie Rough",
+ "short_name": "Rough",
+ "description": "Ranfurlie rough map: what the 4300 mows, what is left to grow, and where seed has gone down.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0d1b22",
+ "theme_color": "#0d1b22",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
