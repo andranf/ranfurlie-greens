@@ -1685,7 +1685,7 @@ body.mm:has(.mm-3d.full){overflow:hidden}body.mm:has(.mm-3d.full) :is(.mm-nav,.m
   </div>
   <div class="mx-card" id="card-order">
     <div class="mx-row"><h3>Order list, next 30 days</h3><span class="mx-note">Parts for every service overdue or due within 30 days, less stock on the shelf</span></div>
-    <p class="mx-note">Prices are ex GST. Genuine: the latest supplier invoice first, then the club average cost from the workshop stock list, then what taskTracker recorded as paid, then Australian retail. Aftermarket: the cheapest credible equivalent (Courser, Turftines, JRM, R&amp;R, Ryco, Wesfil and others); every option is listed in the Parts catalogue and the parts explorer.</p>
+    <p class="mx-note">Prices are ex GST. Genuine: the latest supplier invoice first, then the club average cost from the workshop stock list, then what the club paid before October 2026, then Australian retail. Aftermarket: the cheapest credible equivalent (Courser, Turftines, JRM, R&amp;R, Ryco, Wesfil and others); every option is listed in the Parts catalogue and the parts explorer.</p>
     <div class="mx-tbox"><table class="mx-table" id="t-order" data-source="m_order" data-row-key="part_no"><thead><tr>
       <th data-field="part_no">Part no.</th><th data-field="name">Part</th><th data-field="qty" class="n">Need</th><th data-field="on_hand" class="n">On hand</th><th data-field="to_order" class="n">To order</th><th data-field="g_price" class="n">Genuine $</th><th data-field="am_price" class="n">Aftermarket $</th><th data-field="am_best" class="hn">Cheapest aftermarket</th><th data-field="line_g" class="n hn">Line genuine $</th><th data-field="line_am" class="n hn">Line aftermarket $</th><th data-field="first_due">First due</th><th data-field="machines" class="hn">For</th><th data-field="supplier" class="hn">Supplier</th>
     </tr></thead><tbody></tbody></table></div>
@@ -1961,7 +1961,7 @@ body.mm:has(.mm-3d.full){overflow:hidden}body.mm:has(.mm-3d.full) :is(.mm-nav,.m
     <div class="mx-chart" id="ch-hist" data-source="m_history_monthly"></div>
   </div>
   <div class="mx-card" id="card-hist">
-    <div class="mx-row"><h3>Service and repair record</h3><span class="mx-note">taskTracker history (to 12 Oct 2026) and everything closed since</span></div>
+    <div class="mx-row"><h3>Service and repair record</h3><span class="mx-note">Older records (to 12 Oct 2026) and everything closed since</span></div>
     <div class="mx-ctl"><input class="mx-in" id="hist-q" type="search" placeholder="Search machine or job" aria-label="Search history"></div>
     <div class="mx-tbox"><table class="mx-table" id="t-hist" data-source="m_history" data-row-key="key"><thead><tr>
       <th data-field="date">Date</th><th data-field="fleet">Machine</th><th data-field="item">Job</th><th data-field="kind">Type</th><th data-field="hours" class="n hn">Hours</th><th data-field="ref" class="hn">Ref</th>
@@ -1973,7 +1973,7 @@ body.mm:has(.mm-3d.full){overflow:hidden}body.mm:has(.mm-3d.full) :is(.mm-nav,.m
 <section class="mx-page" id="checks" role="tabpanel" aria-labelledby="tab-checks" hidden>
   <div class="mx-card" id="card-checks">
     <div class="mx-row"><h3>Things to check</h3><span class="mx-note" id="chk-count"></span></div>
-    <p class="mx-note">Records that don't add up (serials, hour meters, duplicates) and the corrections made to the old taskTracker templates and the Notion parts list when the machinery bible was built.</p>
+    <p class="mx-note">Records that don't add up (serials, hour meters, duplicates) and the corrections made to the old service templates and the Notion parts list when the machinery bible was built.</p>
     <div class="mx-ctl">
       <button class="mx-chip" data-sev="check" aria-pressed="true">To confirm</button>
       <button class="mx-chip" data-sev="info" aria-pressed="false">Worth knowing</button>
@@ -1991,7 +1991,7 @@ body.mm:has(.mm-3d.full){overflow:hidden}body.mm:has(.mm-3d.full) :is(.mm-nav,.m
     <div class="mx-card mx-how" id="card-how">
       <h3>How the service plan works</h3>
       <p><b>Hours.</b> Telematics machines (Reelmaster 5010-Hs, eTriFlex 2, Workman GTX 2) report their hour meter to Toro Intelli360 and are read every hour. Every other machine is projected from its last reading at the rate it has been used on the job board; ~ marks an estimate. A meter reading in a worklist reply resets it.</p>
-      <p><b>What's due.</b> Each machine's OEM schedule (operator's manual, in the machinery bible) is counted from the last time that service, or a bigger one, was recorded. Break-in services count from new. Club practice (backlap, grind, greasing, blades) carries over the old taskTracker intervals.</p>
+      <p><b>What's due.</b> Each machine's OEM schedule (operator's manual, in the machinery bible) is counted from the last time that service, or a bigger one, was recorded. Break-in services count from new. Club practice (backlap, grind, greasing, blades) carries over the club's old intervals.</p>
       <p><b>No record.</b> A machine bought before 2024 with no record of a service is assumed to have had it at the last multiple of the interval; a newer one is counted from new, so a missing record shows as overdue.</p>
       <p><b>Closing a job.</b> Tick the worklist card in #machinery and reply with the hours, or press <b>Update</b> on the job on the shared link: Done, In progress, Waiting on parts, Needs approval or a note, with the time spent and the hour meter reading. Updates post to #machinery straight away; the hourly run logs finished work and the item drops off.</p>
     </div>
