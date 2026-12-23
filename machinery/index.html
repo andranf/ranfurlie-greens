@@ -1689,10 +1689,10 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
   </div>
   <div class="mx-card" id="card-prices">
     <div class="mx-row"><h3>Prices paid</h3><span class="mx-note" id="pr-count"></span></div>
-    <p class="mx-note">The latest price the club paid for each part, ex GST, from supplier invoices (Toro, Brandt, Amacron, GA Power, Melbourne Tractors and the rest). "Before" is the previous invoice price.</p>
+    <p class="mx-note">The latest price the club paid for each part, ex GST, from supplier invoices. "Usual supplier" is who we have bought it from most. "Cheapest now" compares the last price at each supplier. "Before" is the previous invoice price.</p>
     <div class="mx-ctl"><input class="mx-in" id="pr-q" type="search" placeholder="Search part, number or supplier" aria-label="Search prices"></div>
     <div class="mx-tbox"><table class="mx-table" id="t-prices" data-source="m_prices" data-row-key="key"><thead><tr>
-      <th data-field="part_no">Part no.</th><th data-field="name">Part</th><th data-field="price" class="n">Each $</th><th data-field="date">Last bought</th><th data-field="supplier" class="hn">Supplier</th><th data-field="invoice_no" class="hn">Invoice</th><th data-field="prev" class="n hn">Before $</th><th data-field="buys" class="n hn">Buys</th><th data-field="on_hand" class="n hn">On hand</th>
+      <th data-field="part_no">Part no.</th><th data-field="name">Part</th><th data-field="price" class="n">Each $</th><th data-field="date">Last bought</th><th data-field="supplier" class="hn">From</th><th data-field="usual" class="hn">Usual supplier</th><th data-field="best" class="hn">Cheapest now</th><th data-field="invoice_no" class="hn">Invoice</th><th data-field="prev" class="n hn">Before $</th><th data-field="buys" class="n hn">Buys</th><th data-field="on_hand" class="n hn">On hand</th>
     </tr></thead><tbody></tbody></table></div>
   </div>
   <div class="mx-card" id="card-fluids">
@@ -2860,7 +2860,8 @@ html,body{background:#ecdcfb}@media (prefers-color-scheme:dark){html,body{backgr
       var prows = R('m_prices').filter(function (r) { return r.key !== 'none' && (!pq || ((r.part_no || '') + ' ' + (r.name || '') + ' ' + (r.supplier || '')).toLowerCase().indexOf(pq) >= 0); });
       $('#pr-count').textContent = prows.length + ' parts';
       table('t-prices', prows, {
-        name: function (r, td) { td.className = 'wrap'; return r.name || ''; }, price: function (r) { return r.price != null ? f2(r.price) : ''; },
+        name: function (r, td) { td.className = 'wrap'; return (r.name || '') + (r.best && r.best !== r.supplier && r.best_price < r.price ? ' · cheaper at ' + r.best + ': $' + f2(r.best_price) : ''); }, price: function (r) { return r.price != null ? f2(r.price) : ''; },
+        usual: function (r, td) { td.className = 'wrap hn'; return r.usual || ''; }, best: function (r, td) { td.className = 'wrap hn'; return r.best ? r.best + ', $' + f2(r.best_price) : ''; },
         date: function (r) { return fmtDs(r.date); }, prev: function (r) { return r.prev != null ? f2(r.prev) : ''; }, buys: function (r) { return String(r.buys || ''); },
         on_hand: function (r) { return r.on_hand ? String(r.on_hand) : ''; }
       }, { numeric: ['price', 'prev', 'buys', 'on_hand'], empty: 'No invoice prices yet.' });
