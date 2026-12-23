@@ -10,8 +10,6 @@
   'use strict';
   if (window.__gxKit || document.querySelector('.mx[data-gx-bg]')) return; window.__gxKit = 1;
   var PAGES = {
-    '':           { fam: 'A', bg: 'mist',   name: 'Greens Live' },
-    'ops':        { fam: 'C', bg: 'sky',    name: 'Course Ops' },
     'irrigation': { fam: 'B', bg: 'aqua',   name: 'Irrigation' },
     'bunkers':    { fam: 'B', bg: 'sand',   name: 'Bunkers' },
     'drainage':   { fam: 'B', bg: 'storm',  name: 'Drainage' },

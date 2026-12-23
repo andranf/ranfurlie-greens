@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ranfurlie clip report</title>
+<meta name="description" content="What the clip log is saying: latest cut on the map, trend, greens off their usual, nitrogen leaving in the buckets.">
+<meta name="theme-color" content="#3c4a35">
+<link rel="icon" href="../icon-192.png">
+<style>
+/* Same look as the moisture map: aerial underneath, glass on top, one blue. */
+:root{color-scheme:light;--mat:rgba(250,250,252,.92);--sheet:rgba(246,246,248,.95);--label:#1d1d1f;--sec:rgba(60,60,67,.8);--sep:rgba(60,60,67,.16);--key:#fff;--fill:rgba(120,120,128,.14);--fill2:rgba(120,120,128,.24);--blue:#007aff;--link:#0062d1;--turf:#1f7d3f;--turfl:#1b6e37;--orange:#ff9500;--green:#34c759;--warn:#a13a00;--warnbg:#fff0e0;
+--shadow:0 10px 40px -12px rgba(0,0,0,.35),0 2px 8px -2px rgba(0,0,0,.12);--blur:saturate(180%) blur(28px);--ease:cubic-bezier(.32,.72,0,1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--mat:rgba(28,28,30,.92);--sheet:rgba(28,28,30,.95);--label:#f5f5f7;--sec:rgba(235,235,245,.74);--sep:rgba(84,84,88,.6);--key:rgba(120,120,128,.26);--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.42);--blue:#0a84ff;--link:#5cb0ff;--turf:#238544;--turfl:#5fd487;--orange:#ff9f0a;--green:#30d158;--warn:#ffb877;--warnbg:#3b2614}}
+:root[data-theme=dark]{color-scheme:dark;--mat:rgba(28,28,30,.92);--sheet:rgba(28,28,30,.95);--label:#f5f5f7;--sec:rgba(235,235,245,.74);--sep:rgba(84,84,88,.6);--key:rgba(120,120,128,.26);--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.42);--blue:#0a84ff;--link:#5cb0ff;--turf:#238544;--turfl:#5fd487;--orange:#ff9f0a;--green:#30d158;--warn:#ffb877;--warnbg:#3b2614}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:#3c4a35;height:100%}
+body{margin:0;min-height:100%;color:var(--label);font:500 16px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter",system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased;--lo:#2a68cc;--hi:#bd5200}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{--lo:#2a6fd8;--hi:#c25400}}:root[data-theme=dark] body{--lo:#2a6fd8;--hi:#c25400}
+h1,h2,p{margin:0}button{font:inherit;letter-spacing:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+#map{position:fixed;inset:0;overflow:hidden;background:#3c4a35}
+.air{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;user-select:none}
+#map.moves .air{transition:transform .55s var(--ease),opacity .3s ease}
+#base{width:1900px;height:1370px}#near{width:150px;height:130px;opacity:0}#near.on{opacity:1}
+#near img{width:100%;height:100%;display:block;-webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent)}
+#near svg{position:absolute;inset:0;width:100%;height:100%;fill:rgba(255,255,255,.1);stroke:#fff;stroke-width:.75;stroke-linejoin:round;filter:drop-shadow(0 .4px .8px rgba(0,0,0,.5))}
+#pins{position:absolute;inset:0;transition:opacity .25s ease}#pins.off{opacity:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;height:27px;min-width:27px;border-radius:14px;padding:2px;display:flex;align-items:center;background:var(--mat);box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pin::after{content:"";position:absolute;inset:-7px}
+.pin i{font-style:normal;min-width:23px;height:23px;border-radius:12px;display:grid;place-items:center;padding:0 3px}
+.pin b{padding:0 7px 0 5px}.pin.on i,.dot.ok{background:var(--turf);color:#fff}.pin.lo i,.dot.lo{background:var(--lo);color:#fff}.pin.hi i,.dot.hi{background:var(--hi);color:#fff}
+#top{position:absolute;z-index:3;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 12px 0;display:flex;gap:10px;align-items:center;pointer-events:none}#top>*{pointer-events:auto}
+.glass{background:var(--mat);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--shadow)}
+#card{border-radius:20px;padding:10px 18px 11px 15px}
+#cstat{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;letter-spacing:.055em;text-transform:uppercase;color:var(--sec);line-height:1.3}
+#cstat::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,var(--green));flex:none}
+#ctitle{font-size:27px;line-height:1.1;font-weight:700;letter-spacing:-.025em}
+.rnd{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none;color:inherit}.rnd svg{width:24px;height:24px}#log{margin-left:auto}
+#page{position:relative;z-index:2;padding-top:min(calc(var(--top,90px) + 282px),calc(100svh - 280px));pointer-events:none}
+.sheet{pointer-events:auto;background:var(--sheet);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px -12px rgba(0,0,0,.4);padding:9px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px;min-height:calc(100svh - 372px);align-content:start}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 1px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.head div:last-child{text-align:right}
+.head b{display:block;font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.head b small{font-size:18px;letter-spacing:-.01em;font-weight:600}
+.head span{font-size:15px;color:var(--sec)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--key);box-shadow:inset 0 0 0 1px var(--sep);font-weight:600;font-size:15.5px}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--blue) 89%,#000);color:#fff;box-shadow:none}
+.say{font-size:21px;line-height:1.28;font-weight:600;letter-spacing:-.018em;text-wrap:pretty}
+.box{background:var(--key);border-radius:20px;box-shadow:inset 0 0 0 1px var(--sep);padding:15px 16px}
+.box h2{font-size:20px;letter-spacing:-.022em;line-height:1.15}.box .sub{font-size:14.5px;color:var(--sec);margin-top:3px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{padding:13px 15px 12px}.tile span{font-size:14.5px;color:var(--sec);display:block}.tile b{display:block;font-size:28px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.tile b small{font-size:15px;letter-spacing:-.01em;font-weight:600;color:var(--sec)}
+svg.ch{display:block;width:100%;height:auto;margin-top:10px;overflow:visible;font-variant-numeric:tabular-nums}
+svg.ch text{fill:var(--sec);font-size:12px;font-weight:500}svg.ch .v{fill:var(--label);font-weight:700}
+svg.ch .bar{fill:var(--blue);opacity:.45;cursor:pointer}svg.ch .bar.now{opacity:1}svg.ch .part{fill-opacity:.25;stroke:var(--blue);stroke-width:1.5}
+svg.ch .hit{fill:transparent;cursor:pointer}svg.ch line{stroke:var(--sep)}svg.ch .usual{stroke:var(--label);stroke-width:2}
+.key{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:14px;color:var(--sec);margin-top:8px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.rows{display:grid;margin-top:6px}.r{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:11px;align-items:center;text-align:left;width:100%;min-height:50px;border-top:1px solid var(--sep);padding:6px 0}.r:first-child{border-top:0}
+.r>i{font-style:normal;height:30px;border-radius:15px;display:grid;place-items:center;font-weight:700;font-size:14.5px;color:#fff}
+.r p{font-size:16px;font-weight:600;line-height:1.28}.r p small{display:block;font-size:14px;font-weight:500;color:var(--sec)}.r em{font-style:normal;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;text-align:right}.r em small{display:block;font-size:13.5px;font-weight:500;color:var(--sec)}
+.m{height:8px;border-radius:4px;background:var(--fill);position:relative;margin-top:2px}.m u{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--turf)}.m u.lo{background:var(--lo)}.m u.hi{background:var(--hi)}.m s{position:absolute;top:-4px;bottom:-4px;width:2.5px;border-radius:2px;background:var(--label)}
+.fine{font-size:13.5px;color:var(--sec);line-height:1.45}
+@media(min-width:820px){#top{right:auto;width:476px;padding-left:16px;padding-right:0}#page{width:476px;padding:calc(var(--top,90px) + 12px) 0 16px 16px}.sheet{border-radius:26px;box-shadow:var(--shadow);min-height:0;padding-top:16px}.grab{display:none}.pin{height:32px;min-width:32px;border-radius:16px;font-size:16px}.pin i{height:28px;min-width:28px;border-radius:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map"><img id="base" class="air" src="../course.webp" alt="" width="1900" height="1370"><div id="near" class="air"><img id="nimg" alt=""><svg viewBox="0 0 150 130" aria-hidden="true"><polygon id="nline"/></svg></div><div id="pins"></div></div>
+<header id="top"><button id="back" class="rnd glass" aria-label="Back to the whole course" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="card" class="glass"><p id="cstat">Loading</p><h1 id="ctitle">Clip</h1></div>
+<a id="log" class="rnd glass" href="../" target="_blank" rel="noopener" aria-label="Log clip" title="Log clip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a></header>
+<div id="page"><main class="sheet" id="sheet"><p class="say">Loading the clip log…</p></main></div>
+<script type="application/json" id="geo">{"2":[213,138,"91.6,75.6 90.2,77.0 88.2,77.9 84.1,78.2 76.1,75.4 66.2,73.2 63.3,71.4 60.2,68.1 58.5,65.2 57.2,60.6 57.5,57.1 58.5,55.2 60.0,53.5 63.0,52.1 68.7,51.8 74.6,52.4 78.8,54.0 84.7,60.3 89.7,64.3 91.2,66.3 92.6,69.2 92.8,71.8"],"1":[685,30,"93.9,66.8 93.2,69.8 92.1,71.2 88.6,73.3 84.5,74.2 77.9,73.4 69.2,69.8 60.3,68.4 58.6,67.3 56.2,63.8 56.5,59.8 57.4,58.0 59.0,56.7 60.8,56.0 81.7,57.0 90.3,61.0 92.0,62.5 93.6,64.8"],"3":[42,171,"93.4,67.2 91.6,71.3 88.8,73.3 85.8,74.4 81.4,75.1 74.4,74.4 64.2,75.7 61.0,74.3 58.3,71.9 56.8,68.8 56.5,66.4 58.0,62.2 60.5,59.8 64.4,57.3 68.7,55.8 76.6,55.5 82.2,54.3 86.8,55.3 89.6,57.5 92.3,61.5 93.2,63.8"],"5":[151,177,"70.8,48.0 74.9,48.7 79.7,54.0 81.7,57.2 85.0,65.3 85.4,67.8 85.2,70.4 84.1,72.8 80.4,78.2 76.1,81.2 72.3,82.1 68.5,80.7 65.9,77.6 65.2,73.4 66.0,66.7 64.6,58.8 64.9,54.7 66.4,50.8 68.4,49.0"],"6":[289,576,"69.6,80.3 66.3,78.0 64.2,75.7 62.8,73.0 61.8,68.4 63.7,64.0 67.6,59.5 73.2,55.0 78.2,50.0 80.7,49.2 83.2,49.1 85.6,50.0 87.6,52.2 88.2,55.8 87.6,58.3 85.7,62.1 81.9,68.0 80.2,74.7 78.1,78.2 75.9,79.7 71.9,80.9"],"7":[377,625,"60.2,62.5 62.2,59.7 68.9,57.0 72.8,56.2 78.0,56.5 82.0,57.5 84.4,58.7 87.5,61.2 89.5,64.7 89.7,68.7 88.6,71.1 86.5,72.8 81.5,73.8 77.4,72.8 70.1,68.9 65.0,68.4 62.6,67.7 60.9,65.9"],"13":[753,464,"59.0,62.0 60.4,59.0 64.0,55.7 73.2,51.5 76.5,50.7 80.9,51.2 85.2,53.3 89.3,57.5 91.5,63.7 91.5,66.9 90.1,71.2 88.1,73.8 80.7,78.8 78.5,79.3 76.2,79.1 64.5,75.2 60.9,72.4 59.3,69.6 58.5,66.4"],"9":[851,304,"87.4,75.0 83.8,77.5 80.8,78.4 77.6,78.4 72.0,76.4 66.2,72.2 62.4,67.5 61.7,63.0 62.0,61.0 63.8,56.8 65.8,54.1 68.7,52.1 70.8,51.5 73.2,51.5 75.5,52.4 78.0,55.4 80.5,63.7 82.0,65.6 86.0,68.5 87.6,70.4 88.3,72.6"],"14":[393,543,"86.3,75.9 82.8,78.2 78.3,78.8 74.1,77.4 71.3,75.2 64.6,68.4 61.0,63.5 60.7,60.1 62.8,56.0 66.8,53.3 71.6,51.7 75.3,51.2 79.2,52.0 83.4,54.4 87.6,59.1 89.2,64.6 88.9,70.9"],"15":[485,393,"95.2,64.6 94.3,68.6 92.3,71.1 86.4,74.5 83.2,75.2 70.9,74.9 65.2,73.4 58.5,69.3 55.8,65.8 54.8,61.3 55.8,57.9 59.5,55.2 62.0,54.8 64.7,55.3 71.8,58.2 76.4,58.1 86.6,55.8 89.8,56.4 93.3,58.6 94.8,61.1"],"16":[790,311,"65.3,56.6 69.0,54.9 73.5,54.1 77.0,54.6 80.2,56.5 84.2,61.2 86.3,65.7 86.5,69.6 84.8,73.0 81.7,75.2 79.2,75.9 75.4,75.3 73.2,74.2 64.2,63.1 63.4,60.2"],"17":[384,356,"60.2,66.3 61.2,62.2 63.4,59.2 65.3,58.0 77.5,55.2 80.3,55.2 84.3,56.0 86.2,57.2 89.0,60.2 89.8,64.2 89.0,67.4 86.0,70.7 81.1,73.8 78.9,74.6 75.5,74.8 66.5,72.8 62.3,70.4"],"18":[824,200,"64.4,58.4 66.8,55.9 68.9,55.1 71.3,55.0 73.7,55.6 82.7,60.3 85.2,62.9 86.1,65.2 86.2,67.6 84.7,71.8 83.1,73.7 80.9,74.8 78.8,75.0 75.6,73.9 70.8,69.1 67.8,67.3 64.8,64.4 63.8,62.1"],"10":[383,196,"90.8,71.1 88.8,73.9 84.9,75.3 75.7,73.3 69.2,72.7 64.8,71.2 62.2,69.0 59.2,64.0 59.5,60.6 60.5,58.4 64.8,55.2 68.1,54.7 71.2,55.1 77.8,58.6 89.6,66.7 90.6,68.2"],"11":[239,190,"88.2,77.3 86.2,78.8 81.7,79.3 79.2,78.8 75.2,76.5 67.7,67.4 63.0,64.1 60.0,60.8 59.3,56.7 60.7,53.8 62.2,52.2 64.9,50.8 68.2,50.7 73.3,53.5 81.7,60.2 87.8,64.1 89.7,66.6 90.7,70.6 90.4,73.0"],"12":[344,581,"69.8,82.3 67.8,81.3 65.1,77.7 64.1,73.4 65.0,68.9 66.2,66.9 68.8,64.6 69.9,62.6 73.9,50.7 75.0,48.8 78.1,47.2 82.6,47.7 84.5,48.9 85.9,54.3 85.8,63.6 85.2,68.0 80.6,77.5 78.8,80.1 76.4,82.0 74.4,82.6"],"8":[810,565,"61.2,71.3 60.5,66.6 62.2,60.3 65.4,56.6 71.6,53.9 78.1,53.6 83.1,55.0 85.8,57.0 89.2,61.8 89.4,66.0 87.3,70.7 84.1,73.3 81.8,74.2 69.1,76.6 66.4,76.1 63.8,74.7"],"4":[112,524,"65.5,46.2 68.9,45.2 78.9,47.0 84.4,49.7 89.1,55.0 89.7,57.2 89.6,59.8 88.6,62.2 82.0,72.8 81.3,80.2 80.5,82.2 78.0,84.3 76.7,84.8 74.1,82.8 69.2,81.9 66.0,80.7 62.5,77.3 60.7,74.8 60.4,67.6 62.1,66.7 63.9,64.8 64.8,63.2 65.2,60.3 64.7,57.7 62.3,57.2 61.2,52.0 61.6,50.3 63.9,47.2"],"Practice":[943,150,"89.8,68.2 90.4,64.9 89.8,56.7 88.2,54.7 86.8,54.0 81.8,53.2 69.4,54.3 63.2,55.8 60.0,59.5 59.5,64.4 60.2,70.2 61.5,73.1 64.0,75.4 68.6,76.8 80.9,76.4 85.1,75.8 87.2,73.9"]}</script>
+<script>
+{
+'use strict';
+/* CLIP REPORT (23 Dec 2026). Read only. Shown as the Clip tab on Ranfurlie Greens and on its own at clip/report/.
+   Litres: ../history.json (GreenKeeper years) + the live clip log. Growth a day, mow days, PGR and nitrogen: ../../data.json,
+   the same file the Growth and Today tabs read, so the numbers agree. Same rules as automation/rebuild.py: same green areas,
+   and any one reading is capped at 35 mL/m2. */
+const API='https://script.google.com/macros/s/AKfycbySE6p3B2D5xiJR7eZAE4XGE1uPa6PtANaWbIXwJSTJ0lVSjnqhSUTkj4_ydx3pTqS3/exec';
+const AREA={"1":509.409,"2":651.755,"3":631.973,"4":700,"5":537.767,"6":510.99,"7":372.127,"8":526.475,"9":457.42,"10":429.128,"11":515.464,"12":526.968,"13":718.088,"14":579.547,"15":647.019,"16":353.617,"17":446.611,"18":297.9,"Practice":629};
+const CAP=35, DRY=63, NPC=.048;   // g dry per litre of fresh clip, N share of it (Woods, Asian Turfgrass Center, 2024 and 2026)
+const GREENS=Object.keys(AREA).filter(g=>g!=='Practice').sort((a,b)=>a-b).concat('Practice');
+const $=id=>document.getElementById(id), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TZ='Australia/Melbourne', today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const T=d=>Date.parse(d+'T12:00:00Z'), add=(d,n)=>new Date(T(d)+n*864e5).toISOString().slice(0,10), gap=(a,b)=>Math.round((T(b)-T(a))/864e5);
+const nice=(d,o)=>new Intl.DateTimeFormat('en-AU',Object.assign({timeZone:'UTC',weekday:'short',day:'numeric',month:'short'},o)).format(new Date(T(d))).replace(',','').replace(/ /g,'\u00a0');
+const clock=at=>{const t=new Date(at);return isNaN(t)?'':new Intl.DateTimeFormat('en-AU',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).format(t).replace(/\s/g,'').toLowerCase()};
+const label=g=>g==='Practice'?'PPG':g, full=g=>g==='Practice'?'The PPG':'Green\u00a0'+g, n1=v=>v.toFixed(1), L=v=>String(Math.round(v*10)/10), med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+let CUTS={}, META={}, D=null, day='', view='ml', heard=false;
+const ml=(l,g)=>Math.min(CAP,l*1000/AREA[g]);
+const days=()=>Object.keys(CUTS).sort();
+const vals=d=>GREENS.filter(g=>CUTS[d][g]!=null).map(g=>({g,l:CUTS[d][g],m:ml(CUTS[d][g],g)}));
+const avg=d=>mean(vals(d).map(x=>x.m));
+/* a green's usual share: how it runs against the average of the same cut, middle value of its last 12 full cuts before this one */
+function share(g,d){const r=[];for(const k of days().filter(k=>k<d&&vals(k).length>=12).reverse()){if(CUTS[k][g]!=null){r.push(ml(CUTS[k][g],g)/avg(k));if(r.length===12)break}}return r.length>=5?med(r):null}
+function read(d){const v=vals(d).map(x=>Object.assign(x,{s:share(x.g,d)}));const k=v.filter(x=>x.s);if(k.length>=5){const lvl=med(k.map(x=>x.m/x.s));v.forEach(x=>{if(!x.s)return;x.use=x.s*lvl;x.useL=x.use*AREA[x.g]/1000;x.off=x.m/x.use-1;const dl=x.l-x.useL;x.flag=Math.abs(x.off)>=.3&&Math.abs(dl)>=1?(dl>0?'hi':'lo'):''})}return v}
+
+const where=()=>{const m=location.hash.match(/^#green-(.+)$/);return m&&AREA[m[1]]?m[1]:''};
+const dtext=x=>x.off==null?'':Math.abs(x.off)<.005?'0%':(x.off>=0?'+':'\u2212')+Math.round(Math.abs(x.off)*100)+'%';
+function paint(){
+  const ds=days();if(!ds.length)return;if(!CUTS[day])day=ds[ds.length-1];
+  const g=where();$('back').hidden=!g;$('ctitle').textContent=g?(g==='Practice'?'PPG':'Green '+g):'Clip';
+  const last=ds[ds.length-1];$('cstat').textContent=(heard?'Live \u00b7 ':'')+(day===last?'last cut ':'cut on ')+nice(day);$('cstat').style.setProperty('--dot',heard?'var(--green)':'var(--orange)');
+  $('sheet').innerHTML='<div class="grab" aria-hidden="true"></div>'+(g?green(g):course());stage();
+}
+const P=()=>D||{};
+const mows=(a,b)=>[...new Set((P().green_speed||[]).filter(r=>r.kind==='mow'&&r.date>=a&&r.date<=b).map(r=>r.date))].sort();
+function course(){
+  const v=read(day),a=avg(day),tot=v.reduce((s,x)=>s+x.l,0),dl=(P().daily||[]).filter(r=>r.clip_per_day_14d!=null),now=dl[dl.length-1],wk=now&&dl.find(r=>r.date===add(now.date,-7));
+  const ch=now&&wk?now.clip_per_day_14d-wk.clip_per_day_14d:null;
+  const trend=ch==null?'':'Growth is '+(Math.abs(ch)<.5?'holding at ':ch<0?'easing: ':'picking up: ')+n1(now.clip_per_day_14d)+'\u00a0mL/m\u00b2 a day over two weeks'+(Math.abs(ch)<.5?'.':', '+(ch<0?'down ':'up ')+n1(Math.abs(ch))+' on last week.');
+  const odd=v.filter(x=>x.flag).sort((p,q)=>Math.abs(q.off)-Math.abs(p.off));
+  const m=META[day];
+  let h='<div class="head"><div><b>'+n1(a)+' <small>mL/m\u00b2</small></b><span>'+(v.length<19?v.length+' of 19 greens, ':'average, ')+nice(day)+'</span></div><div><b>'+L(tot)+' <small>L</small></b><span>'+n1(tot/v.length)+' L a green</span></div></div>';
+  h+='<div class="chips" role="group" aria-label="What the pins show">'+[['ml','mL/m\u00b2'],['l','Litres'],['off','Against usual']].map(c=>'<button class="chip" data-v="'+c[0]+'" aria-pressed="'+(view===c[0])+'">'+c[1]+'</button>').join('')+'</div>';
+  h+='<p class="say">'+trend+(odd.length?' '+(odd.length===1?'One green is':odd.length+' greens are')+' off '+(odd.length===1?'its':'their')+' usual.':v.some(x=>x.off!=null)?' Every green is close to its usual.':'')+'</p>';
+  if(odd.length)h+='<section class="box"><h2>Worth a look</h2><p class="sub">Against what each green usually gives compared with the rest</p><div class="rows">'+odd.map(x=>'<button class="r" data-g="'+x.g+'"><i class="dot '+x.flag+'" style="width:auto;margin:0">'+label(x.g)+'</i><p>'+L(x.l)+' L, usually about '+L(x.useL)+'<small>'+(x.flag==='hi'?'More than its share of this cut':'Less than its share of this cut')+'</small></p><em>'+dtext(x)+'</em></button>').join('')+'</div></section>';
+  h+='<section class="box"><h2>Cut by cut</h2><p class="sub">mL/m\u00b2 off each cut. Tap one to see it on the map.</p>'+chart()+'</section>';
+  if(now){const d0=add(now.date,-13),mw=mows(d0,now.date),lg=mw.filter(d=>CUTS[d]),miss=mw.filter(d=>!CUTS[d]);
+    const nOut=now.clip_per_day_14d*14/1000*DRY*NPC*10,nIn=(P().nitrogen||[]).filter(r=>r.date>=d0&&r.date<=now.date).reduce((s,r)=>s+r.n_kg_ha,0);
+    h+='<div class="tiles"><div class="box tile"><span>Growth a day, 14 days</span><b>'+n1(now.clip_per_day_14d)+' <small>mL/m\u00b2</small></b></div><div class="box tile"><span>Cuts logged, 14 days</span><b>'+lg.length+' <small>of '+mw.length+'</small></b></div>'
+      +'<div class="box tile"><span>Nitrogen out in clip, 14 days</span><b>'+n1(nOut)+' <small>kg/ha</small></b></div><div class="box tile"><span>Nitrogen put on, 14 days</span><b>'+n1(nIn)+' <small>kg/ha</small></b></div></div>';
+    if(miss.length)h+='<p class="fine">Mown but no clip logged: '+miss.map(d=>nice(d)).join(', ')+'.</p>'}
+  if(m&&m.by.length)h+='<section class="box"><h2>Who and when</h2><p class="sub" style="font-size:16px">'+esc(m.by.join(', '))+(m.n>1?': first green '+clock(m.a)+', last '+clock(m.b)+' ('+dur(m.a,m.b)+').':', '+clock(m.a)+'.')+'</p></section>';
+  const mx=Math.max(...v.map(x=>Math.max(x.m,x.use||0)));
+  h+='<section class="box"><h2>Every green</h2><p class="sub">'+nice(day)+'. The mark is its usual for a cut like this.</p><div class="rows">'+v.slice().sort((p,q)=>q.m-p.m).map(x=>'<button class="r" data-g="'+x.g+'"><i class="dot '+(x.flag||'ok')+'" style="width:auto;margin:0">'+label(x.g)+'</i><div class="m"><u class="'+(x.flag||'')+'" style="width:'+(x.m/mx*100).toFixed(1)+'%"></u>'+(x.use?'<s style="left:calc('+(x.use/mx*100).toFixed(1)+'% - 1px)"></s>':'')+'</div><em>'+n1(x.m)+'<small>'+L(x.l)+' L</small></em></button>').join('')+'</div></section>';
+  return h+'<p class="fine">Nitrogen out is an estimate: 63 g dry per litre of clip and 4.8% nitrogen (Micah Woods, Asian Turfgrass Center), on the 14-day growth figure. Readings over 35 mL/m\u00b2 are capped, the same as the Growth tab. The 4th uses 700 m\u00b2.<br>Aerial: MetroMap Jan 2026 (4th hole May 2026).</p>';
+}
+const dur=(a,b)=>{const m=Math.round((Date.parse(b)-Date.parse(a))/6e4);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'').trim()};
+function chart(){
+  const ds=days().slice(-16),W=358,H=172,B=122,x0=6,x1=W-8,a=ds[0],z=ds[ds.length-1]>today()?ds[ds.length-1]:today(),span=Math.max(1,gap(a,z)),X=d=>x0+gap(a,d)/span*(x1-x0),mx=Math.max(...ds.map(avg)),bw=Math.max(5,Math.min(13,(x1-x0)/span*.8));
+  let s='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Average clip per cut"><line x1="0" x2="'+W+'" y1="'+B+'" y2="'+B+'"/>';
+  ds.forEach(d=>{const v=avg(d),h=v/mx*(B-22),x=X(d),n=vals(d).length;s+='<rect class="bar'+(d===day?' now':'')+(n<12?' part':'')+'" x="'+(x-bw/2).toFixed(1)+'" y="'+(B-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3"/>'+(d===day?'<text class="v" x="'+Math.min(W-14,Math.max(14,x)).toFixed(1)+'" y="'+(B-h-6).toFixed(1)+'" text-anchor="middle">'+n1(v)+'</text>':'')+'<rect class="hit" data-day="'+d+'" x="'+(x-Math.max(bw,16)/2).toFixed(1)+'" y="0" width="'+Math.max(bw,16)+'" height="'+(B+6)+'"><title>'+nice(d)+': '+n1(v)+' mL/m\u00b2</title></rect>'});
+  const mark=(d,y,c,t)=>d>=a&&d<=z?'<circle cx="'+X(d).toFixed(1)+'" cy="'+y+'" r="4.5" fill="'+c+'"><title>'+esc(t)+'</title></circle>':'';
+  const pg={};(P().pgr_apps||[]).filter(r=>r.area==='Greens').forEach(r=>{(pg[r.date]=pg[r.date]||[]).push(r.product+' '+r.rate_l_ha+' L/ha')});
+  Object.keys(pg).forEach(d=>s+=mark(d,B+13,'#af52de',nice(d)+': '+pg[d].join(', ')));
+  (P().nitrogen||[]).filter(r=>r.n_kg_ha>=1).forEach(r=>s+=mark(r.date,B+26,'#34a853',nice(r.date)+': '+n1(r.n_kg_ha)+' kg N/ha'));
+  let lx=-99;for(let i=0;i<=4;i++){const d=add(a,Math.round(span*i/4)),x=X(d);if(x-lx<50)continue;lx=x;s+='<text x="'+x.toFixed(1)+'" y="'+(H-3)+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+nice(d,{weekday:undefined})+'</text>'}
+  return s+'</svg><div class="key"><span><i class="dot" style="background:#af52de"></i>PGR on greens</span><span><i class="dot" style="background:#34a853"></i>Nitrogen on greens</span></div>';
+}
+function green(g){
+  const ds=days().filter(d=>CUTS[d][g]!=null),d=CUTS[day][g]!=null?day:ds[ds.length-1];if(!d)return '<p class="say">Nothing logged for '+full(g)+' yet.</p>';
+  const x=read(d).find(q=>q.g===g),list=ds.slice(-12).map(k=>read(k).find(q=>q.g===g)&&Object.assign({d:k},read(k).find(q=>q.g===g))),mx=Math.max(...list.map(q=>Math.max(q.m,q.use||0)));
+  const run=list.slice(-3).filter(q=>q.off!=null),same=run.length===3&&(run.every(q=>q.off>.12)?1:run.every(q=>q.off<-.12)?-1:0);
+  const nm=full(g),said=x.off==null?nm+' gave '+L(x.l)+'\u00a0L.':x.flag?nm+' gave '+L(x.l)+'\u00a0L, '+(x.off>0?'more':'less')+' than its usual '+L(x.useL)+'\u00a0L for a cut like that.':nm+' gave '+L(x.l)+'\u00a0L, '+(Math.abs(x.off)>.12?'a bit '+(x.off>0?'above':'below'):'close to')+' its usual '+L(x.useL)+'\u00a0L for a cut like that.';
+  let h='<div class="head"><div><b>'+L(x.l)+' <small>L</small></b><span>'+nice(d)+'</span></div><div><b>'+n1(x.m)+' <small>mL/m\u00b2</small></b><span>'+(x.off==null?Math.round(AREA[g])+' m\u00b2':dtext(x)+' on usual')+'</span></div></div>';
+  h+='<p class="say">'+said+(same?' It has run '+(same>0?'above':'below')+' its usual for three cuts in a row.':'')+'</p>';
+  const W=358,B=120,n=list.length,st=W/n,bw=Math.min(20,st*.62);
+  h+='<section class="box"><h2>Last '+n+' cuts</h2><p class="sub">mL/m\u00b2. The line on each is its usual for that cut.</p><svg class="ch" viewBox="0 0 '+W+' 156" role="img" aria-label="Clip history for '+nm+'"><line x1="0" x2="'+W+'" y1="'+B+'" y2="'+B+'"/>'+list.map((q,i)=>{const cx=st*(i+.5),y=q.m/mx*(B-20);return '<rect class="bar'+(q.d===d?' now':'')+'" x="'+(cx-bw/2).toFixed(1)+'" y="'+(B-y).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+y.toFixed(1)+'" rx="4"/>'+(q.use?'<line class="usual" x1="'+(cx-bw/2-2).toFixed(1)+'" x2="'+(cx+bw/2+2).toFixed(1)+'" y1="'+(B-q.use/mx*(B-20)).toFixed(1)+'" y2="'+(B-q.use/mx*(B-20)).toFixed(1)+'"/>':'')+'<text class="v" x="'+cx.toFixed(1)+'" y="'+(B-Math.max(y,(q.use||0)/mx*(B-20))-6).toFixed(1)+'" text-anchor="middle">'+Math.round(q.m)+'</text>'+(i%2===(n-1)%2?'<text x="'+cx.toFixed(1)+'" y="'+(B+17)+'" text-anchor="middle">'+new Date(T(q.d)).getUTCDate()+'</text><text x="'+cx.toFixed(1)+'" y="'+(B+32)+'" text-anchor="middle">'+nice(q.d,{weekday:undefined,day:undefined})+'</text>':'')}).join('')+'</svg></section>';
+  const all=list.map(q=>q.m);
+  return h+'<div class="tiles"><div class="box tile"><span>Average, last '+n+' cuts</span><b>'+n1(mean(all))+' <small>mL/m\u00b2</small></b></div><div class="box tile"><span>Size used</span><b>'+Math.round(AREA[g])+' <small>m\u00b2</small></b></div></div>';
+}
+/* ---- the map behind ---- */
+const GEO=JSON.parse($('geo').textContent),CX=484,CY=345,UP=750,DN=620;let shown=false;
+function stage(){
+  const g=where(),topH=$('top').offsetHeight;document.documentElement.style.setProperty('--top',topH+'px');
+  const vw=innerWidth,vh=innerHeight,wide=vw>=820,x0=wide?476:0,y0=wide?0:topH,y1=wide?vh:Math.max(y0+60,parseFloat(getComputedStyle($('page')).paddingTop)),cx=(x0+vw)/2,cy=(y0+y1)/2,rw=vw-x0,rh=y1-y0;
+  const put=(el,mx,my,s,ox,oy)=>{el.style.transform='translate('+(cx+(ox-mx)*s).toFixed(1)+'px,'+(cy-(oy-my)*s).toFixed(1)+'px) scale('+s.toFixed(4)+')'};const near=$('near');
+  if(g){const [mx,my,line]=GEO[g],s=Math.min(5.5,Math.max(2.3,Math.min(rw/90,rh/42)));if(near.dataset.g!==g){near.dataset.g=g;near.classList.remove('on');$('nline').setAttribute('points',line);$('nimg').src='../greens/'+g.toLowerCase()+'.webp'}
+    if($('nimg').complete&&$('nimg').naturalWidth)near.classList.add('on');else $('nimg').onload=()=>{if(near.dataset.g===where())near.classList.add('on')};put($('base'),mx,my,s,CX-950,CY+UP);put(near,mx,my,s,mx-75,my+65)}
+  else{near.classList.remove('on');const s=wide?Math.max(Math.min(rw/1090,rh/780),cx/950,(vw-cx)/950,cy/UP,(vh-cy)/DN):Math.max(rw/1040,cy/UP);put($('base'),CX,CY,s,CX-950,CY+UP);if(near.dataset.g){const q=GEO[near.dataset.g];put(near,CX,CY,s,q[0]-75,q[1]+65)}pins(s,cx,cy,x0,vw,y0)}
+  $('pins').classList.toggle('off',!!g);if(!shown){shown=true;requestAnimationFrame(()=>requestAnimationFrame(()=>$('map').classList.add('moves')))}
+}
+function pins(s,cx,cy,x0,x1,y0){
+  const v=read(day),box=$('pins'),h=GREENS.map(g=>{const x=v.find(q=>q.g===g),t=x?view==='l'?L(x.l):view==='off'?dtext(x):Math.round(x.m):'';return '<button class="pin'+(x?view==='off'?' '+(x.flag||'on'):' on':'')+'" data-g="'+g+'" aria-label="'+full(g)+(x?', '+L(x.l)+' litres, '+n1(x.m)+' millilitres a square metre':', not logged')+'"><i>'+label(g)+'</i>'+(t!==''?'<b>'+t+'</b>':'')+'</button>'}).join('');
+  if(box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}
+  const Q=[...box.children].map((el,i)=>{const q=GEO[GREENS[i]],w=el.offsetWidth,k=el.offsetHeight;return{el,w,k,x:cx+(q[0]-CX)*s+(w-k)/2,y:cy-(q[1]-CY)*s}});
+  for(let n=0;n<80;n++){let hit=false;for(let i=0;i<Q.length;i++)for(let j=i+1;j<Q.length;j++){const a=Q[i],b=Q[j],dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2+3-Math.abs(dx),oy=(a.k+b.k)/2+3-Math.abs(dy);if(ox<=0||oy<=0)continue;hit=true;if(ox<oy){const m=ox/2*(dx<0?-1:1);a.x-=m;b.x+=m}else{const m=oy/2*(dy<0?-1:1);a.y-=m;b.y+=m}}
+    Q.forEach(p=>{p.x=Math.min(x1-p.w/2-5,Math.max(x0+p.w/2+5,p.x));p.y=Math.max(y0+p.k/2+6,p.y)});if(!hit)break}
+  Q.forEach(p=>{p.el.style.transform='translate('+(p.x-p.w/2).toFixed(1)+'px,'+(p.y-p.k/2).toFixed(1)+'px)'});
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-g],[data-v],[data-day]');if(!b||b.id==='near')return;if(b.dataset.day){day=b.dataset.day;paint();scrollTo({top:0,behavior:'smooth'})}else if(b.dataset.v){view=b.dataset.v;paint()}else if(b.dataset.g){location.hash='green-'+b.dataset.g}});
+$('back').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);paint();scrollTo(0,0)};
+addEventListener('hashchange',()=>{paint();scrollTo(0,0)});let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(day)stage()},120)});
+async function load(){
+  const t='?t='+Date.now(),j=u=>fetch(u,{redirect:'follow'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const live=j(API+'?action=clipData&t='+Date.now());
+  const [h,d]=await Promise.all([j('../history.json'+t),j('../../data.json'+t)]);
+  if(h)h.forEach(c=>{CUTS[c.d]=Object.assign({},c.v,CUTS[c.d])});if(d)D=d;if(h||d)paint();
+  const r=await live;if(r&&r.ok){heard=true;const by={};r.rows.forEach(x=>{if(!AREA[x.g])return;(CUTS[x.d]=CUTS[x.d]||{})[x.g]=x.l;(by[x.d]=by[x.d]||[]).push(x)});
+    Object.keys(by).forEach(d=>{const a=by[d].filter(x=>x.at).sort((p,q)=>String(p.at).localeCompare(String(q.at)));if(a.length&&gap(d,String(a[a.length-1].at).slice(0,10))<=1)META[d]={by:[...new Set(a.map(x=>x.by).filter(Boolean))],a:a[0].at,b:a[a.length-1].at,n:a.length}});
+    if(!day||r.rows.some(x=>x.d>day))day='';paint()}
+  if(!days().length)$('sheet').innerHTML='<p class="say">Couldn\u2019t load the clip log. Check signal and open this again.</p>';
+}
+load();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load()});setInterval(()=>{if(document.visibilityState==='visible'&&!where())load()},120000);
+}
+</script>
+</body>
+</html>
