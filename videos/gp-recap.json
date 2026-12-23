@@ -1,14 +1,14 @@
 {
  "build_label": "week of 24 December 2026",
- "built": "2026-12-24T05:41+1100",
- "asof": "2026-12-22",
- "asof_label": "Tue 22 Dec",
- "asof_long": "Tuesday 22 December 2026",
+ "built": "2026-12-24T06:20+1100",
+ "asof": "2026-12-23",
+ "asof_label": "Wed 23 Dec",
+ "asof_long": "Wednesday 23 December 2026",
  "latest": {
-  "t": 31.3,
-  "cool": 0.121,
-  "warm": 0.9991,
-  "label": "Tue 22 Dec"
+  "t": 17.7,
+  "cool": 0.916,
+  "warm": 0.1645,
+  "label": "Wed 23 Dec"
  },
  "model": {
   "cool_opt": 20.0,
@@ -18,13 +18,6 @@
   "crossover": 24.84
  },
  "hist": [
-  {
-   "d": "2026-11-23",
-   "lab": "23 Nov",
-   "t": 17.0,
-   "c": 0.862,
-   "w": 0.1353
-  },
   {
    "d": "2026-11-24",
    "lab": "24 Nov",
@@ -227,15 +220,22 @@
    "t": 31.3,
    "c": 0.121,
    "w": 0.9991
+  },
+  {
+   "d": "2026-12-23",
+   "lab": "23 Dec",
+   "t": 17.7,
+   "c": 0.916,
+   "w": 0.1645
   }
  ],
  "stats": {
-  "cool14": 0.812,
-  "cool14_prev": 0.858,
-  "warm14": 0.3445498852209873,
-  "warm14_prev": 0.2179231377704602,
+  "cool14": 0.83,
+  "cool14_prev": 0.839,
+  "warm14": 0.35105737130732806,
+  "warm14_prev": 0.2104306857549841,
   "clip14": 4.51,
-  "gvx21": 15.7
+  "gvx21": 14.5
  },
  "headline_hist": "Greens GP is <em>holding</em> steady",
  "forecast": {
