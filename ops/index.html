@@ -777,6 +777,11 @@ input.field:focus,select.field:focus,textarea.field:focus{box-shadow:inset 0 0 0
 /* framed pages, dialogs */
 .mapcard{padding:0}.mapcard .mhead{padding:10px 10px 10px 16px}.mapcard iframe{height:max(460px,calc(100svh - 250px))}
 .mapcard.big{background:var(--sheetbg);border-radius:0;z-index:70}
+/* 24 Dec 2026: an embedded page (Map, Rough, Safety) gone full screen has to sit above the course photo, not behind it */
+body.bigembed #hero{z-index:0}body.bigembed #page{z-index:70}
+body.bigembed #view,body.bigembed #view.enter{animation:none;transform:none}/* the slide-in otherwise pens the full screen map inside the tab */
+.mapcard[data-embed="rough"] iframe{height:max(520px,calc(100svh - 215px))}
+@media (max-width:979px){.mapcard[data-embed="rough"]:not(.big){margin-left:-16px;margin-right:-16px;border-radius:0}}
 .sheet .panel{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -10px 40px -12px rgba(0,0,0,.5)}
 .sheet h3{font-size:25px;font-weight:700}
 .full{background:var(--sheetbg)}.full .bar{background:var(--sheetbg);box-shadow:inset 0 -1px 0 var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -852,7 +857,7 @@ const AREAS = {
   grounds:{label:"Grounds",c:"#28a745",data:"../grounds/data.json",full:"../grounds/",pfx:""},
   keys:{label:"Keys",c:"#e0245e"},
   machinery:{label:"Machinery",c:"#a2845e",data:"../machinery/data.json",full:"../machinery/"},
-  rough:{label:"Rough",c:"#6f9a00",embed:"../rough/",embedTitle:"Rough plan: mow, let grow and seed areas"},
+  rough:{label:"Rough",c:"#6f9a00",embed:"../rough/?embed=1",open:"../rough/",embedTitle:"Rough plan: mow, let grow and seed areas"},
   safety:{label:"Safety",c:"#8e8e93",embed:"https://andranf.github.io/ranfurlie-safety/",embedTitle:"Ranfurlie Safety: sign-offs and registers"}
 };
 AREAS.topdressing.short="Topdress";AREAS.machinery.short="Machines";AREAS.irrigation.short="Irrigation";
@@ -1182,7 +1187,7 @@ function pinsSvg(area,pins){const ord={High:0,Medium:1,Low:2};pins=pins.slice().
 /* ------------------------------------------------------------------ IRRIGATION */
 /* the hardware and mainline map (hardware/index.html) on the front tab: pins, valves, the isolation finder */
 function mapHead(k,title){return `<div class="mhead"><b>${esc(title)}</b><button class="btn small mexp" data-big="e:${k}">${ICON.expand}Full screen</button><button class="btn small primary mdone" data-bigdone>Done</button></div>`}
-function viewEmbed(k){const a=AREAS[k];return `<div class="card mapcard" data-embed="${k}" data-mc="${k}">${mapHead(k,a.label==="Safety"?"Safety":a.label+" map")}<iframe src="${a.embed}" title="${esc(a.embedTitle)}" allow="geolocation"></iframe></div><p class="note" style="margin:-6px 4px 0"><a href="${a.embed}" target="_blank" rel="noopener">Open full screen</a></p>`}
+function viewEmbed(k){const a=AREAS[k],th=document.documentElement.dataset.theme,src=a.embed+(k==="rough"&&th?"&theme="+th:"");return `<div class="card mapcard" data-embed="${k}" data-mc="${k}">${mapHead(k,a.label==="Safety"?"Safety":a.label+" map")}<iframe src="${src}" title="${esc(a.embedTitle)}" allow="geolocation"></iframe></div><p class="note" style="margin:-6px 4px 0"><a href="${a.open||a.embed}" target="_blank" rel="noopener">Open on its own page</a></p>`}
 function viewMap(){return `<div class="card mapcard" data-mc="map">${mapHead("map","Course map")}<iframe src="../hardware/?embed=1" title="Course map: hardware, problems and the mainline" allow="geolocation"></iframe></div><p class="note" style="margin:-6px 4px 0">Problems and hardware pinned by the crew, and the mainline with its valves: tap Mainline, then Find valves to shut. <a href="../hardware/" target="_blank" rel="noopener">Open full screen</a></p>`}
 function viewIrrigation(){
   const d=S.data.irrigation;if(!d)return noData("irrigation");const jobs=jobsOf("irrigation");const open=jobs.filter(isOpen);
@@ -1381,9 +1386,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#sheet").hid
 S.big=null;
 function bigEl(k){return k.startsWith("e:")?$(`#view .mapcard[data-mc="${k.slice(2)}"]`):$(`#hero .mapwrap[data-mw="${k}"]`)}
 function tellFrame(k,on){const el=k&&k.startsWith("e:")?bigEl(k):null;const f=el&&$("iframe",el);try{if(f&&f.contentWindow)f.contentWindow.postMessage({fullMap:on},location.origin)}catch(e){}}
-function setBig(k){if(S.big)unBig();S.big=k;const el=bigEl(k);if(el)el.classList.add("big");document.body.classList.add("bigmap");tellFrame(k,true);
+function setBig(k){if(S.big)unBig();S.big=k;const el=bigEl(k);if(el)el.classList.add("big");document.body.classList.add("bigmap");document.body.classList.toggle("bigembed",k.startsWith("e:"));tellFrame(k,true);
   if(!(history.state&&history.state.big))history.pushState({big:k},"",location.href);bigCtl(k);requestAnimationFrame(()=>{if(S.mapApi[k])S.mapApi[k].refit()})}
-function unBig(){const k=S.big;S.big=null;tellFrame(k,false);$$("#hero .mapwrap.big,#view .mapcard.big").forEach(x=>x.classList.remove("big"));document.body.classList.remove("bigmap");
+function unBig(){const k=S.big;S.big=null;tellFrame(k,false);$$("#hero .mapwrap.big,#view .mapcard.big").forEach(x=>x.classList.remove("big"));document.body.classList.remove("bigmap","bigembed");
   if(k){bigCtl(k);requestAnimationFrame(()=>{if(S.mapApi[k])S.mapApi[k].refit()})}}
 function bigCtl(k){if(k.startsWith("e:"))return;const b=$(`#map-${k} .ctl [data-z="big"]`);if(b){const on=S.big===k;b.innerHTML=on?ICON.shrink:ICON.expand;b.setAttribute("aria-label",on?"Smaller map":"Full screen map")}}
 function closeBig(){if(!S.big)return;if(history.state&&history.state.big)history.back();else unBig()}
