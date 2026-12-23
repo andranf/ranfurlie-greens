@@ -89,8 +89,14 @@ h1,h2,h3{letter-spacing:-.022em;font-weight:700}h2,.st h2{font-size:20px}.pc h3{
 .seg{border:0;border-radius:22px;background:var(--wash);padding:4px}.seg button{border:0;border-radius:18px;min-height:36px;padding:0 14px;font-weight:600}.seg button[aria-pressed="true"]{background:color-mix(in srgb,#007aff 89%,#000);color:#fff}
 .todo li{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;background:none}.todo li:first-child{border-top:0}.todo li::before{color:var(--lc,var(--ink2));font-weight:700}.todo b{font-size:17px}.todo span{font-size:15.5px}
 table{font-size:15px}th{border-bottom:1px solid var(--line);font-weight:600}td small{font-size:13.5px}.src,.kv{font-size:14.5px}
-@media (min-width:900px){main{max-width:1240px}.head{margin:0;border-radius:26px 26px 0 0;background-size:130% auto}}
-</style>
+/* inside Greens Live the title and photo are already there */
+html:not(.solo) .head{display:none}html:not(.solo) main{padding-top:14px}
+@media (min-width:900px){main{max-width:1240px}.head{margin:0;border-radius:26px 26px 0 0;background-size:130% auto}
+/* opened by itself on a computer: the course fills the window behind one sheet, like every other page (24 Dec 2026) */
+html.solo body{background:#3c4a35 url(../clip/course.webp) 46% 44%/max(1500px,150vw) auto fixed;padding-bottom:20px}
+html.solo main{position:relative;z-index:0}html.solo main::before{content:"";position:absolute;inset:84px 0 0;z-index:-1;background:var(--plane);border-radius:26px;box-shadow:0 10px 40px -12px rgba(0,0,0,.35)}
+html.solo .head{background:none;padding:12px 0 40px}html.solo .head::after{content:none}}
+</style><script>if(window.self===window.top)document.documentElement.classList.add('solo')</script>
 </head>
 <body>
 <main>
