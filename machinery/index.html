@@ -1235,6 +1235,7 @@ body.mm{--m-f:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","I
   font-family:var(--m-f);color:var(--m-fg);color-scheme:light}
 @media (prefers-color-scheme:dark){body.mm{--m-sheet:#1c1c1e;--m-card:#2a2a2d;--m-fg:#f5f5f7;--m-mut:rgba(235,235,245,.74);--m-ln:rgba(110,110,118,.4);--m-fill:rgba(120,120,128,.25);--m-fill2:rgba(120,120,128,.18);--m-glass:rgba(28,28,30,.92);
   --m-blue:#0974e6;--m-bluet:#5cb0ff;--m-red:#ff8178;--m-org:#ffb84d;--m-grn:#5fd487;color-scheme:dark}html{background:#1c1c1e}}
+body.mm.mm-in{--m-safe:30px;--m-bar:28px}
 body.mm.mm-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 
 /* behind: the course, or the machine itself */
@@ -1266,7 +1267,7 @@ body.mm #parts.mm-pmore>#card-prices,body.mm #parts.mm-pmore>#card-fluids{displa
 .mm-rest,.mm-res{display:flex;flex-direction:column;gap:12px;min-width:0}
 
 /* tabs */
-body.mm #dash-root .mx>.mm-nav{max-width:none;position:sticky;top:0;z-index:40;display:flex;gap:8px;margin:0 -16px!important;width:calc(100% + 32px)!important;box-sizing:border-box;padding:18px 16px 8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;background:linear-gradient(var(--m-sheet) 82%,transparent);border-radius:26px 26px 0 0}
+body.mm #dash-root .mx>.mm-nav{max-width:none;position:sticky;top:var(--m-bar,0px);z-index:40;display:flex;gap:8px;margin:0 -16px!important;width:calc(100% + 32px)!important;box-sizing:border-box;padding:18px 16px 8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;background:linear-gradient(var(--m-sheet) 82%,transparent);border-radius:26px 26px 0 0}
 .mm-nav::-webkit-scrollbar,.mm-quick::-webkit-scrollbar{display:none}
 .mm-tab{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--m-card);box-shadow:inset 0 0 0 1px var(--m-ln);color:var(--m-fg);font:600 15.5px/1 var(--m-f);letter-spacing:-.01em;cursor:pointer}
 .mm-tab[aria-current]{background:var(--m-blue);color:#fff;box-shadow:none}
@@ -1330,7 +1331,7 @@ body.mm #dash-root .mx .mxd-fact span,.mxd-dlg .mxd-fact span{font:500 14px/1.3 
 .mm-apart{display:flex;align-items:center;gap:13px;width:100%;padding:13px 15px;border:0;border-radius:20px;background:var(--m-blue);color:#fff;text-align:left;font-family:var(--m-f);cursor:pointer}.mm-apart-i{flex:none;width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.2);display:grid;place-items:center}.mm-apart svg,.mm-act svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mm-apart-t{display:flex;flex-direction:column;gap:1px}.mm-apart-t b{font-size:17.5px;font-weight:650;letter-spacing:-.018em}.mm-apart-t span{font-size:14.5px;color:#fff;line-height:1.3}
 .mm-acts{display:flex;gap:9px}.mm-act{flex:1 1 0;min-width:0;min-height:66px;border:0;border-radius:18px;background:var(--m-card);box-shadow:inset 0 0 0 1px var(--m-ln);color:var(--m-fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 13.5px/1.1 var(--m-f);cursor:pointer;padding:6px 2px}.mm-act svg{color:var(--m-bluet)}
-.mxd-seg{position:sticky;top:70px;z-index:30;margin-top:4px;max-width:none;background:color-mix(in srgb,var(--m-sheet) 84%,rgb(120,120,128))}
+.mxd-seg{position:sticky;top:calc(70px + var(--m-bar,0px));z-index:30;margin-top:4px;max-width:none;background:color-mix(in srgb,var(--m-sheet) 84%,rgb(120,120,128))}
 body.mm #dash-root .mx .mxd-pane{background:none;box-shadow:none;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;gap:0;min-height:42svh}
 body.mm #dash-root .mx .mxd-pane h3,.mxd-b h3{font:700 19px/1.2 var(--m-f);letter-spacing:-.022em;margin:16px 2px 9px;text-transform:none;color:var(--m-fg)}body.mm #dash-root .mx .mxd-pane>h3:first-child,body.mm #dash-root .mx .mxd-pane .mxd-ph:first-child h3{margin-top:4px}
 body.mm #dash-root .mx .mxd-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0}
@@ -1455,9 +1456,9 @@ body.mm:has(.mm-3d.full){overflow:hidden}body.mm:has(.mm-3d.full) :is(.mm-nav,.m
 }
 /* computer: the same sheet, centred */
 @media (min-width:701px){
-  body.mm{--m-st:calc(150px + var(--m-safe))}body.mm.mm-home{--m-st:min(330px,calc(100svh - 420px))}body.mm.mm-mach{--m-st:min(400px,calc(100svh - 360px))}
+  body.mm{--m-st:calc(150px + var(--m-safe))}body.mm.mm-home{--m-st:min(calc(330px + var(--m-safe)),calc(100svh - 420px))}body.mm.mm-mach{--m-st:min(calc(400px + var(--m-safe)),calc(100svh - 360px))}
   .mm-hero{background-size:max(100vw,1500px) auto;background-position:50% calc(175px - .3947*max(100vw,1500px))}
-  .mm-top{left:max(20px,calc(50vw - 600px));right:max(20px,calc(50vw - 600px));top:20px}.mm-card h1{font-size:31px}.mm-mach .mm-card h1,.mm-exp .mm-card h1{font-size:25px}
+  .mm-top{left:max(20px,calc(50vw - 600px));right:max(20px,calc(50vw - 600px));top:calc(20px + var(--m-safe))}.mm-card h1{font-size:31px}.mm-mach .mm-card h1,.mm-exp .mm-card h1{font-size:25px}
   body.mm #dash-root .mx{width:min(1240px,calc(100% - 40px));margin:0 auto;padding:0 28px 44px;gap:18px}body.mm #dash-root .pub-foot{width:min(1240px,calc(100% - 40px));margin:0 auto;padding:0 28px 30px;box-sizing:border-box}body.mm #dash-root .mx>.mm-nav{margin:0 -28px!important;width:calc(100% + 56px)!important;padding-left:28px;padding-right:28px}
   .mm-lead{font-size:24px;max-width:34em}  .mm-search{max-width:620px}body.mm #dash-root .mx .mm-quick{margin:0;padding:1px 0;flex-wrap:wrap}.mm-tiles{grid-template-columns:repeat(4,1fr)}.mm-gal{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.mm-m{font-size:14.5px}
   .mm-page .mm-grp:not(:has(.mm-acc)){display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}.mm-page .mm-grp>.mm-r{border-bottom:1px solid var(--m-ln);margin-bottom:-1px}.mm-page .mm-grp .mm-r+.mm-r::before{content:none}.mm-page .mm-grp>.mm-addrow{grid-column:1/-1}.mm-wide{width:auto;align-self:flex-start}
@@ -6168,7 +6169,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   'use strict';
   var H = window.MXH, D = window.MXD, root = document.querySelector('.mx');
   if (!H || !D || !root || root._mm) return; root._mm = true;
-  var R = H.R, el = H.el, body = document.body, f0 = H.f0, f1 = H.f1, CAN = D.canSend();
+  var PUB = !!window.MX_PUBLIC || /github\.io$|^localhost$/.test(location.hostname), R = H.R, el = H.el, body = document.body, f0 = H.f0, f1 = H.f1, CAN = D.canSend();
   var mqP = window.matchMedia ? matchMedia('(max-width:700px)') : { matches: false };
   var V = { parts: 'find', q: '', pq: '', sq: '', aq: '', mf: 'all', mq: '' }, OPEN = {}, ALL = {};
   var IC = {
@@ -6225,7 +6226,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   var top = el('header', 'mm-top'), card = el('div', 'mm-card'), stat = el('p', 'mm-stat'), sdot = el('i'), stx = el('span'), h1 = el('h1', null, 'Machinery'), sub1 = el('p', 'mm-cs'); stat.appendChild(sdot); stat.appendChild(stx); card.appendChild(stat); card.appendChild(h1); card.appendChild(sub1);
   var bk = btn('mm-rb mm-bk', '', function () { goBack(); }); bk.setAttribute('aria-label', 'Back'); bk.appendChild(svg('back')); var add = btn('mm-rb mm-add', '', addMenu); add.setAttribute('aria-label', 'Add something'); add.appendChild(svg('plus'));
   top.appendChild(bk); top.appendChild(card); top.appendChild(add); body.insertBefore(top, hero.nextSibling);
-  body.classList.add('mm'); if (!CAN) add.hidden = true;
+  body.classList.add('mm'); if (!PUB) body.classList.add('mm-in'); if (!CAN) add.hidden = true;   // mm-in: inside Claude, which has its own bar across the top
   var GR = [['today', 'Today', ['today']], ['parts', 'Parts', ['parts', 'explore']], ['machines', 'Machines', ['fleet', 'usage']], ['service', 'Service', ['plan', 'cutting', 'history']], ['workshop', 'Workshop', ['workshop']], ['office', 'Office', ['leases', 'costs', 'checks']]];
   var NAMES = { fleet: 'All machines', usage: 'Hours and use', plan: 'Service plan', cutting: 'Cutting units', history: 'History', leases: 'Leases', costs: 'Costs', checks: 'Data checks' };
   var nav = el('nav', 'mm-nav'); nav.setAttribute('aria-label', 'Sections'); var last = {};
