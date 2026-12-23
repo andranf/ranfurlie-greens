@@ -27,7 +27,8 @@ if __name__=='__main__':
     P=np.array([[wpx(a,b,17)[0]-x0,wpx(a,b,17)[1]-y0] for a,b in pts],np.float32)
     m=np.zeros(im.shape[:2],np.uint8); cv2.fillConvexPoly(m,cv2.convexHull(P).astype(np.int32),255); m=cv2.dilate(m,np.ones((45,45),np.uint8)); m=cv2.GaussianBlur(m,(0,0),22)
     # the houses go quiet so the course reads first
-    out=cv2.GaussianBlur(im,(0,0),1.6); grey=cv2.cvtColor(cv2.cvtColor(out,cv2.COLOR_BGR2GRAY),cv2.COLOR_GRAY2BGR); out=cv2.addWeighted(out,.62,grey,.22,0)
+    out=im   # no blur (Andy, 24 Dec 2026: it showed as a smear across the top of every dashboard). The live course.webp and course_wide.webp are made by automation/course_photo.py
+    grey=cv2.cvtColor(cv2.cvtColor(out,cv2.COLOR_BGR2GRAY),cv2.COLOR_GRAY2BGR); out=cv2.addWeighted(out,.62,grey,.22,0)
     a=(m.astype(np.float32)/255)[...,None]; base=(im*a+out*(1-a)).astype(np.uint8)
     cv2.imwrite(OUT+'/course.webp',base,[cv2.IMWRITE_WEBP_QUALITY,58]); print('course',base.shape,miss,os.path.getsize(OUT+'/course.webp')//1024,'KB')
     geo={}; tot=0
