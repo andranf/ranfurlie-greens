@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Christmas shopping</title>
+<meta name="description" content="Tap to tick off the Christmas shop.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Christmas shopping">
+<meta property="og:description" content="Tap to tick off the Christmas shop.">
+<meta name="theme-color" content="#c41f2d">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b0d0f);--ink:light-dark(#2a1013,#fdeeea);--soft:light-dark(#7a5a5c,#c9a5a3);--line:light-dark(#f0dfdc,#3b2023);--band:light-dark(#c41f2d,#7f1420);--red:light-dark(#c41f2d,#ff7d79);--mango:#ffb21a;--peach:light-dark(#fff1e4,#2a1614);--glass:light-dark(#ffffffd9,#1b0d0fd9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.in{max-width:1080px;margin:auto;padding-inline:18px}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+button{font:600 16px/1.2 Figtree,system-ui,-apple-system,sans-serif;min-height:44px;border-radius:22px;border:0;padding:0 18px;cursor:pointer;color:var(--ink);background:var(--line);-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,210px);align-items:center;gap:12px;padding-block:18px 10px}
+h1{font-size:clamp(32px,8.5vw,50px);line-height:1.03;font-weight:800;letter-spacing:-.02em}
+header p{margin-top:8px;color:#ffe3dc;font-size:16px}
+header svg{width:100%;height:auto;display:block}
+.top{opacity:0;transform:translateY(-14px);transition:opacity .35s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.top.on{opacity:1;transform:none}
+</style>
+<header><div class="in">
+  <div><h1>Christmas shopping</h1><p id="say">Every tick adds fruit to the pav.</p></div>
+  <svg viewBox="0 0 220 150" role="img" aria-label="A pavlova that gains fruit as you tick items off">
+    <defs>
+      <linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f6dfc0"/></linearGradient>
+      <linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a4f"/><stop offset="1" stop-color="#c3122b"/></linearGradient>
+    </defs>
+    <ellipse cx="110" cy="131" rx="104" ry="15" fill="#0000002e"/>
+    <ellipse cx="110" cy="125" rx="102" ry="15" fill="#ffd9a8"/><ellipse cx="110" cy="122" rx="90" ry="11" fill="#fff1dd"/>
+    <path d="M28 116c-9-14 0-26 10-29 0-12 14-18 24-14 9-9 26-9 34-3 9-7 25-7 33 0 10-5 26-2 31 7 12-2 25 6 22 17 11 6 11 17 3 23-18 13-139 14-157-1z" fill="url(#m)"/>
+    <path d="M28 116c18 15 139 14 157 1 5-4 7-9 5-14-24 15-128 18-166-1 0 5 1 10 4 14z" fill="#e8c79c" opacity=".7"/>
+    <path d="M50 78c4 9 10 4 16 10s14 2 20 7 16 0 24 4 14-5 22-3 12-7 20-7 8-8 13-12c-6-11-24-15-34-11-12-8-30-8-39-1-13-5-34-1-42 13z" fill="#fff"/>
+    <g class="top"><path d="M84 47c9-5 21 0 20 9-1 10-9 18-14 18s-12-10-13-17c0-5 3-8 7-10z" fill="url(#s)"/><path d="M82 49l5-8 4 5 8-3-2 8z" fill="#4f9a3a"/></g>
+    <g class="top"><circle cx="139" cy="67" r="13" fill="#7fb83b"/><circle cx="139" cy="67" r="10" fill="#a8d65c"/><circle cx="139" cy="67" r="3.5" fill="#f3f8d8"/><path d="M139 60v-2M139 76v-2M146 67h2M130 67h2M144 62l1-1M133 73l1-1M144 72l1 1M133 61l1 1" stroke="#2b3a14" stroke-width="2" stroke-linecap="round"/></g>
+    <g class="top"><circle cx="66" cy="74" r="7" fill="#3f4f9e"/><circle cx="64" cy="72" r="2.4" fill="#8c9ae0"/></g>
+    <g class="top"><path d="M113 43c9-3 19 3 17 12-2 9-11 15-16 14s-10-11-10-17c1-5 4-8 9-9z" fill="url(#s)"/><path d="M111 45l6-7 3 5 8-1-4 7z" fill="#4f9a3a"/></g>
+    <g class="top"><path d="M98 78c4-9 16-10 21-3 3 6-3 11-10 11s-13-3-11-8z" fill="#ffb21a"/><path d="M103 79c3-4 8-5 12-2" stroke="#ffe08a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+    <g class="top"><circle cx="158" cy="76" r="7" fill="#3f4f9e"/><circle cx="156" cy="74" r="2.4" fill="#8c9ae0"/></g>
+    <g class="top"><circle cx="78" cy="82" r="6.5" fill="#3f4f9e"/><circle cx="76" cy="80" r="2.2" fill="#8c9ae0"/><circle cx="128" cy="84" r="6.5" fill="#3f4f9e"/><circle cx="126" cy="82" r="2.2" fill="#8c9ae0"/></g>
+    <g class="top"><path d="M110 22l4.5 9.5 10.500 1.300-7.700 7.200 2 10.400-9.300-5.100-9.300 5.100 2-10.400-7.700-7.200 10.500-1.300z" fill="#ffb21a"/></g>
+  </svg>
+</div></header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;align-items:center;gap:14px;padding-block:9px}
+.bar strong{font-size:22px;font-weight:800;white-space:nowrap}
+.track{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:5px;background:var(--mango);transition:width .4s}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<div class="bar"><div class="in">
+  <strong id="left" aria-live="polite">25 to get</strong><div class="track"><i id="fill"></i></div>
+  <button id="hide" aria-pressed="false">Hide ticked</button>
+</div></div>
+
+<style>
+.cols{columns:330px;column-gap:44px;padding-block:22px 8px}
+section{break-inside:avoid;padding-bottom:24px}
+h2{font-size:21px;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:4px}
+h2 span{font-size:15px;font-weight:500;color:var(--soft);white-space:nowrap}
+li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+label{flex:1;display:flex;align-items:center;gap:13px;min-height:52px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+label input{appearance:none;-webkit-appearance:none;flex:none;margin:0;width:28px;height:28px;border-radius:50%;border:2px solid var(--soft);cursor:pointer;transition:background .15s,border-color .15s,transform .2s}
+label input:checked{border-color:var(--red);background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.500l4 4 8-9'/%3E%3C/svg%3E") center/20px no-repeat}
+label input:active{transform:scale(.86)}
+.n{flex:1;overflow-wrap:anywhere;padding-block:6px}.q{color:var(--soft);font-size:15px;text-align:right}
+.done .n{text-decoration:line-through;text-decoration-thickness:2px;color:var(--soft)}
+.hiding .done{display:none}
+.rm{display:none;min-height:36px;margin-left:10px;padding:0 12px;font-size:14px;color:var(--red)}.editing .rm{display:block}
+#swap{margin-top:12px;width:100%;background:var(--peach);font-size:15px;padding-block:8px}
+form{display:flex;gap:8px;margin-top:10px}
+form input{flex:1;width:100%;height:46px;border-radius:23px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:400 16px Figtree,system-ui,sans-serif;padding:0 16px}
+form button{background:var(--band);color:#fff}
+.opt{background:var(--peach)}.opt .cols{padding-top:16px}
+.opt>.in>p{padding-top:26px;font-size:26px;font-weight:800;letter-spacing:-.01em}
+.opt li,.opt h2{border-color:light-dark(#f3dcc6,#452723)}
+</style>
+<main>
+  <div class="in"><div class="cols" id="must"></div></div>
+  <div class="opt"><div class="in"><p>Optional</p><div class="cols" id="opt"></div></div></div>
+</main>
+
+<style>
+footer .in{padding-block:22px 96px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+#note{margin-top:14px;color:var(--soft);font-size:15px}
+#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);width:max-content;background:var(--ink);color:var(--bg);border-radius:28px;padding:6px 8px 6px 20px;box-shadow:0 8px 30px #0005}
+#toast button{background:var(--mango);color:#2a1013}
+</style>
+<footer><div class="in">
+  <div class="acts"><button id="edit" aria-pressed="false">Remove items</button><button id="copy">Copy what's left</button><button id="reset">Untick everything</button></div>
+  <p id="note">Ticks are saved on this phone.</p>
+</div></footer>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+
+<script>
+{
+const MUST=[
+ ['meat','Meat and seafood',[['chicken','Barbecue chickens','2'],['ham','Small ham','1.5-3 kg'],['prawns','Cooked tiger prawns','1-1.5 kg'],['lemons','Lemons']]],
+ ['salad','Salads and sides',[['coleslaw','Coleslaw'],['pasta-salad','Pasta salad'],['potato-salad','Potato salad'],['lettuce','Lettuce'],['tomatoes','Tomatoes'],['cucumber','Cucumber'],['avocado','Avocado'],['rolls','Bread rolls'],['butter','Butter']]],
+ ['dessert','Dessert',[['pavlova','Pre-made pavlova']]],
+ ['treats','Treats and drinks',[['chocolates','Box of chocolates'],['candy-canes','Candy canes'],['soft-drinks','Soft drinks'],['mineral-water','Mineral water'],['juice','Juice'],['beer-wine','Beer or wine']]],
+ ['other','Other',[['bonbons','Bonbons'],['napkins','Napkins'],['foil','Foil'],['cling-wrap','Cling wrap'],['bin-bags','Bin bags']]],
+ ['added','Anything else',[]]];
+const BACKUP=[['pav-base','Pavlova base or meringue nests'],['cream','Thickened cream'],['strawberries','Strawberries'],['passionfruit','Passionfruit'],['pudding','Christmas pudding and custard'],['ice-cream','Ice cream']];
+const OPT=[
+ ['nibbles','Nibbles',[['cheese','Cheese'],['crackers','Crackers'],['dip','Dip'],['cabanossi','Cabanossi or salami'],['chips','Chips'],['nuts','Nuts'],['cherries','Cherries'],['grapes','Grapes'],['mango','Mango']]],
+ ['sauces','Sauces',[['mustard','Mustard'],['cranberry','Cranberry sauce'],['mayo','Mayo']]],
+ ['extras','Suggested extras',[['bacon-eggs','Bacon and eggs'],['bread','Bread'],['milk','Milk'],['coffee','Coffee'],['batteries','AA and AAA batteries'],['paper-towel','Paper towel'],['containers','Containers or zip-lock bags']]]];
+
+const $=i=>document.getElementById(i),KEY='xmas-shopping-1';
+// S holds only what people changed: id -> {d:ticked, x:removed, n:name of an added item, c:created, t:time of change}
+let S={},R={},db=null,fresh=false,busy=false,again=false;
+const clean=o=>o&&typeof o==='object'&&Number.isFinite(o.t)?{d:!!o.d,x:!!o.x,t:o.t,...(typeof o.n==='string'?{n:o.n.slice(0,80),c:Number(o.c)||0}:{})}:null;
+const merge=m=>{let ch=false;for(const id in m){const v=clean(m[id]);if(v&&v.t>(S[id]?.t||0)){S[id]=v;ch=true}}return ch};
+try{merge(JSON.parse(localStorage.getItem(KEY))||{})}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const put=(id,p)=>{S[id]={d:false,x:false,...S[id],...p,t:Math.max(Date.now(),(S[id]?.t||0)+1)};save();draw();flush()};
+
+const items=([id,,list])=>{
+  let l=list;
+  if(id==='dessert'&&S['no-pav']?.d)l=BACKUP;
+  if(id==='added')l=Object.keys(S).filter(k=>S[k].n).sort((a,b)=>S[a].c-S[b].c).map(k=>[k,S[k].n]);
+  return l.filter(i=>!S[i[0]]?.x)};
+const got=l=>l.filter(i=>S[i[0]]?.d).length;
+
+function shell(host,secs){for(const [id,name] of secs){
+  const s=document.createElement('section');s.id='s-'+id;
+  s.innerHTML='<h2><b></b><span></span></h2><ul></ul>';s.querySelector('b').textContent=name;
+  if(id==='dessert')s.insertAdjacentHTML('beforeend','<button id="swap"></button>');
+  if(id==='added')s.insertAdjacentHTML('beforeend','<form id="add"><input id="new" maxlength="80" placeholder="Add an item" aria-label="Add an item" autocomplete="off" enterkeyhint="done"><button>Add</button></form>');
+  $(host).append(s)}}
+shell('must',MUST);shell('opt',OPT);
+
+function row([id,name,qty]){
+  const li=document.createElement('li');li.dataset.id=id;
+  li.innerHTML='<label><input type="checkbox"><span class="n"></span><span class="q"></span></label><button class="rm">Remove</button>';
+  li.querySelector('input').id='i-'+id;li.querySelector('.n').textContent=name;li.querySelector('.q').textContent=qty||'';
+  li.querySelector('.rm').setAttribute('aria-label','Remove '+name);return li}
+
+function draw(){
+  let all=0,have=0;
+  for(const sec of [...MUST,...OPT]){
+    const l=items(sec),el=$('s-'+sec[0]),ul=el.querySelector('ul'),sig=l.map(i=>i[0]).join();
+    if(ul.dataset.sig!==sig){ul.replaceChildren(...l.map(row));ul.dataset.sig=sig}
+    for(const li of ul.children){const on=!!S[li.dataset.id]?.d;li.classList.toggle('done',on);li.querySelector('input').checked=on}
+    const g=got(l);el.querySelector('h2 span').textContent=l.length?(g===l.length?'All done':g+' of '+l.length):'';
+    if(MUST.includes(sec)){all+=l.length;have+=g}
+  }
+  const p=all?have/all:0,off=!!S['no-pav']?.d;
+  $('left').textContent=all-have?(all-have)+' to get':'All done';
+  $('fill').style.width=p*100+'%';
+  $('say').textContent=p===1?'That is the lot. Merry Christmas!':'Every tick adds fruit to the pav.';
+  const tops=document.querySelectorAll('.top');tops.forEach((t,i)=>t.classList.toggle('on',p>=(i+1)/tops.length));
+  $('swap').textContent=off?'Found a pre-made pavlova after all':'No pre-made pavlova? Show the backup list';
+}
+
+let timer,undo;
+function toast(msg,fn){undo=fn;$('toast').firstElementChild.textContent=msg;$('toast').lastElementChild.hidden=!fn;$('toast').style.paddingRight=fn?'8px':'20px';$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,5000)}
+$('toast').lastElementChild.onclick=()=>{undo?.();$('toast').hidden=true};
+
+document.querySelector('main').addEventListener('change',e=>{if(e.target.type==='checkbox')put(e.target.closest('li').dataset.id,{d:e.target.checked})});
+document.querySelector('main').addEventListener('click',e=>{if(!e.target.matches('.rm'))return;const li=e.target.closest('li'),id=li.dataset.id,name=li.querySelector('.n').textContent;put(id,{x:true});toast(name+' removed',()=>put(id,{x:false}))});
+$('swap').onclick=()=>put('no-pav',{d:!S['no-pav']?.d});
+$('add').onsubmit=e=>{e.preventDefault();const n=$('new').value.trim();if(!n)return;const c=Date.now();put('a'+c.toString(36)+Math.random().toString(36).slice(2,6),{n,c});$('new').value=''};
+const press=(b,cls)=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);document.body.classList.toggle(cls,on);return on};
+$('hide').onclick=()=>{const on=press($('hide'),'hiding');$('hide').textContent=on?'Show ticked':'Hide ticked'};
+$('edit').onclick=()=>{const on=press($('edit'),'editing');$('edit').textContent=on?'Finished removing':'Remove items';if(on)window.scrollTo({top:0})};
+$('reset').onclick=()=>{const was=Object.keys(S).filter(k=>S[k].d&&k!=='no-pav');if(!was.length)return toast('Nothing is ticked yet');was.forEach(k=>put(k,{d:false}));toast('Everything unticked',()=>was.forEach(k=>put(k,{d:true})))};
+$('copy').onclick=async()=>{const t=[...MUST,...OPT].map(s=>[s[1]+(OPT.includes(s)?' (optional)':''),items(s).filter(i=>!S[i[0]]?.d)]).filter(s=>s[1].length).map(([h,l])=>h+'\n'+l.map(i=>i[1]+(i[2]?' ('+i[2]+')':'')).join('\n')).join('\n\n');
+  try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('Copying is blocked here')}};
+
+// Shared ticks: each changed item is its own document, newest change wins.
+async function flush(){
+  if(!db||!fresh)return;if(busy){again=true;return}busy=true;
+  try{do{again=false;for(const id of Object.keys(S)){const v=S[id];if(v.t>(R[id]||0)){await db.doc('items/'+id).set(v);R[id]=Math.max(R[id]||0,v.t);$('note').textContent='Ticks are shared between phones.'}}}while(again)}
+  catch{$('note').textContent='Ticks are saved on this phone.'}
+  busy=false}
+addEventListener('online',flush);
+(async()=>{try{
+  db=await window.claude?.use?.('db')||null;if(!db)return;
+  db.collection('items').onSnapshot(s=>{const m={};s.docs.forEach(d=>{const v=clean(d.data());if(v){m[d.id]=v;R[d.id]=Math.max(R[d.id]||0,v.t)}});
+    if(merge(m)){save();draw()}if(!s.metadata?.fromCache){fresh=true;flush()}},()=>{});
+}catch{}})();
+
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,draft:$('new').value}));
+const start=d=>{if(d?.S)merge(d.S);if(d?.draft)$('new').value=d.draft;draw()};
+draw();hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
