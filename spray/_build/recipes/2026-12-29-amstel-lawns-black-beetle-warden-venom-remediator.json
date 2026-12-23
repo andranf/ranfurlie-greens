@@ -1,7 +1,7 @@
 {
   "slug": "2026-12-29-amstel-lawns-black-beetle-warden-venom-remediator",
-  "title": "Black Beetle (Warden + Venom) + Remediator, Amstel Lawns",
-  "sheet_name": "Wetting Agent to Amstel Lawns (29 Dec)",
+  "title": "Black Beetle (Warden + Venom + Contrado) + Remediator, Amstel Lawns",
+  "sheet_name": "Amstel Lawns - Black Beetle (Warden + Venom + Contrado) + Remediator",
   "sprayer": "Bertolini 75 L",
   "method": "boom",
   "applicator": [
@@ -15,18 +15,18 @@
   "rate_lha": 400,
   "mix_l": 35,
   "tank_cap_l": 75,
-  "fill_l": 20,
+  "fill_l": 17,
   "nozzles": "Yellow",
   "speed": "4–4.5 km/h walking",
   "pressure": "about 20 psi (1.4 bar)",
   "last_load": "Check what was last in the Bertolini and run clean water through first",
   "site_check": "Spray signs out. People and pets off the lawns until they're watered in and dry",
-  "weather": "Wind 3–20 km/h. Not if heavy rain is due within 48 hours",
+  "weather": "Wind 3–20 km/h. Not if heavy rain or storms are due within 3 days",
   "facts": [
     "Bertolini · Yellow · 4–4.5 km/h walking · about 20 psi",
     "400 L/ha",
     "875 m² in this 35 L, one fill",
-    "WATER IN STRAIGHT AWAY: at least 6 mm",
+    "WATER IN STRAIGHT AWAY: about 6 mm",
     "WATERING CAN mix for the yellow spots: on the spray page"
   ],
   "products": [
@@ -45,6 +45,14 @@
       "sheet": 3
     },
     {
+      "id": "contrado",
+      "rate": "1.5 L/ha",
+      "rate_lha": 1.486,
+      "unit": "mL",
+      "sheet": 4,
+      "why": "A suspension like the other two: in with the agitator running, before the Remediator. You're at {before} L."
+    },
+    {
       "id": "remediator",
       "rate": "50 L/ha",
       "rate_lha": 50,
@@ -58,12 +66,13 @@
   "spray_rules": [
     "Amstel lawns, 875 m², one 35 L fill. Mow before, not after",
     "Walk a steady 4–4.5 km/h at about 20 psi with the yellow nozzles, even overlap",
-    "WATER IN STRAIGHT AWAY with at least 6 mm. Don't let it dry on the leaf: Remediator this strong can burn",
-    "WATERING CAN PRE-MIX (does 20 cans, 100 m²): half fill a 1 L bottle with water, add Warden 7.5 mL + Venom 35 mL, top up to 1 L with water, cap and shake. Label the bottle and use it all the same day",
+    "WATER IN STRAIGHT AWAY with about 6 mm, no runoff. Don't let it dry on the leaf: Remediator this strong can burn",
+    "WATERING CAN PRE-MIX (does 20 cans, 100 m²): half fill a 1 L bottle with water, add Warden 7.5 mL + Venom 35 mL + Contrado 15 mL, top up to 1 L with water, cap and shake. Label the bottle and use it all the same day",
     "EACH 10 L CAN: shake the bottle, 50 mL of pre-mix + 25 mL of Remediator, fill to 10 L. One can does 5 m² (about 2.2 × 2.2 m), then water in",
     "Pick one: don't use the cans on ground you've already sprayed",
     "Keep it away from ponds, drains and flowering plants: kills fish and bees",
-    "Hose any product off paths onto the lawn, not down a drain"
+    "Hose any product off paths onto the lawn, not down a drain",
+    "Not on saturated soil. Not if heavy rain or storms are due within 3 days"
   ],
   "post_checks": [
     [
@@ -73,7 +82,7 @@
     ],
     [
       "waterin",
-      "Everything watered in, at least 6 mm",
+      "Everything watered in, about 6 mm",
       ""
     ],
     [
@@ -97,12 +106,6 @@
     ]
   ],
   "flags": [
-    {
-      "c": "",
-      "t": "Venom is higher than the GreenKeeper sheet",
-      "d": "Sheet: 1.2 L/ha (105 mL). This page: 300 mL, 3.4 L/ha. The 100 SC label range for black beetle adults is 2.5–3.6 L/ha.",
-      "s": "Venom Professional 100 SC label"
-    },
     {
       "c": "",
       "t": "Warden isn't labelled for black beetle",
@@ -129,12 +132,17 @@
     [
       "jar",
       "Jar test done, in tank order",
-      "Warden, Venom, Remediator. Curdles, gels or separates? Stop and call Andy"
+      "Warden, Venom, Contrado, Remediator. Curdles, gels or separates? Stop and call Andy"
     ],
     [
       "water",
       "Irrigation ready to run at the lawns",
-      "It has to go on straight after spraying"
+      "It has to go on straight after spraying: about 6 mm, no runoff"
+    ],
+    [
+      "contra",
+      "Contrado on the bench: 130 mL for the tank, 15 mL for the cans",
+      "Only about 250 mL on the shelf"
     ]
   ],
   "spray_ppe": [
@@ -143,5 +151,5 @@
     "goggles",
     "boots"
   ],
-  "spray_more": "Venom 100 SC label: black beetle adults 2.5–3.6 L/ha, water in with up to 4 mm. Warden label: top turf rate 0.75 L/ha, water in with at least 6 mm. Remediator label: 50–100 L/ha curative in 1,200 L/ha of water."
+  "spray_more": "Venom 100 SC label: black beetle adults 2.5–3.6 L/ha, water in with up to 4 mm. Warden label: top turf rate 0.75 L/ha, water in with at least 6 mm. Remediator label: 50–100 L/ha curative in 1,200 L/ha of water. Contrado label: beetle larvae 750 mL–1.5 L/ha, higher rate from mid-December, at least 400 L/ha of water, about 6 mm of irrigation straight after, no more than 2.8 L/ha a year."
 }
