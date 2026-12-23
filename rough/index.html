@@ -2,648 +2,508 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rough Plan · Ranfurlie</title>
-<meta name="description" content="Ranfurlie rough plan for summer 2026–27: where the 4300 mows, where the surrounds mower goes to the bunker edge, what is left to grow and where fescue is seeded.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0d1b22">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rough">
+<meta name="description" content="Ranfurlie rough map: what the 4300 mows, what is left to grow, and where seed has gone down.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<title>Ranfurlie Rough</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* Ranfurlie Rough Plan, crew view v1 (24 Oct 2026). Read-only copy of the rough plan, in the Ranfurlie glass look
-   (frosted panels over a soft sky, Barlow). Map of the plan with a side card that drills course > hole > area.
-   Map overlay colours sit on the aerial photo, so they stay the same in light and dark. */
-:root{
-  color-scheme:light;
-  --bg:#e4f1f7;
-  --sky1:#7fd3ff; --sky2:#86e8b4; --sky3:#ffe08a; --sky4:#b9c8ff;
-  --glass:rgba(255,255,255,.62); --glass-hi:rgba(255,255,255,.8); --rim:rgba(255,255,255,.9); --edge:rgba(16,52,72,.10);
-  --shadow:0 18px 40px -18px rgba(14,52,76,.35),0 2px 6px -2px rgba(14,52,76,.12);
-  --fg:#0b2231; --muted:#3f5d6e; --faint:#6f8a99; --line:rgba(16,52,72,.12); --chip:rgba(255,255,255,.55);
-  --go:#13a356; --go-soft:rgba(47,210,122,.18); --tank:#0aa6dc; --tank-deep:#0573a8; --warn:#a86000;
-  --mow:#2d93e6; --grow:#e3ad2f; --seed:#34c77b; --surr:#b98cff; --sel:#ff5a36;
-  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
-  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --r:22px; --r2:14px;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  color-scheme:dark; --bg:#06121b; --sky1:#0a6fa8; --sky2:#0d7a4c; --sky3:#5a4a12; --sky4:#2a2f7a;
-  --glass:rgba(18,40,56,.6); --glass-hi:rgba(28,58,78,.7); --rim:rgba(255,255,255,.2); --edge:rgba(0,0,0,.35);
-  --shadow:0 18px 44px -16px rgba(0,0,0,.6),0 2px 6px -2px rgba(0,0,0,.4);
-  --fg:#f1f8fb; --muted:#a9c4d2; --faint:#7896a6; --line:rgba(255,255,255,.12); --chip:rgba(255,255,255,.08);
-  --go:#2fd27a; --go-soft:rgba(47,210,122,.18); --tank:#38c6ff; --tank-deep:#38c6ff; --warn:#ffbc45;
-}}
-:root[data-theme="dark"]{
-  color-scheme:dark; --bg:#06121b; --sky1:#0a6fa8; --sky2:#0d7a4c; --sky3:#5a4a12; --sky4:#2a2f7a;
-  --glass:rgba(18,40,56,.6); --glass-hi:rgba(28,58,78,.7); --rim:rgba(255,255,255,.2); --edge:rgba(0,0,0,.35);
-  --shadow:0 18px 44px -16px rgba(0,0,0,.6),0 2px 6px -2px rgba(0,0,0,.4);
-  --fg:#f1f8fb; --muted:#a9c4d2; --faint:#7896a6; --line:rgba(255,255,255,.12); --chip:rgba(255,255,255,.08);
-  --go:#2fd27a; --go-soft:rgba(47,210,122,.18); --tank:#38c6ff; --tank-deep:#38c6ff; --warn:#ffbc45;
-}
-*{box-sizing:border-box}
+/* Rough map v3.1 (24 Dec 2026): the look, aerial and panel of the moisture map. ONE SOURCE, TWO PAGES: rough/page/rough.src.html in Turf Data builds
+   the crew page (public_dash/rough/index.html) and, with manage.css + manage.js added, the management page (the Claude artifact). Never edit a built page. */
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter",system-ui,sans-serif;
+--mat:rgba(250,250,252,.76);--mat2:rgba(255,255,255,.58);--matsolid:rgba(246,246,248,.96);--label:#1d1d1f;--sec:rgba(50,50,56,.74);--ter:rgba(60,60,67,.36);
+--sep:rgba(60,60,67,.16);--fill:rgba(120,120,128,.14);--fill2:rgba(120,120,128,.22);--blue:#0071e3;--red:#d70015;--orange:#b25000;--green:#1a7f37;--gfill:#1f9d4d;
+--shadow:0 10px 40px -12px rgba(0,0,0,.35),0 2px 8px -2px rgba(0,0,0,.12);--blur:saturate(180%) blur(28px);--ease:cubic-bezier(.32,.72,0,1);
+--mow:#1e90ff;--surr:#b98cff;--grow:#f5b92e;--seed:#2fd06b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--mat:rgba(30,30,32,.72);--mat2:rgba(44,44,46,.6);--matsolid:rgba(28,28,30,.96);--label:#f5f5f7;--sec:rgba(235,235,245,.68);--ter:rgba(235,235,245,.32);
+--sep:rgba(84,84,88,.5);--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.34);--blue:#409cff;--red:#ff6961;--orange:#ffb340;--green:#30d158;--gfill:#1f9d4d;--shadow:0 12px 44px -10px rgba(0,0,0,.7),0 2px 8px -2px rgba(0,0,0,.5)}}
+:root[data-theme=dark]{--mat:rgba(30,30,32,.72);--mat2:rgba(44,44,46,.6);--matsolid:rgba(28,28,30,.96);--label:#f5f5f7;--sec:rgba(235,235,245,.68);--ter:rgba(235,235,245,.32);
+--sep:rgba(84,84,88,.5);--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.34);--blue:#409cff;--red:#ff6961;--orange:#ffb340;--green:#30d158;--gfill:#1f9d4d;--shadow:0 12px 44px -10px rgba(0,0,0,.7),0 2px 8px -2px rgba(0,0,0,.5)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
-.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1400px;margin:0 auto}
-h1,h2,h3{font-family:var(--display);font-weight:700;margin:0;line-height:1.02;text-wrap:balance}
-button{font:inherit;color:inherit}
-a{color:var(--tank-deep)}
-:focus-visible{outline:3px solid var(--tank);outline-offset:2px;border-radius:10px}
-
-.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
-.sky i{position:absolute;border-radius:50%;filter:blur(8px);opacity:.8}
-.sky i:nth-child(1){width:80vmax;height:80vmax;left:-30vmax;top:-34vmax;background:radial-gradient(circle,var(--sky1) 0,transparent 62%);animation:drift1 38s ease-in-out infinite alternate}
-.sky i:nth-child(2){width:75vmax;height:75vmax;right:-34vmax;top:18vh;background:radial-gradient(circle,var(--sky2) 0,transparent 62%);animation:drift2 44s ease-in-out infinite alternate}
-.sky i:nth-child(3){width:60vmax;height:60vmax;left:-10vmax;bottom:-30vmax;background:radial-gradient(circle,var(--sky3) 0,transparent 60%);opacity:.55;animation:drift1 52s ease-in-out infinite alternate-reverse}
-.sky i:nth-child(4){width:55vmax;height:55vmax;right:-20vmax;bottom:-26vmax;background:radial-gradient(circle,var(--sky4) 0,transparent 62%);opacity:.5;animation:drift2 47s ease-in-out infinite alternate-reverse}
-@keyframes drift1{to{transform:translate(8vmax,6vmax) scale(1.08)}}
-@keyframes drift2{to{transform:translate(-7vmax,-5vmax) scale(1.1)}}
-
-.glass{background:linear-gradient(180deg,var(--glass-hi),var(--glass) 38%,var(--glass));-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
-  box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px var(--edge),var(--shadow);border-radius:var(--r)}
-
-/* header */
-.top{position:sticky;top:0;z-index:1000;padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:10px}
-.topin{display:flex;flex-direction:column;gap:10px;padding:12px 14px}
-.row1{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
-.brand{flex:1 1 220px;min-width:0}
-.brand h1{font-size:clamp(28px,4vw,38px);text-transform:uppercase;letter-spacing:.02em}
-.brand h1 span{color:var(--go)}
-.brand p{margin:2px 0 0;color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
-.pill b{color:var(--fg);font-weight:700}
-.holes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
-.holes button{flex:0 0 auto;min-width:40px;height:38px;padding:0 10px;border:0;border-radius:12px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);
-  font-family:var(--display);font-weight:700;font-size:18px;cursor:pointer;font-variant-numeric:tabular-nums}
-.holes button[aria-pressed="true"]{background:var(--go);color:#fff;box-shadow:none}
-
-/* layout */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;padding-bottom:28px;align-items:start}
-.mapcard{padding:8px;position:sticky;top:132px}
-#map{height:calc(100svh - 200px);min-height:420px;border-radius:16px;background:#26302a}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 6px 4px;font-size:14px;font-weight:600}
-.legend span{display:inline-flex;align-items:center;gap:7px}
-.sw{flex:0 0 auto;width:14px;height:14px;border-radius:4px;display:inline-block}
-.sw.mow{background:var(--mow)} .sw.grow{background:var(--grow)} .sw.surr{background:var(--surr)}
-.sw.seed{background:repeating-linear-gradient(45deg,var(--seed) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--seed)}
-.side{padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
-.back{align-self:flex-start;border:0;background:none;padding:0;color:var(--tank-deep);font-weight:700;cursor:pointer}
-.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0}
-.side h2{font-size:32px}
-.lede{margin:0;color:var(--muted)}
-.prog{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:var(--r2);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
-.prog .big{font-family:var(--display);font-weight:700;font-size:30px;line-height:1}
-.prog .big small{font-family:var(--body);font-size:14px;font-weight:600;color:var(--muted);margin-left:6px}
-.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--go),#6ff0a6);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.rules{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.rules li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:15px}
-.rules .sw{margin-top:4px}
-.report{margin:0;padding:12px 14px;border-radius:var(--r2);background:var(--go-soft);box-shadow:inset 0 0 0 1px rgba(19,163,86,.3);font-size:15px}
-.report b{font-weight:700}
-.list{display:flex;flex-direction:column}
-.rowb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;width:100%}
-.rowb:hover{background:var(--chip)}
-.rowb .tag{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#13201acc;color:#fff;font-family:var(--display);font-weight:700;font-size:16px;box-shadow:0 0 0 1.5px #fff inset}
-.rowb .nm{display:flex;flex-direction:column;min-width:0;font-weight:700}
-.rowb .nm small{font-weight:500;color:var(--muted);font-size:13px}
-.rowb .nm small.ok{color:var(--go);font-weight:700}
-.rowb .ar{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chev{color:var(--faint);font-size:20px}
-.grp{margin:10px 0 2px;font-family:var(--display);font-weight:700;font-size:17px;color:var(--muted)}
-.pic{margin:0;display:flex;flex-direction:column;gap:6px}
-.pic canvas{display:block;width:100%;border-radius:14px;background:#26302a}
-.pic figcaption{font-size:13px;color:var(--muted)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
-.fact{padding:9px 11px;border-radius:12px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;min-width:0}
-.fact .k{font-size:12px;color:var(--muted);font-weight:600}
-.fact .v{font-family:var(--display);font-weight:700;font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.fact .v small{font-family:var(--body);font-size:12px;color:var(--muted);margin-left:2px}
-.note{margin:0;padding:12px 14px;border-radius:var(--r2);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line);white-space:pre-wrap}
-.desc{margin:0;font-size:16px;font-weight:600}
-.hist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
-.hist li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
-.leaflet-container{font-family:var(--body);background:#26302a}
-.leaflet-tooltip.tip{background:#0b2231;color:#fff;border:0;font-weight:700;box-shadow:0 4px 14px #0006}
-.leaflet-tooltip-top.tip::before{border-top-color:#0b2231}
-.htag{display:grid;place-items:center;border-radius:50%;background:#13201acc;color:#fff;border:1.5px solid #fff;font-family:var(--display);font-weight:700;font-size:13px;line-height:1}
-.tick{display:grid;place-items:center;border-radius:50%;background:#fff;color:#13a356;border:2px solid #13a356;font-weight:800;font-size:13px;box-shadow:0 1px 4px #0006}
-.foot{margin:0;color:var(--faint);font-size:12px}
-.loading{padding:30px;text-align:center;color:var(--muted)}
-/* v2: tick off from the map, weekly mowing, seeding with mixes */
-.tick.sd{color:#fff;background:#1f9d5b;border-color:#fff}
-.tick.old{color:#8a6a00;border-color:#e3ad2f}
-.acts{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--r2);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
-.acts h3{font-size:22px}
-.btn{border:0;border-radius:14px;padding:12px 16px;min-height:52px;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.02em;cursor:pointer;background:var(--go);color:#fff;box-shadow:0 6px 16px -8px rgba(19,163,86,.8)}
-.btn.sd{background:#1f9d5b}
-.btn.alt{background:var(--glass-hi);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line);font-size:17px;min-height:44px}
-.btn.sm{min-height:34px;padding:4px 12px;font-size:15px}
-.btn:active{transform:scale(.98)}
-.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
-.fld select,.fld input{font:inherit;font-size:16px;color:var(--fg);background:var(--glass-hi);border:0;border-radius:12px;padding:10px 12px;box-shadow:inset 0 0 0 1px var(--line);width:100%;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1b22;font-family:var(--font);color:var(--label);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+button{font-family:var(--font);color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#map{position:fixed;inset:0;background:#3a4032}
+.leaflet-container{background:#3a4032;font-family:var(--font)}
+.leaflet-container img.leaflet-tile{mix-blend-mode:normal}
+.leaflet-control-attribution{background:rgba(0,0,0,.35)!important;color:rgba(255,255,255,.75)!important;font-size:9px!important}
+.leaflet-control-attribution a{color:#fff!important}
+.glass{background:var(--mat);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow);border:.5px solid rgba(255,255,255,.18)}
+.top{position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));z-index:1000;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+.title{pointer-events:auto;border-radius:20px;padding:9px 14px 10px;min-width:0}
+.title .k{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--sec);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.title .t{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.live{width:7px;height:7px;border-radius:50%;background:#34c759;flex:none}.live.old{background:#ff9500}
+.sp{flex:1}
+.icbtn{pointer-events:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:0;color:var(--label);cursor:pointer;transition:transform .3s var(--ease)}
+.icbtn:active{transform:scale(.92)}.icbtn svg{width:20px;height:20px}.icbtn.on{color:var(--blue)}
+.pop{position:fixed;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:1001;border-radius:18px;padding:6px;min-width:260px;transform-origin:top right;transform:scale(.85);opacity:0;visibility:hidden;transition:all .3s var(--ease)}
+.pop.on{transform:scale(1);opacity:1;visibility:visible}
+.row{display:flex;width:100%;align-items:center;gap:10px;padding:11px 10px;border:0;background:none;border-radius:12px;font-size:15px;text-align:left;cursor:pointer}
+.row:active{background:var(--fill)}
+.sw{margin-left:auto;width:44px;height:26px;border-radius:13px;background:var(--fill2);position:relative;transition:background .3s;flex:none}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s var(--ease)}
+.sw.on{background:var(--gfill)}.sw.on:after{transform:translateX(18px)}
+/* mode switch + key */
+.legend{position:fixed;left:12px;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 64px);z-index:900;border-radius:18px;padding:5px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:11.5px;font-weight:600;color:var(--sec)}
+.mode{display:flex;gap:2px;padding:2px;border-radius:13px;background:var(--fill);flex:none}
+.mode button{border:0;background:transparent;color:var(--label);font:600 13px var(--font);padding:8px 12px;border-radius:11px;cursor:pointer;transition:background .3s var(--ease),box-shadow .3s}
+.mode button.on{background:var(--matsolid);box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.key{display:flex;flex-wrap:wrap;gap:3px 11px;padding-right:8px;flex:1;min-width:0}
+.key span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.kd{width:11px;height:11px;border-radius:3.5px;display:inline-block;flex:none;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
+#loc{position:fixed;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 128px);z-index:900}
+.me{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.toast{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 128px);transform:translateX(-50%);z-index:1300;border-radius:14px;padding:10px 15px;font:600 14px/1.35 var(--font);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;max-width:min(420px,calc(100vw - 130px));text-align:center}.toast.on{opacity:1;visibility:visible}
+.toast button{border:0;background:none;color:var(--blue);font:700 14px var(--font);padding:0 0 0 8px;cursor:pointer}
+/* sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;height:92dvh;z-index:1000;border-radius:28px 28px 0 0;transform:translateY(calc(92dvh - var(--peek,176px)));transition:transform .55s var(--ease);display:flex;flex-direction:column;will-change:transform}
+.sheet.drag{transition:none}
+.grab{padding:9px 0 7px;cursor:grab;touch-action:none}.grab i{display:block;width:38px;height:5px;border-radius:3px;background:var(--ter);margin:0 auto}
+.head{padding:0 16px;touch-action:none;cursor:grab}
+.scroll{overflow:hidden;-webkit-overflow-scrolling:touch;padding:0 16px calc(28px + env(safe-area-inset-bottom));flex:1;overscroll-behavior:contain}
+.hd{display:flex;align-items:center;gap:12px;padding:2px 0 8px;min-height:58px}
+.ring{width:48px;height:48px;flex:none}.ring text{font:700 12.5px var(--font);fill:var(--label)}
+.when{min-width:0;flex:1}.when b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.when small{display:block;font-size:12.5px;font-weight:500;color:var(--sec);line-height:1.3}
+.btn{border:0;border-radius:999px;background:var(--blue);color:#fff;font:600 14px var(--font);padding:0 16px;min-height:42px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;transition:transform .25s var(--ease)}
+.btn:active{transform:scale(.97)}.btn.g{background:var(--gfill)}.btn.q{background:var(--fill);color:var(--label)}.btn.big{width:100%;min-height:52px;font-size:17px;border-radius:16px}.btn.sm{min-height:34px;font-size:13px;padding:0 12px}
+.btn:disabled{opacity:.45;cursor:default}.btn svg{width:16px;height:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.q):not(.g){background:#0a6fdc}}:root[data-theme=dark] .btn:not(.q):not(.g){background:#0a6fdc}
+.jump{display:flex;gap:6px;padding:2px 16px 10px;margin:0 -16px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.jump::-webkit-scrollbar,.dsr::-webkit-scrollbar{display:none}
+.jump button{flex:none;min-width:40px;height:36px;border:.5px solid var(--sep);background:var(--mat2);font:600 14px var(--font);padding:0 11px;border-radius:999px;cursor:pointer;position:relative}
+.jump button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.jump button.dn:after{content:"";position:absolute;right:3px;top:2px;width:8px;height:8px;border-radius:50%;background:#34c759;box-shadow:0 0 0 1.5px #fff}
+@media (min-width:900px){.sheet{left:16px;right:auto;top:calc(max(10px,env(safe-area-inset-top)) + 70px);bottom:16px;width:400px;height:auto;border-radius:28px;transform:none!important}.grab{display:none}.head{padding-top:14px;cursor:default}.scroll{overflow-y:auto}.legend{left:auto;right:16px;top:auto;bottom:30px;max-width:calc(100vw - 460px)}.key{flex:none}#loc{right:16px;top:calc(max(10px,env(safe-area-inset-top)) + 54px)}.top{left:16px;right:16px}.toast{left:calc(50% + 208px);top:calc(max(10px,env(safe-area-inset-top)) + 4px)}}
+/* cards */
+.card{background:var(--mat2);border-radius:18px;padding:13px 14px;margin:0 0 12px;border:.5px solid var(--sep)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px}.ch b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.note{font-size:13px;color:var(--sec);line-height:1.45;margin:4px 0 0}
+h3{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:18px 2px 8px}
+.dsr{display:flex;gap:8px;overflow-x:auto;margin:10px -14px 0;padding:0 14px 2px;scrollbar-width:none}
+.ds{flex:none;width:126px;background:var(--mat2);border:.5px solid var(--sep);border-radius:14px;padding:8px;cursor:pointer;text-align:left}
+.ds canvas{width:100%;aspect-ratio:1.25;display:block;border-radius:9px}
+.ds b{display:block;font-size:14px;font-weight:700;margin-top:6px}.ds span{font-size:12px;font-weight:500;color:var(--sec);display:block;line-height:1.3}.ds .late{color:var(--orange);font-weight:600}
+.wk{display:flex;align-items:flex-end;gap:6px;height:104px;margin-top:10px}
+.wk button{flex:1;min-width:0;border:0;background:none;padding:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px;cursor:pointer;font:600 11px var(--font);color:var(--sec);text-align:center}
+.wk i{display:block;border-radius:6px 6px 3px 3px;background:var(--fill2);min-height:3px}.wk .on i{background:var(--blue)}.wk .on{color:var(--label)}.wk em{font-style:normal;color:var(--label);font-size:12px}
+.list{background:var(--mat2);border-radius:18px;border:.5px solid var(--sep);overflow:hidden;margin-bottom:12px}
+.li{display:flex;width:100%;align-items:center;gap:12px;padding:10px 14px;border:0;background:none;text-align:left;cursor:pointer;font-size:15px;min-height:54px}
+.li+.li{border-top:.5px solid var(--sep)}.li:active{background:var(--fill)}
+.bdg{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none;background:var(--fill);overflow:hidden}
+.bdg.dn{background:var(--gfill);color:#fff}.bdg canvas{width:36px;height:36px}
+.li .m{flex:1;min-width:0}.li .m b{display:block;font-size:15px;font-weight:600}.li .m span{font-size:13px;color:var(--sec);display:block}
+.li .v{font-size:15px;font-weight:600;white-space:nowrap}
+.chev{width:8px;height:14px;color:var(--ter);flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.chip{background:var(--mat2);border:.5px solid var(--sep);border-radius:14px;padding:9px 6px;text-align:center}
+.chip b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}.chip span{font-size:12px;font-weight:500;color:var(--sec)}
+.seg{display:flex;gap:2px;padding:2px;border-radius:11px;background:var(--fill)}
+.seg button{flex:1;border:0;background:transparent;font:600 13px var(--font);padding:8px 6px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--matsolid);box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-size:16px;font-weight:500;border:0;background:none;padding:6px 0;min-height:40px;cursor:pointer}.back svg{width:11px;height:18px}
+.dt{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:0 0 2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.calc{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.calc b{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;color:var(--go)}
-.calc span{color:var(--muted);font-size:14px;font-weight:600}
-.hint{margin:0;font-size:13px;color:var(--muted)}
-.okmsg{margin:0;padding:10px 12px;border-radius:12px;background:var(--go-soft);font-weight:700}
-.sw2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:var(--r2);background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}
-.sw2 b{display:block}.sw2 small{color:var(--muted)}
-.tg{flex:0 0 auto;width:54px;height:32px;border-radius:99px;border:0;background:var(--line);position:relative;cursor:pointer}
-.tg::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:left .2s}
-.tg[aria-checked="true"]{background:#1f9d5b}.tg[aria-checked="true"]::after{left:25px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.mixrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
-.mixrow b{font-variant-numeric:tabular-nums}
-.hist li{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.hist .pend{color:var(--warn);font-weight:700;font-size:12px}
-.who{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.who button{border:0;background:none;color:var(--tank-deep);font-weight:700;cursor:pointer;padding:0}
-#outbox{background:rgba(255,188,69,.25)}
-
-@media (max-width: 900px){
-  .grid{grid-template-columns:1fr}
-  .mapcard{position:relative;top:0}
-  #map{height:58svh;min-height:340px}
-  .top{position:relative}
-}
-@media (prefers-reduced-motion: reduce){.sky i{animation:none}.meter i{transition:none}}
-/* full screen map: the expand button on the map. Tap an area and its card slides up over the map. Back or the button shrinks it. */
-.fsbtn{width:42px;height:42px;border:0;border-radius:12px;background:#fff;color:#13201a;box-shadow:0 2px 10px #0005;display:grid;place-items:center;cursor:pointer;padding:0}
-.fsbtn svg{width:22px;height:22px}
-body.mapfull{overflow:hidden}
-body.mapfull .mapcard,body.mapfull main.grid{-webkit-backdrop-filter:none;backdrop-filter:none}
-body.mapfull .top{position:fixed;top:0;left:0;right:0;z-index:1001;padding-bottom:6px;background:var(--bg)}
-body.mapfull .top .row1{display:none}
-body.mapfull #map{position:fixed!important;left:0;right:0;bottom:0;top:var(--hdr,0px);height:auto;min-height:0;z-index:1000;border-radius:0}
-body.mapfull .side{display:none}
-body.mapfull.picked .side{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1002;max-height:46svh;overflow:auto;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.fld{display:block;font-size:13px;font-weight:600;color:var(--sec);margin-top:12px}
+.fld input,.fld select{display:block;width:100%;margin-top:5px;font:500 16px var(--font);color:var(--label);background:var(--matsolid);border:.5px solid var(--sep);border-radius:12px;padding:11px 12px;min-height:46px}
+.kg{display:flex;align-items:baseline;gap:9px;margin:14px 0 12px;flex-wrap:wrap}.kg b{font-size:36px;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--green)}.kg span{font-size:13px;color:var(--sec);flex:1 1 150px}
+details{background:var(--mat2);border-radius:18px;border:.5px solid var(--sep);padding:12px 14px;margin:0 0 12px}
+summary{font-weight:600;font-size:15px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}details p{font-size:14px;line-height:1.5;color:var(--sec);margin:10px 0 0}details p b{color:var(--label)}
+.err{color:var(--red);font-size:13px;font-weight:600;margin:0 0 10px}
+.lnk{border:0;background:none;color:var(--blue);font:600 13px var(--font);padding:8px 0;cursor:pointer}
+/* drawing / picking bar */
+.tool{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:1100;border-radius:24px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.tool .rd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.tool .rd b{font-size:21px;font-weight:700;letter-spacing:-.02em}.tool .rd span{font-size:13px;color:var(--sec)}
+.tool .ln{display:flex;gap:8px;align-items:center}.tool .ln .btn.go{flex:1}
+.tool label{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--sec);flex:1}.tool input[type=range]{flex:1;min-width:0;height:28px;accent-color:var(--gfill)}
+.tool output{min-width:38px;color:var(--label)}
+@media (min-width:900px){.tool{left:16px;right:auto;width:400px;bottom:16px}}
+body.tooling .sheet,body.tooling .legend,body.tooling .top .icbtn{display:none}
+@media (max-width:899px){.leaflet-control-attribution{display:none}}
+body.drawing #map,body.drawing .leaflet-interactive{cursor:crosshair;touch-action:none}
+body.tooling #loc{top:max(10px,env(safe-area-inset-top))}
+/* map bits */
+.gbadge{display:flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:999px;font:700 12px var(--font);color:var(--label);white-space:nowrap;transform:translate(-50%,-50%);width:max-content;cursor:pointer}
+.gbadge i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:#26343c}
+.gbadge.dn i{background:var(--gfill)}
+.gbadge.small{padding:0;width:26px;height:26px;justify-content:center}.gbadge.small .pc{display:none}
+.gbadge.dim{opacity:.45}
+.leaflet-tooltip.gl{background:var(--matsolid);border:0;border-radius:12px;box-shadow:var(--shadow);color:var(--label);font:600 13px var(--font);padding:7px 10px}.leaflet-tooltip.gl:before{display:none}
+.corner{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid var(--gfill)}
+/* inside Course Ops (?embed=1): Course Ops has its own title, so the map gets the room */
+body.embed .title{display:none}body.embed .legend{top:10px;right:116px}body.embed #loc{top:62px}body.embed .toast{top:92px}
+@media (max-width:899px){body.embed .key{flex:1 0 100%;padding:0 6px 3px}}
+@media (min-width:900px){body.embed .legend{top:auto;right:16px}body.embed .sheet{top:12px}body.embed .toast{top:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-  <pattern id="seedHatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)">
-    <rect width="7" height="7" fill="#34c77b" fill-opacity="0.28"></rect><rect width="3" height="7" fill="#34c77b" fill-opacity="0.95"></rect>
-  </pattern></defs></svg>
+<div id="map"></div>
+<div class="top">
+  <div class="title glass"><div class="k"><span class="live" id="dot"></span><span id="upd">Loading</span></div><div class="t" id="ttl">Rough</div></div>
+  <div class="sp"></div>
+  <button class="icbtn glass" id="home" aria-label="Whole course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="6"/></svg></button>
+  <button class="icbtn glass" id="lyr" aria-label="Layers" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+</div>
+<div class="pop glass" id="pop"></div>
+<div class="legend glass"><div class="mode" id="mode"><button data-m="mow" class="on">Mowing</button><button data-m="seed">Seeding</button></div><div class="key" id="key"></div></div>
+<button class="icbtn glass" id="loc" aria-label="Where am I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></button>
+<div class="toast glass" id="toast" role="status"></div>
+<div class="sheet glass" id="sheet"><div class="grab" id="grab"><i></i></div><div class="head" id="hd"></div><div class="scroll" id="sc"><p class="note" style="padding:20px 0;text-align:center">Loading the plan…</p></div></div>
+<div class="tool glass" id="tool" hidden></div>
 
-<header class="top gut">
-  <div class="wrap glass topin">
-    <div class="row1">
-      <div class="brand"><h1>Rough <span>Plan</span></h1><p>Ranfurlie &middot; summer 2026&ndash;27 &middot; crew view</p></div>
-      <span class="pill" id="upd">Loading&hellip;</span>
-      <span class="pill" id="outbox" hidden><span></span></span>
-    </div>
-    <nav class="holes" id="holes" aria-label="Choose a hole"></nav>
-  </div>
-</header>
-
-<main class="wrap gut grid">
-  <section class="glass mapcard" aria-label="Course map">
-    <div id="map"></div>
-    <div class="legend">
-      <span><i class="sw mow"></i>Mow (4300)</span>
-      <span><i class="sw surr"></i>Surrounds mower to bunker edge</span>
-      <span id="lgGrow"><i class="sw grow"></i>Let grow</span>
-      <span><i class="sw seed"></i>Fescue seeding</span>
-      <span>✓ mown this week · 🌱 seeded</span>
-    </div>
-  </section>
-  <aside class="glass side" id="side" aria-live="polite"><p class="loading">Loading the plan&hellip;</p></aside>
-</main>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-(async function () {
-  const $ = (s) => document.querySelector(s);
-  const TZ = 'Australia/Melbourne';
-  const TYPE = {
-    mow: { label: 'Mow (4300)', desc: 'One lap of the 4300 at 2.3 m. Mow it.', col: '#2d93e6' },
-    surr: { label: 'Surrounds mower', desc: 'Surrounds or fairway mower goes right to the bunker edge. The 4300 stays out.', col: '#b98cff' },
-    grow: { label: 'Let grow', desc: 'Do not mow. Left to thin out and go wispy.', col: '#e3ad2f' },
-    seed: { label: 'Fescue seeding', desc: 'Bulk fescue seeding behind the bunker. Do not mow.', col: '#34c77b' },
-  };
-  const LINE = { fairways: '#a8ec9a', approaches: '#d2ec8a', greens: '#4ff08f', tees: '#86dbff', bunkers: '#fff2c4', water: '#63b0ff', other: '#e2e2e2' };
-  const CUT = 2.29; // m, Groundsmaster 4300-D width of cut
-  const LAT0 = -38.1207, PHI = LAT0 * Math.PI / 180;
-  const KX = 111412.84 * Math.cos(PHI) - 93.5 * Math.cos(3 * PHI), KY = 111132.954 - 559.822 * Math.cos(2 * PHI) + 1.175 * Math.cos(4 * PHI);
-  const mxy = (c) => [(c[0] - 145.24) * KX, (c[1] - LAT0) * KY];
-  const lonlat = (p) => [p[0] / KX + 145.24, p[1] / KY + LAT0];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const narrow = () => matchMedia('(max-width: 900px)').matches;
-  const dayKey = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: TZ });
-  const today = dayKey(Date.now());
-  const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-AU', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
-  const fmtWhen = (iso) => {
-    const k = dayKey(iso); if (k === today) return 'today ' + fmtTime(iso);
-    const days = Math.round((new Date(today) - new Date(k)) / 864e5);
-    if (days === 1) return 'yesterday ' + fmtTime(iso);
-    return new Date(iso).toLocaleDateString('en-AU', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
-  };
-  const fmtArea = (m2) => m2 >= 10000 ? [(m2 / 10000).toFixed(2), 'ha'] : [Math.round(m2).toLocaleString('en-AU'), 'm²'];
-  const holeLabel = (h) => h === 'other' ? 'Practice & other' : 'Hole ' + h;
-  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-
-  // ---------- v2: live ticks from the map (Zapier hook -> rough/live.json), weekly mowing, seeding ----------
-  const HOOK = 'https://hooks.zapier.com/hooks/catch/18429017/GrEKprgQv0KYjuXL/';
-  const TEST = /[?&]test=1/.test(location.search);
-  const LS = {
-    get(k, d) { try { const v = localStorage.getItem('rough.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem('rough.' + k, JSON.stringify(v)); } catch (e) {} },
-  };
-  const DEFAULT_MIXES = [{ name: 'Ranfurlie rough mix', rate: 35, min: 30, max: 40, use: 'Rough and no-mow' }];
-  const getLive = () => fetch('live.json?t=' + Date.now()).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  let course, data, live;
-  try {
-    [course, data, live] = await Promise.all([fetch('course.json').then((r) => r.json()), fetch('data.json?t=' + Date.now()).then((r) => r.json()), getLive()]);
-  } catch (e) { $('#side').textContent = 'Couldn’t load the plan. Pull down to refresh.'; return; }
-  live = live || { ticks: [], mixes: [], settings: {} };
-  const [S0, W0, N0, E0] = course.bounds;
-  const areas = data.areas.map((a) => Object.assign(a, { bb: bboxOf(a.g) }));
-  const byId = Object.fromEntries(areas.map((a) => [a.id, a]));
-  let ticks = [];
-  function buildTicks() {
-    const m = new Map();
-    for (const t of data.ticks || []) m.set(t.id || 'p-' + t.area + t.at, Object.assign({}, t));
-    for (const t of live.ticks || []) {
-      if (t.test && !TEST) continue;
-      if (t.undone) { m.delete(t.id); continue; }
-      m.set(t.id, { id: t.id, area: t.area, kind: t.act, at: t.at, by: t.by, m2: t.m2, mix: t.mix, rate: t.rate, kg: t.kg, part: t.part, map: true });
-    }
-    const liveIds = new Set((live.ticks || []).map((t) => t.id));
-    const mine = LS.get('mine', []).filter((t) => !liveIds.has(t.id) && Date.now() - Date.parse(t.at) < 3 * 864e5);
-    LS.set('mine', mine.concat(LS.get('mine', []).filter((t) => liveIds.has(t.id) && Date.now() - Date.parse(t.at) < 864e5)));
-    for (const t of mine) { if (t.undone) { m.delete(t.id); continue; } if (!m.has(t.id)) m.set(t.id, Object.assign({ pending: true }, t)); }
-    for (const id of LS.get('undone', [])) m.delete(id);
-    ticks = [...m.values()].filter((t) => byId[t.area]).sort((a, b) => (a.at < b.at ? 1 : -1));
-  }
-  buildTicks();
-  const lastOf = (id, kind) => ticks.find((t) => t.area === id && t.kind === kind) || null;
-  const mixes = () => { const out = []; for (const m of [...DEFAULT_MIXES, ...(data.mixes || []), ...((live.mixes || []).filter((x) => !x.test || TEST))]) { const i = out.findIndex((o) => o.name.toLowerCase() === m.name.toLowerCase()); if (i >= 0) out[i] = Object.assign({}, out[i], m); else out.push(m); } return out; };
-  const growAsSeed = () => !!(live.settings && live.settings.growAsSeed);
-  const asSeed = (a) => a.type === 'seed' || (a.type === 'grow' && (growAsSeed() || !!lastOf(a.id, 'seed')));
-  const effType = (a) => (asSeed(a) ? 'seed' : a.type);
-  const weekStart = (() => { const d = new Date(dayKey(Date.now()) + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); })();
-  const thisWeek = (iso) => dayKey(iso) >= weekStart;
-  const byWho = (t) => (t && t.by ? ' · ' + t.by : '');
-  const kgFmt = (n) => (n >= 100 ? Math.round(n).toLocaleString('en-AU') : (Math.round(n * 10) / 10).toLocaleString('en-AU'));
-  const myName = () => LS.get('name', '');
-  function askName() { let n = myName(); if (n) return n; n = (prompt('Your first name (saved on this phone)') || '').trim().slice(0, 30); if (n) LS.set('name', n); return n; }
-  function outbox() { return LS.get('outbox', []); }
-  function showOutbox() { const n = outbox().length; const el = $('#outbox'); el.hidden = !n; if (n) el.firstChild.textContent = n + ' waiting to send'; }
-  let flushing = false;
-  function flush() {
-    if (flushing) return; const a = outbox(); if (!a.length) return; flushing = true; const item = a[0];
-    const body = new URLSearchParams(); Object.keys(item).forEach((k) => body.append(k, item[k] == null ? '' : String(item[k])));
-    fetch(HOOK, { method: 'POST', mode: 'no-cors', body }).then(() => { const b = outbox(); b.shift(); LS.set('outbox', b); flushing = false; showOutbox(); flush(); }, () => { flushing = false; showOutbox(); });
-  }
-  function send(p) { p.sent_at = new Date().toISOString(); if (TEST) p.__test = '1'; LS.set('outbox', outbox().concat([p])); showOutbox(); flush(); }
-  addEventListener('online', flush); setInterval(flush, 30000); showOutbox(); flush();
-  const newId = () => 'TK-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
-  function tickArea(a, act, extra) {
-    const by = askName(); if (!by) return false;
-    const t = Object.assign({ id: newId(), area: a.id, kind: act, at: new Date().toISOString(), by }, extra || {});
-    LS.set('mine', LS.get('mine', []).concat([t]));
-    send(Object.assign({ kind: 'tick', id: t.id, area: a.id, name: a.name, hole: a.hole, type: a.type, act, at: t.at, by }, extra || {}));
-    buildTicks(); restyle(); render(); return true;
-  }
-  function undoTick(t) {
-    if (!confirm('Take back this tick?')) return;
-    const mine = LS.get('mine', []); const i = mine.findIndex((x) => x.id === t.id); if (i >= 0) { mine[i].undone = true; LS.set('mine', mine); }
-    LS.set('undone', LS.get('undone', []).concat([t.id]).slice(-200));
-    if (/^TK-/.test(t.id)) send({ kind: 'undo', id: t.id, by: askName() || 'Someone' });
-    buildTicks(); restyle(); render();
-  }
-  async function refreshLive() { const l = await getLive(); if (l) { live = l; buildTicks(); restyle(); if (!document.querySelector('#side input:focus,#side select:focus')) render(); } }
-  setInterval(() => { if (document.visibilityState === 'visible') refreshLive(); }, 120000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshLive(); });
-  const holes = [...new Set(areas.map((a) => a.hole))].sort((a, b) => (a === 'other') - (b === 'other') || (+a) - (+b));
-  $('#upd').innerHTML = ''; $('#upd').append('Updated ', el('b', null, fmtWhen(data.updated)));
-
-  function bboxOf(g) {
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    const ps = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-    for (const p of ps) for (const [x, y] of p[0]) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
-    return [x0, y0, x1, y1];
-  }
-  const hit = (a, b) => a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
-  const toLL = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map((p) => p.map((r) => r.map(([x, y]) => [y, x])));
-
-  // ---------- map ----------
-  const map = L.map('map', { zoomSnap: 0.25, zoomDelta: 0.5, maxZoom: 21, minZoom: 14, attributionControl: false, fadeAnimation: !reduce, zoomAnimation: !reduce });
-  const B = [[S0, W0], [N0, E0]];
-  const small = 'aerial_sm.jpg', big = 'aerial.jpg';
-  const aerial = L.imageOverlay(small, B, { interactive: false }).addTo(map); let aerialBig = false;
-  map.on('zoomend', () => { if (!aerialBig && map.getZoom() >= 17.5) { aerial.setUrl(big); aerialBig = true; } });
-  for (const f of course.features) {
-    const fill = f.l === 'bunkers' || f.l === 'water' || f.l === 'greens';
-    L.polygon(toLL(f.g), { interactive: false, color: LINE[f.l] || LINE.other, weight: f.l === 'fairways' || f.l === 'approaches' ? 1.3 : 1, opacity: .85, fill, fillColor: LINE[f.l], fillOpacity: .16 }).addTo(map);
-    if (f.l === 'greens' && /^\d+$/.test(f.h)) {
-      const bb = bboxOf(f.g);
-      L.marker([(bb[1] + bb[3]) / 2, (bb[0] + bb[2]) / 2], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'htag', html: f.h, iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map);
-    }
-  }
-  const layers = {}; const tickLayer = L.layerGroup().addTo(map);
-  const order = { grow: 0, surr: 1, mow: 2, seed: 3 };
-  for (const a of areas.slice().sort((x, y) => order[x.type] - order[y.type])) {
-    const lyr = L.polygon(toLL(a.g), styleOf(a, false, false));
-    lyr.on('click', (e) => { L.DomEvent.stopPropagation(e); go({ area: a.id }, true); });
-    lyr.bindTooltip(a.name, { sticky: true, direction: 'top', className: 'tip', opacity: 1 });
-    lyr.addTo(map); layers[a.id] = lyr;
-  }
-  function styleOf(a, sel, dim) {
-    if (effType(a) === 'seed') return { color: sel ? '#ff5a36' : TYPE.seed.col, weight: sel ? 3 : 1.6, opacity: dim ? .3 : 1, fillColor: 'url(#seedHatch)', fillOpacity: dim ? .25 : 1, dashArray: '4 3' };
-    const c = TYPE[a.type].col;
-    return { color: sel ? '#ff5a36' : c, weight: sel ? 3.5 : a.type === 'grow' ? 1.2 : 2, opacity: dim ? .3 : .95, fillColor: c,
-      fillOpacity: dim ? .1 : sel ? .6 : a.type === 'grow' ? .4 : a.type === 'surr' ? .5 : .45, dashArray: a.type === 'surr' ? '3 3' : null };
-  }
-  function restyle() {
-    for (const a of areas) { const sel = a.id === state.area, dim = state.hole && a.hole !== state.hole; layers[a.id].setStyle(styleOf(a, sel, dim)); }
-    if (state.area && layers[state.area]) layers[state.area].bringToFront();
-    tickLayer.clearLayers();
-    $('#lgGrow').hidden = growAsSeed();
-    for (const a of areas) {
-      if (state.hole && a.hole !== state.hole) continue;
-      let cls = null, html = '✓';
-      if (a.type === 'mow') { const l = lastOf(a.id, 'mow'); if (l && thisWeek(l.at)) cls = 'tick'; }
-      else if (asSeed(a)) { const l = lastOf(a.id, 'seed'); if (l) { cls = 'tick sd'; html = '🌱'; } }
-      if (!cls) continue;
-      const c = labelPoint(a);
-      L.marker([c[1], c[0]], { interactive: false, keyboard: false, icon: L.divIcon({ className: cls, html, iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(tickLayer);
-    }
-  }
-  function labelPoint(a) { // a point on the area's biggest ring, so ticks sit on the area itself
-    const ps = a.g.type === 'Polygon' ? [a.g.coordinates] : a.g.coordinates; let best = ps[0], n = 0;
-    for (const p of ps) if (p[0].length > n) { n = p[0].length; best = p; }
-    return best[0][Math.floor(best[0].length / 4)];
-  }
-  const boundsOf = (bb) => L.latLngBounds([bb[1], bb[0]], [bb[3], bb[2]]);
-  function fitArea(id) { map.fitBounds(layers[id].getBounds(), { paddingTopLeft: [40, 40], paddingBottomRight: [40, 40 + sheetH()], maxZoom: 19.75, animate: !reduce }); }
-  function fitHole(h) {
-    let bb = null; for (const a of areas) if (a.hole === h) bb = bb ? [Math.min(bb[0], a.bb[0]), Math.min(bb[1], a.bb[1]), Math.max(bb[2], a.bb[2]), Math.max(bb[3], a.bb[3])] : a.bb.slice();
-    if (bb) map.fitBounds(boundsOf(bb), { padding: [20, 20], maxZoom: 19.25, animate: !reduce });
-  }
-  let allBB = null; for (const a of areas) allBB = allBB ? [Math.min(allBB[0], a.bb[0]), Math.min(allBB[1], a.bb[1]), Math.max(allBB[2], a.bb[2]), Math.max(allBB[3], a.bb[3])] : a.bb.slice();
-  map.fitBounds(boundsOf(allBB), { padding: [10, 10] });
-  new ResizeObserver(() => map.invalidateSize()).observe($('#map'));
-  // ---------- full screen map ----------
-  const FSI = { on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
-    off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' };
-  let fsBtn = null;
-  const isFull = () => document.body.classList.contains('mapfull');
-  const sheetH = () => isFull() && state.area ? Math.round(innerHeight * 0.46) + 16 : 0;
-  function fitHdr() { document.body.style.setProperty('--hdr', isFull() ? Math.ceil($('.top').getBoundingClientRect().height) + 'px' : '0px'); }
-  let driven = false; // full screen because Course Ops made this page full screen
-  function setFull(on, quiet) {
-    document.body.classList.toggle('mapfull', on); fitHdr();
-    if (fsBtn) { fsBtn.innerHTML = on ? FSI.off : FSI.on; fsBtn.setAttribute('aria-label', on ? 'Smaller map' : 'Full screen map'); }
-    if (on && !quiet && !(history.state && history.state.mapfull)) history.pushState({ mapfull: 1 }, '', location.href);
-    requestAnimationFrame(() => { map.invalidateSize(); if (!state.area && state.hole) fitHole(state.hole); else if (!state.area) map.fitBounds(boundsOf(allBB), { padding: [10, 10] }); if (state.area && on) map.panInside(layers[state.area].getBounds().getCenter(), { paddingTopLeft: [20, 20], paddingBottomRight: [20, sheetH() + 20] }); });
-  }
-  const closeFull = () => { if (!isFull()) return; if (driven) { try { parent.postMessage({ closeBig: true }, location.origin); } catch (e) { setFull(false, true); } return; }
-    if (history.state && history.state.mapfull) history.back(); else setFull(false); };
-  addEventListener('message', (e) => { if (e.origin !== location.origin || !e.data || typeof e.data.fullMap !== 'boolean') return; driven = e.data.fullMap; setFull(e.data.fullMap, true); });
-  const FS = L.Control.extend({ options: { position: 'topright' }, onAdd() {
-    const b = L.DomUtil.create('button', 'fsbtn'); b.type = 'button'; b.innerHTML = FSI.on; b.setAttribute('aria-label', 'Full screen map');
-    L.DomEvent.disableClickPropagation(b); L.DomEvent.on(b, 'click', () => (isFull() ? closeFull() : setFull(true))); fsBtn = b; return b; } });
-  new FS().addTo(map);
-  addEventListener('popstate', () => { if (isFull() && !(history.state && history.state.mapfull)) setFull(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFull(); });
-  addEventListener('resize', fitHdr);
-  map.on('click', () => { if (state.area) go({ hole: state.hole }); });
-
-  // ---------- hole chips ----------
-  const nav = $('#holes');
-  for (const h of ['all', ...holes]) {
-    const b = el('button', null, h === 'all' ? 'Course' : h === 'other' ? 'Practice' : h); b.type = 'button'; b.dataset.h = h;
-    if (/^\d+$/.test(h)) b.setAttribute('aria-label', 'Hole ' + h);
-    b.addEventListener('click', () => go(h === 'all' ? {} : { hole: h }, false, true)); nav.appendChild(b);
-  }
-
-  // ---------- side card: course > hole > area ----------
-  const state = { hole: null, area: null };
-  function go(next, fromMap, fit) {
-    state.area = next.area || null; state.hole = next.area ? byId[next.area].hole : next.hole || null;
-    nav.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.h === (state.hole || 'all'))));
-    restyle(); render();
-    document.body.classList.toggle('picked', !!state.area);
-    if (state.area && !fromMap) fitArea(state.area); else if (fit) { if (state.hole) fitHole(state.hole); else map.fitBounds(boundsOf(allBB), { padding: [10, 10] }); }
-    if (state.area && fromMap && isFull()) map.panInside(layers[state.area].getBounds().getCenter(), { paddingTopLeft: [20, 20], paddingBottomRight: [20, sheetH() + 20] });
-    const h = state.area ? '#' + state.area : state.hole ? '#hole-' + state.hole : '#'; if (location.hash !== h) history.replaceState(null, '', h === '#' ? location.pathname : h);
-    if (narrow() && !isFull() && (state.area || fromMap)) $('#side').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }
-  function statusOf(a) {
-    if (a.type === 'mow') { const l = lastOf(a.id, 'mow'); if (l && thisWeek(l.at)) return { t: 'Mown ' + fmtWhen(l.at) + byWho(l), ok: true }; return l ? { t: 'Not this week · last ' + fmtWhen(l.at) + byWho(l) } : { t: 'Not mown yet' }; }
-    if (asSeed(a)) { const l = lastOf(a.id, 'seed'); return l ? { t: 'Seeded ' + fmtWhen(l.at) + byWho(l) + (l.kg ? ' · ' + kgFmt(l.kg) + ' kg' : ''), ok: true } : { t: a.type === 'grow' ? 'No-mow, ready to seed' : 'Not seeded yet' }; }
-    if (a.type === 'surr') return { t: 'Surrounds / fairway mower' };
-    return { t: 'Let grow' };
-  }
-  function areaRow(a) {
-    const b = el('button', 'rowb'); b.type = 'button';
-    const sw = el('i', 'sw ' + effType(a));
-    const nm = el('span', 'nm', a.name); const st = statusOf(a); const sm = el('small', st.ok ? 'ok' : null, st.t + (a.note ? ' · note' : '')); nm.appendChild(sm);
-    const [v, u] = fmtArea(a.area); const ar = el('span', 'ar', v + ' ' + u);
-    b.append(sw, nm, ar); b.addEventListener('click', () => go({ area: a.id })); return b;
-  }
-  function rules() {
-    const ul = el('ul', 'rules');
-    for (const k of ['mow', 'surr', 'grow', 'seed']) { const li = el('li'); li.append(el('i', 'sw ' + k)); const t = el('span'); t.append(el('b', null, TYPE[k].label + ': '), TYPE[k].desc); li.append(t); ul.appendChild(li); }
-    return ul;
-  }
-  function report() {
-    const p = el('p', 'report'); p.append(el('b', null, 'Finished an area? '), 'Tap it on the map and press Mown or Seeded. It shows for everyone in about a minute. Posting in #rough still works too.');
-    return p;
-  }
-  function whoLine() {
-    const w = el('div', 'who'); const n = myName();
-    w.append(el('span', null, n ? 'Ticking off as ' + n : 'You’ll be asked your name once'));
-    if (n) { const b = el('button', null, 'Not you?'); b.type = 'button'; b.addEventListener('click', () => { LS.set('name', ''); askName(); render(); }); w.append(b); }
-    return w;
-  }
-  function seedStats() {
-    const seeds = ticks.filter((t) => t.kind === 'seed');
-    const box = el('div', 'acts'); box.append(el('h3', null, 'Seeding this season'));
-    if (!seeds.length) { box.append(el('p', 'hint', 'Nothing seeded yet. Tap a seed or no-mow area to log seeding; the kilos are worked out from the area and rate.')); return box; }
-    const kg = seeds.reduce((s, t) => s + (t.kg || 0), 0), m2 = seeds.reduce((s, t) => s + (t.m2 || byId[t.area].area || 0), 0);
-    const stats = el('div', 'stats'); const f = (k, v, u) => { const d = el('div', 'fact'); d.append(el('span', 'k', k)); const vv = el('span', 'v', v); if (u) vv.append(el('small', null, u)); d.append(vv); stats.append(d); };
-    const [av, au] = fmtArea(m2); f('Seed used', kgFmt(kg), 'kg'); f('Area seeded', av, au); f('Areas', String(new Set(seeds.map((t) => t.area)).size));
-    box.append(stats);
-    const by = {}; for (const t of seeds) { const k = t.mix || 'Mix not recorded'; by[k] = by[k] || { kg: 0, m2: 0, n: 0 }; by[k].kg += t.kg || 0; by[k].m2 += t.m2 || 0; by[k].n++; }
-    for (const [k, v] of Object.entries(by).sort((x, y) => y[1].kg - x[1].kg)) { const r = el('div', 'mixrow'); r.append(el('span', null, k + ' · ' + v.n + (v.n === 1 ? ' area' : ' areas')), el('b', null, kgFmt(v.kg) + ' kg')); box.append(r); }
-    const mon = {}; for (const t of seeds) { const k = new Date(t.at).toLocaleDateString('en-AU', { timeZone: TZ, month: 'short', year: 'numeric' }); mon[k] = (mon[k] || 0) + (t.kg || 0); }
-    if (Object.keys(mon).length > 1) box.append(el('p', 'hint', 'By month: ' + Object.entries(mon).map(([k, v]) => k + ' ' + kgFmt(v) + ' kg').join(' · ')));
-    box.append(el('p', 'eyebrow', 'Latest'));
-    const ul = el('ul', 'hist');
-    for (const t of seeds.slice(0, 6)) { const li = el('li'); const a = byId[t.area]; const s = el('span', null, a.name + ' · ' + fmtWhen(t.at) + byWho(t)); li.append(s, el('b', null, t.kg ? kgFmt(t.kg) + ' kg' : '')); li.style.cursor = 'pointer'; li.addEventListener('click', () => go({ area: a.id })); ul.append(li); }
-    box.append(ul); return box;
-  }
-  function growToggle() {
-    const w = el('div', 'sw2'); const t = el('span'); t.append(el('b', null, 'No-mow areas are seed areas'), el('small', null, growAsSeed() ? 'On: every no-mow area shows as a seed area' : 'Off: no-mow areas are left to grow'));
-    const b = el('button', 'tg'); b.type = 'button'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(growAsSeed())); b.setAttribute('aria-label', 'No-mow areas are seed areas');
-    b.addEventListener('click', () => {
-      const on = !growAsSeed(); if (!confirm(on ? 'Switch every no-mow area to a seed area for everyone?' : 'Switch no-mow areas back to let grow for everyone?')) return;
-      const by = askName(); if (!by) return; live.settings = Object.assign({}, live.settings, { growAsSeed: on }); send({ kind: 'setting', growAsSeed: on ? '1' : '0', by }); restyle(); render();
-    });
-    w.append(t, b); return w;
-  }
-  function render() {
-    const side = $('#side'); side.textContent = '';
-    if (state.area) return renderArea(side, byId[state.area]);
-    if (state.hole) return renderHole(side, state.hole);
-    side.append(el('p', 'eyebrow', 'Whole course'), el('h2', null, 'Rough this summer'));
-    const mows = areas.filter((a) => a.type === 'mow'), done = mows.filter((a) => { const l = lastOf(a.id, 'mow'); return l && thisWeek(l.at); });
-    const pr = el('div', 'prog'); const big = el('span', 'big', done.length + ' of ' + mows.length); big.append(el('small', null, '4300 laps done this week'));
-    const m = el('div', 'meter'); const bar = el('i'); bar.style.width = (mows.length ? Math.round(100 * done.length / mows.length) : 0) + '%'; m.appendChild(bar);
-    const left = mows.filter((a) => !done.includes(a)).map((a) => a.hole === 'other' ? 'Practice' : a.hole);
-    pr.append(big, m, el('small', null, 'Week from Mon ' + new Date(weekStart + 'T12:00:00Z').toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) + ' · starts again each Monday' + (left.length && left.length < mows.length ? ' · still to do: ' + left.join(', ') : '')));
-    side.append(pr, seedStats(), growToggle(), rules(), report());
-    const list = el('div', 'list'); side.append(el('p', 'eyebrow', 'Holes'), list);
-    for (const h of holes) {
-      const b = el('button', 'rowb'); b.type = 'button';
-      const tag = el('span', 'tag', h === 'other' ? 'P' : h);
-      const hm = areas.filter((a) => a.hole === h && a.type === 'mow'); const l = hm.map((a) => lastOf(a.id, 'mow')).filter(Boolean).sort((x, y) => (x.at < y.at ? 1 : -1))[0];
-      const nm = el('span', 'nm', holeLabel(h)); const okWk = l && thisWeek(l.at);
-      nm.append(el('small', okWk ? 'ok' : null, hm.length ? (l ? (okWk ? '4300 lap ' : 'Not this week · last ') + fmtWhen(l.at) + byWho(l) : '4300 lap not mown yet') : 'No 4300 lap'));
-      b.append(tag, nm, el('span', 'chev', '›')); b.addEventListener('click', () => go({ hole: h }, false, true)); list.appendChild(b);
-    }
-    side.append(el('p', 'foot', 'Plan from the Ranfurlie rough plan, updated ' + fmtWhen(data.updated) + '. Aerial: MetroMap, Jan 2026. Areas are flat ground areas.'));
-  }
-  function renderHole(side, h) {
-    const back = el('button', 'back', '← Whole course'); back.type = 'button'; back.addEventListener('click', () => go({}, false, true));
-    side.append(back, el('h2', null, holeLabel(h)));
-    const list = el('div', 'list'); const rank = { mow: 0, surr: 1, seed: 2, grow: 3 };
-    let last = null;
-    for (const a of areas.filter((x) => x.hole === h).sort((x, y) => rank[effType(x)] - rank[effType(y)] || x.name.localeCompare(y.name, 'en', { numeric: true }))) {
-      if (effType(a) !== last) { last = effType(a); list.append(el('p', 'grp', TYPE[last].label)); }
-      list.append(areaRow(a));
-    }
-    side.append(list, report());
-  }
-  function renderArea(side, a) {
-    const back = el('button', 'back', '← ' + holeLabel(a.hole)); back.type = 'button'; back.addEventListener('click', () => go({ hole: a.hole }, false, true));
-    const et = effType(a);
-    side.append(back, el('p', 'eyebrow', holeLabel(a.hole) + ' · ' + TYPE[et].label + (a.type === 'grow' && et === 'seed' ? ' (no-mow)' : '')), el('h2', null, a.name), el('p', 'desc', a.type === 'grow' && et === 'seed' ? 'No-mow area to seed with fescue. Do not mow.' : TYPE[a.type].desc));
-    const acts = actions(a); if (acts) side.append(acts);
-    const fig = el('figure', 'pic'); const cv = el('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', a.name + ' on the aerial photo');
-    fig.append(cv, el('figcaption', null, 'This area outlined; the rest of the plan faded. Tap the map to zoom in.')); side.append(fig);
-    const facts = el('div', 'facts'); const add = (k, v, u) => { const f = el('div', 'fact'); f.append(el('span', 'k', k)); const vv = el('span', 'v', v); if (u) vv.append(el('small', null, u)); f.append(vv); facts.append(f); };
-    const [v, u] = fmtArea(a.area); add('Area', v, u);
-    if (a.type === 'mow') { add('4300 travel', '≈ ' + Math.round(a.area / CUT / 10) * 10, 'm'); const l = lastOf(a.id, 'mow'); add(l && thisWeek(l.at) ? 'This week' : 'Last mown', l ? fmtWhen(l.at) : 'Not yet'); if (l && l.by) add('By', l.by); }
-    else if (asSeed(a)) { const mx = mixes()[0]; const rate = a.rate ?? (data.seed && data.seed.rate) ?? mx.rate; add('Seed needed', kgFmt(a.area * rate / 1000), 'kg'); const l = lastOf(a.id, 'seed'); add('Seeded', l ? fmtWhen(l.at) : 'Not yet'); if (l && l.kg) add('Used', kgFmt(l.kg), 'kg'); }
-    else if (a.type === 'surr') add('Mower', 'Surrounds / fairway'); else add('Mowing', 'None');
-    side.append(facts);
-    if (a.note) { side.append(el('p', 'eyebrow', 'Notes'), el('p', 'note', a.note)); }
-    const hist = ticks.filter((t) => t.area === a.id).slice(0, 12);
-    if (hist.length) {
-      const ul = el('ul', 'hist');
-      for (const t of hist) {
-        const li = el('li'); const s = el('span', null, (t.kind === 'seed' ? 'Seeded ' : 'Mown ') + fmtWhen(t.at) + byWho(t) + (t.kind === 'seed' && t.kg ? ' · ' + kgFmt(t.kg) + ' kg' + (t.mix ? ' ' + t.mix : '') : ''));
-        li.append(s);
-        if (t.pending) li.append(el('span', 'pend', 'sending'));
-        else if (/^TK-/.test(t.id || '') && Date.now() - Date.parse(t.at) < 2 * 864e5) { const u = el('button', 'btn alt sm', 'Undo'); u.type = 'button'; u.addEventListener('click', () => undoTick(t)); li.append(u); }
-        ul.append(li);
-      }
-      side.append(el('p', 'eyebrow', 'History'), ul);
-    }
-    if (a.type === 'mow' || asSeed(a)) side.append(report());
-    requestAnimationFrame(() => drawPic(cv, a));
-  }
-
-  // ---------- tick-off panel ----------
-  let flash = null;
-  function actions(a) {
-    const box = el('div', 'acts');
-    if (flash && flash.area === a.id && Date.now() - flash.t < 15000) box.append(el('p', 'okmsg', flash.msg));
-    if (a.type === 'mow') {
-      const l = lastOf(a.id, 'mow');
-      box.append(el('h3', null, l && thisWeek(l.at) ? 'Mown this week ✓' : 'Mow this area'));
-      const b = el('button', 'btn', '✓  Mown (4300 lap)'); b.type = 'button';
-      b.addEventListener('click', () => { if (tickArea(a, 'mow')) { flash = { area: a.id, t: Date.now(), msg: 'Ticked off: ' + a.name + ' mown ' + fmtTime(new Date().toISOString()) + '.' }; render(); } });
-      box.append(b, whoLine()); return box;
-    }
-    if (!asSeed(a) && a.type !== 'grow') return null;
-    const all = mixes();
-    box.append(el('h3', null, a.type === 'grow' && !asSeed(a) ? 'Seed this no-mow area' : 'Log seeding'));
-    const fm = el('label', 'fld', 'Seed mix'); const sel = el('select');
-    for (const m of all) { const o = el('option', null, m.name); o.value = m.name; sel.append(o); }
-    const oo = el('option', null, 'Other mix…'); oo.value = '__other'; sel.append(oo);
-    const last = LS.get('mix', ''); if (last && all.some((m) => m.name === last)) sel.value = last;
-    fm.append(sel);
-    const on = el('label', 'fld', 'Mix name'); const nameIn = el('input'); nameIn.placeholder = 'e.g. Fescue blend B'; on.append(nameIn); on.hidden = true;
-    const two = el('div', 'two');
-    const fr = el('label', 'fld', 'Rate (kg / 100 m²)'); const rateIn = el('input'); rateIn.type = 'number'; rateIn.inputMode = 'decimal'; rateIn.step = '0.25'; rateIn.min = '0.5'; rateIn.max = '20'; fr.append(rateIn);
-    const fa = el('label', 'fld', 'Area seeded (m²)'); const m2In = el('input'); m2In.type = 'number'; m2In.inputMode = 'numeric'; m2In.min = '1'; m2In.value = String(Math.round(a.area)); fa.append(m2In);
-    two.append(fr, fa);
-    const calc = el('div', 'calc'); const kgB = el('b'); const kgS = el('span'); calc.append(kgB, kgS);
-    const hint = el('p', 'hint');
-    const cur = () => all.find((m) => m.name === sel.value);
-    function setRate() { const m = cur(); rateIn.value = m ? String(m.rate / 10) : rateIn.value || '3.5'; hint.textContent = m && m.min && m.max ? m.name + ': ' + m.min / 10 + ' to ' + m.max / 10 + ' kg per 100 m²' + (m.use ? ' · ' + m.use : '') : 'Whole area is ' + Math.round(a.area).toLocaleString('en-AU') + ' m². Change it if you only did part.'; }
-    function upd() { const r = Number(rateIn.value) * 10, m2 = Number(m2In.value); const ok = r > 0 && m2 > 0; kgB.textContent = ok ? kgFmt(m2 * r / 1000) + ' kg' : '–'; kgS.textContent = ok ? 'of seed for ' + Math.round(m2).toLocaleString('en-AU') + ' m² at ' + rateIn.value + ' kg/100 m²' : 'Enter a rate and area'; }
-    sel.addEventListener('change', () => { on.hidden = sel.value !== '__other'; if (sel.value !== '__other') setRate(); upd(); });
-    rateIn.addEventListener('input', upd); m2In.addEventListener('input', upd);
-    setRate(); upd();
-    const b = el('button', 'btn sd', '🌱  Seeded'); b.type = 'button';
-    b.addEventListener('click', () => {
-      const other = sel.value === '__other'; const mix = other ? nameIn.value.trim().slice(0, 50) : sel.value; const r = Number(rateIn.value) * 10, m2 = Math.round(Number(m2In.value));
-      if (!mix) { alert('Name the seed mix.'); return; } if (!(r >= 5 && r <= 200)) { alert('Check the rate (kg per 100 m²).'); return; } if (!(m2 > 0 && m2 <= 60000)) { alert('Check the area.'); return; }
-      const kg = Math.round(m2 * r / 100) / 10;
-      if (other) send({ kind: 'mix', mix, rate: r, by: myName() || askName() || 'Someone' });
-      if (tickArea(a, 'seed', { mix, rate: r, m2, kg, part: m2 < a.area * 0.95 ? '1' : '' })) { LS.set('mix', mix); flash = { area: a.id, t: Date.now(), msg: 'Logged: ' + kgFmt(kg) + ' kg of ' + mix + ' on ' + a.name + '.' }; render(); }
-    });
-    box.append(fm, on, two, calc, hint, b, whoLine());
-    return box;
-  }
-
-  // ---------- area picture ----------
-  const imgs = {}; const imgOf = (src) => { if (!imgs[src]) { const im = imgs[src] = new Image(); im.onload = () => { if (state.area) { const cv = $('#side canvas'); if (cv) drawPic(cv, byId[state.area]); } }; im.src = src; } return imgs[src].complete && imgs[src].naturalWidth ? imgs[src] : null; };
-  let hatch = null;
-  function drawPic(cv, a) {
-    const cw = Math.max(220, cv.parentNode.clientWidth || 340);
-    let [x0, y0] = mxy([a.bb[0], a.bb[1]]), [x1, y1] = mxy([a.bb[2], a.bb[3]]);
-    const pad = Math.max(12, .18 * Math.max(x1 - x0, y1 - y0)); x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
-    const ch = Math.min(Math.max(Math.round(cw * (y1 - y0) / (x1 - x0)), Math.round(cw * .56)), Math.round(cw * 1.05));
-    const want = ch / cw, have = (y1 - y0) / (x1 - x0);
-    if (have < want) { const d = ((x1 - x0) * want - (y1 - y0)) / 2; y0 -= d; y1 += d; } else { const d = ((y1 - y0) / want - (x1 - x0)) / 2; x0 -= d; x1 += d; }
-    const dpr = Math.min(devicePixelRatio || 1, 2.5); cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.height = ch + 'px';
-    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const k = cw / (x1 - x0), X = (p) => (p[0] - x0) * k, Y = (p) => (y1 - p[1]) * k;
-    ctx.fillStyle = '#26302a'; ctx.fillRect(0, 0, cw, ch);
-    const fine = (x1 - x0) / (cw * dpr) <= .5; const im = fine ? (imgOf(big) || imgOf(small)) : imgOf(small);
-    if (im) {
-      const tl = lonlat([x0, y1]), br = lonlat([x1, y0]);
-      const ix0 = (tl[0] - W0) / (E0 - W0) * im.naturalWidth, iy0 = (N0 - tl[1]) / (N0 - S0) * im.naturalHeight;
-      const ix1 = (br[0] - W0) / (E0 - W0) * im.naturalWidth, iy1 = (N0 - br[1]) / (N0 - S0) * im.naturalHeight;
-      try { ctx.drawImage(im, ix0, iy0, ix1 - ix0, iy1 - iy0, 0, 0, cw, ch); } catch (e) {}
-      ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(0, 0, cw, ch);
-    }
-    const tl = lonlat([x0, y1]), br = lonlat([x1, y0]), vb = [tl[0], br[1], br[0], tl[1]];
-    const trace = (g) => { const ps = g.type === 'Polygon' ? [g.coordinates] : g.coordinates; ctx.beginPath();
-      for (const rings of ps) for (const r of rings) { r.forEach((c, i) => { const p = mxy(c); i ? ctx.lineTo(X(p), Y(p)) : ctx.moveTo(X(p), Y(p)); }); ctx.closePath(); } };
-    if (!hatch) { const c = document.createElement('canvas'); c.width = c.height = 8; const x = c.getContext('2d'); x.fillStyle = 'rgba(52,199,123,.3)'; x.fillRect(0, 0, 8, 8);
-      x.strokeStyle = 'rgba(52,199,123,.95)'; x.lineWidth = 3; x.beginPath(); x.moveTo(-2, 10); x.lineTo(10, -2); x.moveTo(-2, 2); x.lineTo(2, -2); x.moveTo(6, 10); x.lineTo(10, 6); x.stroke(); hatch = ctx.createPattern(c, 'repeat'); }
-    const al = { grow: .26, surr: .5, mow: .42, seed: .55 };
-    for (const o of areas.slice().sort((p, q) => order[p.type] - order[q.type])) {
-      if (o.id === a.id || !hit(o.bb, vb)) continue; trace(o.g); ctx.globalAlpha = al[o.type]; ctx.fillStyle = o.type === 'seed' ? hatch : TYPE[o.type].col; ctx.fill('evenodd'); ctx.globalAlpha = 1;
-    }
-    for (const f of course.features) { const bb = f.bb || (f.bb = bboxOf(f.g)); if (!hit(bb, vb)) continue; trace(f.g);
-      if (f.l === 'bunkers') { ctx.fillStyle = 'rgba(255,242,196,.5)'; ctx.fill('evenodd'); } ctx.strokeStyle = LINE[f.l] || LINE.other; ctx.lineWidth = f.l === 'bunkers' ? 1 : 1.3; ctx.stroke(); }
-    trace(a.g); ctx.fillStyle = a.type === 'seed' ? hatch : TYPE[a.type].col; ctx.globalAlpha = a.type === 'seed' ? 1 : .62; ctx.fill('evenodd'); ctx.globalAlpha = 1;
-    ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; ctx.stroke(); ctx.strokeStyle = TYPE[a.type].col; ctx.lineWidth = 2; ctx.stroke();
-    const span = (x1 - x0) * .3, nice = [2, 5, 10, 20, 50, 100, 200].filter((n) => n <= span).pop() || 2, Lp = nice * k;
-    ctx.fillStyle = 'rgba(19,32,26,.72)'; ctx.fillRect(8, ch - 28, Lp + 16, 20); ctx.fillStyle = '#fff'; ctx.fillRect(16, ch - 15, Lp, 3); ctx.fillRect(16, ch - 20, 2, 8); ctx.fillRect(16 + Lp - 2, ch - 20, 2, 8);
-    ctx.font = '600 11px Barlow, system-ui, sans-serif'; ctx.textBaseline = 'bottom'; ctx.fillText(nice + ' m', 22, ch - 16);
-    ctx.fillStyle = 'rgba(19,32,26,.72)'; ctx.beginPath(); ctx.arc(cw - 18, 18, 11, 0, 2 * Math.PI); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', cw - 18, 19); ctx.textAlign = 'start';
-  }
-  let rT = null; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { const cv = $('#side canvas'); if (cv && state.area) drawPic(cv, byId[state.area]); }, 150); });
-
-  // start from the link: #hole-5 or #<area id>
-  const hsh = location.hash.slice(1);
-  if (hsh.startsWith('hole-') && holes.includes(hsh.slice(5))) go({ hole: hsh.slice(5) }, false, true);
-  else if (byId[hsh]) go({ area: hsh });
-  else go({});
-})();
+"use strict";
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// PREVIEW: the copy under rough/next/ reads the live plan but keeps everything logged on the phone; nothing is sent
+const PREVIEW=/\/next\/(index\.html)?$/.test(location.pathname),BASE=PREVIEW?'../':'',TILES=BASE+'../moisture/tiles/';
+const HOOK='https://hooks.zapier.com/hooks/catch/18429017/GrEKprgQv0KYjuXL/',TEST=/[?&]test=1/.test(location.search);
+const TZ='Australia/Melbourne',LAT0=-38.1207,LON0=145.24,PHI=LAT0*Math.PI/180;
+const KX=111412.84*Math.cos(PHI)-93.5*Math.cos(3*PHI),KY=111132.954-559.822*Math.cos(2*PHI)+1.175*Math.cos(4*PHI);
+const mxy=c=>[(c[0]-LON0)*KX,(c[1]-LAT0)*KY],ll=p=>[p[1]/KY+LAT0,p[0]/KX+LON0];   // local metres <-> map
+const CUT=2.29;   // m, Groundsmaster 4300-D width of cut
+const DEFAULT_MIXES=[{name:'Ranfurlie rough mix',rate:35,min:30,max:40,use:'Rough and no-mow'}];
+const LSK=PREVIEW?'roughnext.':'rough.';
+const LS={get(k,d){try{const v=localStorage.getItem(LSK+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(LSK+k,JSON.stringify(v))}catch(e){}}};
+const IC={chev:'<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l6 6-6 6"/></svg>',
+back:'<svg viewBox="0 0 11 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 1.5 2 9l7.5 7.5"/></svg>',
+tick:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>',
+draw:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>'};
+/* ---------- dates: everything is a Melbourne day ---------- */
+const dayKey=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ}),noon=k=>new Date(k+'T01:00:00Z');   // 11 am or noon Melbourne on day k
+const addDays=(k,n)=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const monday=k=>addDays(k,-((new Date(k+'T00:00:00Z').getUTCDay()+6)%7));
+const fD=(k,wd)=>noon(k).toLocaleDateString('en-AU',{timeZone:TZ,day:'numeric',month:'short',...(wd?{weekday:'short'}:{})});
+const fT=iso=>new Date(iso).toLocaleTimeString('en-AU',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+const daysAgo=k=>Math.round((Date.parse(dayKey(Date.now()))-Date.parse(k))/864e5);
+const when=(t)=>{const n=daysAgo(t.day);return n<=0?'today'+(t.dated?'':' '+fT(t.at)):n===1?'yesterday':fD(t.day,true)};
+const fA=m=>m>=10000?(m/10000).toFixed(2)+' ha':Math.round(m).toLocaleString('en-AU')+' m²';
+const fK=n=>(n>=100?Math.round(n):Math.round(n*10)/10).toLocaleString('en-AU')+' kg';
+const plural=(n,w)=>n+' '+w+(n===1?'':'s'),hName=h=>h==='other'?'Practice':'Hole '+h;
+/* ---------- geometry ---------- */
+const polys=g=>g.type==='Polygon'?[g.coordinates]:g.coordinates;
+function bbox(rings){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const r of rings)for(const[x,y]of r){if(x<a)a=x;if(y<b)b=y;if(x>c)c=x;if(y>d)d=y}return[a,b,c,d]}
+function pir(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+const inA=(x,y,a)=>{if(x<a.bb[0]||x>a.bb[2]||y<a.bb[1]||y>a.bb[3])return false;let c=false;for(const p of a.P)for(const r of p)if(pir(x,y,r))c=!c;return c};
+const uni=(a,b)=>a?[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]:b.slice();
+// a closed curve through the points, for shapes that were brushed on
+function curve(r){const n=r.length,o=[];if(n<4)return r;for(let i=0;i<n;i++){const a=r[(i-1+n)%n],b=r[i],c=r[(i+1)%n],d=r[(i+2)%n];for(let k=0;k<5;k++){const t=k/5,u=t*t,v=u*t,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*u+(3*b[j]-a[j]-3*c[j]+d[j])*v);o.push([f(0),f(1)])}}return o}
+/* a seeding entry's shape and day travel in the tick's note (200 characters, kept as is by the Zapier hook):
+     r1;d=20261105;p=<rings>   brushed outline      r1;q=<rings>  outline tapped corner by corner      r1;a=<id ends>  whole areas
+   ring = start (3 characters x, 3 y) then 2+2 per step, in tenths of a metre, base 64; rings split by "." */
+const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const e64=(v,n)=>{let s='';for(let i=0;i<n;i++){s=A64[v&63]+s;v>>=6}return s},d64=s=>{let v=0;for(const c of s){const k=A64.indexOf(c);if(k<0)return NaN;v=v*64+k}return v};
+function encRings(R){return R.map(r=>{const q=r.map(p=>[Math.round(p[0]*10),Math.round(p[1]*10)]);let s=e64(q[0][0]+131072,3)+e64(q[0][1]+131072,3),c=q[0];for(let i=1;i<q.length;i++){let dx=q[i][0]-c[0],dy=q[i][1]-c[1];const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2040)||1;for(let k=1;k<=n;k++){const t=[Math.round(c[0]+dx*k/n),Math.round(c[1]+dy*k/n)],p=k===1?c:[Math.round(c[0]+dx*(k-1)/n),Math.round(c[1]+dy*(k-1)/n)];s+=e64(t[0]-p[0]+2048,2)+e64(t[1]-p[1]+2048,2)}c=q[i]}return s}).join('.')}
+function decRings(s){const R=[];for(const w of s.split('.')){if(w.length<14||(w.length-6)%4)return null;let x=d64(w.slice(0,3))-131072,y=d64(w.slice(3,6))-131072;const r=[[x/10,y/10]];for(let i=6;i<w.length;i+=4){x+=d64(w.slice(i,i+2))-2048;y+=d64(w.slice(i+2,i+4))-2048;r.push([x/10,y/10])}if(r.some(p=>!isFinite(p[0])||!isFinite(p[1])))return null;R.push(r)}return R}
+function readNote(n){const o={};if(!/^r1;/.test(n||''))return o;for(const f of n.slice(3).split(';')){const k=f[0],v=f.slice(2);if(k==='d'&&/^20\d{6}$/.test(v))o.day=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6);if(k==='p'||k==='q'){o.rings=decRings(v);o.round=k==='p'}if(k==='a')o.ends=v.split('.')}return o}
+const tail=id=>id.slice(-7);
+const X={panel:null,area:null,tool:null,save:null,toolClick:null};   // filled in by manage.js on the management page only
+if(/[?&]embed=1/.test(location.search))document.body.classList.add('embed');
+{const t=/[?&]theme=(dark|light)/.exec(location.search);if(t)document.documentElement.dataset.theme=t[1]}
+/* ---------- state ---------- */
+let DATA,LIVE,COURSE,AREAS=[],SHOW=[],byId={},ticks=[],HOLES=[],map,layers={},kept=false;
+let MODE=LS.get('mode','mow')==='seed'?'seed':'mow',WK=0,sel=null,hole=null,job=null,SPAN='all',form=null,flash=null;
+const show=Object.assign({nomow:true,surr:true,other:true,lines:true,badges:true},LS.get('show',{}));
+const today=()=>dayKey(Date.now()),wkKey=()=>addDays(monday(today()),-7*WK);
+const isNoMow=a=>a.type==='seed'||a.type==='grow';
+/* ---------- ticks: plan file + live file + anything still on this phone ---------- */
+function buildTicks(){const m=new Map(),put=(t,x)=>m.set(t.id,Object.assign({},t,x));
+  for(const t of DATA.ticks||[])put(t.id?t:{...t,id:'p-'+t.area+t.at});
+  for(const t of LIVE.ticks||[]){if(t.test&&!TEST)continue;if(t.undone){m.delete(t.id);continue}put(t,{kind:t.act,map:true})}
+  const got=new Set((LIVE.ticks||[]).map(t=>t.id)),mine=LS.get('mine',[]).filter(t=>PREVIEW||(got.has(t.id)?Date.now()-Date.parse(t.rec||t.at)<864e5:Date.now()-Date.parse(t.rec||t.at)<3*864e5));LS.set('mine',mine);
+  for(const t of mine){if(t.undone)m.delete(t.id);else if(!m.has(t.id))put(t,{pending:!PREVIEW})}
+  for(const id of LS.get('undone',[]))m.delete(id);
+  ticks=[...m.values()].filter(t=>byId[t.area]&&t.at).map(t=>{const n=t.kind==='seed'?readNote(t.note):{};t.day=n.day||dayKey(t.at);t.dated=!!n.day;t.rings=n.rings||null;t.round=n.round;
+    if(t.kind==='seed'&&!t.rings)t.areas=(n.ends?AREAS.filter(a=>n.ends.includes(tail(a.id))):[]).concat(byId[t.area]).filter((a,i,s)=>s.indexOf(a)===i).map(a=>byId[a.cover]||a);
+    t.m2=t.m2||(t.kind==='seed'?(t.areas||[]).reduce((s,a)=>s+a.area,0):byId[t.area].area);return t}).sort((a,b)=>a.day!==b.day?(a.day<b.day?1:-1):a.at<b.at?1:-1)}
+const lastMow=id=>ticks.find(t=>t.kind==='mow'&&t.area===id)||null;
+const mowIn=(id,wk)=>ticks.find(t=>t.kind==='mow'&&t.area===id&&monday(t.day)===wk)||null;
+const mowDone=a=>mowIn(a.id,wkKey()),MOWS=()=>AREAS.filter(a=>a.type==='mow');
+const seedJobs=()=>ticks.filter(t=>t.kind==='seed'),inSpan=t=>SPAN==='all'||daysAgo(t.day)<=(SPAN==='week'?6:29);
+const jobHole=t=>byId[t.area].hole,jobName=t=>t.rings?hName(jobHole(t))+' patch':t.areas.length>1?t.areas[0].label+' + '+(t.areas.length-1)+' more':t.areas[0].label;
+const jobsOn=a=>seedJobs().filter(t=>t.areas?t.areas.includes(a):t.area===a.id||(byId[t.area]&&byId[t.area].cover===a.id));
+const mixes=()=>{const o=[];for(const m of[...DEFAULT_MIXES,...(DATA.mixes||[]),...(LIVE.mixes||[]).filter(x=>!x.test||TEST)]){const i=o.findIndex(q=>q.name.toLowerCase()===String(m.name).toLowerCase());i>=0?o[i]={...o[i],...m}:o.push(m)}return o};
+/* ---------- sending ---------- */
+const newId=()=>'TK-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+function askName(){let n=LS.get('name','');if(n)return n;n=(prompt('Your first name (saved on this phone)')||'').trim().slice(0,30);if(n)LS.set('name',n);return n}
+let flushing=false;
+function flush(){if(PREVIEW||flushing)return;const a=LS.get('outbox',[]);if(!a.length)return;flushing=true;const b=new URLSearchParams();Object.entries(a[0]).forEach(([k,v])=>b.append(k,v==null?'':String(v)));
+  fetch(HOOK,{method:'POST',mode:'no-cors',body:b}).then(()=>{const q=LS.get('outbox',[]);q.shift();LS.set('outbox',q);flushing=false;upd();flush()},()=>{flushing=false;upd()})}
+function send(p){if(PREVIEW)return;p.sent_at=new Date().toISOString();if(TEST)p.__test='1';LS.set('outbox',LS.get('outbox',[]).concat([p]));upd();flush()}
+function tick(a,act,extra,at){const by=askName();if(!by)return null;const t={id:newId(),area:a.id,kind:act,at:at||new Date().toISOString(),rec:new Date().toISOString(),by,...extra};
+  LS.set('mine',LS.get('mine',[]).concat([t]));send({kind:'tick',id:t.id,area:a.id,name:(extra&&extra.name)||a.name,hole:a.hole,type:a.type,act,at:t.at,by,...extra});return t}
+function undo(ids){const m=LS.get('mine',[]);for(const id of ids){const t=m.find(x=>x.id===id);if(t)t.undone=true;if(/^TK-/.test(id))send({kind:'undo',id,by:LS.get('name','')||'Someone'})}
+  LS.set('mine',m);LS.set('undone',LS.get('undone',[]).concat(ids).slice(-300));job=null;refresh();toast(ids.length>1?plural(ids.length,'tick')+' taken back':'Taken back')}
+let canUndo=t=>/^TK-/.test(t.id)&&Date.now()-Date.parse(t.rec||t.at)<(t.kind==='seed'?14:2)*864e5;
+/* ---------- map ---------- */
+const FARX=[[-38.203655,145.151367],[-38.048091,145.349121]],FAR=[[-38.2,145.156],[-38.0517,145.3445]],WIDE=[[-38.126881,145.23077],[-38.105645,145.263289]],CORE=[[-38.124918,145.237944],[-38.116597,145.251105]];   // from automation/make_aerial_tiles.py, same as the moisture page
+const LL=P=>P.map(p=>p.map(r=>r.map(ll)));
+let addTiles=function(){
+  const TL={maxZoom:22,keepBuffer:4,errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='},U=TILES+'{z}/{x}/{y}.jpg';
+  L.tileLayer(U,{...TL,minNativeZoom:14,maxNativeZoom:14,bounds:FARX,attribution:'Aerial: MetroMap Jan 2026 (4th hole May 2026) · Sentinel-2 12 Dec 2026, Digital Earth Australia'}).addTo(map);
+  L.tileLayer(U,{...TL,minZoom:15,maxNativeZoom:17,bounds:WIDE}).addTo(map);L.tileLayer(U,{...TL,minZoom:18,maxNativeZoom:19,bounds:CORE}).addTo(map);
+};
+let RD,FINE=false;   // FINE: zoomed in enough for edges to matter
+function buildMap(){
+  map=window.RMAP=L.map('map',{zoomControl:false,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:90,minZoom:14,maxZoom:21.5,maxBoundsViscosity:.9,inertiaDeceleration:2400});
+  map.fitBounds(bnd(ALLBB),{...pad(),animate:false});
+  addTiles();
+  for(const[n,z,pe]of[['areas',410,1],['lines',420,0],['draw',430,0]]){const p=map.createPane(n);p.style.zIndex=z;if(!pe)p.style.pointerEvents='none'}
+  RD=L.canvas({pane:'areas',padding:.35,tolerance:4});const LR=L.canvas({pane:'lines',padding:.35});
+  layers.lines=L.layerGroup();const col={bunkers:['rgba(255,236,190,.85)',.9],greens:['#fff',1.5],water:['rgba(140,200,255,.7)',.9]};
+  for(const f of COURSE.features){const c=col[f.l]||['rgba(255,255,255,.6)',1];L.polygon(LL(f.P),{renderer:LR,interactive:false,color:c[0],weight:f.h==='other'?.9:c[1],fill:f.l==='bunkers',fillColor:'#fff2c4',fillOpacity:.25}).addTo(layers.lines)}
+  layers.areas=L.layerGroup().addTo(map);drawAreas();
+  layers.jobs=L.layerGroup().addTo(map);layers.badges=L.layerGroup().addTo(map);layers.sel=L.layerGroup().addTo(map);
+  drawBadges();
+  map.on('click',()=>{if(!TOOL&&(sel||job)){sel=job=null;paint();sheet()}});
+  map.on('zoomend',()=>{const f=map.getZoom()>=17;if(f!==FINE){FINE=f;if(!TOOL)paint()}else badges()});map.on('locationfound',onFix);map.on('locationerror',()=>{watching=false;$('loc').classList.remove('on');toast('Location is switched off for this page')});
+  const lim=()=>{const b=L.latLngBounds(FAR);map.setMinZoom(13);map.setMinZoom(Math.max(14,map.getBoundsZoom(b,true)));map.setMaxBounds(b)};lim();map.on('resize',lim)}
+function drawAreas(){const ord={grow:0,seed:1,surr:2,mow:3};layers.areas.clearLayers();
+  for(const a of SHOW.slice().sort((x,y)=>ord[x.type]-ord[y.type]||y.area-x.area)){a.lyr=L.polygon(LL(a.P),{renderer:RD,smoothFactor:.6}).on('click',e=>{L.DomEvent.stopPropagation(e);tapArea(a)});
+    if(matchMedia('(hover:hover)').matches)a.lyr.bindTooltip(()=>tip(a),{sticky:true,direction:'top',className:'gl',offset:[0,-8],opacity:1})}}
+function drawBadges(){layers.badges.clearLayers();layers.bm=[];
+  for(const h of HOLES){const g=COURSE.features.find(f=>f.l==='greens'&&f.h===h),bb=g&&h!=='other'?g.bb:(MOWS().find(a=>a.hole===h)||SHOW.find(a=>a.hole===h)).bb;
+    const m=L.marker(ll([(bb[0]+bb[2])/2,(bb[1]+bb[3])/2]),{keyboard:false,icon:L.divIcon({className:'',html:`<div class="gbadge glass"><i>${h==='other'?'P':h}</i><span class="pc"></span></div>`,iconSize:null}),zIndexOffset:500});
+    m.on('click',()=>TOOL?null:goHole(h)).addTo(layers.badges);m._h=h;layers.bm.push(m)}}
+const bnd=bb=>L.latLngBounds(ll([bb[0],bb[1]]),ll([bb[2],bb[3]]));
+const isWide=()=>innerWidth>=900,pad=()=>isWide()?{paddingTopLeft:[440,40],paddingBottomRight:[70,70]}:{paddingTopLeft:[14,150],paddingBottomRight:[14,(TOOL?200:dets()[Math.min(det,1)])+20]};
+const fly=(bb,z,anim=true)=>map.flyToBounds(bnd(bb),{...pad(),maxZoom:z||19.75,duration:anim?.9:0,animate:anim&&!matchMedia('(prefers-reduced-motion:reduce)').matches});
+let ALLBB=null;
+const holeBB=h=>{let b=null;if(h!=='other')for(const f of COURSE.features)if(f.h===h&&f.l!=='water')b=uni(b,f.bb);for(const a of SHOW)if(a.hole===h&&(a.type==='mow'||!b))b=uni(b,a.bb);return b};
+const jobBB=t=>t.rings?bbox(t.rings):t.areas.reduce((b,a)=>uni(b,a.bb),null);
+function tip(a){const n=`<b>${esc(a.label)}</b> · ${fA(a.area)}`;if(a.type==='mow'){const l=lastMow(a.id);return n+(l?' · mown '+when(l):' · not mown yet')}if(a.type==='surr')return n+' · surrounds mower';const j=jobsOn(a)[0];return n+(j?' · seeded '+when(j):' · don’t mow')}
+/* colour. Mowing: laps still to do are bright, laps done fade back. Seeding: the ground that has had seed is what stands out. */
+function styleOf(a){const dim=(hole&&a.hole!==hole)?.35:1,pk=TOOL&&TOOL.kind==='pick'&&TOOL.set.has(a.id),s=(color,weight,opacity,fillColor,fo,dash)=>({stroke:weight>0,color,weight,opacity:opacity*dim,fill:true,fillColor,fillOpacity:fo*dim,dashArray:dash||null});
+  if(pk)return s('#fff',3,1,TOOL.act==='mow'?'#0a5fd6':'#1fae55',.8);
+  if(a.type==='mow'){if(MODE==='seed')return s('#8fcaff',.8,.55,'#1e90ff',.12);return mowDone(a)?s('#e8f4ff',1,.8,'#d5ebff',.3):s('#a9d8ff',1.4,1,'#1487ff',.62)}
+  if(a.type==='surr')return MODE==='seed'?s('#d6bcff',.8,.4,'#b98cff',.12):s('#e2d0ff',1.2,.95,'#a86bff',.6);
+  if(a.marked)return s('#7dffab',1.6,.95,'#2fd06b',MODE==='seed'?.24:.2,'5 5');
+  return s('#ffd777',FINE?1:.4,.7,'#ffb300',MODE==='seed'?.26:.36)}
+const vis=a=>a.type==='mow'||(a.type==='surr'?show.surr:show.nomow);
+const jobCol=t=>{const n=daysAgo(t.day);return n<=6?'#3dea7d':n<=29?'#22b85a':'#12833c'};
+function paint(){
+  for(const a of SHOW){const on=vis(a);if(on!==layers.areas.hasLayer(a.lyr))on?layers.areas.addLayer(a.lyr):layers.areas.removeLayer(a.lyr);a.lyr.setStyle(styleOf(a))}
+  layers.jobs.clearLayers();
+  if(MODE==='seed')for(const t of seedJobs().filter(inSpan).reverse()){const dim=hole&&jobHole(t)!==hole?.35:1,o={renderer:RD,color:'#fff',weight:1.3,opacity:.95*dim,fillColor:jobCol(t),fillOpacity:.78*dim,smoothFactor:.4};
+    const pp=t.rings?[t.rings.map(r=>(t.round?curve(r):r).map(ll))]:t.areas.map(a=>LL(a.P));
+    pp.forEach(p=>L.polygon(p,o).on('click',e=>{L.DomEvent.stopPropagation(e);if(TOOL){const a=under(e.latlng);if(a)tapArea(a);return}job=t.id;sel=null;opened()}).addTo(layers.jobs))}
+  layers.sel.clearLayers();const s=sel&&byId[sel],j=job&&ticks.find(t=>t.id===job);
+  for(const p of s?[LL(s.P)]:j?(j.rings?[[j.rings.map(r=>(j.round?curve(r):r).map(ll))]]:j.areas.map(a=>LL(a.P))):[])for(const[c,w]of[['#fff',5],['#ff5a36',2.4]])L.polygon(p,{renderer:RD,interactive:false,fill:false,color:c,weight:w}).addTo(layers.sel);
+  show.lines?layers.lines.addTo(map):map.removeLayer(layers.lines);badges()}
+function badges(){if(!layers.bm)return;const big=map.getZoom()>=17.5&&!TOOL;show.badges?layers.badges.addTo(map):map.removeLayer(layers.badges);
+  for(const m of layers.bm){const e=m.getElement();if(!e)continue;const b=e.firstChild,h=m._h;b.classList.toggle('small',!big);b.classList.toggle('dim',!!hole&&hole!==h);
+    if(MODE==='mow'){const a=MOWS().find(x=>x.hole===h),t=a&&mowDone(a),l=a&&lastMow(a.id);b.classList.toggle('dn',!!t);b.querySelector('.pc').textContent=!a?'no lap':t?'mown '+when(t):WK?'not mown':l?'to do · last '+fD(l.day):'to do'}
+    else{const js=seedJobs().filter(t=>inSpan(t)&&jobHole(t)===h);b.classList.toggle('dn',js.length>0);b.querySelector('.pc').textContent=js.length?fA(js.reduce((s,t)=>s+t.m2,0))+' seeded':'none seeded'}}}
+/* ---------- where am I ---------- */
+let me=null,meC=null,watching=false;
+function under(x){const p=mxy([x.lng,x.lat]),r={mow:0,surr:1,seed:2,grow:3};return SHOW.filter(a=>inA(p[0],p[1],a)).sort((a,b)=>r[a.type]-r[b.type])[0]||null}
+function locate(){const b=$('loc');if(watching){map.stopLocate();watching=false;b.classList.remove('on');if(me){map.removeLayer(me);map.removeLayer(meC);me=meC=null}return}
+  if(!navigator.geolocation){toast('This device has no location');return}watching=true;b.classList.add('on');map.locate({watch:true,enableHighAccuracy:true,maximumAge:5000})}
+function onFix(e){if(!watching)return;if(!me){meC=L.circle(e.latlng,{radius:e.accuracy,pane:'lines',color:'#0a84ff',weight:1,fillOpacity:.12,interactive:false}).addTo(map);me=L.marker(e.latlng,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:null}),interactive:false,zIndexOffset:900}).addTo(map);
+    if(L.latLngBounds(CORE).contains(e.latlng))map.flyTo(e.latlng,Math.max(map.getZoom(),19),{duration:1});else toast('You are not on the course')}else{me.setLatLng(e.latlng);meC.setLatLng(e.latlng).setRadius(e.accuracy)}
+  const a=under(e.latlng);a?me.bindTooltip(tip(a),{className:'gl',direction:'top',offset:[0,-12],permanent:true}):me.unbindTooltip()}
+/* ---------- moving about ---------- */
+function opened(){X.panel=null;paint();sheet();$('sc').scrollTop=0;if(!isWide())snap(1)}
+function tapArea(a){if(TOOL)return TOOL.kind==='pick'?pickTap(a):null;sel=a.id;job=null;opened()}
+function goHole(h){hole=h;sel=job=null;form=null;opened();fly(holeBB(h),19)}
+function goArea(id){sel=id;job=null;opened();fly(byId[id].bb)}
+function goJob(id){job=id;sel=null;opened();fly(jobBB(ticks.find(t=>t.id===id)),20)}
+function goHome(anim){hole=sel=job=null;form=null;X.panel=null;paint();sheet();fly(ALLBB,18,anim)}
+function setMode(m){X.panel=null;MODE=m;LS.set('mode',m);form=null;job=null;WK=0;document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));key();paint();sheet()}
+const kd=(c,o)=>`<i class="kd" style="background:${c};${o||''}"></i>`;
+const marks=()=>SHOW.some(a=>a.marked)?[[kd('rgba(47,208,107,.25)','box-shadow:inset 0 0 0 1.5px #2fd06b'),'To seed']]:[];
+function key(){$('key').innerHTML=(MODE==='mow'?[[kd('#1487ff'),WK?'Not mown':'To mow'],[kd('#d5ebff'),'Mown'],[kd('#a86bff'),'Surrounds'],[kd('#f5b92e'),'Don’t mow']].concat(marks()):[[kd('#3dea7d'),'This week'],[kd('#22b85a'),'30 days'],[kd('#12833c'),'Older'],[kd('#f5b92e'),'No-mow']].concat(marks())).map(k=>`<span>${k[0]}${k[1]}</span>`).join('')}
+/* ---------- the panel ---------- */
+function mini(cv,bb,shapes){const r=Math.min(devicePixelRatio||1,2),W=cv.width=cv.clientWidth*r,H=cv.height=cv.clientHeight*r,c=cv.getContext('2d');if(!W)return;const w=bb[2]-bb[0],h=bb[3]-bb[1],k=Math.min((W-8*r)/w,(H-8*r)/h),ox=(W-w*k)/2,oy=(H-h*k)/2;c.fillStyle='#5c6b45';c.fillRect(0,0,W,H);
+  const T=P=>{c.beginPath();for(const p of P)for(const q of p){q.forEach((v,i)=>{const X=ox+(v[0]-bb[0])*k,Y=H-oy-(v[1]-bb[1])*k;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath()}};
+  for(const f of COURSE.features){if(f.bb[2]<bb[0]-w||f.bb[0]>bb[2]+w||f.bb[3]<bb[1]-h||f.bb[1]>bb[3]+h)continue;T(f.P);c.fillStyle=f.l==='bunkers'?'#efe3bd':f.l==='water'?'#4b7f9b':f.l==='greens'?'#a9d68b':'#7f9a58';c.fill('evenodd')}
+  for(const s of shapes){T(s.P);c.fillStyle=s.c;c.fill('evenodd');c.strokeStyle='#fff';c.lineWidth=r*.8;c.stroke()}}
+const minis=[];const addMini=(bb,shapes)=>{minis.push([bb,shapes]);return`<canvas data-mini="${minis.length-1}"></canvas>`};
+const jobShape=t=>[{P:t.rings?[t.rings.map(r=>t.round?curve(r):r)]:t.areas.flatMap(a=>a.P),c:'#2fd06b'}];
+const grow=(bb,m)=>[bb[0]-m,bb[1]-m,bb[2]+m,bb[3]+m];
+function head(){const mows=MOWS().filter(a=>!hole||a.hole===hole),all=MOWS(),dn=all.filter(mowDone).length,p=all.length?dn/all.length:0,C=2*Math.PI*20;let h;
+  if(MODE==='mow')h=`<div class="hd"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="var(--fill2)" stroke-width="5"/><circle cx="24" cy="24" r="20" fill="none" stroke="var(--gfill)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${p*C} ${C}" transform="rotate(-90 24 24)"/><text x="24" y="28.5" text-anchor="middle">${Math.round(p*100)}%</text></svg><div class="when"><b>${dn} of ${all.length} mown</b><small>${WK?'Week of '+fD(wkKey()):'This week · starts again Monday'}</small></div>${WK?'<button class="btn q" data-do="wk0">This week</button>':dn<all.length?'<button class="btn" data-do="pickmow">Tick off</button>':''}</div>`;
+  else{const js=seedJobs().filter(inSpan),kg=js.reduce((s,t)=>s+(t.kg||0),0),m=js.reduce((s,t)=>s+t.m2,0);h=`<div class="hd"><div class="when"><b>${js.length?fA(m)+' seeded':'Nothing seeded yet'}</b><small>${js.length?fK(kg)+' of seed · '+({all:'this season',week:'last 7 days',month:'last 30 days'}[SPAN]):SPAN==='all'?'Log it and it stays on the map':'Try a longer period below'}</small></div><button class="btn g" data-do="logseed">Log seeding</button></div>`}
+  h+=`<div class="jump" role="group" aria-label="Holes"><button data-h="all" class="${hole?'':'on'}">Course</button>${HOLES.map(x=>{const a=all.find(q=>q.hole===x),d=MODE==='mow'?a&&mowDone(a):seedJobs().some(t=>inSpan(t)&&jobHole(t)===x);return`<button data-h="${x}" class="${hole===x?'on':''}${d?' dn':''}" aria-label="${hName(x)}${d?(MODE==='mow'?', mown':', seeded'):''}">${x==='other'?'Practice':x}</button>`}).join('')}</div>`;
+  const j=$('hd').querySelector('.jump'),sl=j?j.scrollLeft:0;$('hd').innerHTML=h;const n=$('hd').querySelector('.jump');n.scrollLeft=sl;const on=n.querySelector('.on');if(on&&(on.offsetLeft<n.scrollLeft||on.offsetLeft+on.offsetWidth>n.scrollLeft+n.clientWidth))n.scrollLeft=on.offsetLeft-60}
+const by=t=>t.by?' · '+esc(t.by):'';
+function mowLine(a){const t=mowDone(a),l=lastMow(a.id);return t?'Mown '+when(t)+by(t):l?(WK?'Not mown that week':'To do')+' · last '+fD(l.day,true)+by(l):'Not mown yet'}
+function weeks(){const now=monday(today()),n=8,o=[],tot=MOWS().length||1;for(let i=n-1;i>=0;i--){const k=addDays(now,-7*i),c=new Set(ticks.filter(t=>t.kind==='mow'&&monday(t.day)===k).map(t=>t.area)).size;o.push(`<button data-wk="${i}" class="${WK===i?'on':''}" aria-label="Week of ${fD(k)}: ${c} mown"><em>${c}</em><i style="height:${Math.round(66*Math.min(1,c/tot))}px"></i>${i?fD(k).replace(' ','&nbsp;'):'Now'}</button>`)}return`<div class="card"><div class="ch"><b>Laps by week</b></div><p class="note">Tap a week to see it on the map.</p><div class="wk">${o.join('')}</div></div>`}
+const about=`<details><summary>What the colours mean</summary><p><b>Blue:</b> one lap of the 4300 round the fairways, bled into the fairway side of the bunkers. Pale blue has been mown this week.</p><p><b>Purple:</b> the surrounds or fairway mower goes right to the bunker edge. The 4300 stays out.</p><p><b>Amber:</b> don’t mow. Left to thin out and go wispy, and the ground that gets fescue seed.</p><p><b>Green</b> (Seeding): ground that has had seed. Brighter is more recent.</p></details>`;
+function jobRow(t){return`<button class="li" data-job="${esc(t.id)}"><span class="bdg">${addMini(grow(jobBB(t),6),jobShape(t))}</span><span class="m"><b>${esc(jobName(t))}</b><span>${when(t)}${by(t)}${t.kg?' · '+fK(t.kg):''}${t.pending?' · sending':''}</span></span><span class="v">${fA(t.m2)}</span>${IC.chev}</button>`}
+function sheet(){minis.length=0;head();const s=$('sc');let h='';
+  if(X.panel)h=X.panel();else if(form)h=formHtml();else if(job)h=jobHtml();else if(sel)h=areaHtml();else if(hole)h=holeHtml();else if(MODE==='mow')h=mowHtml();else h=seedHtml();
+  const st=s.scrollTop;s.innerHTML=(flash&&Date.now()-flash.t<6000?`<div class="card" style="color:var(--green);font-weight:600">${esc(flash.m)}</div>`:'')+h;s.scrollTop=st;
+  s.querySelectorAll('[data-mini]').forEach(c=>{const m=minis[+c.dataset.mini];if(m)mini(c,m[0],m[1])});if(form)formWire()}
+function mowHtml(){const all=MOWS(),todo=all.filter(a=>!mowDone(a)).map(a=>({a,l:lastMow(a.id)})).sort((x,y)=>(x.l?x.l.day:'0')<(y.l?y.l.day:'0')?-1:1);
+  return(todo.length?`<div class="card"><div class="ch"><b>${WK?'Not mown that week':'Still to mow'}</b></div><p class="note">${WK?'':'Longest since a cut first.'}</p><div class="dsr">${todo.map(({a,l})=>{const n=l?daysAgo(l.day):99;return`<button class="ds" data-a="${a.id}">${addMini(grow(holeBB(a.hole),8),[{P:a.P,c:'#1487ff'}])}<b>${hName(a.hole)}</b><span class="${n>14&&!WK?'late':''}">${l?(n>14&&!WK?n+' days ago':'last '+fD(l.day,true)):'not mown yet'}</span></button>`}).join('')}</div></div>`:`<div class="card"><b>Every lap is done.</b><p class="note">The week starts again on Monday.</p></div>`)
+    +weeks()+`<h3>Holes</h3><div class="list">${HOLES.map(x=>{const a=all.find(q=>q.hole===x);return`<button class="li" data-h="${x}"><span class="bdg${a&&mowDone(a)?' dn':''}">${x==='other'?'P':x}</span><span class="m"><b>${hName(x)}</b><span>${a?mowLine(a):'No 4300 lap'}</span></span>${IC.chev}</button>`}).join('')}</div>`+about+foot()}
+const seg=(k,v,o)=>`<div class="seg" data-seg="${k}">${o.map(([a,b])=>`<button data-v="${a}" class="${a===v?'on':''}">${b}</button>`).join('')}</div>`;
+const ways=()=>`<div class="two" style="margin-bottom:12px"><button class="btn g" data-do="draw">${IC.draw}Draw the patch</button><button class="btn q" data-do="pickseed">${IC.tick}Pick areas</button></div>`;
+function toSeed(A){const L=A.filter(a=>a.marked&&!jobsOn(a).length).sort((a,b)=>b.area-a.area);if(!L.length)return'';const kg=L.reduce((s,a)=>s+a.area*rateOf(a)/1000,0);
+  return`<h3>Still to seed · ${fK(kg)}</h3><div class="list">${L.map(a=>`<button class="li" data-a="${a.id}"><span class="bdg">${addMini(grow(a.bb,6),[{P:a.P,c:'#2fd06b'}])}</span><span class="m"><b>${esc(a.label)}</b><span>${fA(a.area)}${a.note?' · note':''}</span></span><span class="v">${fK(a.area*rateOf(a)/1000)}</span>${IC.chev}</button>`).join('')}</div>`}
+function seedHtml(){const js=seedJobs().filter(inSpan);let h=ways()+toSeed(SHOW)+`<div style="margin-bottom:12px">${seg('span',SPAN,[['week','7 days'],['month','30 days'],['all','Season']])}</div>`;
+  if(!js.length)return h+`<div class="card"><b>No seeding on the map for this period.</b><p class="note">Draw just the ground that got seed, or pick whole areas. The kilos work themselves out from the size and the rate. You can put in jobs from earlier in the season too.</p></div>`+about+foot();
+  const M={};for(const t of js){const k=t.mix||'Mix not recorded';(M[k]=M[k]||{kg:0,m:0,n:0}).kg+=t.kg||0;M[k].m+=t.m2;M[k].n++}
+  h+=`<div class="list">${js.map(jobRow).join('')}</div><h3>Seed used</h3><div class="list">${Object.entries(M).sort((a,b)=>b[1].kg-a[1].kg).map(([k,v])=>`<div class="li" style="cursor:default"><span class="m"><b>${esc(k)}</b><span>${plural(v.n,'job')} · ${fA(v.m)}</span></span><span class="v">${fK(v.kg)}</span></div>`).join('')}</div>`;return h+about+foot()}
+const backB=(l,d)=>`<button class="back" data-do="${d}">${IC.back} ${l}</button>`;
+function holeHtml(){const A=SHOW.filter(a=>a.hole===hole),mw=A.filter(a=>a.type==='mow'),nm=A.filter(isNoMow).sort((a,b)=>b.area-a.area),su=A.filter(a=>a.type==='surr'),js=seedJobs().filter(t=>jobHole(t)===hole);
+  const row=(a,c,t)=>`<button class="li" data-a="${a.id}"><span class="bdg" style="background:${c}"></span><span class="m"><b>${esc(a.label)}</b><span>${t}</span></span><span class="v">${fA(a.area)}</span>${IC.chev}</button>`;
+  const M=mw.map(a=>mowCard(a)).join(''),S=js.length?`<h3>Seeded</h3><div class="list">${js.map(jobRow).join('')}</div>`:'',N=nm.length?`<h3>Don’t mow</h3><div class="list">${nm.map(a=>{const j=jobsOn(a)[0];return row(a,a.marked?'#2fd06b':'#f5b92e',(j?'Seeded '+when(j):a.marked?'Marked to seed':'Left to grow')+(a.note?' · note':''))}).join('')}</div>`:'',U=su.length?`<h3>Surrounds mower</h3><div class="list">${su.map(a=>row(a,'#a86bff','Right to the bunker edge')).join('')}</div>`:'';
+  return backB('Whole course','home')+`<div class="dt">${hName(hole)}</div>`+(MODE==='mow'?M+U+N+S:ways()+S+N+M+U)}
+function mowCard(a){const t=mowIn(a.id,monday(today())),l=lastMow(a.id);return`<div class="card" style="margin-top:8px"><div class="ch"><b>4300 lap</b><span class="note" style="margin:0">${fA(a.area)} · about ${Math.round(a.area/CUT/10)*10} m of travel</span></div><p class="note" style="margin-bottom:10px">${t?'Mown '+when(t)+by(t):l?'Not this week · last '+fD(l.day,true)+by(l):'Not mown yet'}</p><button class="btn ${t?'q':'g'} big" data-mown="${a.id}">${t?'Mown again':'Mark mown'}</button></div>`}
+function hist(l){return l.length?`<h3>History</h3><div class="list">${l.slice(0,14).map(t=>`<div class="li" style="cursor:default"><span class="m"><b>${t.kind==='seed'?'Seeded':'Mown'} ${when(t)}</b><span>${[t.by&&esc(t.by),t.kg&&fK(t.kg),t.mix&&esc(t.mix)].filter(Boolean).join(' · ')||'&nbsp;'}</span></span>${t.pending?'<span class="note">sending</span>':''}${canUndo(t)?`<button class="btn q sm" data-undo="${esc(t.id)}">Undo</button>`:''}</div>`).join('')}</div>`:''}
+function areaHtml(){const a=byId[sel];let h=backB(hole?hName(hole):'Whole course','up')+`<div class="dt">${esc(a.label)}</div><p class="note" style="margin:0 0 12px">${a.type==='mow'?'One lap of the 4300. Mow it.':a.type==='surr'?'Surrounds or fairway mower goes right to the bunker edge. The 4300 stays out.':a.marked?'Marked for fescue seed. Don’t mow. Needs about '+fK(a.area*rateOf(a)/1000)+' at '+rateOf(a)/10+' kg per 100 m².':'Don’t mow. Left to grow, and good ground for fescue seed.'} ${fA(a.area)}.</p>`;
+  if(a.note)h+=`<div class="card"><b>Notes</b><p class="note" style="white-space:pre-wrap">${esc(a.note)}</p></div>`;
+  const ed=X.area?X.area(a):'';
+  if(a.type==='mow')return h+mowCard(a)+hist(ticks.filter(t=>t.kind==='mow'&&t.area===a.id))+ed;
+  if(a.type==='surr')return h+ed;
+  const j=jobsOn(a);return h+(j.length?`<div class="list">${j.map(jobRow).join('')}</div>`:'')+`<div class="card"><b>Put seed down here?</b><div class="two" style="margin-top:10px"><button class="btn g" data-do="draw">${IC.draw}Draw the part</button><button class="btn q" data-do="whole">Whole area</button></div></div>`+ed}
+function jobHtml(){const t=ticks.find(x=>x.id===job);if(!t){job=null;return seedHtml()}
+  return backB(hole?hName(hole):'All seeding','up')+`<div class="dt">${esc(jobName(t))}</div><p class="note" style="margin:0 0 12px">Seeded ${when(t)}${by(t)}</p><div class="stats"><div class="chip"><b>${fA(t.m2)}</b><span>Area</span></div><div class="chip"><b>${t.kg?fK(t.kg):'–'}</b><span>Seed</span></div><div class="chip"><b>${t.rate?t.rate/10:'–'}</b><span>kg / 100 m²</span></div></div><div class="card"><b>${esc(t.mix||'Mix not recorded')}</b>${t.areas&&t.areas.length>1?`<p class="note">${t.areas.map(a=>esc(a.label)).join(', ')}</p>`:''}</div>${canUndo(t)?`<button class="btn q" data-undo="${esc(t.id)}">Take this off the map</button>`:''}`}
+let foot=()=>{const n=LS.get('name','');return`<p class="note">Plan updated ${when({day:dayKey(DATA.updated),at:DATA.updated})}. Finished something? Tick it off here, or post it in #rough.${n?` You’re ticking off as ${esc(n)}. <button class="lnk" data-do="name">Not you?</button>`:''}</p><p class="note" style="font-size:11px">Aerial: MetroMap Jan 2026 (4th hole May 2026) · Sentinel-2 12 Dec 2026, Digital Earth Australia. Areas are flat ground areas.</p>`};
+/* ---------- drawing and picking ---------- */
+let TOOL=null;
+function startTool(t){TOOL=t;form=null;document.body.classList.add('tooling');document.body.classList.toggle('drawing',t.kind==='draw');$('tool').hidden=false;if(t.kind==='pick'&&t.act==='mow'){if(MODE!=='mow')setMode('mow');WK=0}else if(!t.plan&&MODE!=='seed')setMode('seed');key();paint();toolBar()}
+function endTool(){if(!TOOL)return;if(TOOL.kind==='draw')drawOff();TOOL=null;document.body.classList.remove('tooling','drawing');$('tool').hidden=true;paint();sheet()}
+function pickTap(a){const T=TOOL,ok=T.act==='mow'?a.type==='mow':isNoMow(a);if(!ok){toast(T.act==='mow'?'Pick the blue laps':a.type==='mow'?'That’s a mown lap. Use Draw the patch to seed part of it':'Pick the amber no-mow areas');return}
+  if(T.set.has(a.id))T.set.delete(a.id);else{if(T.act==='seed'&&T.set.size>=20){toast('20 areas is the most in one go');return}T.set.add(a.id)}a.lyr.setStyle(styleOf(a));toolBar()}
+function startPick(act,pre){sel=job=null;startTool({kind:'pick',act,set:new Set(pre||[]),day:'now'})}
+const usual=()=>{const m=mixes(),k=LS.get('mix','')||(DATA.seed&&DATA.seed.mix)||'';return m.find(x=>x.name===k)||m[0]};
+const rate0=()=>usual().rate,rateOf=a=>+a.rate||rate0();
+function toolBar(){const T=TOOL,e=$('tool');if(!T)return;if(T.plan)return X.tool(T,e);
+  if(T.kind==='pick'){const L=[...T.set].map(i=>byId[i]),m=L.reduce((s,a)=>s+a.area,0);
+    if(T.act==='mow')e.innerHTML=`<div class="rd"><b>${L.length?plural(L.length,'lap'):'Tap the laps you’ve done'}</b><span>${L.length?L.map(a=>a.hole==='other'?'Practice':a.hole).sort((x,y)=>x-y).join(', '):'As many as you like'}</span></div>${seg('mday',T.day,[['now','Just now'],['am','Earlier today'],['yes','Yesterday']])}<div class="ln"><button class="btn q" data-t="x">Cancel</button><button class="btn go" data-t="mown" ${L.length?'':'disabled'}>${L.length?'Mark '+L.length+' mown':'Mark mown'}</button></div>`;
+    else e.innerHTML=`<div class="rd"><b>${L.length?fA(m):'Tap the areas that got seed'}</b><span>${L.length?plural(L.length,'area')+' · about '+fK(m*rate0()/1000):'Whole areas, as many as you like'}</span></div><div class="ln"><button class="btn q" data-t="x">Cancel</button><button class="btn q" data-t="todraw">Draw instead</button><button class="btn g go" data-t="next" ${L.length?'':'disabled'}>Next</button></div>`}
+  else{const how=T.how;e.innerHTML=`<div class="rd"><b id="trd"></b><span id="trs"></span></div><div class="ln">${`<div class="seg" data-seg="how" style="flex:1">${[['brush','Brush'],['corners','Corners'],['erase','Rub out'],['move','Move map']].map(([a,b])=>`<button data-v="${a}" class="${a===how?'on':''}">${b}</button>`).join('')}</div>`}</div>
+    ${how==='brush'||how==='erase'?`<div class="ln"><label>Width <input type="range" id="bsz" min="1" max="20" step="0.5" value="${T.size}" aria-label="Brush width"><output id="bso">${T.size} m</output></label></div>`:how==='corners'?`<div class="ln"><span class="note" style="margin:0;flex:1">${T.pts.length?'Tap the next corner, or close the shape.':'Tap round the edge, one corner at a time.'}</span><button class="btn q sm" data-t="close" ${T.pts.length>2?'':'disabled'}>Close shape</button></div>`:`<p class="note" style="margin:0">Drag and pinch to get where you want, then go back to Brush.</p>`}
+    <div class="ln"><button class="btn q" data-t="x">Cancel</button><button class="btn q" data-t="undo" ${T.ops.length||T.pts.length?'':'disabled'}>Undo</button><button class="btn g go" data-t="next" ${T.m2>=2?'':'disabled'}>Next</button></div>`;
+    const b=$('bsz');if(b)b.oninput=()=>{T.size=+b.value;$('bso').textContent=T.size+' m'};readout()}}
+const zoomTip=()=>matchMedia('(hover:hover)').matches?'Scroll to zoom':'Two fingers to move and zoom';
+function readout(){const T=TOOL;$('trd').textContent=T.m2>=1?fA(T.m2):'Colour in what got seed';$('trs').textContent=T.m2>=1?'about '+fK(T.m2*rate0()/1000)+' of seed':T.how==='brush'?zoomTip():''}
+// the drawing is kept as a list of strokes and re-made on a half-metre grid, with fairways, tees, greens, bunkers and water cut out
+const GR=.5;let GRID=null;
+function grid(){if(GRID)return GRID;const b=grow(ALLBB,25),w=Math.ceil((b[2]-b[0])/GR),h=Math.ceil((b[3]-b[1])/GR),mk=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},cv=mk(),cl=mk(),k=cl.getContext('2d');
+  const X=p=>(p[0]-b[0])/GR,Y=p=>(b[3]-p[1])/GR;k.fillRect(0,0,w,h);k.globalCompositeOperation='destination-out';for(const f of COURSE.features){k.beginPath();for(const p of f.P)for(const r of p){r.forEach((q,i)=>i?k.lineTo(X(q),Y(q)):k.moveTo(X(q),Y(q)));k.closePath()}k.fill('evenodd')}
+  return GRID={b,w,h,cv,cl,x:cv.getContext('2d',{willReadFrequently:true}),X,Y}}
+function remake(){const T=TOOL,G=grid(),c=G.x;c.globalCompositeOperation='source-over';c.clearRect(0,0,G.w,G.h);let bb=null;c.lineCap=c.lineJoin='round';
+  for(const o of T.ops){c.globalCompositeOperation=o.how==='erase'?'destination-out':'source-over';c.beginPath();if(o.how==='corners'){o.pts.forEach((p,i)=>i?c.lineTo(G.X(p),G.Y(p)):c.moveTo(G.X(p),G.Y(p)));c.closePath();c.fill()}else{c.lineWidth=o.size/GR;o.pts.forEach((p,i)=>i?c.lineTo(G.X(p),G.Y(p)):c.moveTo(G.X(p),G.Y(p)));if(o.pts.length===1)c.lineTo(G.X(o.pts[0])+.01,G.Y(o.pts[0]));c.stroke()}
+    if(o.how!=='erase')bb=uni(bb,grow(bbox([o.pts]),(o.size||0)/2+2))}
+  c.globalCompositeOperation='destination-in';c.drawImage(G.cl,0,0);T.m2=0;T.rings=[];
+  if(bb){const x0=Math.max(0,Math.floor(G.X(bb))-1),x1=Math.min(G.w,Math.ceil(G.X([bb[2],0]))+1),y0=Math.max(0,Math.floor(G.Y([0,bb[3]]))-1),y1=Math.min(G.h,Math.ceil(G.Y([0,bb[1]]))+1),w=x1-x0,h=y1-y0;
+    if(w>1&&h>1){const d=c.getImageData(x0,y0,w,h).data,on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&d[(j*w+i)*4+3]>127;let n=0;const E=new Map(),add=(a,b,q,r)=>{const k=a+','+b;(E.get(k)||E.set(k,[]).get(k)).push([q,r])};
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(on(i,j)){n++;if(!on(i,j-1))add(i,j,i+1,j);if(!on(i+1,j))add(i+1,j,i+1,j+1);if(!on(i,j+1))add(i+1,j+1,i,j+1);if(!on(i-1,j))add(i,j+1,i,j)}
+      T.m2=n*GR*GR;while(E.size){const k0=E.keys().next().value;let[p,q]=k0.split(',').map(Number),r=[];for(;;){const k=p+','+q,l=E.get(k);if(!l)break;const t=l.pop();if(!l.length)E.delete(k);r.push([G.b[0]+(p+x0)*GR,G.b[3]-(q+y0)*GR]);p=t[0];q=t[1]}if(r.length>7)T.rings.push(r)}}}
+  T.straight=T.ops.length>0&&T.ops.every(o=>o.how==='corners');const f=fit(T.straight?T.rings:T.rings.map(ease),T.straight,T.max||184);T.out=f;
+  if(layers.dr)map.removeLayer(layers.dr);layers.dr=null;if(f.length)layers.dr=L.polygon([f.map(r=>(T.straight||T.plan?r:curve(r)).map(ll))],{pane:'draw',interactive:false,color:'#fff',weight:2,fillColor:T.col||'#2fd06b',fillOpacity:.7}).addTo(map)}
+// thin the outline until it fits in the note: what is drawn on the map is exactly what gets saved
+const rA=r=>{let a=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}return Math.abs(a/2)};
+function dp(r,t){const n=r.length;let k=0,m=-1;for(let i=1;i<n;i++){const d=(r[i][0]-r[0][0])**2+(r[i][1]-r[0][1])**2;if(d>m){m=d;k=i}}const go=(a,b,o)=>{const p=r[a],q=r[b%n],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1e-9;let bi=-1,bd=t;for(let i=a+1;i<b;i++){const d=Math.abs((r[i][0]-p[0])*dy-(r[i][1]-p[1])*dx)/l;if(d>bd){bd=d;bi=i}}if(bi>0){go(a,bi,o);o.push(r[bi]);go(bi,b,o)}};const o=[r[0]];go(0,k,o);o.push(r[k]);go(k,n,o);return o}
+// takes the half-metre steps out of a brushed edge
+function ease(r){for(let k=0;k<3;k++){const n=r.length;r=r.map((_,i)=>{let x=0,y=0;for(let j=-2;j<=2;j++){const p=r[(i+j+n)%n];x+=p[0];y+=p[1]}return[x/5,y/5]})}return r}
+function fit(R,straight,max){R=R.map(r=>[rA(r),r]).filter(x=>x[0]>=1.5).sort((a,b)=>b[0]-a[0]);let t=straight?.55:.22,cut=0;for(let i=0;i<60;i++){const o=R.filter(x=>x[0]>=cut).map(x=>dp(x[1],t)).filter(r=>r.length>=3);if(!o.length||encRings(o).length<=max)return o;t*=1.12;if(i%6===5)cut=cut?cut*2:3}return R.length?[dp(R[0][1],8)].slice(0,1):[]}
+function startDraw(opt){const near=hole||(sel&&byId[sel].hole),bb=sel?byId[sel].bb:null;sel=job=null;startTool({kind:'draw',how:'brush',size:LS.get('brush',4),ops:[],pts:[],m2:0,rings:[],out:[],...opt});grid();drawOn();if(bb)fly(bb,20);else if(near)fly(holeBB(near),19.5);else if(map.getZoom()<18)toast('Zoom in to the spot first, then colour it in')}
+const mEl=()=>map.getContainer(),mpp=()=>40075016.686*Math.cos(map.getCenter().lat*Math.PI/180)/(256*2**map.getZoom());let ptrs=new Set(),strk=null,sl=null;
+function drawInput(){const free=TOOL&&(TOOL.how==='move'||TOOL.how==='corners');free?map.dragging.enable():map.dragging.disable();map.doubleClickZoom[free&&TOOL.how==='move'?'enable':'disable']()}
+function drawOn(){const e=mEl();for(const[k,f]of DE)e.addEventListener(k,f,true);map.on('click',cornerTap);drawInput()}
+function drawOff(){const e=mEl();for(const[k,f]of DE)e.removeEventListener(k,f,true);map.off('click',cornerTap);map.dragging.enable();map.doubleClickZoom.enable();drop();LS.set('brush',TOOL.size);for(const k of['dr','cn'])if(layers[k]){map.removeLayer(layers[k]);layers[k]=null}}
+function drop(){strk=null;if(sl){map.removeLayer(sl);sl=null}}
+const DE=[['pointerdown',e=>{if(!TOOL||(TOOL.how!=='brush'&&TOOL.how!=='erase')||(e.pointerType==='mouse'&&e.button))return;ptrs.add(e.pointerId);if(ptrs.size>1){drop();map.dragging.enable();return}const p=map.mouseEventToLatLng(e);strk=[p];strk.px=map.mouseEventToContainerPoint(e);
+    sl=L.polyline([p,p],{pane:'draw',interactive:false,color:TOOL.how==='erase'?'#ff5a36':TOOL.col||'#2fd06b',opacity:.7,weight:Math.max(4,TOOL.size/mpp()),lineCap:'round',lineJoin:'round'}).addTo(map)}],
+  ['pointermove',e=>{if(!strk||!ptrs.has(e.pointerId))return;const q=map.mouseEventToContainerPoint(e);if(q.distanceTo(strk.px)<3)return;strk.px=q;strk.push(map.mouseEventToLatLng(e));sl.setLatLngs(strk)}],
+  ['pointerup',e=>{const had=ptrs.delete(e.pointerId);if(had&&strk){const pts=strk.map(p=>mxy([p.lng,p.lat]));drop();TOOL.ops.push({how:TOOL.how,size:TOOL.size,pts});const b=TOOL.m2;remake();if(TOOL.how==='brush'&&TOOL.m2<=b&&TOOL.m2<1)toast('That’s fairway, tee, green or bunker. Colour in the rough');toolBar()}if(!ptrs.size)drawInput()}],
+  ['pointercancel',e=>{ptrs.delete(e.pointerId);drop();if(!ptrs.size)drawInput()}]];
+function corners(){if(layers.cn)map.removeLayer(layers.cn);layers.cn=null;const P=TOOL.pts;if(!P.length)return;layers.cn=L.layerGroup([L.polyline(P.map(ll),{pane:'draw',interactive:false,color:'#fff',weight:3}),...P.map(p=>L.marker(ll(p),{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:'<div class="corner"></div>',iconSize:null})}))]).addTo(map)}
+function cornerTap(e){if(!TOOL||TOOL.how!=='corners')return;const P=TOOL.pts;if(P.length>2&&map.latLngToContainerPoint(ll(P[0])).distanceTo(e.containerPoint)<22)return closeShape();P.push(mxy([e.latlng.lng,e.latlng.lat]));corners();toolBar()}
+function closeShape(){TOOL.ops.push({how:'corners',pts:TOOL.pts});TOOL.pts=[];corners();const b=TOOL.m2;remake();if(TOOL.m2<=b){TOOL.ops.pop();remake();toast('Nothing new there: fairways, tees, greens, bunkers and water are left out')}toolBar()}
+$('tool').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!TOOL)return;const T=TOOL,k=b.dataset.t,sg=b.closest('[data-seg]');if(T.plan&&X.toolClick(b,T))return;
+  if(sg){if(sg.dataset.seg==='how'){if(T.pts.length&&b.dataset.v!=='corners'){T.pts=[];corners()}T.how=b.dataset.v;drawInput()}else T.day=b.dataset.v;return toolBar()}
+  if(k==='x')endTool();else if(k==='undo'){if(T.pts.length)T.pts.pop(),corners();else T.ops.pop(),remake();toolBar()}else if(k==='close')closeShape();else if(k==='todraw'){endTool();startDraw()}
+  else if(k==='mown'){const L=[...T.set].map(i=>byId[i]),at=T.day==='now'?null:T.day==='yes'?noon(addDays(today(),-1)).toISOString():new Date(Math.max(Date.parse(new Date(Date.now()-36e5)),Date.parse(noon(today()))-6*36e5)).toISOString();if(!askName())return;endTool();mown(L,at)}
+  else if(k==='next'){let f;if(T.kind==='pick'){const L=[...T.set].map(i=>byId[i]).sort((a,b)=>b.area-a.area);f={areas:L,m2:Math.round(L.reduce((s,a)=>s+a.area,0))}}else{f={rings:T.out,round:!T.straight,m2:Math.round(T.m2)};f.main=mainArea(T.rings)}endTool();openForm(f)}});
+// the plan area a drawn patch mostly sits on: the tick is filed against it
+function mainArea(R){const n={},bb=bbox(R),st=Math.max(.5,Math.sqrt((bb[2]-bb[0])*(bb[3]-bb[1])/1500)),A=SHOW.filter(a=>a.bb[0]<bb[2]&&a.bb[2]>bb[0]&&a.bb[1]<bb[3]&&a.bb[3]>bb[1]);for(let x=bb[0]+st/2;x<bb[2];x+=st)for(let y=bb[1]+st/2;y<bb[3];y+=st){let c=false;for(const r of R)if(pir(x,y,r))c=!c;if(c)for(const a of A)if(inA(x,y,a))n[a.id]=(n[a.id]||0)+(isNoMow(a)?1.01:1)}
+  const b=Object.entries(n).sort((p,q)=>q[1]-p[1])[0];if(b)return byId[b[0]];const cx=(bb[0]+bb[2])/2,cy=(bb[1]+bb[3])/2;let m=null,md=1e9;for(const a of SHOW)for(const p of a.P)for(let i=0;i<p[0].length;i+=3){const d=(p[0][i][0]-cx)**2+(p[0][i][1]-cy)**2;if(d<md){md=d;m=a}}return m}
+/* ---------- the seeding form ---------- */
+function openForm(f){const M=mixes(),one=f.areas&&f.areas.length===1&&f.areas[0],m=one&&one.mix&&M.find(q=>q.name===one.mix)||usual();f.mix=m.name;f.rate=(one&&+one.rate||m.rate)/10;f.day=today();form=f;sel=job=null;paint();
+  if(f.rings){layers.sel.clearLayers();L.polygon([f.rings.map(r=>(f.round?curve(r):r).map(ll))],{renderer:RD,interactive:false,color:'#fff',weight:2.5,fillColor:'#2fd06b',fillOpacity:.7}).addTo(layers.sel)}else for(const a of f.areas)L.polygon(LL(a.P),{renderer:RD,interactive:false,color:'#fff',weight:2.5,fillColor:'#2fd06b',fillOpacity:.6}).addTo(layers.sel);
+  sheet();$('sc').scrollTop=0;if(!isWide())snap(2);fly(f.rings?bbox(f.rings):f.areas.reduce((b,a)=>uni(b,a.bb),null),20)}
+function formHtml(){const f=form,M=mixes(),one=f.areas&&f.areas.length===1;return backB('Cancel','nform')+`<div class="dt">Log seeding</div><p class="note" style="margin:0">${f.rings?'Drawn patch on '+(f.main.hole==='other'?'Practice':'hole '+f.main.hole):f.areas.map(a=>esc(a.label)).join(', ')}</p>
+  <div class="card" style="margin-top:12px"><label class="fld" style="margin-top:0">Seed mix<select id="fmx">${M.map(m=>`<option ${m.name===f.mix?'selected':''}>${esc(m.name)}</option>`).join('')}<option value="__o" ${f.mix==='__o'?'selected':''}>Other mix…</option></select></label><label class="fld" id="fow" ${f.mix==='__o'?'':'hidden'}>Mix name<input id="fon" maxlength="50" value="${esc(f.other||'')}"></label>
+  <div class="two"><label class="fld">Rate (kg / 100 m²)<input id="frt" type="number" inputmode="decimal" min="0.5" max="20" step="0.25" value="${f.rate}"></label><label class="fld">Area (m²)<input id="fm2" type="number" inputmode="numeric" min="1" value="${f.m2}" ${one?'':'readonly'}></label></div>
+  <label class="fld">When<input id="fdy" type="date" value="${f.day}" max="${today()}" min="2026-07-01"></label><div class="kg"><b id="fkg"></b><span id="fks"></span></div><p class="err" id="fer" hidden></p><button class="btn g big" data-do="saveseed">Save to the map</button></div>`}
+function formWire(){const f=form,g=i=>$(i),up=()=>{f.rate=g('frt').value;f.m2=Math.round(+g('fm2').value)||0;f.day=g('fdy').value;f.other=g('fon').value;const k=f.m2*f.rate/100,m=mixes().find(x=>x.name===f.mix);g('fkg').textContent=k>0?fK(k):'–';g('fks').textContent=(k>0?'for '+fA(f.m2)+' at '+f.rate+' kg per 100 m²':'Enter a rate')+(m&&m.min?'. Usual rate '+m.min/10+' to '+m.max/10+'.':'')};
+  g('fmx').onchange=()=>{f.mix=g('fmx').value;g('fow').hidden=f.mix!=='__o';const m=mixes().find(x=>x.name===f.mix);if(m)g('frt').value=m.rate/10;up()};for(const i of['frt','fm2','fdy','fon'])g(i).oninput=up;up()}
+function saveSeed(){const f=form,er=m=>{const e=$('fer');e.textContent=m;e.hidden=false},r=Math.round(f.rate*100)/10,mix=(f.mix==='__o'?f.other||'':f.mix).trim().slice(0,50);
+  if(!mix)return er('Give the mix a name.');if(!(r>=5&&r<=200))return er('Check the rate: 0.5 to 20 kg per 100 m².');if(!(f.m2>=1&&f.m2<=60000))return er('Check the area. One entry can be up to 6 ha.');if(!f.day||f.day>today())return er('Pick the day it was seeded.');
+  if(!askName())return er('Your first name is needed so everyone knows who logged it.');
+  const main=f.rings?f.main:f.areas[0],old=f.day!==today(),body=f.rings?(f.round?'p=':'q=')+encRings(f.rings):f.areas.length>1?'a='+f.areas.map(a=>tail(a.id)).join('.'):'',note='r1;'+(old?'d='+f.day.replace(/-/g,'')+';':'')+body;
+  if(f.mix==='__o')send({kind:'mix',mix,rate:r,by:LS.get('name','')});
+  const kg=Math.round(f.m2*r/100)/10,t=tick(main,'seed',{mix,rate:r,m2:f.m2,kg,part:f.rings||f.m2<(f.areas||[main]).reduce((s,a)=>s+a.area,0)*.95?'1':'',note,name:(f.rings?(main.hole==='other'?'Practice':main.hole)+' seed patch':f.areas.length>1?main.name+' + '+(f.areas.length-1)+' more':main.name).slice(0,40)},old?noon(f.day).toISOString():null);
+  if(!t)return;LS.set('mix',mix);form=null;SPAN='all';buildTicks();job=t.id;if(hole)hole=main.hole;upd();flash={t:Date.now(),m:'On the map: '+fK(kg)+' over '+fA(f.m2)+'.'};paint();sheet();$('sc').scrollTop=0;if(!isWide())snap(1);fly(jobBB(ticks.find(x=>x.id===t.id)),19.5)}
+function mown(L,at){const was=L;L=L.filter(a=>!ticks.some(t=>t.kind==='mow'&&t.area===a.id&&!at&&Date.now()-Date.parse(t.at)<6e5));if(!L.length)return toast(was[0].label+' is already ticked off');const ids=[];for(const a of L){const t=tick(a,'mow',{},at);if(!t)break;ids.push(t.id)}if(!ids.length)return;refresh();toast(ids.length>1?plural(ids.length,'lap')+' ticked off':L[0].label+' ticked off',ids)}
+/* ---------- clicks in the panel ---------- */
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||(gs0&&Date.now()-gs0<250))return;const d=b.dataset;
+  if(d.h)return d.h==='all'?goHome():goHole(d.h);if(d.a)return goArea(d.a);if(d.job)return goJob(d.job);if(d.undo)return undo([d.undo]);if(d.wk!=null&&d.wk!==''){WK=+d.wk;key();paint();return sheet()}
+  if(d.mown)return mown([byId[d.mown]]);if(d.v&&b.closest('[data-seg=span]')){SPAN=d.v;paint();return sheet()}
+  switch(d.do){case'home':return goHome();case'up':sel=job=null;paint();return sheet();case'wk0':WK=0;key();paint();return sheet();case'pickmow':return startPick('mow');case'pickseed':return startPick('seed');case'draw':return startDraw();
+    case'whole':return openForm({areas:[byId[sel]],m2:Math.round(byId[sel].area)});case'nform':form=null;paint();return sheet();case'saveseed':return saveSeed();case'name':LS.set('name','');askName();return sheet();
+    case'logseed':if(isWide()||hole||sel)return startDraw();form=null;sel=job=null;sheet();return snap(1)}});
+/* ---------- the sheet on a phone: peek / half / full ---------- */
+const sh=$('sheet'),scr=$('sc');let det=0,gs0=0;const dets=()=>[176,Math.round(innerHeight*.54),Math.round(innerHeight-138)];
+function setH(h,an){sh.classList.toggle('drag',!an);sh.style.setProperty('--peek',Math.round(h)+'px')}
+function snap(i){det=Math.max(0,Math.min(2,i));setH(dets()[det],true);scr.style.overflowY=isWide()||det===2?'auto':'hidden';if(det<2&&!isWide())scr.scrollTop=0}
+function settle(g){const d=dets();let i=0;if(Math.abs(g.v)>.35)i=det+(g.v>0?1:-1);else d.forEach((x,k)=>{if(Math.abs(x-g.h)<Math.abs(d[i]-g.h))i=k});gs0=Date.now();snap(i)}
+let gs=null;const pt=e=>e.touches?e.touches[0]:e;
+function gStart(e){if(isWide()||(e.touches&&e.touches.length>1)||e.target.closest('input,select,.jump,.dsr,.wk'))return;if(!e.touches&&!e.target.closest('.grab,.head'))return;const t=pt(e);gs={y0:t.clientY,x0:t.clientX,ly:t.clientY,lt:performance.now(),h0:dets()[det],h:dets()[det],v:0,mode:null,tgt:e.target}}
+function gMove(e){if(!gs)return;const t=pt(e),dy=t.clientY-gs.y0;if(!gs.mode){if(Math.abs(dy)<7)return;const inL=gs.tgt.closest('#sc');gs.mode=!inL||det<2||(scr.scrollTop<=0&&dy>0)?'sheet':'scroll'}if(gs.mode!=='sheet')return;if(e.cancelable)e.preventDefault();gs.h=Math.max(120,Math.min(innerHeight*.94,gs.h0-dy));setH(gs.h,false);const n=performance.now();gs.v=(gs.ly-t.clientY)/Math.max(1,n-gs.lt);gs.ly=t.clientY;gs.lt=n}
+function gEnd(){if(!gs)return;const g=gs;gs=null;if(g.mode==='sheet')return settle(g);if(!g.mode&&g.tgt.closest('.grab,.head')&&!g.tgt.closest('button'))snap(det<2?det+1:0)}
+sh.addEventListener('touchstart',gStart,{passive:true});sh.addEventListener('touchmove',gMove,{passive:false});sh.addEventListener('touchend',gEnd);sh.addEventListener('touchcancel',gEnd);
+if(!('ontouchstart'in window)){sh.addEventListener('mousedown',gStart);addEventListener('mousemove',gMove);addEventListener('mouseup',gEnd)}
+/* ---------- bits ---------- */
+function toast(m,ids){const e=$('toast');e.textContent=m;if(ids){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{e.classList.remove('on');typeof ids==='function'?ids():undo(ids)};e.append(b)}e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ids?7000:3200)}
+const LY=[['nomow','No-mow rough'],['surr','Surrounds mower'],['lines','Course outlines'],['badges','Hole numbers']];
+function pop(){$('pop').innerHTML=LY.map(([k,l])=>`<button class="row" role="switch" aria-checked="${show[k]}" data-k="${k}">${l}<span class="sw${show[k]?' on':''}"></span></button>`).join('')}
+$('pop').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;show[b.dataset.k]=!show[b.dataset.k];LS.set('show',show);pop();paint()};
+$('lyr').onclick=e=>{e.stopPropagation();$('lyr').setAttribute('aria-expanded',$('pop').classList.toggle('on'))};document.addEventListener('click',e=>{if(!$('pop').contains(e.target)&&!e.target.closest('[data-k]'))$('pop').classList.remove('on')});
+$('home').onclick=()=>goHome();$('loc').onclick=locate;$('mode').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.m!==MODE)setMode(b.dataset.m)};
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(TOOL)endTool();else if(form||sel||job){form=sel=job=null;paint();sheet()}});
+function upd(){const n=LS.get('outbox',[]).length,off=kept||navigator.onLine===false,l=ticks.slice().sort((a,b)=>a.at<b.at?1:-1).find(t=>!t.dated);$('dot').classList.toggle('old',off||n>0||PREVIEW);$('upd').textContent=PREVIEW?'Preview · nothing is sent':n?n+' waiting to send':off?'No reception · kept copy':'Live'+(l?' · last tick '+(l.day===today()?fT(l.at):fD(l.day,true)):'')}
+function refresh(){buildTicks();if(!TOOL)paint();const a=document.activeElement;if(!TOOL&&!form&&!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))sheet();upd()}
+/* ---------- load ---------- */
+const get=(f,bust)=>fetch(BASE+f+(bust?'?t='+Date.now():'')).then(r=>{if(!r.ok)throw Error(f+' '+r.status);if(r.headers.get('x-kept-copy'))kept=true;return r.json()});
+const prep=a=>{a.P=polys(a.g).map(p=>p.map(r=>{const q=r.map(mxy);if(q.length>1&&q[0][0]===q[q.length-1][0]&&q[0][1]===q[q.length-1][1])q.pop();return q}));a.bb=bbox(a.P.flat());return a};
+/* The plan holds nearly every no-mow area twice: once as "Grow" and once as "Seed" on the same ground. Show the ground once.
+   Only an area with mark set (management page: Seed here) shows as ground to seed.
+   A Grow area at least 90 % covered by Seed areas is folded into the one that covers most of it. */
+function fold(){const seeds=AREAS.filter(a=>a.type==='seed'),grows=AREAS.filter(a=>a.type==='grow'),pts=a=>{const b=a.bb,st=Math.max(.7,Math.sqrt((b[2]-b[0])*(b[3]-b[1])/400)),o=[];for(let x=b[0]+st/2;x<b[2];x+=st)for(let y=b[1]+st/2;y<b[3];y+=st)if(inA(x,y,a))o.push([x,y]);return o};
+  for(const g of grows){const P=pts(g),n={};let c=0;for(const[x,y]of P){const s=seeds.find(q=>inA(x,y,q));if(s){c++;n[s.id]=(n[s.id]||0)+1}}if(P.length&&c/P.length>=.9)g.cover=Object.entries(n).sort((a,b)=>b[1]-a[1])[0][0]}
+  for(const s of seeds)s.marked=!!s.mark;
+  SHOW=AREAS.filter(a=>!a.cover);const used=new Set();for(const a of AREAS)a.label=a.name;
+  for(const a of SHOW)if(isNoMow(a)&&!a.marked){let n=a.name.replace(/\b(Seed|Grow)\b/,'Rough'),k=n,i=2;while(used.has(k))k=n+' ('+(i++)+')';used.add(k);a.label=k}}
+async function loadPlan(){[COURSE,DATA,LIVE]=await Promise.all([get('course.json'),get('data.json',1),get('live.json',1).catch(()=>({ticks:[],mixes:[]}))])}
+function readPlan(){AREAS=DATA.areas.map(a=>a.P?a:prep(a));for(const a of AREAS){a.cover=undefined;a.marked=false}byId=Object.fromEntries(AREAS.map(a=>[a.id,a]));fold();ALLBB=null;for(const a of AREAS)ALLBB=uni(ALLBB,a.bb);HOLES=[...new Set(SHOW.map(a=>a.hole))].sort((a,b)=>(a==='other')-(b==='other')||a-b)}
+// the plan changed while the page was open
+function usePlan(){readPlan();buildTicks();drawAreas();drawBadges();if(sel&&!byId[sel])sel=null;if(sel&&byId[sel].cover)sel=byId[sel].cover;if(!TOOL){key();paint()}refresh()}
+function start(){COURSE.features.forEach(prep);readPlan();buildTicks();buildMap();pop();document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));key();snap(0);goHome(false);upd();
+  const h=location.hash.slice(1),q=new URLSearchParams(location.search);if(q.get('mode'))setMode(q.get('mode')==='seed'?'seed':'mow');if(h.startsWith('hole-')&&HOLES.includes(h.slice(5)))goHole(h.slice(5));else if(byId[h])goArea(byId[h].cover||h);
+  addEventListener('resize',()=>{snap(det)})}
+let boot=async function(){try{await loadPlan()}catch(e){$('upd').textContent='Could not load';$('sc').innerHTML='<p class="note" style="padding:20px 0">Couldn’t load the plan. Check your reception and open the page again.</p>';return}
+  start();flush();let seen=Date.now();
+  const poll=()=>{if(document.hidden)return;kept=false;get('live.json',1).then(l=>{LIVE=l;refresh()}).catch(()=>{kept=true;upd()});
+    if(Date.now()-seen>18e5){seen=Date.now();get('data.json',1).then(d=>{if(d.updated!==DATA.updated&&!TOOL&&!form){DATA=d;usePlan()}}).catch(()=>{})}};
+  setInterval(poll,120000);document.addEventListener('visibilitychange',poll);addEventListener('online',()=>{flush();poll()});addEventListener('offline',upd);setInterval(flush,30000);
+  if(!PREVIEW&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})};
 </script>
+<script>boot()</script>
 </body>
 </html>
