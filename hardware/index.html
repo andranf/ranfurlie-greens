@@ -9,10 +9,7 @@
 <meta property="og:image" content="https://andranf.github.io/ranfurlie-greens/hardware/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b2231">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<meta name="theme-color" content="#3c4a35">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 /* Ranfurlie Hardware Map v1.1 (24 Oct 2026): + Mainline tab (pipes, valves, water simulation, valve finder, editing)
@@ -306,6 +303,83 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:20px 0 6px}
 .mchart .bar{fill:var(--tank)}.mchart .bar.on{fill:#ff6a3d}.mchart text{font-family:var(--body);font-size:10px;fill:var(--faint)}
 .mchart .v{font-family:var(--display);font-weight:700;font-size:11px;fill:var(--muted)}
 .mrow{display:flex;gap:8px;align-items:stretch}.mrow .in{flex:1 1 auto;min-height:54px;font-size:22px;font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ===== MAP LOOK (23 Dec 2026) ===== same look as the moisture map and the clip log: aerial underneath, glass on top, one blue, system type.
+   Only looks change here: pipes, valves, pins and every number stay exactly where they were. Delete this block to go back. */
+:root{--mat:rgba(250,250,252,.92);--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;--body:var(--display);
+  --bg:#3c4a35;--glass-solid:#f2f2f6;--sheet:#f2f2f6;--glass-lo:#fff;--glass-hi:var(--mat);--glass:var(--mat);--rim:transparent;--edge:transparent;--rim2:rgba(60,60,67,.12);
+  --fg:#1d1d1f;--muted:rgba(60,60,67,.82);--faint:rgba(60,60,67,.72);--line:rgba(60,60,67,.16);--fill:rgba(120,120,128,.14);
+  --tank:#007aff;--tank-deep:#0062d1;--tank-soft:rgba(0,122,255,.12);--go:#007aff;--go2:#007aff;--go-ink:#fff;--go-soft:rgba(52,199,89,.18);--poison:#d70015;--poison-bg:rgba(255,59,48,.12);--caution:#a13a00;--caution-bg:#fff0e0;
+  --shadow:0 10px 40px -12px rgba(0,0,0,.35),0 2px 8px -2px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--mat:rgba(28,28,30,.92);--bg:#3c4a35;--glass-solid:#1c1c1e;--sheet:#1c1c1e;--glass-lo:rgba(120,120,128,.24);--glass-hi:var(--mat);--glass:var(--mat);--rim:transparent;--edge:transparent;--rim2:rgba(84,84,88,.5);
+  --fg:#f5f5f7;--muted:rgba(235,235,245,.78);--faint:rgba(235,235,245,.66);--line:rgba(84,84,88,.6);--fill:rgba(120,120,128,.3);--tank:#0a84ff;--tank-deep:#5cb0ff;--tank-soft:rgba(10,132,255,.22);--go:#0a84ff;--go2:#0a84ff;--go-ink:#fff;--poison:#ff6961;--poison-bg:rgba(255,69,58,.18);--caution:#ffb877;--caution-bg:#3b2614}}
+:root[data-theme="dark"]{--mat:rgba(28,28,30,.92);--bg:#3c4a35;--glass-solid:#1c1c1e;--sheet:#1c1c1e;--glass-lo:rgba(120,120,128,.24);--glass-hi:var(--mat);--glass:var(--mat);--rim:transparent;--edge:transparent;--rim2:rgba(84,84,88,.5);
+  --fg:#f5f5f7;--muted:rgba(235,235,245,.78);--faint:rgba(235,235,245,.66);--line:rgba(84,84,88,.6);--fill:rgba(120,120,128,.3);--tank:#0a84ff;--tank-deep:#5cb0ff;--tank-soft:rgba(10,132,255,.22);--go:#0a84ff;--go2:#0a84ff;--go-ink:#fff;--poison:#ff6961;--poison-bg:rgba(255,69,58,.18);--caution:#ffb877;--caution-bg:#3b2614}
+body{letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+#map,.leaflet-container{background:#3c4a35}
+.leaflet-control-attribution{background:rgba(0,0,0,.28)!important;font-size:9.5px}.leaflet-attribution-flag{display:none!important}
+.glass{background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);box-shadow:var(--shadow)}
+.loading{background:#3c4a35;color:#fff;font-size:17px;font-weight:600}
+/* title card, round buttons, pills */
+.bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0;border-radius:0;align-items:flex-start}
+.bar .t{flex:0 1 auto;margin-right:auto;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);box-shadow:var(--shadow);border-radius:20px;padding:9px 18px 10px 15px;display:flex;flex-direction:column-reverse}
+.bar h1{font-size:25px;font-weight:700;letter-spacing:-.025em;line-height:1.12}
+.bar .sub{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--muted);display:flex;align-items:center;gap:7px;line-height:1.35}
+.bar .sub::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#34c759}
+.bar .sub.bad::before{background:#ff3b30}
+.ib{border-radius:50%;background:var(--fill);box-shadow:none}
+.bar .ib,.fabs .ib{width:50px;height:50px;border-radius:50%;background:var(--mat);-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);box-shadow:var(--shadow)}
+.fabs .ib.on svg{stroke:var(--tank)}
+.seg{padding:3px}
+.seg button{font-size:15px;font-weight:600;padding:7px 14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{font-weight:700;box-shadow:none}
+.chip{font-size:14.5px;font-weight:600;color:var(--fg);padding:7px 13px 7px 11px}
+.chip .dot{width:9px;height:9px;box-shadow:0 0 0 1px rgba(0,0,0,.16)}.chip .n{opacity:1;color:var(--muted)}
+.chip.off{opacity:1;color:var(--muted)}.chip.off .n{opacity:.7}
+.town b{font-size:15.5px;font-weight:700;letter-spacing:-.01em}.town small{font-size:12.5px}.town .tic{flex-basis:34px;height:34px}.town{min-height:46px;border-radius:23px}
+.town .tgl{width:51px;height:31px;box-shadow:none;background:var(--fill)}.town .tgl::after{top:2px;left:2px;width:27px;height:27px}.town.on .tgl::after{left:22px}
+.add{font-size:18px;font-weight:700;min-height:56px;padding:0 24px 0 18px;background:var(--tank);color:#fff;box-shadow:var(--shadow);gap:8px}
+.add svg{width:22px;height:22px}
+/* bottom panel and sheets */
+.mlbar>.glass,.placebar .glass,.shapebar .glass{border-radius:26px;padding:14px}
+.mlbar .st b{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.2}.mlbar .st small{font-size:14px}
+.mlbar .st .dot{flex-basis:10px;height:10px;margin-top:6px}
+.btn{font-size:17px;font-weight:700;letter-spacing:-.01em;min-height:50px}.btn.sm{font-size:15px;font-weight:600;min-height:44px}
+.btn.go{background:var(--tank);color:#fff;box-shadow:none}
+.btn.soft,.mlbar .btn.soft,.placebar .btn.soft,.shapebar .btn.soft{background:var(--fill);box-shadow:none}
+.sheet{border-radius:26px 26px 0 0}
+.sheet h2{font-size:24px;font-weight:700;letter-spacing:-.022em;padding-right:52px;line-height:1.15}
+.sheet h3{font-size:12.5px;font-weight:600;letter-spacing:.055em;color:var(--muted)}
+.sheet .x{width:36px;height:36px;top:14px;right:14px}.sheet .x svg{width:17px;height:17px;stroke-width:2.6}
+.tile{border-radius:20px;box-shadow:inset 0 0 0 1px var(--rim2)}.tile b{font-size:15.5px;font-weight:600;line-height:1.2}.tile small{color:var(--muted)}
+.opt{font-size:15px;font-weight:600;background:var(--glass-lo);box-shadow:inset 0 0 0 1px var(--rim2);color:var(--fg)}
+.li{border-radius:16px;box-shadow:inset 0 0 0 1px var(--rim2)}.li b{font-size:15.5px;font-weight:600;line-height:1.25}
+.leg b{font-size:15.5px;font-weight:600;line-height:1.25}.leg{box-shadow:inset 0 0 0 1px var(--rim2)}
+.pill{font-size:13px;font-weight:600;box-shadow:none;background:var(--fill)}.pill.ok{color:#1b6e37}
+.toggle b,.shutcard b{font-size:16px;font-weight:700;line-height:1.25}.hint,.tool{font-size:15px;font-weight:600}
+.gps .big{font-size:25px;font-weight:700;letter-spacing:-.02em}
+.tstate{border-radius:20px}.tstate b{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.mstat{border-radius:16px;box-shadow:inset 0 0 0 1px var(--rim2)}.mstat b{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.mrow .in{font-size:19px;font-weight:600}input.in,textarea.in{box-shadow:inset 0 0 0 1px var(--line)}
+.toast{border-radius:22px;font-size:15px}.placebar .btn{padding:10px 14px;white-space:nowrap}
+.lbl-tip{font-weight:600;font-size:11.5px;letter-spacing:0;border-radius:7px;padding:2px 6px;background:rgba(0,0,0,.62)}.lbl-tip.plan{color:#fff}
+/* the network */
+.vlv{border-width:2px;font-size:9.5px;font-weight:700;letter-spacing:.01em;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.vlv.iv{border-width:1.5px;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.vlv.far{width:14px;height:14px;font-size:0;border-width:2px}.vlv.far.iv{width:10px;height:10px}
+.vlv::before{content:""}.vlv:not(.bad)::before{position:absolute;inset:-9px;border-radius:50%}   /* easy to hit with a thumb however small it is drawn */
+.pump{border-width:2px;border-radius:11px;background:var(--tank);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.mlflow{animation-duration:1.4s;stroke-dasharray:1 15}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill.ok{color:#5fd487}}:root[data-theme="dark"] .pill.ok{color:#5fd487}
+/* desktop: everything sits down the left, so the course is clear */
+@media (min-width:900px){
+  .top{right:auto;width:432px;padding-left:20px;padding-top:20px}.row2{flex-wrap:wrap;row-gap:0}.row2 .chips{flex:1 0 100%;flex-wrap:wrap;overflow:visible;padding:2px 0 6px}
+  .add{left:20px;transform:none;bottom:24px}.add:active{transform:scale(.97)}
+  .mlbar,.placebar,.shapebar{right:auto;width:432px;padding:0 0 20px 20px}
+  .fabs,body.ml .fabs,body.ml.mledit .fabs{right:20px;bottom:28px}
+  .tiles,.acts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sheet{left:20px;right:auto;bottom:20px;width:412px;border-radius:26px;margin:0;max-height:calc(100vh - 40px)}.scrim{background:rgba(0,0,0,.12)}
+}
 </style>
 
 <div id="map" aria-label="Course map"></div>
@@ -434,15 +508,21 @@ function records(){
 
 /* ---------- map ---------- */
 var map=L.map("map",{zoomControl:false,attributionControl:true,maxZoom:22,minZoom:14,preferCanvas:true,zoomSnap:.25,wheelPxPerZoomLevel:90});
-/* aerials: MetroMap Jan 2026 (the CirrusPRO backdrop, cut into tiles in tiles/mm) over Esri, which fills in past its edges */
+/* aerials: the moisture map's tiles (../moisture/tiles, automation/make_aerial_tiles.py): the course in full detail, the streets around it and the district, one
+   picture with no seams (23 Dec 2026). Esri is only loaded when somebody picks it. tiles/mm stays for the pin snapshots, which need this folder's own copy. */
 var MMB=L.latLngBounds([-38.1249177,145.237944],[-38.1165969,145.2511051]);
-var esri=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:22,attribution:"Imagery &copy; Esri, Maxar, Earthstar Geographics",crossOrigin:true,keepBuffer:3}).addTo(map);
-var metro=L.tileLayer("tiles/mm/{z}/{x}/{y}.webp",{minZoom:14,maxNativeZoom:19,maxZoom:22,bounds:MMB,keepBuffer:3,attribution:"Aerial &copy; MetroMap Jan 2026"});
-if(ls("hw.aerial")!=="esri")metro.addTo(map);
+var esri=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:22,attribution:"Imagery &copy; Esri, Maxar, Earthstar Geographics",crossOrigin:true,keepBuffer:3});
+var AIR="../moisture/tiles/{z}/{x}/{y}.jpg",AIRO={maxZoom:22,keepBuffer:4,errorTileUrl:"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="};
+function air(o){return L.tileLayer(AIR,Object.assign({},AIRO,o))}
+var metro=L.layerGroup([air({minNativeZoom:14,maxNativeZoom:14,zIndex:1,bounds:[[-38.203655,145.151367],[-38.048091,145.349121]],attribution:"MetroMap Jan 2026 &middot; Sentinel-2, Digital Earth Australia"}),
+  air({minZoom:15,maxNativeZoom:17,zIndex:2,bounds:[[-38.126881,145.23077],[-38.105645,145.263289]]}),air({minZoom:18,maxNativeZoom:19,zIndex:3,bounds:[[-38.124918,145.237944],[-38.116597,145.251105]]})]);
+(ls("hw.aerial")==="esri"?esri:metro).addTo(map);map.setMaxBounds([[-38.2,145.156],[-38.0517,145.3445]]);
 /* the 2000 irrigation as-built drawing (CirrusPRO layer) for checking and tracing the mainline */
 var planLayer=L.tileLayer("tiles/plan/{z}/{x}/{y}.webp",{minZoom:15,maxNativeZoom:19,maxZoom:22,bounds:L.latLngBounds([-38.1242095,145.2379596],[-38.116943,145.2511068]),opacity:.85,zIndex:5});
 var COURSE=L.latLngBounds([-38.1238,145.2378],[-38.1171,145.2507]);
-map.fitBounds(COURSE,{padding:[0,0]});
+function fitCourse(){var wide=innerWidth>=900;map.fitBounds(COURSE,{paddingTopLeft:wide?[innerWidth>=1200?440:20,16]:[6,176],paddingBottomRight:wide?[76,24]:[6,MODE0()?150:96]})}
+function MODE0(){return document.body.classList.contains("ml")}
+fitCourse();
 var canvas=L.canvas({padding:.4,tolerance:6});
 var LG={heads:L.layerGroup(),plan:L.layerGroup(),issues:L.layerGroup(),assets:L.layerGroup(),fixed:L.layerGroup(),me:L.layerGroup().addTo(map),tmp:L.layerGroup().addTo(map)};
 var SHOW=Object.assign({issues:true,assets:true,plan:true,heads:true,fixed:false},ls("hw.show")||{});delete SHOW.lines;
@@ -490,7 +570,8 @@ function counts(recs){
   var fixed=recs.filter(function(r){return (T[r.type]||{}).cat==="issue"&&r.status==="fixed"}).length;
   var assets=recs.filter(function(r){return (T[r.type]||{}).cat==="asset"}).length;
   var nShut=0;fieldShuts().forEach(function(x){nShut+=x.still.length});
-  $("#sub").textContent=(nShut?"Water off at "+nShut+" valve"+(nShut===1?"":"s")+" · ":"")+(open?open+" open problem"+(open===1?"":"s"):"No open problems")+" · "+assets+" hardware pinned"+(TEST?" · TEST":"");
+  $("#sub").textContent=(nShut?"Water off at "+nShut+" valve"+(nShut===1?"":"s")+" · ":"")+(open?open+" open problem"+(open===1?"":"s"):"No open problems")+(assets?" · "+assets+" pinned":"")+(TEST?" · TEST":"");
+  $("#sub").classList.toggle("bad",!!(open||nShut));
   var C=[["issues","Problems",open,"#ff3b30"],["assets","Hardware",assets,"#30d158"],["plan","As-built",REF.plan.length,"#ffd60a"],["heads","Heads",HEADS.length,"#ffffff"],["fixed","Fixed",fixed,"#8e8e93"]];
   $("#chips").innerHTML=C.map(function(c){return '<button class="chip glass'+(SHOW[c[0]]?"":" off")+'" data-k="'+c[0]+'"><span class="dot" style="background:'+c[3]+'"></span>'+c[1]+(c[2]!==""?' <span class="n">'+c[2]+'</span>':'')+'</button>'}).join("");
 }
@@ -529,7 +610,7 @@ function startWatch(){
 }
 function stopWatch(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;LG.me.clearLayers();meDot=meAcc=null;$("#bLocate").classList.remove("on")}
 $("#bLocate").onclick=function(){if(watch!=null&&!PLACE){if(lastFix)map.setView([lastFix.lat,lastFix.lng],Math.max(map.getZoom(),19));else stopWatch();return}startWatch();toast("Finding you…");var once=setInterval(function(){if(lastFix){clearInterval(once);map.setView([lastFix.lat,lastFix.lng],Math.max(map.getZoom(),19))}},500);setTimeout(function(){clearInterval(once)},20000)};
-$("#bFit").onclick=function(){map.fitBounds(COURSE,{padding:[0,0]})};
+$("#bFit").onclick=fitCourse;
 
 /* ---------- sheets ---------- */
 var sheetClose=null;
@@ -818,7 +899,7 @@ $("#bSearch").onclick=function(){
 
 /* ---------- lists and Cirrus Pro layers ---------- */
 function aerialHtml(){var e=ls("hw.aerial")==="esri";return '<h3>Aerial photo</h3><div class="opts" id="aer"><button class="opt'+(e?"":" sel")+'" data-v="mm">MetroMap · Jan 2026</button><button class="opt'+(e?" sel":"")+'" data-v="esri">Esri · latest</button></div>'}
-function wireAerial(s){var g=s.querySelector("#aer");if(!g)return;g.onclick=function(e){var b=e.target.closest(".opt");if(!b)return;g.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");ls("hw.aerial",b.dataset.v==="esri"?"esri":"mm");if(b.dataset.v==="esri")map.removeLayer(metro);else metro.addTo(map)}}
+function wireAerial(s){var g=s.querySelector("#aer");if(!g)return;g.onclick=function(e){var b=e.target.closest(".opt");if(!b)return;g.querySelectorAll(".opt").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");ls("hw.aerial",b.dataset.v==="esri"?"esri":"mm");if(b.dataset.v==="esri"){map.removeLayer(metro);esri.addTo(map)}else{map.removeLayer(esri);metro.addTo(map)}}}
 function mlMenu(){
   var sets=netKmlSets();var lg=(NET&&NET.log||[]).slice(-8).reverse();
   var h='<h2>Mainline</h2><p class="muted" style="font-size:14.5px">'+esc(NET?NET.source||"":"")+' Pipes are where the drawing puts them, not dug up and checked. Fix anything wrong with Edit.</p>';
@@ -933,22 +1014,22 @@ function enclose(target){
 }
 
 /* ---- drawing ---- */
-function vIcon(n){var V=VALVE[n.k];var fc=fieldClosed();var cls="vlv "+n.k+(fc[n.id]?" field":ML.closed[n.id]?" shut":"")+(seized(n)?" bad":"")+(ML.hit[n.id]?" hit":"")+(ML.sel===n.id?" sel":"");
-  return L.divIcon({className:"",html:'<div class="'+cls+'" style="background:'+V.col+'">'+(n.k==="iv"||ML.closed[n.id]||fc[n.id]?"":V.short)+'</div>',iconSize:n.k==="iv"?[17,17]:[24,24],iconAnchor:n.k==="iv"?[8.5,8.5]:[12,12]})}
+function vIcon(n){var V=VALVE[n.k];var fc=fieldClosed();var far=map.getZoom()<17.4&&!ML.closed[n.id]&&!fc[n.id]&&!ML.hit[n.id]&&ML.sel!==n.id&&!seized(n);var d=n.k==="iv"?(far?10:17):(far?14:24);var cls="vlv "+n.k+(fc[n.id]?" field":ML.closed[n.id]?" shut":"")+(seized(n)?" bad":"")+(ML.hit[n.id]?" hit":"")+(ML.sel===n.id?" sel":"");
+  return L.divIcon({className:"",html:'<div class="'+cls+(far?" far":"")+'" style="background:'+V.col+'">'+(n.k==="iv"||ML.closed[n.id]||fc[n.id]?"":V.short)+'</div>',iconSize:[d,d],iconAnchor:[d/2,d/2]})}
 var PUMPI='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 5v14M5 12h14"/></svg>';
 var SIM=null;
 function drawNet(){
   LGM.pipes.clearLayers();LGM.valves.clearLayers();LGM.edit.clearLayers();if(!NET)return;
-  SIM=simulate();var z=map.getZoom();ML.zb=zBucket();var w=z>=18?5:z>=16.5?4:3;
+  SIM=simulate();var z=map.getZoom();ML.zb=zBucket();var w=z>=18?5:z>=17.4?4:3;
   NET.pipes.forEach(function(p){
     var ll=pipeLL(p);var wet=SIM.pw[p.id];
     if(wet){var AC=SIM.closed||{};var da=SIM.d[p.a],db=SIM.d[p.b];var fa=AC[p.a]?Infinity:da,fb=AC[p.b]?Infinity:db;if(fb<fa)ll=ll.slice().reverse()}
     var hit=ML.target&&ML.target.pipe===p.id;
-    var base=L.polyline(ll,{renderer:svgR,color:wet?(p.stub?"#1d8a4a":"#0569a0"):"#5b6670",weight:(p.stub?w-1:w)+3,opacity:wet?.9:.75,className:"mlpipe",interactive:true,bubblingMouseEvents:false});
+    var base=L.polyline(ll,{renderer:svgR,color:wet?"#ffffff":"#5b6670",weight:(p.stub?w-1:w)+3,opacity:wet?.92:.75,className:"mlpipe",interactive:true,bubblingMouseEvents:false});
     base.on("click",function(e){L.DomEvent.stop(e);onPipe(p,e.latlng)});base.addTo(LGM.pipes);
     if(hit)L.polyline(ll,{renderer:svgR,color:"#ffcc00",weight:w+7,opacity:.55,interactive:false}).addTo(LGM.pipes);
-    L.polyline(ll,{renderer:svgR,color:wet?"#9be7ff":"#c4ccd2",weight:p.stub?w-2:w-1,opacity:wet?1:.8,dashArray:wet?null:"5 6",className:"mlpipe",interactive:false}).addTo(LGM.pipes);
-    if(wet&&!ML.edit&&!p.stub)L.polyline(ll,{renderer:svgR,color:"#ffffff",weight:w-1,opacity:.95,className:"mlflow",interactive:false}).addTo(LGM.pipes);
+    L.polyline(ll,{renderer:svgR,color:wet?(p.stub?"#28a745":"#007aff"):"#c4ccd2",weight:p.stub?w-1.5:w,opacity:wet?1:.8,dashArray:wet?null:"5 6",className:"mlpipe",interactive:false}).addTo(LGM.pipes);
+    if(wet&&!ML.edit&&!p.stub&&z>=16.5)L.polyline(ll,{renderer:svgR,color:"#ffffff",weight:Math.max(1.6,w-2.4),opacity:.9,className:"mlflow",interactive:false}).addTo(LGM.pipes);
   });
   NET.nodes.forEach(function(n){
     if(n.k==="src"){var pm=L.marker([n.lat,n.lng],{icon:L.divIcon({className:"",html:'<div class="pump">'+PUMPI+'</div>',iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:900,draggable:ML.edit,keyboard:false});pm.on("click",function(){onNode(n)});pm.on("dragend",function(e){moveNode(n,e.target.getLatLng())});pm.addTo(LGM.valves);return}
@@ -971,10 +1052,10 @@ function drawMlHeads(){
 }
 function mlLabels(){
   labelLayer.clearLayers();if(map.getZoom()<18.5||!NET)return;var b=map.getBounds().pad(.05);var n=0;
-  NET.nodes.forEach(function(v){if(!isValve(v)||n>120||!b.contains([v.lat,v.lng]))return;if(v.k==="iv"?!MSHOW.iv:!MSHOW.valves)return;n++;L.tooltip({permanent:true,direction:"right",offset:[10,0],className:"lbl-tip plan",interactive:false}).setLatLng([v.lat,v.lng]).setContent(esc(vname(v))).addTo(labelLayer)});
+  NET.nodes.forEach(function(v){if(!isValve(v)||n>120||!b.contains([v.lat,v.lng]))return;if(v.k==="iv"?!MSHOW.iv:!MSHOW.valves)return;n++;var lf=v.k!=="iv";L.tooltip({permanent:true,direction:lf?"left":"right",offset:[lf?-13:10,0],className:"lbl-tip plan",interactive:false}).setLatLng([v.lat,v.lng]).setContent(esc(vname(v))).addTo(labelLayer)});
   if(MSHOW.heads&&map.getZoom()>=19.5)HEADS.forEach(function(h){if(n>220||!b.contains([h.lat,h.lng]))return;n++;L.tooltip({permanent:true,direction:"left",offset:[-6,0],className:"lbl-tip",interactive:false}).setLatLng([h.lat,h.lng]).setContent(h.n).addTo(labelLayer)});
 }
-function zBucket(){var z=map.getZoom();return z<16.5?0:z<17?1:z<18?2:3}
+function zBucket(){var z=map.getZoom();return z<16.5?0:z<17?1:z<17.4?2:z<18?3:4}
 function mlApply(force){
   var on=MODE==="ml";
   ["pipes","valves","heads","edit","draw"].forEach(function(k){if(on)LGM[k].addTo(map);else map.removeLayer(LGM[k])});
@@ -985,7 +1066,8 @@ function mlCounts(){
   if(MODE!=="ml")return;
   var nv=0,niv=0,km=0;if(NET){NET.nodes.forEach(function(n){if(n.k==="sv"||n.k==="mv"||n.k==="ov")nv++;if(n.k==="iv")niv++});NET.pipes.forEach(function(p){if(!p.stub)km+=p._len||(p._len=plen(p))})}
   var nShut=0;fieldShuts().forEach(function(x){nShut+=x.still.length});
-  $("#sub").textContent=NET?(nShut?nShut+" shut on the course · ":"")+(km/1000).toFixed(1)+" km of main · "+nv+" sluice/MV · "+niv+" LI-IV"+(TEST?" · TEST":""):"Loading the mainline…";
+  $("#sub").textContent=NET?(nShut?nShut+" shut on the course · ":"")+(km/1000).toFixed(1)+" km of main · "+(nv+niv)+" valves"+(TEST?" · TEST":""):"Loading the mainline…";
+  $("#sub").classList.toggle("bad",nShut>0);
   var C=[["valves","Sluice valves",nv,"#0a84ff"],["iv","LI-IVs",niv,"#30d158"],["heads","Heads",HEADS.length,"#ffffff"],["plan","2000 plan","","#d9d9d9"]];
   $("#chips").innerHTML=C.map(function(c){return '<button class="chip glass'+(MSHOW[c[0]]?"":" off")+'" data-k="'+c[0]+'"><span class="dot" style="background:'+c[3]+'"></span>'+c[1]+(c[2]!==""?' <span class="n">'+c[2]+'</span>':'')+'</button>'}).join("");
 }
