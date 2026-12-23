@@ -56,6 +56,8 @@
     var b = e.target.closest('.pin'); if (!b) return; var go = set().go, t = document.getElementById('tab-' + go); if (!t) return;
     if (go === 'clip') { var f = document.getElementById('rg-clip-frame'); if (f) f.setAttribute('src', f.dataset.src + '#green-' + b.dataset.g); } t.click();
   });
+  /* the menu turns to frosted glass only while it is stuck to the top (24 Dec 2026) */
+  (function () { var b = tabs, on = null; if (!b) return; function f() { var s = window.scrollY > 4 && b.getBoundingClientRect().top <= (parseFloat(getComputedStyle(b).top) || 0) + .5; if (s !== on) { on = s; b.classList.toggle('stuck', s); } } addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); f(); })();
   // a new tab starts at its own top, not wherever the last one was scrolled to
   var cur = tab();
   new MutationObserver(function () { var k = tab(); if (k === cur) return; cur = k; var st0 = parseFloat(getComputedStyle(root).paddingTop); draw(); var st = parseFloat(getComputedStyle(root).paddingTop); if (scrollY > st0 - 20) scrollTo(0, Math.max(0, st)); else if (FRAMED.indexOf(k) >= 0) scrollTo(0, 0); }).observe(tabs, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
