@@ -423,15 +423,13 @@ body.bigmap .in{animation:none}
   --red1:#ff5247;--red2:#e8362b;--scrim:rgba(0,0,0,.6);
 }
 /* area colours, iOS system palette (light value / dark value) */
-body,body[data-area="irrigation"],body[data-area="map"]{--accL:#007aff;--accD:#0a84ff;--deepL:#0058c4;--deepD:#64aaff}
+body,body[data-area="irrigation"],body[data-area="map"],body[data-area="safety"],body[data-area="keys"]{--accL:#007aff;--accD:#0a84ff;--deepL:#0058c4;--deepD:#64aaff}
 body[data-area="drainage"]{--accL:#5856d6;--accD:#7d7aff;--deepL:#3a37b8;--deepD:#b4b2ff}
 body[data-area="bunkers"]{--accL:#c26a00;--accD:#ff9f0a;--deepL:#8a4a00;--deepD:#ffd08a}
 body[data-area="topdressing"]{--accL:#e2470e;--accD:#ff7a45;--deepL:#a83208;--deepD:#ffbfa3}
 body[data-area="grounds"]{--accL:#248a3d;--accD:#30d158;--deepL:#1b6a2f;--deepD:#9be9ad}
 body[data-area="rough"]{--accL:#5f8a00;--accD:#b6d84a;--deepL:#456300;--deepD:#e0f0a0}
-body[data-area="safety"]{--accL:#636366;--accD:#a1a1a6;--deepL:#3a3a3c;--deepD:#d1d1d6}
 body[data-area="machinery"]{--accL:#8a6a3f;--accD:#c9a77a;--deepL:#5e4626;--deepD:#ead2b0}
-body[data-area="keys"]{--accL:#e0245e;--accD:#ff375f;--deepL:#a3123f;--deepD:#ffb3c4}
 body{font-family:var(--body);-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
 h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;line-height:1.1}
 
@@ -600,22 +598,22 @@ main #town:empty{display:none}
    sheet over the top. One type family, flat white groups on the sheet, each area keeps its own colour for its pill and
    buttons. Replaces the frosted-glass and glow-widget skins of 22 Nov (kept in ops/index.html.bak_23dec2026_maplook). */
 :root{
-  --mat:rgba(250,250,252,.92);--sheetbg:#f2f2f6;--bg:#f2f2f6;--land:#3c4a35;
+  --mat:rgba(250,250,252,.96);--sheetbg:#f2f2f6;--bg:#f2f2f6;--land:#3c4a35;
   --card:#fff;--card2:rgba(120,120,128,.1);--glass:#fff;--glass-hi:#fff;--glass-lo:rgba(120,120,128,.12);--glass-solid:#f7f7fa;
   --fg:#1d1d1f;--muted:rgba(60,60,67,.8);--faint:rgba(60,60,67,.76);--line:rgba(60,60,67,.15);--rim:transparent;--rim2:transparent;--edge:transparent;
   --hi:#ff3b30;--hi-ink:#c9140c;--hi-bg:rgba(255,59,48,.12);--med:#ff9500;--med-ink:#a34e00;--med-bg:rgba(255,149,0,.16);--ok:#34c759;--ok-ink:#1b6e37;--ok-bg:rgba(52,199,89,.16);--lo-map:#8a9cf0;
-  --shadow:inset 0 0 0 1px var(--line);--float:0 10px 40px -12px rgba(0,0,0,.35),0 2px 8px -2px rgba(0,0,0,.14);--blur:saturate(180%) blur(28px);
+  --shadow:inset 0 0 0 1px var(--line);--float:0 10px 40px -12px rgba(0,0,0,.35),0 2px 8px -2px rgba(0,0,0,.14);--blur:none;
   --track:rgba(120,120,128,.14);--thumb:#fff;--bar:rgba(242,242,246,.94);--scrim:rgba(0,0,0,.36);
   --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;--body:var(--display);--rounded:var(--display);
   --r:20px;--r2:14px;--ease:cubic-bezier(.32,.72,0,1);--col:0px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --mat:rgba(28,28,30,.92);--sheetbg:#1c1c1e;--bg:#1c1c1e;--card:#2a2a2d;--card2:rgba(120,120,128,.2);--glass:#2a2a2d;--glass-hi:#3a3a3d;--glass-lo:rgba(120,120,128,.26);--glass-solid:#232326;
+  --mat:rgba(28,28,30,.96);--sheetbg:#1c1c1e;--bg:#1c1c1e;--card:#2a2a2d;--card2:rgba(120,120,128,.2);--glass:#2a2a2d;--glass-hi:#3a3a3d;--glass-lo:rgba(120,120,128,.26);--glass-solid:#232326;
   --fg:#f5f5f7;--muted:rgba(235,235,245,.74);--faint:rgba(235,235,245,.6);--line:rgba(110,110,118,.4);
   --hi:#ff453a;--hi-ink:#ff8178;--hi-bg:rgba(255,69,58,.2);--med:#ff9f0a;--med-ink:#ffb84d;--med-bg:rgba(255,159,10,.2);--ok:#30d158;--ok-ink:#5fd487;--ok-bg:rgba(48,209,88,.18);
   --thumb:#5a5a5f;--bar:rgba(28,28,30,.94);--scrim:rgba(0,0,0,.6)}}
 :root[data-theme="dark"]{
-  --mat:rgba(28,28,30,.92);--sheetbg:#1c1c1e;--bg:#1c1c1e;--card:#2a2a2d;--card2:rgba(120,120,128,.2);--glass:#2a2a2d;--glass-hi:#3a3a3d;--glass-lo:rgba(120,120,128,.26);--glass-solid:#232326;
+  --mat:rgba(28,28,30,.96);--sheetbg:#1c1c1e;--bg:#1c1c1e;--card:#2a2a2d;--card2:rgba(120,120,128,.2);--glass:#2a2a2d;--glass-hi:#3a3a3d;--glass-lo:rgba(120,120,128,.26);--glass-solid:#232326;
   --fg:#f5f5f7;--muted:rgba(235,235,245,.74);--faint:rgba(235,235,245,.6);--line:rgba(110,110,118,.4);
   --hi:#ff453a;--hi-ink:#ff8178;--hi-bg:rgba(255,69,58,.2);--med:#ff9f0a;--med-ink:#ffb84d;--med-bg:rgba(255,159,10,.2);--ok:#30d158;--ok-ink:#5fd487;--ok-bg:rgba(48,209,88,.18);
   --thumb:#5a5a5f;--bar:rgba(28,28,30,.94);--scrim:rgba(0,0,0,.6)}
@@ -627,7 +625,7 @@ body.nohero{--st:calc(var(--top,92px) + 14px)}
 h1,h2,h3{letter-spacing:-.022em}
 
 /* the course */
-#hero{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--land) url(../clip/course.webp) 30% 20%/170% auto}
+#hero{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--land)}
 #hero .mapwrap{position:absolute;inset:0;background:none;padding:0}
 #hero .map{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;background:none;box-shadow:none}
 #hero .map svg{position:absolute;left:var(--col);width:calc(100% - var(--col));top:var(--top,92px);height:calc(var(--st) - var(--top,92px));overflow:visible}
@@ -644,7 +642,7 @@ h1,h2,h3{letter-spacing:-.022em}
 svg .dar{fill:rgba(63,127,108,.1);stroke:var(--ag);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}#hero .dar{fill:rgba(186,255,217,.13);stroke:#baffd9}
 #hero .gdone{fill:var(--acc);stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
 #hero .hint,#hero .halo{display:none}
-#hero .plain{position:absolute;left:0;top:0;width:1900px;height:1370px;max-width:none;transform-origin:0 0}
+#hero .plain{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0}
 #hero .ctl{right:12px;top:calc(var(--top,92px) + 4px);gap:8px}
 #hero .ctl button,.iconbtn,#hero .mapbar select,#hero .mdone{background:var(--mat);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--float);color:var(--fg)}
 #hero .ctl button{width:44px;height:44px;border-radius:50%;font-weight:600}
@@ -687,7 +685,8 @@ main #town{padding-block:14px 0}
 .facts .upd{font-size:14px;color:var(--muted);margin:7px 0 0}
 
 /* tabs: a row of pills, the open one solid in its area's colour */
-.tabs{top:0;padding:18px 0 8px;background:linear-gradient(var(--sheetbg) 82%,transparent);border-radius:26px 26px 0 0}
+.tabs{top:0;padding:18px 0 10px;background:var(--sheetbg);border-radius:26px 26px 0 0}
+.tabs.stuck{border-radius:0;padding:10px 0;margin-bottom:8px;box-shadow:0 1px 0 var(--line)}
 .tabs .bar,.tabs .bar{display:flex;width:auto;max-width:none;margin:0;gap:8px;padding:0 16px;overflow-x:auto;background:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;scroll-padding:0 40px;scrollbar-width:none}
 .tabs .bar::before{content:none}
 .tab{flex:0 0 auto;flex-direction:row;min-height:44px;border-radius:22px;padding:0 15px 0 12px;gap:7px;font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:var(--fg);background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
@@ -737,7 +736,7 @@ main #town{padding-block:14px 0}
 .atile{padding:14px 15px;gap:7px;min-height:0;box-shadow:inset 0 0 0 1px var(--line)}
 .atile .ah{font-size:16.5px;font-weight:700;gap:10px}.atile .ah .ai{width:32px;height:32px}.atile .ah .ai svg{width:17px;height:17px}
 .atile .an b{font-family:var(--display);font-size:27px;letter-spacing:-.03em}.atile .an b:empty{display:none}.atile .an span{font-size:14.5px}
-.atile .top{position:static;padding:0;font-size:14.5px}
+.atile .top,.atile .top:first-child{position:static;width:auto;padding:0!important;font-size:14.5px}
 
 /* rows, tags, controls */
 .job .m,.si .d,.kmeta,.sub,.note{font-size:14.5px}.job .t{font-size:16.5px}
@@ -781,7 +780,10 @@ input.field:focus,select.field:focus,textarea.field:focus{box-shadow:inset 0 0 0
 body.bigembed #hero{z-index:0}body.bigembed #page{z-index:70}
 body.bigembed #view,body.bigembed #view.enter{animation:none;transform:none}/* the slide-in otherwise pens the full screen map inside the tab */
 .mapcard[data-embed="rough"] iframe{height:max(520px,calc(100svh - 215px))}
-@media (max-width:979px){.mapcard[data-embed="rough"]:not(.big){margin-left:-16px;margin-right:-16px;border-radius:0}}
+@media (max-width:979px){.mapcard[data-embed="rough"]:not(.big),.mapcard[data-embed="safety"]:not(.big){margin-left:-16px;margin-right:-16px;border-radius:0}}
+.mapcard[data-embed="safety"]:not(.big){background:none;box-shadow:none;border-radius:0}.mapcard[data-embed="safety"]:not(.big) .mhead{padding:0 2px 4px}body[data-area="safety"] #facts{display:none}.mapcard[data-embed="safety"]:not(.big) .mhead b{font-size:clamp(18px,5vw,21px);font-weight:600;letter-spacing:-.018em}
+.mapcard[data-embed="safety"] iframe{height:max(560px,calc(100svh - 190px));background:none}
+@media (max-width:979px){.mapcard[data-embed="safety"]:not(.big) .mhead{padding:0 16px 4px}}
 .sheet .panel{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -10px 40px -12px rgba(0,0,0,.5)}
 .sheet h3{font-size:25px;font-weight:700}
 .full{background:var(--sheetbg)}.full .bar{background:var(--sheetbg);box-shadow:inset 0 -1px 0 var(--line);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -813,7 +815,7 @@ body.bigembed #view,body.bigembed #view.enter{animation:none;transform:none}/* t
   .grid2,.td-hero{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.areas{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
-  body.nohero .mapcard iframe{height:calc(100svh - 300px)}
+  body.nohero .mapcard iframe{height:calc(100svh - 300px)}body.nohero .mapcard[data-embed="rough"] iframe{height:max(520px,calc(100svh - 215px))}body.nohero .mapcard[data-embed="safety"] iframe{height:max(560px,calc(100svh - 190px))}
 }
 @media (prefers-reduced-motion: reduce){#view.enter,#view.enter .viz .sb,#view.enter .viz .fill,#view.enter .bw .b,.townbar.on{animation:none!important}}
 </style>
@@ -855,10 +857,10 @@ const AREAS = {
   bunkers:{label:"Bunkers",c:"#e08600",data:"../bunkers/data.json",full:"../bunkers/",ch:"C06SNC8QM7T",chName:"#bunkers",pfx:"BNK"},
   topdressing:{label:"Topdressing",c:"#e2470e",ch:"C0AMNEELZND",chName:"#topdressing"},
   grounds:{label:"Grounds",c:"#28a745",data:"../grounds/data.json",full:"../grounds/",pfx:""},
-  keys:{label:"Keys",c:"#e0245e"},
+  keys:{label:"Keys",c:"#007aff"},
   machinery:{label:"Machinery",c:"#a2845e",data:"../machinery/data.json",full:"../machinery/"},
   rough:{label:"Rough",c:"#6f9a00",embed:"../rough/?embed=1",open:"../rough/",embedTitle:"Rough plan: mow, let grow and seed areas"},
-  safety:{label:"Safety",c:"#8e8e93",embed:"https://andranf.github.io/ranfurlie-safety/",embedTitle:"Ranfurlie Safety: sign-offs and registers"}
+  safety:{label:"Safety",c:"#007aff",embed:"https://andranf.github.io/ranfurlie-safety/",embedTitle:"Ranfurlie Safety: sign-offs and registers"}
 };
 AREAS.topdressing.short="Topdress";AREAS.machinery.short="Machines";AREAS.irrigation.short="Irrigation";
 const ORDER = ["today","map","irrigation","drainage","bunkers","topdressing","rough","grounds","machinery","safety","keys"];
@@ -1041,6 +1043,11 @@ function baseLayers(){
   BASE={svg,bkLayer,bounds:d.bounds||[0,0,960,680],holes:d.holes||{},greens:by.green||[]};return BASE;
 }
 function holeLabels(B){return Object.entries(B.holes).map(([h,v])=>`<text class="hn" x="${v.g[0].toFixed(1)}" y="${(v.g[1]-16).toFixed(1)}" font-size="13">${h}</text>`).join("")}
+/* the aerial, in map units (metres). near = the course, for a phone; wide = everything a computer or the full screen map can show */
+const AIR={near:{f:"../clip/course.webp?v=24dec",x:-465.4,y:-415.1,w:1900,h:1370},wide:{f:"../clip/course_wide.webp?v=24dec",x:-699.4,y:-1301.1,w:2400,h:2370}};
+const airOf=big=>big||innerWidth>=980?AIR.wide:AIR.near;
+function airSvg(big){const a=airOf(big);return (a===AIR.wide&&innerWidth<980?airTag(AIR.near):"")+airTag(a)}
+function airTag(a){return `<image data-air="${a.f}" href="${a.f}" x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" preserveAspectRatio="none"/>`}
 let HERO="";   // the map for the open tab: mapCard() fills it, render() puts it behind the sheet
 function mapCard(area,inner,opts={}){
   const B=baseLayers();if(!B)return"";const [x0,y0,x1,y1]=B.bounds;const v=S.views[area]||[x0,y0,x1-x0,y1-y0];
@@ -1049,7 +1056,7 @@ function mapCard(area,inner,opts={}){
   const glow=`<defs><radialGradient id="glow-${area}"><stop offset="0%" style="stop-color:var(--hi);stop-opacity:.38"/><stop offset="100%" style="stop-color:var(--hi);stop-opacity:0"/></radialGradient></defs>`;
   const big=S.big===area;
   HERO=`<div class="mapwrap${big?" big":""}" data-mw="${area}"><div class="mapbar"><select aria-label="Zoom to a hole" data-hole="${area}"><option value="">Whole course</option>${holes.map(h=>`<option value="${h}">Hole ${h}</option>`).join("")}</select>${opts.bar||""}<button class="btn small mdone" data-bigdone>Done</button></div>
-  <div class="map" id="map-${area}"><svg viewBox="${v.join(" ")}" data-area="${area}" xmlns="http://www.w3.org/2000/svg">${glow}<rect x="${x0-200}" y="${y0-200}" width="${x1-x0+400}" height="${y1-y0+400}" fill="transparent"/><image href="../clip/course.webp" x="-466" y="-414" width="1900" height="1370" preserveAspectRatio="none"/>${B.svg}${bk}${opts.under||""}${holeLabels(B)}${inner}</svg>
+  <div class="map" id="map-${area}"><svg viewBox="${v.join(" ")}" data-area="${area}" xmlns="http://www.w3.org/2000/svg">${glow}<rect x="${x0-200}" y="${y0-200}" width="${x1-x0+400}" height="${y1-y0+400}" fill="transparent"/><g class="air">${airSvg(big)}</g>${B.svg}${bk}${opts.under||""}${holeLabels(B)}${inner}</svg>
   <div class="ctl"><button data-z="big" aria-label="${big?"Smaller map":"Full screen map"}">${big?ICON.shrink:ICON.expand}</button><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="all" aria-label="Whole course">⤢</button></div></div></div>`;
   return opts.legend?`<div class="lg">${opts.legend}</div>`:"";
 }
@@ -1057,18 +1064,21 @@ function wireMap(area,onTap){
   const box=$("#map-"+area);if(!box)return;const svg=$("svg",box);const B=baseLayers();const [x0,y0,x1,y1]=B.bounds;const full=[x0,y0,x1-x0,y1-y0];
   let v=(S.views[area]||full).slice();S.focus=S.focus||{};S.allv=S.allv||{};svg.dataset.hole=S.focus[area]||"";
   const ar=()=>{const r=svg.getBoundingClientRect();return r.width>0&&r.height>0?r.height/r.width:full[3]/full[2]};
-  const fitAll=()=>{const a=ar();let w=full[2],h=w*a;if(h<full[3]){h=full[3];w=h/a}v=[x0+full[2]/2-w/2,y0+full[3]/2-h/2,w,h];apply();S.allv[area]=true};
+  const fitAll=()=>{const a=ar();let w=full[2],h=w*a;if(h<full[3]){h=full[3];w=h/a}v=[x0+full[2]/2-w/2,y0+full[3]/2-h/2,w,h];clamp();apply();S.allv[area]=true};
   const centre=(nv)=>{const cx=nv[0]+nv[2]/2,cy=nv[1]+nv[3]/2;v=[0,0,nv[2],nv[2]*ar()];v[0]=cx-v[2]/2;v[1]=cy-v[3]/2;clamp();apply()};
   const apply=()=>{svg.setAttribute("viewBox",v.map(n=>n.toFixed(1)).join(" "));S.views[area]=v.slice();const z=full[2]/v[2];
     const scr=Math.max(1,full[2]/(svg.getBoundingClientRect().width||full[2]));svg.dataset.z=z>=1.9*Math.max(1,scr*.7)?"2":"1";
-    const k=v[2]/full[2],pf=Math.max(1,scr*.5)*Math.max(.35,k),f=Math.max(1,scr*1.05);
+    const q=Math.min(1,full[2]/(svg.getBoundingClientRect().width||full[2])),k=v[2]/full[2],pf=Math.max(1,scr*.5)*Math.max(.35,k)*q,f=Math.max(1,scr*1.05)*q;
     $$(".pin,.pring,.est,.outf",svg).forEach(c=>c.setAttribute("r",(Number(c.dataset.r||7)*pf).toFixed(2)));
     $$(".halo",svg).forEach(c=>c.setAttribute("r",(Number(c.dataset.r||30)*Math.max(.5,k)*Math.max(1,scr*.6)).toFixed(2)));
     const focus=svg.dataset.hole||"",thr=1.9*Math.max(1,scr*.7);
     $$(".bn",svg).forEach(t=>{t.setAttribute("font-size",(10*f*k).toFixed(2));t.setAttribute("stroke-width",(2.4*f*k).toFixed(2));t.style.opacity=(z>=thr||(focus&&t.dataset.h===focus&&z>1.4))?"1":"0"});
-    $$(".hn",svg).forEach(t=>t.setAttribute("font-size",(13*Math.max(1,scr*.85)*Math.sqrt(k)).toFixed(2)));
+    $$(".hn",svg).forEach(t=>t.setAttribute("font-size",(13*Math.max(1,scr*.85)*Math.sqrt(k)*Math.max(q,.72)).toFixed(2)));
     $$(".pit",svg).forEach(r=>{const h=Number(r.dataset.s||4.2)*pf,x=Number(r.dataset.x),y=Number(r.dataset.y);r.setAttribute("x",(x-h).toFixed(2));r.setAttribute("y",(y-h).toFixed(2));r.setAttribute("width",(h*2).toFixed(2));r.setAttribute("height",(h*2).toFixed(2))})};
-  const clamp=()=>{const a=ar();v[2]=Math.min(Math.max(full[2],full[3]/a)*1.05,Math.max(full[2]/12,v[2]));v[3]=v[2]*a;v[0]=Math.min(x1-v[2]*.3,Math.max(x0-v[2]*.7,v[0]));v[1]=Math.min(y1-v[3]*.3,Math.max(y0-v[3]*.7,v[1]))};
+  const clamp=()=>{const a=ar(),r=svg.getBoundingClientRect(),h=$("#hero").getBoundingClientRect(),A=airOf(S.big===area);
+    const gl=r.width?(r.left-h.left)/r.width:0,gt=r.height?Math.max(0,r.top-h.top)/r.height:0;   /* the photo also runs under the sheet and the title card */
+    v[2]=Math.min(Math.max(full[2],full[3]/a)*1.05,A.w/(1+gl),A.h/(1+gt)/a,Math.max(full[2]/12,v[2]));v[3]=v[2]*a;
+    v[0]=Math.min(A.x+A.w-v[2],Math.max(A.x+gl*v[2],v[0]));v[1]=Math.min(A.y+A.h-v[3],Math.max(A.y+gt*v[3],v[1]))};
   const zoomAt=(f,cx,cy)=>{S.allv[area]=false;const nw=v[2]*f,nh=v[3]*f;v=[cx-(cx-v[0])*f,cy-(cy-v[1])*f,nw,nh];clamp();apply()};
   const toSvg=(clientX,clientY)=>{const r=svg.getBoundingClientRect();return[v[0]+(clientX-r.left)/r.width*v[2],v[1]+(clientY-r.top)/r.height*v[3]]};
   if(S.views[area]&&!S.allv[area])centre(v);else fitAll();
@@ -1187,7 +1197,7 @@ function pinsSvg(area,pins){const ord={High:0,Medium:1,Low:2};pins=pins.slice().
 /* ------------------------------------------------------------------ IRRIGATION */
 /* the hardware and mainline map (hardware/index.html) on the front tab: pins, valves, the isolation finder */
 function mapHead(k,title){return `<div class="mhead"><b>${esc(title)}</b><button class="btn small mexp" data-big="e:${k}">${ICON.expand}Full screen</button><button class="btn small primary mdone" data-bigdone>Done</button></div>`}
-function viewEmbed(k){const a=AREAS[k],th=document.documentElement.dataset.theme,src=a.embed+(k==="rough"&&th?"&theme="+th:"");return `<div class="card mapcard" data-embed="${k}" data-mc="${k}">${mapHead(k,a.label==="Safety"?"Safety":a.label+" map")}<iframe src="${src}" title="${esc(a.embedTitle)}" allow="geolocation"></iframe></div><p class="note" style="margin:-6px 4px 0"><a href="${a.open||a.embed}" target="_blank" rel="noopener">Open on its own page</a></p>`}
+function viewEmbed(k){const a=AREAS[k],th=document.documentElement.dataset.theme,src=a.embed+(k==="rough"&&th?"&theme="+th:"");return `<div class="card mapcard" data-embed="${k}" data-mc="${k}">${mapHead(k,k==="safety"?"SWPs and sign-offs":a.label+" map")}<iframe src="${src}" title="${esc(a.embedTitle)}" allow="geolocation"></iframe></div><p class="note" style="margin:-6px 4px 0"><a href="${a.open||a.embed}" target="_blank" rel="noopener">Open on its own page</a></p>`}
 function viewMap(){return `<div class="card mapcard" data-mc="map">${mapHead("map","Course map")}<iframe src="../hardware/?embed=1" title="Course map: hardware, problems and the mainline" allow="geolocation"></iframe></div><p class="note" style="margin:-6px 4px 0">Problems and hardware pinned by the crew, and the mainline with its valves: tap Mainline, then Find valves to shut. <a href="../hardware/" target="_blank" rel="noopener">Open full screen</a></p>`}
 function viewIrrigation(){
   const d=S.data.irrigation;if(!d)return noData("irrigation");const jobs=jobsOf("irrigation");const open=jobs.filter(isOpen);
@@ -1386,7 +1396,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#sheet").hid
 S.big=null;
 function bigEl(k){return k.startsWith("e:")?$(`#view .mapcard[data-mc="${k.slice(2)}"]`):$(`#hero .mapwrap[data-mw="${k}"]`)}
 function tellFrame(k,on){const el=k&&k.startsWith("e:")?bigEl(k):null;const f=el&&$("iframe",el);try{if(f&&f.contentWindow)f.contentWindow.postMessage({fullMap:on},location.origin)}catch(e){}}
-function setBig(k){if(S.big)unBig();S.big=k;const el=bigEl(k);if(el)el.classList.add("big");document.body.classList.add("bigmap");document.body.classList.toggle("bigembed",k.startsWith("e:"));tellFrame(k,true);
+function setBig(k){if(S.big)unBig();S.big=k;const el=bigEl(k);if(el){el.classList.add("big");const g=$("svg .air",el);if(g&&!$(`[data-air="${AIR.wide.f}"]`,g))g.insertAdjacentHTML("beforeend",airTag(AIR.wide))}document.body.classList.add("bigmap");document.body.classList.toggle("bigembed",k.startsWith("e:"));tellFrame(k,true);
   if(!(history.state&&history.state.big))history.pushState({big:k},"",location.href);bigCtl(k);requestAnimationFrame(()=>{if(S.mapApi[k])S.mapApi[k].refit()})}
 function unBig(){const k=S.big;S.big=null;tellFrame(k,false);$$("#hero .mapwrap.big,#view .mapcard.big").forEach(x=>x.classList.remove("big"));document.body.classList.remove("bigmap","bigembed");
   if(k){bigCtl(k);requestAnimationFrame(()=>{if(S.mapApi[k])S.mapApi[k].refit()})}}
@@ -1394,6 +1404,7 @@ function bigCtl(k){if(k.startsWith("e:"))return;const b=$(`#map-${k} .ctl [data-
 function closeBig(){if(!S.big)return;if(history.state&&history.state.big)history.back();else unBig()}
 window.addEventListener("popstate",()=>{if(S.big)unBig()});
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.closeBig)closeBig()});
+{const tb=$(".tabs"),st=()=>tb.classList.toggle("stuck",scrollY>0&&tb.getBoundingClientRect().top<=0);window.addEventListener("scroll",st,{passive:true})}
 window.addEventListener("resize",()=>{heroSize();const k=S.big||S.tab;if($("#map-"+k)&&S.mapApi[k])S.mapApi[k].refit()});
 let toastT=null;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3600)}
 function openFull(area){const a=AREAS[area];$("#fullTitle").textContent=a.label+" · 3D map & history";$("#fullOpen").href=a.full;$("#fullFrame").src=a.full;$("#full").hidden=false;document.body.style.overflow="hidden"}
@@ -1405,7 +1416,7 @@ function openCount(area){const j=jobsOf(area==="grounds"?"grounds":area);return 
 function renderTabs(){
   $("#tabs").innerHTML=ORDER.map(k=>{const a=AREAS[k];const n=k==="keys"?keysOut().length:k==="machinery"?(S.mach?S.mach.sum.faults_open||0:0):(S.data[k]||k==="topdressing"?openCount(k):0);return `<button class="tab" role="tab" aria-selected="${k===S.tab}" data-tab="${k}" style="--c:${a.c}" title="${a.label}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICON[k]||""}</svg><span>${a.short||a.label}</span>${n?`<b>${n}</b>`:""}</button>`}).join("");
   $$("#tabs .tab").forEach(b=>b.onclick=()=>go(b.dataset.tab));
-  const bar=$("#tabs"),on=$("#tabs [aria-selected=true]");if(on&&bar.dataset.on!==S.tab){bar.dataset.on=S.tab;bar.scrollTo({left:on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2,behavior:bar.dataset.up?"smooth":"auto"});bar.dataset.up=1}
+  const bar=$("#tabs"),on=$("#tabs [aria-selected=true]");const sg=S.tab+bar.scrollWidth;if(on&&bar.dataset.on!==sg){bar.dataset.on=sg;const sm=bar.dataset.up?"smooth":"auto";bar.dataset.up=1;requestAnimationFrame(()=>{const o=$("#tabs [aria-selected=true]");if(o)bar.scrollTo({left:o.getBoundingClientRect().left-bar.getBoundingClientRect().left+bar.scrollLeft-(bar.clientWidth-o.offsetWidth)/2,behavior:sm})})}
 }
 function facts(){
   /* machinery look: one plain sentence with the numbers in bold, then a small "Updated" line */
@@ -1491,14 +1502,17 @@ function render(){
   const v={map:viewMap,irrigation:viewIrrigation,drainage:viewDrainage,bunkers:viewBunkers,topdressing:viewTopdressing,grounds:viewGrounds,keys:viewKeys,machinery:viewMachinery,today:viewToday,rough:()=>viewEmbed("rough"),safety:()=>viewEmbed("safety")}[S.tab]();
   if(AREAS[S.tab].embed&&$(`#view .mapcard[data-embed="${S.tab}"]`)){/* keep the page as it is */}
   else if(S.tab==="map"&&$("#view .mapcard:not([data-embed])")){/* keep the map frame as it is: reloading it would lose the valves you shut */}
-  else{$("#view").innerHTML=`<div id="pick-${S.tab}"></div>`+doFirst()+v;$("#hero").innerHTML=HERO||'<img class="plain" src="../clip/course.webp" alt="">';heroSize();wire();motionApply(enter)}
+  else{$("#view").innerHTML=`<div id="pick-${S.tab}"></div>`+doFirst()+v;$("#hero").innerHTML=HERO||'<img class="plain" alt="">';heroSize();wire();motionApply(enter)}
   $("#foot").innerHTML=`Jobs, maps and stock rebuild from Slack and Notion every 3 hours (5:50am to 5:50pm). Stocktakes, sand and Turfco loads from this page show within a minute or two.<br>Separate pages: <a href="../">Greens Live</a> · <a href="../moisture/">Moisture map</a> · <a href="../machinery/">Machinery</a> · <a href="../stock.html">Shed stocktake</a> · <a href="../spray/">Spraying</a>`;
 }
 /* how much of the course shows: full on the tabs with something on the map, a strip on the others, none behind framed pages */
 function heroSize(){const b=document.body.classList,k=S.tab,emb=k==="map"||!!AREAS[k].embed;b.toggle("nohero",emb);b.toggle("short",!emb&&!["today","irrigation","drainage","bunkers"].includes(k)&&!(k==="topdressing"&&$("#tdLoad")));
   document.documentElement.style.setProperty("--top",$("header.top").offsetHeight+"px");
-  const im=$("#hero .plain");if(im){const wide=innerWidth>=980,x0=wide&&!emb?$("#page").offsetWidth:0,top=$("header.top").offsetHeight,y1=wide?innerHeight:parseFloat(getComputedStyle($("#page")).paddingTop),y0=wide?0:Math.min(top*.6,y1-60),cx=(x0+innerWidth)/2,cy=(y0+y1)/2;
-    const s=Math.max((innerWidth-x0)/1040,cx/950,(innerWidth-cx)/950,cy/750,wide?(innerHeight-cy)/620:0);im.style.transform=`translate(${(cx-950*s).toFixed(1)}px,${(cy-750*s).toFixed(1)}px) scale(${s.toFixed(4)})`}}
+  const im=$("#hero .plain");if(im){const A=airOf(false),wide=innerWidth>=980,x0=wide&&!emb?$("#page").offsetWidth:0,top=$("header.top").offsetHeight,y1=wide?(emb?top:innerHeight):parseFloat(getComputedStyle($("#page")).paddingTop),y0=wide?0:Math.min(top*.6,y1-60),cx=(x0+innerWidth)/2,cy=(y0+y1)/2;
+    const px=484-A.x,py=336-A.y;   /* middle of the course, in the photo */
+    const s=Math.max((innerWidth-x0)/(emb?1500:1040),cx/px,(innerWidth-cx)/(A.w-px),cy/py,wide?(innerHeight-cy)/(A.h-py):0);
+    if(im.dataset.f!==A.f){im.dataset.f=im.src=A.f;im.style.width=A.w+"px";im.style.height=A.h+"px"}
+    im.style.transform=`translate(${(cx-px*s).toFixed(1)}px,${(cy-py*s).toFixed(1)}px) scale(${s.toFixed(4)})`}}
 function wire(){
   if($("#map-"+S.tab)&&!["irrigation","drainage","bunkers","topdressing"].includes(S.tab))wireMap(S.tab,t=>{const [a,r]=String(t).split("|");if(AREAS[a]&&r){go(a);setTimeout(()=>pickJob(a,r,true),60)}});
 
