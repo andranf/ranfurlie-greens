@@ -144,15 +144,15 @@ html.embed body{background:transparent}html.embed .wrap{max-width:none}html.embe
   </div>
   <ol>
     <li><b>List every item</b>, one line each: how many, the size, and the exact name or part number off the label.<br><span class="sub" id="rcvEg">e.g. 4 × 5 L ProMark</span></li>
-    <li><b>Press Send.</b> Your email opens with the list filled in.</li>
-    <li id="rcvStep3"><b>Take a photo of the delivery docket</b>, attach it to the email and send.</li>
+    <li><b>Press Send.</b> That’s it. No email needed.</li>
+    <li id="rcvStep3">Got a docket? Type its number below. To add a photo of it, press <b>Send with a docket photo</b> instead (your phone needs email set up).</li>
   </ol>
   <label for="rcvWho">Your name</label><input type="text" id="rcvWho" autocomplete="name" placeholder="Your name">
   <div class="two" id="rcvDel"><div><label for="rcvSup">Supplier</label><input type="text" id="rcvSup" placeholder="e.g. Oasis Turf"></div><div><label for="rcvDoc">Docket no.</label><input type="text" id="rcvDoc" inputmode="numeric" placeholder="optional"></div></div>
   <label for="rcvList">Products and quantities</label>
   <textarea id="rcvList" placeholder="4 × 5 L ProMark&#10;2 × 20 L Methar Tri-Kombi"></textarea>
   <div class="cnt" id="rcvCnt"></div>
-  <div class="acts"><button type="button" class="send" id="rcvSend" disabled>Send</button><button type="button" class="ghost" id="rcvCopy">Copy</button></div>
+  <div class="acts"><button type="button" class="send" id="rcvSend" disabled>Send</button><button type="button" class="ghost" id="rcvMail">Send with a docket photo</button><button type="button" class="ghost" id="rcvCopy">Copy</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -280,11 +280,11 @@ document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>setView(b.dat
   const seg=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
   const ui=()=>{if(!EG[area])area='chem';if(area==='chem'||kind!=='shelf')kind='delivery';seg('rcvArea',area);seg('rcvKind',kind);
     $('#rcvKindRow').hidden=area==='chem';$('#rcvChemHint').hidden=area!=='chem';$('#rcvDel').hidden=kind==='shelf';
-    $('#rcvStep3').innerHTML=kind==='shelf'?'<b>Send the email.</b> No photo needed.':'<b>Take a photo of the delivery docket</b>, attach it to the email and send.';
+    $('#rcvStep3').hidden=$('#rcvMail').hidden=kind==='shelf';
     L.placeholder=EG[area].join('\n');$('#rcvEg').textContent='e.g. '+EG[area][0]};
   const rs=()=>{try{localStorage.setItem(RK,JSON.stringify({sup:$('#rcvSup').value,doc:$('#rcvDoc').value,list:L.value,area,kind,at:Date.now()}))}catch(e){}};
   const lines=()=>L.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);
-  const upd=()=>{const n=lines().length;$('#rcvCnt').textContent=n?`${n} line${n>1?'s':''}`:'';$('#rcvSend').disabled=!(n&&$('#rcvWho').value.trim())};
+  const upd=()=>{const n=lines().length;$('#rcvCnt').textContent=n?`${n} line${n>1?'s':''}`:'';$('#rcvSend').disabled=$('#rcvMail').disabled=!(n&&$('#rcvWho').value.trim())};
   const r=rl();if(r.at&&Date.now()-r.at<2*864e5){$('#rcvSup').value=r.sup||'';$('#rcvDoc').value=r.doc||'';L.value=r.list||'';area=r.area||'chem';kind=r.kind||'delivery'}
   ui();
   document.querySelectorAll('#rcvArea button').forEach(b=>b.addEventListener('click',()=>{area=b.dataset.v;ui();rs()}));
@@ -299,17 +299,22 @@ document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>setView(b.dat
   const whoC=()=>clean($('#rcvWho').value).replace(/\s+/g,' ');
   const body=(sent)=>{const del=kind!=='shelf',sup=del?clean($('#rcvSup').value):'',doc=del?clean($('#rcvDoc').value):'';
     return [`RECEIVED v1 | by ${whoC()} | sent ${sent||new Date().toISOString()}${sup?' | supplier '+sup:''}${doc?' | docket '+doc:''}${area!=='chem'?' | area '+area+' | kind '+kind:''}`,...lines().map(l=>'IN | '+clean(l)),'END','',del?'(Docket photo attached)':'(Already on the shelf - no docket)'].join('\n')};
-  $('#rcvSend').onclick=()=>{const who=$('#rcvWho').value.trim(),n=lines().length;if(!who||!n)return;
+  /* 23 Dec 2026 (Andy: the delivery form "tried to send me an email from my email, and not everyone might have that set up"): Send saves through the
+     Zapier hook only. The email is now a second button for whoever wants to attach a docket photo, and the fallback when the hook can't be reached.
+     The 2:41pm stock sync loads hook records with no email (automation/stock_hook_arrivals.py). */
+  const send=async mail=>{const who=$('#rcvWho').value.trim(),n=lines().length;if(!who||!n)return;
     const del=kind!=='shelf',sup=del?$('#rcvSup').value.trim():'',doc=del?$('#rcvDoc').value.trim():'';
     const sub=`Ranfurlie stocktake | ${new Date().toLocaleDateString('en-CA')} | ${who} | ${del?'stock received':'stock on the shelf'}${area!=='chem'?' ('+area+')':''}, ${n} line${n>1?'s':''}${sup?' | '+sup:''}${doc?' #'+doc:''}`;
     const sent=new Date().toISOString(),b=body(sent);
     /* 18 Dec 2026 (Andy: "this all needs to sync and talk to each other"): the same lines go to the Zapier hook, so the stock page and the
        Greens Live Stock tab show them as just arrived within a minute; the 2:41pm stock sync loads them into GreenKeeper and the KD tab. */
-    postArrival({by:whoC(),sent,supplier:del?clean(sup):'',docket:del?clean(doc):'',area,akind:kind,lines:lines().map(clean)});
+    const bt=$('#rcvSend');bt.disabled=true;bt.textContent='Sending…';const ok=await postArrival({by:whoC(),sent,supplier:del?clean(sup):'',docket:del?clean(doc):'',area,akind:kind,lines:lines().map(clean)},mail);bt.textContent='Send';upd();
+    if(!ok&&!mail){toast('No connection, so nothing was sent. Your list is still here. Try again.');return}
     const to=(D&&D.send_to)||'andrew@ranfurlie.com.au';const u=`mailto:${to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(b)}`;
     try{localStorage.setItem(RK+'-last',JSON.stringify({sub,body:b,at:Date.now()}));localStorage.removeItem(RK)}catch(e){}
-    try{(EMBED?window.top:window).location.href=u}catch(e){location.href=u}
-    L.value='';$('#rcvSup').value='';$('#rcvDoc').value='';upd();close();toast(del?'Email opening. Attach the docket photo, then press Send':'Email opening. Press Send');};
+    if(mail){try{(EMBED?window.top:window).location.href=u}catch(e){location.href=u}}
+    L.value='';$('#rcvSup').value='';$('#rcvDoc').value='';upd();close();toast(mail?'Email opening. Attach the docket photo, then press Send':'Sent. It shows under Just arrived within a minute');};
+  $('#rcvSend').onclick=()=>send(false);$('#rcvMail').onclick=()=>send(true);
   $('#rcvCopy').onclick=async()=>{const t=body();try{await navigator.clipboard.writeText(t);toast('Copied. Paste into an email to Andy with the docket photo')}catch(e){prompt('Copy this text',t)}};
   if(location.hash==='#arrived')setTimeout(open,400);
 })();
@@ -317,11 +322,11 @@ document.querySelectorAll('#view button').forEach(b=>b.onclick=()=>setView(b.dat
    (stock.json 'arrived_loaded' = sent times already in stock/received.csv). ?arrtest shows test records. */
 const ARR_HOOK='https://hooks.zapier.com/hooks/catch/18429017/CblSrkh0qtUw56ydr/',ARRK='rgc-arr-local',ARRT=new URLSearchParams(location.search).has('arrtest');
 let ARR=[],ARRBY={},ARRL=null;
-function postArrival(a){const p=new URLSearchParams({kind:'arrived',by:a.by,sent:a.sent,supplier:a.supplier||'',docket:a.docket||'',area:a.area||'chem',akind:a.akind||'delivery',lines:(a.lines||[]).join('\n')});
-  if(ARRT)p.set('__test','1');let ok=false;try{ok=navigator.sendBeacon(ARR_HOOK,p)}catch(e){}
-  if(!ok){try{fetch(ARR_HOOK,{method:'POST',mode:'no-cors',body:p,keepalive:true})}catch(e){}}
+async function postArrival(a,beacon){const p=new URLSearchParams({kind:'arrived',by:a.by,sent:a.sent,supplier:a.supplier||'',docket:a.docket||'',area:a.area||'chem',akind:a.akind||'delivery',lines:(a.lines||[]).join('\n')});
+  if(ARRT)p.set('__test','1');let ok=false;if(beacon)try{ok=navigator.sendBeacon(ARR_HOOK,p)}catch(e){}   /* the beacon survives the email app opening */
+  if(!ok){try{await fetch(ARR_HOOK,{method:'POST',mode:'no-cors',body:p,keepalive:true});ok=true}catch(e){return false}}
   try{const l=JSON.parse(localStorage.getItem(ARRK)||'[]');l.push(Object.assign({},a,{at:a.sent,local:true,test:ARRT||undefined}));localStorage.setItem(ARRK,JSON.stringify(l.slice(-20)))}catch(e){}
-  arrBuild();setTimeout(arrLoad,30000);setTimeout(arrLoad,75000)}
+  arrBuild();setTimeout(arrLoad,30000);setTimeout(arrLoad,75000);return true}
 const atoks=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>=3&&/[a-z]/.test(w));
 function arrIds(line){if(!D)return[];const lt=new Set(atoks(line));let c=D.items.filter(i=>{const t=atoks(i.name);return t.length&&lt.has(t[0])});
   for(let k=1;c.length>1&&k<5;k++){const n=c.filter(i=>{const t=atoks(i.name);return !t[k]||lt.has(t[k])});if(!n.length)break;c=n}return c.length===1?[c[0].id]:[]}
