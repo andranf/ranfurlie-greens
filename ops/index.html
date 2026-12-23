@@ -641,6 +641,7 @@ h1,h2,h3{letter-spacing:-.022em}
 #hero .bk{fill:#fff0cc;stroke:rgba(70,60,30,.55);vector-effect:non-scaling-stroke}
 #hero .bk.job.High{fill:var(--hi)}#hero .bk.job.Medium{fill:var(--med)}#hero .bk.job.Low{fill:#8a9cf0}#hero .bk.recent{stroke:#30d158}#hero .bk.sel{fill:#0a84ff;stroke:#fff}
 #hero .pipe-u{stroke:rgba(255,255,255,.9);opacity:1}#hero .pipe{stroke:#ff8a1f}#hero .agl{stroke:#baffd9;opacity:.95}#hero .pit{fill:#fff;stroke:#7a4b00}#hero .outf{fill:#0a84ff;stroke:#fff}
+svg .dar{fill:rgba(63,127,108,.1);stroke:var(--ag);stroke-width:1.2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}#hero .dar{fill:rgba(186,255,217,.13);stroke:#baffd9}
 #hero .gdone{fill:var(--acc);stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
 #hero .hint,#hero .halo{display:none}
 #hero .plain{position:absolute;left:0;top:0;width:1900px;height:1370px;max-width:none;transform-origin:0 0}
@@ -1129,7 +1130,8 @@ function viewToday(){
       {k:"Machinery faults",v:M?M.sum.faults_open||0:"–",viz:`<div class="note" style="line-height:26px">${M?(M.sum.units_overdue||0)+" machines overdue":"loading"}</div>`},
       {k:"Sand call today",v:callOn?call.loads:"–",u:callOn?"loads":"",viz:`<div class="note" style="line-height:26px">${callOn&&call.mm?call.mm+" mm":"no call yet"}</div>`}])}
   ${tl}${doCard}
-  <div class="areas">${tiles.join("")}</div>`;
+  <div class="areas">${tiles.join("")}</div>
+  <div class="card in"><div class="head"><h2>Need something?</h2></div><div class="row"><a class="btn" href="https://andranf.github.io/ranfurlie-safety/supplies.html" target="_blank" rel="noopener">Something's running low</a><a class="btn" href="https://andranf.github.io/ranfurlie-safety/uniform.html" target="_blank" rel="noopener">Uniform</a></div></div>`;
 }
 
 /* ------------------------------------------------------------------ machinery (summary of the separate machinery board) */
@@ -1200,14 +1202,15 @@ function viewDrainage(){
   const hi=open.filter(j=>j.prio==="High").length;const fixed30=jobs.filter(j=>j.status==="Done"&&daysAgo(j.done)!=null&&daysAgo(j.done)<=30).length;
   const openIds=new Set(open.map(j=>j.id));const hot=new Set((d.pins||[]).filter(p=>p.net&&openIds.has(p.job)).map(p=>p.net));
   const pl=pts=>"M"+pts.map(q=>q[0].toFixed(1)+" "+q[1].toFixed(1)).join("L");
-  const under=(n.ag||[]).map(a=>(a.lines||[]).map(l=>`<path class="agl" d="${pl(l)}"/>`).join("")).join("")
+  const under=(n.areas||[]).map(a=>`<path class="dar" d="${pl(a.ring)}Z" data-tap="i:${esc(a.label)}"/>`).join("")
+    +(n.ag||[]).map(a=>(a.lines||[]).map(l=>`<path class="agl" d="${pl(l)}"/>`).join("")).join("")
     +(n.pipes||[]).map(p=>{const w=p.kind==="trunk"?3.2:2;return `<path class="pipe-u" d="${pl(p.pts)}" style="stroke-width:${w+2.2}px"/><path class="pipe" d="${pl(p.pts)}" style="stroke-width:${w}px"><title>${esc(p.label||"")}</title></path>`}).join("")
-    +(n.outfalls||[]).map((o,i)=>`<circle class="outf${hot.has("O"+i)?" hot":""}" cx="${o.x}" cy="${o.y}" r="4.2" data-r="4.2"><title>${esc(o.label||"Outfall")}</title></circle>`).join("")
-    +(n.pits||[]).map(p=>{const sz=p.kind==="junction"?3.4:4.2;return `<rect class="pit${hot.has(p.id)?" hot":""}" data-x="${p.x}" data-y="${p.y}" data-s="${sz}" x="${p.x-sz}" y="${p.y-sz}" width="${sz*2}" height="${sz*2}" rx="1"><title>${esc(p.label||"Pit")}</title></rect>`}).join("");
+    +(n.outfalls||[]).map((o,i)=>`<circle class="outf${hot.has("O"+i)?" hot":""}" cx="${o.x}" cy="${o.y}" r="3.8" data-r="3.8" data-tap="i:${esc(o.label||"Outfall")}"><title>${esc(o.label||"Outfall")}</title></circle>`).join("")
+    +(n.pits||[]).map(p=>{const sz=3.1;return `<rect class="pit${hot.has(p.id)?" hot":""}" data-tap="i:${esc(p.label||"Pit")}" data-x="${p.x}" data-y="${p.y}" data-s="${sz}" x="${p.x-sz}" y="${p.y-sz}" width="${sz*2}" height="${sz*2}" rx="1"><title>${esc(p.label||"Pit")}</title></rect>`}).join("");
   const pins=(d.pins||[]).map(p=>({p,j:jobs.find(j=>j.id===p.job)})).filter(x=>x.j&&isOpen(x.j));
   const inner=pinsSvg("drainage",pins);
-  return `${kpiTiles([{k:"Open jobs",v:open.length,viz:spark((d.flow||[]).map(f=>f.reported)),cls:"acc"},{k:"High priority",v:hi,viz:meter(hi,Math.max(open.length,1)),cls:hi?"hi":""},{k:"Pits mapped",v:(n.pits||[]).length,viz:meter((n.pits||[]).length,40)},{k:"Fixed, 30 days",v:fixed30,viz:spark((d.flow||[]).map(f=>f.fixed),{c:"var(--ok)"})}])}
-  <div class="grid2"><div class="stack"><div class="card in"><div class="head"><h2>Jobs and drains</h2>${fullBtn("drainage","3D underground & history")}</div>${mapCard("drainage",inner,{under,hint:"Tap a pin",legend:'<span><i style="background:var(--pipe);border-radius:2px;height:4px;vertical-align:2px"></i>Pipes</span><span><i style="background:transparent;border-top:2px dashed var(--ag);border-radius:0;height:0;vertical-align:3px"></i>Ag drains</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--pit);border-radius:2px"></i>Pits</span><span><i style="background:var(--water)"></i>Outfalls</span><span><i style="background:var(--hi)"></i>High</span><span><i style="background:var(--med)"></i>Medium</span><span><i style="background:var(--lo-map)"></i>Low</span>'})}<p class="note">Drain lines are placed from the Landmark and Farm Works sheets, so positions are approximate.</p></div></div>
+  return `${kpiTiles([{k:"Open jobs",v:open.length,viz:spark((d.flow||[]).map(f=>f.reported)),cls:"acc"},{k:"High priority",v:hi,viz:meter(hi,Math.max(open.length,1)),cls:hi?"hi":""},{k:"Pits mapped",v:(n.pits||[]).length,viz:`<div class="note" style="line-height:26px">${n.pipe_m?(n.pipe_m/1000).toFixed(1)+" km of pipe":(n.outfalls||[]).length+" outfalls"}</div>`},{k:"Fixed, 30 days",v:fixed30,viz:spark((d.flow||[]).map(f=>f.fixed),{c:"var(--ok)"})}])}
+  <div class="grid2"><div class="stack"><div class="card in"><div class="head"><h2>Jobs and drains</h2>${fullBtn("drainage","3D underground & history")}</div>${mapCard("drainage",inner,{under,hint:"Tap a pin",legend:'<span><i style="background:var(--pipe);border-radius:2px;height:4px;vertical-align:2px"></i>Pipes</span><span><i style="background:transparent;border-top:2px dashed var(--ag);border-radius:0;height:0;vertical-align:3px"></i>Ag drains</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px var(--pit);border-radius:2px"></i>Pits</span><span><i style="background:var(--water)"></i>Outfalls</span><span><i style="background:var(--hi)"></i>High</span><span><i style="background:var(--med)"></i>Medium</span><span><i style="background:var(--lo-map)"></i>Low</span>'})}<p class="note">${n.traced?`Traced from the drainage sheets (early to mid 2000s): usually within 1 to 3 m, up to 5 m. Later work isn't on it. Probe before digging. No sheets for holes ${esc((n.noPlan||[]).join(", ").replace(/, (\d+)$/," or $1"))}. The dashed patches are buried lines seen in the aerial photos.`:"Drain lines are placed from the Landmark and Farm Works sheets, so positions are approximate."}</p></div></div>
   <div class="stack">${jobsCard("drainage",jobs,{ch:AREAS.drainage.ch,chName:"#drainage"})}${stockCard("drainage",{title:"Drainage materials"})}</div></div>`}
 
 /* ------------------------------------------------------------------ BUNKERS (tap a bunker, add sand) */
@@ -1503,7 +1506,7 @@ function wire(){
   $$("[data-sub]").forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;history.replaceState(null,"","#grounds-"+S.sub);LS.set("sub",S.sub);render()});
   $$("[data-pickjob]").forEach(a=>a.onclick=e=>{e.preventDefault();pickJob(S.tab,a.dataset.pickjob)});
   $$(".job[data-job]").forEach(r=>r.addEventListener("click",e=>{if(e.target.closest("a"))return;pickJob(S.tab,r.dataset.job,true)}));
-  if(S.tab==="irrigation"||S.tab==="drainage")wireMap(S.tab,ref=>pickJob(S.tab,ref));
+  if(S.tab==="irrigation"||S.tab==="drainage")wireMap(S.tab,ref=>String(ref).startsWith("i:")?toast(ref.slice(2)):pickJob(S.tab,ref));
   if(S.tab==="bunkers"){wireMap("bunkers",ref=>{if(ref[0]==="B")bunkerSheet(Number(ref.slice(1)))});
     $$("[data-bkhole]").forEach(c=>c.onclick=()=>{$$("[data-bkhole]").forEach(x=>x.setAttribute("aria-pressed",x===c));const h=Number(c.dataset.bkhole);const list=(S.data.bunkers.bunkers||[]).filter(b=>b.h===h);
       $("#bkList").innerHTML=list.map(b=>`<button class="chip" data-bk="${b.n}">${b.n} · ${esc(b.d)}</button>`).join("")||'<span class="note">No bunkers on this hole</span>';$$("#bkList [data-bk]").forEach(x=>x.onclick=()=>bunkerSheet(Number(x.dataset.bk)));
