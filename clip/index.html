@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ranfurlie clip log</title>
+<meta name="claude:search" content="Clip log for the greens at Ranfurlie Golf Club. The person mowing opens it on a phone, taps a green, keys in the litres of clippings and saves; each green saves on its own, then back to the list for the next one. Shows today's 18 greens and the practice putting green as a tile board on mown-stripe green, with recent cuts as bars.">
+<meta name="theme-color" content="#2f6f2c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Clip">
+<meta property="og:title" content="Ranfurlie clip log"><meta property="og:description" content="Pick the green, key in the litres, save. Always opens on today.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#eef4e1;--card:#fff;--ink:#12200d;--mut:#4c5f42;--line:#cfdcbd;--turf:#3b8436;--turf2:#33752f;--rough:#25511f;--go:#d3f34b;--goink:#152205;--warn:#b3420a;--warnbg:#ffe9d6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c130a;--card:#18230f;--ink:#f0f6e6;--mut:#a9bb98;--line:#2c3b20;--turf:#2f6f2c;--turf2:#286126;--rough:#173513;--warn:#ffb070;--warnbg:#3a2110}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c130a;--card:#18230f;--ink:#f0f6e6;--mut:#a9bb98;--line:#2c3b20;--turf:#2f6f2c;--turf2:#286126;--rough:#173513;--warn:#ffb070;--warnbg:#3a2110}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,.n{font-family:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-weight:700;line-height:1;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.go{display:block;width:100%;min-height:72px;border-radius:16px;background:var(--go);color:var(--goink);font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;padding:12px 18px}
+.go:active{transform:translateY(1px)}.go:disabled{background:var(--line);color:var(--mut);cursor:default}
+.txt{min-height:44px;padding:8px 4px;color:var(--mut);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.ghost{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;padding:10px 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#note{position:sticky;top:0;z-index:5;display:grid;gap:1px}
+#note>div{padding:10px 16px;font-weight:600;font-size:16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.wait{background:var(--ink);color:var(--bg)}.bad{background:var(--warnbg);color:var(--warn)}.test{background:#5b2ea6;color:#fff}
+#note button{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid currentColor;font-weight:700}
+#home{display:grid;min-height:100%;grid-template-rows:auto 1fr}
+.hero{position:relative;background:var(--rough);color:#fff;padding:26px 20px 24px;overflow:hidden}
+.hero i{position:absolute;inset:0 auto 0 0;width:0;background:repeating-linear-gradient(100deg,var(--turf) 0 34px,var(--turf2) 34px 68px);transition:width .6s ease}
+.in{position:relative;max-width:560px;margin:0 auto}
+.hero h1{font-size:52px;margin:2px 0 14px}.hero p{margin:0;font-weight:600;font-size:18px}
+.hero .go{margin:22px 0 6px}.hero .txt{color:#fff}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cuts{padding:22px 20px 40px}.cuts h2{font-size:26px;margin-bottom:10px}
+.cut{display:grid;grid-template-columns:6.2em minmax(0,1fr) 4.4em;gap:10px;align-items:center;width:100%;min-height:44px;text-align:left;font-size:16px;font-weight:600}
+.cut b{display:block;height:22px;border-radius:4px;background:repeating-linear-gradient(100deg,var(--turf) 0 12px,var(--turf2) 12px 24px)}
+.cut span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.cut small{font-size:14px;color:var(--mut);font-weight:500}
+</style>
+<div id="note" aria-live="polite"></div>
+<main id="home">
+  <section class="hero"><i id="mown"></i><div class="in">
+    <p>Clip log</p>
+    <h1 id="hdate">Today</h1>
+    <p id="hprog">Ready to log</p>
+    <button class="go" id="start">Log clip</button>
+    <div class="row"><button class="txt" id="who">Pick your name</button><button class="txt" id="other">Log another day</button></div>
+  </div></section>
+  <section class="cuts"><div class="in"><h2>Recent cuts, litres a green</h2><div id="cuts"></div></div></section>
+</main>
+
+<style>
+.view{max-width:600px;margin:0 auto;padding:12px 14px 18px;min-height:100%;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:12px;min-height:52px}
+.back{width:52px;height:52px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.back svg{width:24px;height:24px}
+.top h2{font-size:34px}.top p{margin:2px 0 0;font-size:16px;color:var(--mut);font-weight:600}
+#grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(84px,1fr);gap:9px;max-height:680px}
+.g{border-radius:14px;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px}
+.g .n{font-size:38px}.g small{font-size:14px;color:var(--mut);font-weight:600}
+.g.on{background:repeating-linear-gradient(100deg,var(--turf) 0 17px,var(--turf2) 17px 34px);border-color:var(--turf2);color:#fff}
+.g.on .n{font-size:21px}.g.on small{color:#fff;font:700 29px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.g.on small u{text-decoration:none;font-size:17px}
+.g.ok .n::after{content:' \2713'}
+.g.hold{border-style:dashed;border-color:var(--go)}
+.g.ppg{grid-column:span 2}.g:disabled{cursor:default}
+.g.just{animation:mow .7s ease}@keyframes mow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#sum{text-align:center;font-weight:700;font-size:19px;padding:6px}
+</style>
+<main id="v-pick" class="view" hidden>
+  <div class="top"><button class="back" data-to="" aria-label="Back to start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><h2>Pick a green</h2><p id="psub"></p></div></div>
+  <div id="grid"></div>
+  <div id="sum" hidden></div>
+</main>
+
+<style>
+#v-entry{gap:14px}
+#ehint{margin:0;font-weight:600;color:var(--mut)}
+#val{flex:1;min-height:104px;max-height:200px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px}
+#val .n{font-size:92px;font-variant-numeric:tabular-nums}#val span{font-size:30px;font-weight:700;color:var(--mut)}
+#pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#pad button{min-height:62px;border-radius:14px;background:var(--card);border:2px solid var(--line);font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+#pad button:active{background:var(--line)}#pad button.half[aria-pressed=true]{background:var(--turf);color:#fff;border-color:var(--turf2)}
+@media(max-height:720px){#v-entry{gap:9px;padding-top:6px}#val{min-height:78px}#val .n{font-size:70px}#pad{gap:7px}#pad button{min-height:54px}}
+#ask{background:var(--warnbg);color:var(--warn);border-radius:16px;padding:16px;display:grid;gap:12px}
+#ask p{margin:0;font-weight:700;font-size:19px}#ask div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ask button{min-height:60px;border-radius:12px;border:2px solid currentColor;font-weight:700;padding:6px 10px}
+.list{display:grid;gap:8px}.list button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}
+.list small{color:var(--mut);font-size:15px;font-weight:600}
+</style>
+<main id="v-entry" class="view" hidden>
+  <div class="top"><button class="back" data-to="pick" aria-label="Back to the list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><h2 id="etitle">Green</h2><p id="esub"></p></div></div>
+  <div id="val" aria-live="polite"><b class="n" id="num">0</b><span>L</span></div>
+  <p id="ehint"></p>
+  <div id="pad" role="group" aria-label="Litres"></div>
+  <div id="ask" hidden><p id="askt"></p><div><button id="askno">Change it</button><button id="askyes">Yes, save it</button></div></div>
+  <button class="go" id="save" disabled>Save</button>
+  <button class="ghost" id="fix" hidden>Fix this number</button>
+</main>
+
+<main id="v-names" class="view" hidden>
+  <div class="top"><button class="back" data-to="" aria-label="Back to start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><h2>Who's mowing?</h2><p>This phone remembers it.</p></div></div>
+  <div id="nlist" class="list"></div>
+</main>
+<main id="v-days" class="view" hidden>
+  <div class="top"><button class="back" data-to="" aria-label="Back to start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><h2>Which day?</h2><p>For clip that didn't get logged at the time.</p></div></div>
+  <div id="dlist" class="list"></div>
+</main>
+
+<script type="application/json" id="hist">[{"d":"2026-10-25","v":{"1":3,"2":4,"3":7,"5":7,"6":5,"7":4,"10":3,"11":4,"12":4,"13":6,"Practice":7}},{"d":"2026-10-27","v":{"1":3,"2":7,"3":10,"4":15,"5":8,"6":4,"7":2,"8":20,"9":8,"10":2,"11":5,"12":5,"13":4,"14":6,"15":8,"16":8,"17":7,"18":6,"Practice":8}},{"d":"2026-10-28","v":{"1":1,"2":1,"3":2,"4":0,"5":2,"6":3,"7":0.5,"8":4,"9":4,"10":1,"11":3,"12":1,"13":0,"14":1.5,"15":2.5,"16":1,"17":2,"18":0.5,"Practice":5}},{"d":"2026-10-29","v":{"1":5,"2":6,"3":9,"5":6,"6":9,"7":4,"8":9,"9":5,"10":3,"11":4,"12":5,"14":4,"15":8,"16":4,"17":6,"18":3,"Practice":6}},{"d":"2026-10-31","v":{"1":4,"2":6,"3":9,"5":8,"6":7,"7":6,"8":17,"9":10,"10":4,"11":3,"12":6,"14":5,"15":10,"16":8,"17":6,"18":4,"Practice":9}},{"d":"2026-11-03","v":{"1":3,"2":4,"3":6,"4":8,"5":8,"6":5,"7":3,"8":15,"9":6,"10":4,"11":6,"12":5,"13":12,"14":4,"15":6,"16":8,"17":4,"18":4}},{"d":"2026-11-04","v":{"1":6,"2":6,"3":7,"4":7,"5":7,"6":6,"7":4,"8":12,"10":3,"11":4,"12":5,"13":6,"14":6,"15":6,"16":7,"17":5}},{"d":"2026-11-05","v":{"1":2,"2":2,"3":2,"4":4,"5":2,"6":2,"7":1,"8":3,"9":5,"10":2,"11":1,"12":2,"13":4,"14":3,"15":2,"16":2,"17":2,"18":2,"Practice":6}},{"d":"2026-11-08","v":{"1":5,"2":6,"3":8,"4":10,"5":6,"6":5,"7":4,"8":7,"9":6,"10":5,"11":7,"12":7,"13":5,"14":6,"15":8,"16":7,"17":8,"18":6,"Practice":8}},{"d":"2026-11-09","v":{"1":4,"2":5,"3":6,"4":8,"5":6,"6":4,"7":4,"8":11,"9":7,"10":4,"11":3,"12":4,"13":6,"14":7,"15":8,"16":9,"17":6,"18":5}},{"d":"2026-11-10","v":{"1":1,"2":3,"3":5,"4":0,"5":5,"6":5,"7":5,"8":6,"9":3,"10":3,"11":3,"12":5,"13":5,"14":4,"15":6,"16":3,"17":2,"18":3,"Practice":0}},{"d":"2026-11-11","v":{"1":4,"2":6,"3":7,"5":8,"6":6,"7":4,"8":9,"9":7,"10":4,"11":2,"12":5,"13":6,"14":5,"15":8,"16":8,"17":5,"18":5}},{"d":"2026-11-14","v":{"1":3,"2":5,"3":3,"4":12,"5":5,"6":3,"7":2,"8":3,"9":4,"10":4,"11":3,"12":3,"13":6,"14":4,"15":3,"16":2,"17":4,"18":2,"Practice":15}},{"d":"2026-11-22","v":{"1":8,"2":2,"3":4,"4":20,"5":8,"6":5,"7":5,"8":20,"9":5,"10":3,"11":3,"12":6,"13":6,"14":4,"15":5,"16":10,"17":10,"18":4,"Practice":6}},{"d":"2026-11-25","v":{"1":4,"2":5,"3":7,"4":7,"5":5,"6":4.5,"7":3.5,"8":9,"9":4.5,"10":3,"11":4,"12":5.5,"13":6.5,"14":4,"15":7,"16":4,"17":5,"18":3.5,"Practice":4.5}},{"d":"2026-11-28","v":{"1":6,"2":10,"3":11,"4":10,"5":10,"6":5,"7":6,"10":5,"11":8,"12":7,"13":13,"14":10,"15":10,"17":6,"Practice":15}},{"d":"2026-11-29","v":{"1":4,"2":5,"3":10,"5":7,"6":6,"7":4,"8":30,"9":17,"10":3,"11":4,"12":4.5,"13":8,"14":6.5,"15":5.5,"16":3.5,"17":4,"18":5,"Practice":11}},{"d":"2026-12-01","v":{"1":7,"3":5,"4":17,"5":4,"6":7,"7":4,"9":7,"10":4,"11":6,"12":7,"13":8,"14":11,"15":6,"16":9,"18":13,"Practice":14}},{"d":"2026-12-03","v":{"1":10,"2":8,"3":7.5,"4":7,"5":8,"6":7,"7":5,"8":20,"9":9,"10":8,"11":8,"12":7,"13":11,"14":7,"15":7.5,"16":5.5,"17":6,"18":4,"Practice":11}},{"d":"2026-12-05","v":{"1":4,"2":4,"3":9,"4":25,"5":6,"6":8,"7":4.5,"8":17,"9":7.5,"10":5.5,"11":6,"12":4,"13":9,"14":6.5,"15":7,"16":7,"17":6,"18":5,"Practice":7}},{"d":"2026-12-06","v":{"1":4,"2":6,"3":6,"4":9,"5":7,"6":7,"7":7,"8":17,"9":11,"10":3,"11":6,"12":10,"13":5,"14":12,"15":9,"16":16,"17":9,"18":7,"Practice":7}},{"d":"2026-12-11","v":{"1":4,"2":7,"3":7,"4":4,"5":5,"6":6,"7":15,"8":9,"9":5,"10":4,"11":4,"12":3,"13":6,"14":7,"15":5,"16":9,"17":2,"18":2,"Practice":6}},{"d":"2026-12-15","v":{"1":4,"2":7,"3":8,"4":11,"5":8,"6":7,"7":4,"8":9,"9":6,"10":5,"Practice":6}},{"d":"2026-12-19","v":{"1":5,"2":4,"3":5,"4":2.5,"5":5,"6":4,"7":3,"8":4.5,"9":3,"10":3,"11":4,"12":3.5,"13":4,"14":5,"15":4.5,"16":4,"17":5,"18":2.5,"Practice":3}}]</script>
+<script>
+{
+'use strict';
+/* ---- where the numbers go ----
+   Crew page (GitHub): the clip web app, which adds a row to the "Ranfurlie Clip Log" Google Sheet.
+   Claude page: the same sheet, through the viewer's Google Sheets connector. Rows are only ever added. */
+const API = 'https://script.google.com/macros/s/AKfycbySE6p3B2D5xiJR7eZAE4XGE1uPa6PtANaWbIXwJSTJ0lVSjnqhSUTkj4_ydx3pTqS3/exec';
+const SHEET = '1zw3gs7iNQZIG3KhPb596INseJQqqc72jH_g-amALC3M';
+const CREW_PAGE = 'https://andranf.github.io/ranfurlie-greens/clip/';
+const TZ = 'Australia/Melbourne', BACK = 7;
+const GREENS = Array.from({ length: 18 }, (_, i) => String(i + 1)).concat('Practice');
+const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
+const TEST = !IN_CLAUDE && (/[?&]test=1/.test(location.search) || /^(localhost|127\.)/.test(location.hostname));
+let STAFF = ['Andrew Anderson', 'Ben Hartley', 'Brodie Macdonald', 'Dale Clark', 'Flynn Sinclair', 'James King', 'Michael Kruse', 'Mischa De Lima', 'Mitch Mahoney', 'Nathan Drew', 'Nathan Ferguson', 'Neil Harper', 'Nicholas Debrincat', 'Samuel Cope', 'Simon Bladin', 'Steve Remnant', 'Tremayne Gallagher'];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const K = 'clip.' + (TEST ? 'test.' : '');
+let canStore = true;
+const get = (k, d) => { try { const v = localStorage.getItem(K + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(K + k, JSON.stringify(v)); canStore = true; } catch (e) { canStore = false; } };
+
+/* ---- dates: always Melbourne, corrected to the server clock if the phone is out ---- */
+let clockOff = 0, after = '';
+const dayOf = t => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
+const today = () => dayOf(new Date(Date.now() + clockOff));
+const asDate = d => { const p = d.split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)); };
+const addDays = (d, n) => new Date(asDate(d).getTime() + n * 864e5).toISOString().slice(0, 10);
+const nice = (d, long) => new Intl.DateTimeFormat('en-AU', { timeZone: 'UTC', weekday: long ? 'long' : 'short', day: 'numeric', month: long ? 'long' : 'short' }).format(asDate(d)).replace(',', '');
+const clock = at => { const t = new Date(at); return isNaN(t) ? '' : new Intl.DateTimeFormat('en-AU', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(t).replace(/\s/g, '').toLowerCase(); };
+const label = g => g === 'Practice' ? 'PPG' : g;
+const full = g => g === 'Practice' ? 'PPG' : 'Green ' + g;
+const L = v => String(Math.round(v * 100) / 100);
+const first = n => String(n || '').split(' ')[0];
+
+/* ---- data ---- */
+const HIST = {};
+try { JSON.parse($('hist').textContent).forEach(c => { HIST[c.d] = c.v; }); } catch (e) {}
+let server = get('cache', {});           // "date|green" -> {l,by,at,cid,n}
+let outbox = get('outbox', []);          // greens not yet confirmed as saved
+let me = get('name', '');
+let live = today(), date = live, whole = '', half = false, fixing = false, just = '', lastErr = '', online = true;
+const drop = window.claude && window.claude.hot;
+if (drop && drop.data && drop.data.date) { date = drop.data.date; whole = drop.data.whole || ''; half = !!drop.data.half; fixing = !!drop.data.fixing; }
+if (drop && drop.snapshot) drop.snapshot(() => ({ date, whole, half, fixing }));
+
+function cell(d, g) {
+  const p = outbox.filter(o => o.date === d && o.green === g).pop();
+  if (p) return { l: p.litres, by: p.name, at: p.at, st: p.clash ? 'clash' : 'wait' };
+  const s = server[d + '|' + g];
+  if (s) return { l: s.l, by: s.by, at: s.at, n: s.n, st: 'ok' };
+  if (HIST[d] && HIST[d][g] != null) return { l: HIST[d][g], by: '', at: '', st: 'ok' };
+  return null;
+}
+function allDays() {
+  const s = new Set(Object.keys(HIST));
+  Object.keys(server).forEach(k => s.add(k.split('|')[0])); outbox.forEach(o => s.add(o.date));
+  return [...s].sort().reverse();
+}
+const logged = d => GREENS.map(g => cell(d, g)).filter(Boolean);
+function past(g, before) { const o = []; for (const d of allDays()) { if (d >= before) continue; const c = cell(d, g); if (c) o.push({ d, l: c.l }); if (o.length === 10) break; } return o; }
+
+/* ---- saving: kept on this phone first, then sent, and only let go once the log confirms it ---- */
+const uid = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+function commit(g, litres, replace) {
+  outbox = outbox.filter(o => !(o.date === date && o.green === g));
+  outbox.push({ cid: uid(), date, green: g, litres, name: me, at: new Date(Date.now() + clockOff).toISOString(), replace: !!replace });
+  put('outbox', outbox); just = g; flush();
+}
+const fresh = {};                          // confirmed saves, so an older refresh can't make one look unsaved
+let sending = false;
+async function flush() {
+  if (sending) return;
+  sending = true;
+  try {
+    for (const it of outbox.filter(o => !o.clash)) {
+      let r;
+      try { r = await api.save(it); } catch (e) { online = false; lastErr = e && e.friendly || ''; break; }
+      online = true; lastErr = '';
+      const still = outbox.find(o => o.cid === it.cid);
+      if (r && r.saved) { const k = r.saved.d + '|' + r.saved.g; server[k] = r.saved; fresh[k] = { t: Date.now(), row: r.saved }; }
+      if (r && r.ok) { outbox = outbox.filter(o => o.cid !== it.cid); }
+      else if (r && r.conflict) { if (still) still.clash = r.saved; }
+      else { lastErr = (r && r.error) || 'It did not save.'; online = false; break; }
+      put('outbox', outbox); put('cache', server); paint();
+    }
+  } finally { sending = false; paint(); }
+  if (outbox.some(o => !o.clash) && online) flush();
+}
+let loading = false;
+async function load() {
+  if (loading) return; loading = true; const began = Date.now();
+  try {
+    const r = await api.load();
+    if (r && r.ok) {
+      if (r.now) { const off = Date.parse(r.now) - Date.now(); clockOff = Math.abs(off) > 6e5 ? off : 0; }
+      const m = {}; r.rows.forEach(x => { m[x.d + '|' + x.g] = x; });
+      Object.keys(fresh).forEach(k => { if (fresh[k].t >= began) m[k] = fresh[k].row; }); server = m; put('cache', m);
+      if (r.staff && r.staff.length) STAFF = r.staff;
+      online = true; if (!outbox.length) lastErr = '';
+    }
+  } catch (e) { online = false; lastErr = e && e.friendly || lastErr; }
+  loading = false; roll(); paint();
+}
+
+const viaWeb = {
+  async load() { const r = await fetch(API + '?action=clipData' + (TEST ? '&test=1' : '') + '&t=' + Date.now(), { redirect: 'follow' }); return r.json(); },
+  async save(it) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 30000);
+    try {
+      const r = await fetch(API, { method: 'POST', redirect: 'follow', signal: c.signal, body: JSON.stringify({ action: 'clipSave', date: it.date, green: it.green, litres: it.litres, name: it.name, clientId: it.cid, at: it.at, replace: it.replace, test: TEST, ua: navigator.userAgent }) });
+      return await r.json();
+    } finally { clearTimeout(t); }
+  }
+};
+const viaClaude = {
+  async tool(name, input) {
+    const mcp = await window.claude.use('mcp');
+    if (!mcp) throw { friendly: 'This page can only save from here with Google Sheets connected in Claude. The crew page works without it: ' + CREW_PAGE };
+    try { const r = await mcp.callTool('Google Sheets', name, input); return r.payload || {}; }
+    catch (e) { throw { friendly: 'Google Sheets didn’t answer. Check it is connected in Claude, then reopen this page.' }; }
+  },
+  async load() {
+    const p = await this.tool('get_values', { spreadsheetId: SHEET, range: 'Log!A1:I' });
+    const cur = {};
+    (p.values || []).slice(1).forEach(v => {
+      const d = String(v[0] || ''), g = String(v[1] || ''), l = Number(v[2]);
+      if (!/^\d{4}-\d\d-\d\d$/.test(d) || !GREENS.includes(g) || v[2] === '' || isNaN(l) || /^yes$/i.test(v[7] || '')) return;
+      const k = d + '|' + g; cur[k] = { d, g, l, by: String(v[3] || ''), at: String(v[4] || ''), cid: String(v[6] || ''), n: (cur[k] ? cur[k].n : 0) + 1 };
+    });
+    return { ok: true, rows: Object.values(cur) };
+  },
+  async save(it) {
+    const now = await this.load(), had = now.rows.find(x => x.d === it.date && x.g === it.green);
+    if (had && (had.cid === it.cid || (had.l === it.litres && !it.replace))) return { ok: true, saved: had };
+    if (had && !it.replace) return { ok: false, conflict: true, saved: had };
+    await this.tool('append_values', { spreadsheetId: SHEET, range: 'Log!A1', values: [[it.date, it.green, it.litres, it.name, it.at, 'Claude page', it.cid, '', '']] });
+    return { ok: true, saved: { d: it.date, g: it.green, l: it.litres, by: it.name, at: it.at, cid: it.cid, n: (had ? had.n : 0) + 1 } };
+  }
+};
+const api = IN_CLAUDE ? viaClaude : viaWeb;
+
+/* ---- a page left open overnight moves itself to the new day ---- */
+function roll() { const t = today(); if (t !== live) { if (date === live) { date = t; whole = ''; half = false; } live = t; } }
+
+/* ---- moving around: plain #names so the phone's Back button works ---- */
+const where = () => { const h = location.hash.slice(1); return h === 'pick' || h === 'names' || h === 'days' || /^green-(\d+|Practice)$/.test(h) ? h : ''; };
+const go = h => { if (where() === h) paint(); else location.hash = h; };
+const greenNow = () => { const m = where().match(/^green-(.+)$/); return m && GREENS.includes(m[1]) ? m[1] : ''; };
+const locked = d => d < addDays(live, -BACK);
+
+/* ---- drawing ---- */
+function paint() {
+  const w = where(), g = greenNow();
+  $('home').hidden = w !== ''; $('v-pick').hidden = w !== 'pick'; $('v-entry').hidden = !g; $('v-names').hidden = w !== 'names'; $('v-days').hidden = w !== 'days';
+  note();
+  if (w === '') home(); else if (w === 'pick') pick(); else if (g) entry(g); else if (w === 'names') names(); else if (w === 'days') days();
+}
+function note() {
+  const o = [], wait = outbox.filter(x => !x.clash), clash = outbox.filter(x => x.clash);
+  if (TEST) o.push('<div class="test">Test mode. Nothing here counts.</div>');
+  if (!canStore) o.push('<div class="bad">This phone won’t hold saves. Stay in signal until each green shows as saved.</div>');
+  clash.forEach(x => o.push('<div class="bad"><span>' + esc(full(x.green)) + ': ' + esc(first(x.clash.by) || 'someone') + ' already saved ' + L(x.clash.l) + ' L. You entered ' + L(x.litres) + ' L.</span><button data-keep="' + esc(x.cid) + '">Keep ' + L(x.clash.l) + ' L</button><button data-use="' + esc(x.cid) + '">Use ' + L(x.litres) + ' L</button></div>'));
+  if (lastErr) o.push('<div class="bad">' + esc(lastErr) + '</div>');
+  else if (wait.length && !online) o.push('<div class="wait">No signal. ' + wait.length + (wait.length === 1 ? ' green is' : ' greens are') + ' held on this phone and will send by ' + (wait.length === 1 ? 'itself.' : 'themselves.') + '</div>');
+  const h = o.join(''); if ($('note').dataset.h !== h) { $('note').innerHTML = h; $('note').dataset.h = h; }
+}
+function home() {
+  const n = logged(live).length;
+  $('hdate').textContent = nice(live, true);
+  $('hprog').textContent = n === 0 ? 'Nothing logged yet today' : n === GREENS.length ? 'All ' + n + ' greens logged' : n + ' of ' + GREENS.length + ' greens logged';
+  $('mown').style.width = n === GREENS.length ? '100%' : (n / GREENS.length * 100) + '%';
+  $('start').textContent = n === 0 ? 'Log clip' : n === GREENS.length ? 'See today’s numbers' : 'Carry on logging';
+  $('who').textContent = me ? 'Logging as ' + first(me) + ', change' : 'Pick your name';
+  const ds = allDays().filter(d => logged(d).length).slice(0, 8);
+  const av = ds.map(d => { const c = logged(d); return c.reduce((a, x) => a + x.l, 0) / c.length; }), mx = Math.max(1, ...av);
+  $('cuts').innerHTML = ds.map((d, i) => { const k = logged(d).length; return '<button class="cut" data-day="' + d + '"><span>' + esc(nice(d)) + (k < GREENS.length ? '<br><small>' + k + ' of ' + GREENS.length + '</small>' : '') + '</span><b style="width:' + Math.max(3, av[i] / mx * 100) + '%"></b><span>' + av[i].toFixed(1) + ' L</span></button>'; }).join('') || '<p>The first cut will show here.</p>';
+}
+function pick() {
+  const c = logged(date), ro = locked(date);
+  $('psub').textContent = (date === live ? nice(date) : 'Logging for ' + nice(date)) + ', ' + c.length + ' of ' + GREENS.length + ' done';
+  if (ro) $('psub').textContent = nice(date) + ', ' + c.length + ' greens';
+  document.querySelector('#v-pick h2').textContent = ro ? 'That day’s clip' : 'Pick a green';
+  $('grid').innerHTML = GREENS.map(g => {
+    const x = cell(date, g), p = x ? null : past(g, date)[0];
+    return '<button class="g' + (x ? ' on' : '') + (x ? x.st === 'ok' ? ' ok' : ' hold' : '') + (g === 'Practice' ? ' ppg' : '') + (just === g ? ' just' : '') + '" data-g="' + g + '"' + (ro ? ' disabled' : '') + ' aria-label="' + full(g) + (x ? ', ' + L(x.l) + ' litres, ' + (x.st === 'ok' ? 'saved' : 'waiting to send') : ', not logged') + '"><b class="n">' + label(g) + '</b><small>' + (x ? L(x.l) + ' <u>L</u>' : p ? 'last ' + L(p.l) : '&nbsp;') + '</small></button>';
+  }).join('');
+  just = '';
+  const done = c.length === GREENS.length; $('sum').hidden = !done;
+  if (done) { const t = c.reduce((a, x) => a + x.l, 0); $('sum').textContent = (outbox.length ? 'All in. ' : 'All saved. ') + L(t) + ' L off the greens, ' + (t / c.length).toFixed(1) + ' L a green.'; }
+}
+const value = () => whole === '' && !half ? null : Number(whole || 0) + (half ? .5 : 0);
+function entry(g) {
+  if (locked(date)) return go('pick');
+  if (!me) { after = 'green-' + g; go('names'); return; }
+  const x = cell(date, g), show = x && !fixing, v = show ? x.l : value(), h = past(g, date);
+  $('etitle').textContent = full(g);
+  $('esub').textContent = date === live ? nice(date) : 'Logging for ' + nice(date);
+  $('num').textContent = v === null ? '–' : L(v); $('num').style.opacity = v === null ? .35 : 1;
+  const srt = h.map(q => q.l).sort((a, b) => a - b);
+  $('ehint').textContent = show
+    ? (x.st === 'ok' ? 'Saved' + (x.by ? ' by ' + first(x.by) : '') + (x.at ? ', ' + clock(x.at) : '') + '.' : 'Held on this phone, sending.')
+    : h.length ? 'Last cut ' + L(h[0].l) + ' L on ' + nice(h[0].d) + '.' + (srt.length > 4 ? ' Usually ' + L(srt[1]) + ' to ' + L(srt[srt.length - 2]) + ' L.' : '') : 'Litres in the bucket for this green.';
+  $('pad').hidden = !!show; $('save').hidden = !!show || !$('ask').hidden; $('fix').hidden = !show;
+  $('save').disabled = value() === null; $('save').textContent = value() === null ? 'Save' : 'Save ' + L(value()) + ' L';
+  const hb = document.querySelector('.half'); if (hb) hb.setAttribute('aria-pressed', half);
+}
+function odd(g, v) {
+  if (v === 0) return 'Mown with nothing in the bucket? If ' + (g === 'Practice' ? 'the PPG' : 'green ' + g) + ' wasn’t cut, leave it blank.';
+  const s = past(g, date).map(x => x.l).sort((a, b) => a - b);
+  const hi = s.length > 4 ? s[s.length - 2] : 12;
+  if (v > Math.max(2.2 * hi, hi + 8)) return L(v) + ' L off ' + (g === 'Practice' ? 'the PPG' : 'green ' + g) + '? It’s usually ' + (s.length > 4 ? L(s[1]) + ' to ' + L(hi) : 'under ' + hi) + ' L.';
+  return '';
+}
+function trySave(sure) {
+  const g = greenNow(), v = value(); if (!g || v === null) return;
+  const q = sure ? '' : odd(g, v);
+  if (q) { $('askt').textContent = q; $('ask').hidden = false; $('pad').hidden = true; $('save').hidden = true; return; }
+  commit(g, v, fixing); reset(); go('pick');
+}
+function reset() { whole = ''; half = false; fixing = false; $('ask').hidden = true; }
+function names() { $('nlist').innerHTML = STAFF.map(n => '<button class="ghost" data-n="' + esc(n) + '"><span>' + esc(n) + '</span>' + (n === me ? '<small>this phone</small>' : '') + '</button>').join(''); }
+function days() {
+  $('dlist').innerHTML = Array.from({ length: BACK }, (_, i) => addDays(live, -(i + 1))).map(d => { const n = logged(d).length; return '<button class="ghost" data-day="' + d + '"><span>' + esc(nice(d, true)) + '</span><small>' + (n ? n + ' of ' + GREENS.length + ' logged' : 'none logged') + '</small></button>'; }).join('');
+}
+
+/* ---- taps ---- */
+$('pad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.5', '0', 'x'].map(k => '<button data-k="' + k + '"' + (k === '.5' ? ' class="half" aria-pressed="false" aria-label="and a half"' : k === 'x' ? ' aria-label="Rub out"' : '') + '>' + (k === 'x' ? '<svg width="34" height="26" viewBox="0 0 34 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 3h19v20H11L3 13zM17 9l8 8M25 9l-8 8"/></svg>' : k === '.5' ? '½' : k) + '</button>').join('');
+function key(k) {
+  if (k === '.5') half = !half;
+  else if (k === 'x') { if (half) half = false; else whole = whole.slice(0, -1); }
+  else if (whole.length < 3) whole = (whole === '0' ? '' : whole) + k;
+  paint();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
+  if (s.k) return key(s.k);
+  if (s.g) { reset(); if (!me) { after = 'green-' + s.g; return go('names'); } return go('green-' + s.g); }
+  if (s.n) { me = s.n; put('name', me); const t = after; after = ''; return go(t || ''); }
+  if (s.day) { date = s.day; reset(); return go('pick'); }
+  if (s.keep) { outbox = outbox.filter(o => o.cid !== s.keep); put('outbox', outbox); return paint(); }
+  if (s.use) { const o = outbox.find(q => q.cid === s.use); if (o) { o.replace = true; delete o.clash; put('outbox', outbox); flush(); } return paint(); }
+  if ('to' in s) { reset(); if (s.to === '') date = live; return go(s.to); }
+});
+$('start').onclick = () => { roll(); date = live; if (!me) { after = 'pick'; go('names'); } else go('pick'); };
+$('who').onclick = () => go('names');
+$('other').onclick = () => go('days');
+$('save').onclick = () => trySave(false);
+$('askyes').onclick = () => trySave(true);
+$('askno').onclick = () => { $('ask').hidden = true; whole = ''; half = false; paint(); };
+$('fix').onclick = () => { fixing = true; whole = ''; half = false; paint(); };
+document.addEventListener('keydown', e => { if (!greenNow() || $('pad').hidden || e.ctrlKey || e.metaKey) return; if (/^\d$/.test(e.key)) key(e.key); else if (e.key === '.') key('.5'); else if (e.key === 'Backspace') key('x'); else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') trySave(false); });
+addEventListener('hashchange', () => { if (!greenNow()) $('ask').hidden = true; if (where() === '') date = live; paint(); scrollTo(0, 0); });
+
+/* ---- keep it current ---- */
+const wake = () => { if (document.visibilityState !== 'visible') return; roll(); paint(); flush(); load(); };
+document.addEventListener('visibilitychange', wake); addEventListener('online', wake); addEventListener('focus', roll);
+setInterval(() => { if (document.visibilityState !== 'visible') return; roll(); if (outbox.some(o => !o.clash)) flush(); }, 15000);
+setInterval(() => { if (document.visibilityState === 'visible' && !greenNow()) load(); }, IN_CLAUDE ? 120000 : 45000);
+if (/github\.io$/.test(location.hostname) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+paint(); flush(); load();
+}
+</script>
+</body>
+</html>
