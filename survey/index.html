@@ -315,26 +315,42 @@ function placePhoto(z){const mpp=156543.03392*Math.cos(38.1205*D2R)/Math.pow(2,z
 map.on("zoomanim",e=>placePhoto(e.zoom));map.on("zoomend",()=>placePhoto());
 
 /* ---------- what's already on the course map ---------- */
-const REF={outline:[],heads:[],plan:[],hw:[],pins:[]};
+const REF={outline:[],heads:[],plan:[],hw:[],pins:[],main:[]};
 const PLAN={iv:["Lateral isolation valve","#30d158"],sv:["Sluice valve","#0a84ff"],mv:["MV valve","#8e8cff"],dp:["Drain pit","#ffd60a"],do:["Drain outlet","#ffb340"]};
 const HWT={iv:"Isolation valve",sv:"Sluice valve",mv:"MV valve",qcv:"Quick coupler",vbox:"Valve box",head:"Sprinkler head",dec:"Decoder or splice",air:"Air valve",dp:"Drain pit",do:"Drain outlet",co:"Cleanout",other_hw:"Hardware",leak:"Leak",headfault:"Head fault",box:"Broken box",other_irr:"Irrigation problem",wet:"Wet spot",blocked:"Blocked drain",other_drn:"Drainage problem"};
 const REFSETS=[["outline","Greens, tees, fairways, bunkers","#ffffff","Traced from the photo: 1 to 2 m"],["heads","Sprinkler heads","#ffffff","Cirrus Pro positions: 1 to 2 m"],["plan","Valves and pits off the old plans","#ffd60a","Not checked on the ground: could be several metres out"],["hw","Hardware map pins","#30d158","Phone GPS: a few metres"],["pins","Today's pins","#ff3b30","Off the pin sheet: up to a metre or so"]];
 const j=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+/* irrigation and drainage plans (25 Dec 2026): the mainline comes live from the hardware map; the rest is plans.json, traced off marked-up plans.
+   Look-only, like the rest of the course map. Each set is a switch in Layers. ?plan=<id> opens the map on one. */
+const PLANSETS=[["main","Mainline and valves","#0a84ff","Off the 2000 as-built, as edited on the hardware map. Not checked on the ground"]];
+const REFALL=()=>REFSETS.concat(PLANSETS),EXTRA=()=>["heads","plan","hw","pins"].concat(PLANSETS.map(x=>x[0]));
+function loadPlans(net,pl){
+  if(net){const N={};net.nodes.forEach(n=>{N[n.id]=[n.lat,n.lng]});
+    net.pipes.forEach(p=>{if(N[p.a]&&N[p.b])REF.main.push({n:p.run||"Main",k:p.mm?p.mm.replace("mm"," mm"):"Mainline",c:"#0a84ff",w:p.run==="LI-IV take-off"?2:4,ln:1,v:[N[p.a]].concat(p.pts||[],[N[p.b]])})});
+    net.nodes.forEach(n=>{if(PLAN[n.k])REF.main.push({n:n.ref||PLAN[n.k][0],k:PLAN[n.k][0],c:PLAN[n.k][1],r:n.k==="iv"?4:6,ll:N[n.id]})})}
+  if(pl)pl.sets.forEach(s=>{if(REF[s.id])return;PLANSETS.push([s.id,s.n,s.c,s.s]);REF[s.id]=s.lines.map(l=>({...l,ln:1})).concat(s.pts)});
+  const w=QS.get("plan");if(w&&REF[w]){S.bg[w]=1;S.follow=false;zoomPlan(w)}
+}
+function zoomPlan(k){const v=[].concat(...REF[k].map(r=>r.v||[r.ll]));if(v.length)map.fitBounds(L.latLngBounds(v).pad(.08),{...pad(),maxZoom:20})}
 async function loadRef(){
-  const [geo,ref,live,gr,td]=await Promise.all([j("../moisture/geo2.json"),j("../hardware/ref.json"),j("../hardware/live.json"),j("../pins/greens.json"),j("../pins/today.json")]);
+  const [geo,ref,live,gr,td,net,pl]=await Promise.all([j("../moisture/geo2.json"),j("../hardware/ref.json"),j("../hardware/live.json"),j("../pins/greens.json"),j("../pins/today.json"),j("../hardware/network.json"),j("plans.json")]);
   if(geo){const f=geo.frame,q=p=>p.map(a=>[f.lat0+a[1]/f.ky,f.lon0+a[0]/f.kx]),A=(n,k,p)=>REF.outline.push({n,k,v:q(p)});
     (geo.course||[]).forEach(c=>A((c.h?c.h+" ":"")+c.l,c.l,c.p));Object.keys(geo.greens||{}).forEach(h=>A(h+" Green","Green",geo.greens[h]));(geo.bunkers||[]).forEach((b,i)=>A("Bunker "+(i+1),"Bunker",Array.isArray(b)?b:b.p));Object.keys(geo.extra||{}).forEach(k=>A(k,"Green",geo.extra[k].p));(geo.other||[]).forEach(c=>A(c.l,c.l,c.p))}
   if(ref){REF.heads=ref.heads.map(h=>({n:h[0],k:"Sprinkler head",ll:[h[1],h[2]]}));REF.plan=ref.plan.filter(p=>PLAN[p[1]]).map(p=>({n:p[0],k:PLAN[p[1]][0],c:PLAN[p[1]][1],ll:[p[2],p[3]]}))}
   if(live)REF.hw=(live.records||[]).filter(r=>r.status!=="removed"&&r.status!=="fixed"&&!r.test&&r.lat!=null).map(r=>({n:r.label||r.ref||HWT[r.type]||"Pin",k:HWT[r.type]||"Pin",t:r.notes||"",ll:[+r.lat,+r.lng]}));
   if(gr&&td&&td.pins){const f=gr.frame;Object.keys(td.pins).forEach(h=>{const p=td.pins[h],g=gr.greens[h];if(!g||p.x==null)return;const b=g.bearing*D2R,ux=Math.sin(b),uy=Math.cos(b),d=p.y+g.y0,X=g.cx+d*ux+p.x*uy,Y=g.cy+d*uy-p.x*ux;
     REF.pins.push({n:"Hole "+h+" pin",k:"Pin for "+td.date,t:p.on+" on, "+p.from+" from the "+(p.side==="L"?"left":p.side==="R"?"right":"side"),ll:[f.lat0+Y/f.ky,f.lon0+X/f.kx],h:+h})});REF.pins.sort((a,b)=>a.h-b.h)}
-  drawRef();
+  loadPlans(net,pl);drawRef();
 }
 function drawRef(){
   SH=shiftNow();placePhoto();G.ref.clearLayers();if(S.bg.photo)photo.addTo(map);else map.removeLayer(photo);
   const z=map.getZoom(),o={renderer:refCv,pane:"ref"};
   if(S.bg.outline)REF.outline.forEach(r=>L.polygon(r.v.map(bg),{...o,weight:r.k==="Green"?1.8:1.1,color:"#fff",opacity:r.k==="Green"?.95:.6,fill:false,interactive:false}).addTo(G.ref));
   const dot=(r,s)=>L.circleMarker(bg(r.ll),{...o,...s}).on("click",e=>{if(S.mode!=="idle")return;L.DomEvent.stop(e);refSheet(r)}).addTo(G.ref);
+  PLANSETS.forEach(p=>{if(!S.bg[p[0]])return;const a=REF[p[0]],ls=a.filter(r=>r.ln);
+    ls.forEach(r=>L.polyline(r.v.map(bg),{...o,weight:r.w+2.5,color:"#000",opacity:.45,interactive:false}).addTo(G.ref));
+    ls.forEach(r=>L.polyline(r.v.map(bg),{...o,weight:r.w,color:r.c,dashArray:r.da||null}).on("click",e=>{if(S.mode!=="idle")return;L.DomEvent.stop(e);refSheet(r)}).addTo(G.ref));
+    if(z>=16.5)a.forEach(r=>{if(!r.ln)dot(r,{radius:z>=18.5?r.r+1:r.r-1.5,weight:1.6,color:"#fff",fillColor:r.c,fillOpacity:1})})});
   if(S.bg.heads&&z>=16.5)REF.heads.forEach(r=>dot(r,{radius:3.2,weight:1.2,color:"#0b2231",fillColor:"#fff",fillOpacity:.9}));
   if(S.bg.plan&&z>=16.5)REF.plan.forEach(r=>dot(r,{radius:5,weight:1.8,color:r.c,fillColor:r.c,fillOpacity:.18}));
   if(S.bg.hw)REF.hw.forEach(r=>dot(r,{radius:7,weight:2,color:"#fff",fillColor:"#30d158",fillOpacity:1}));
@@ -362,7 +378,7 @@ function labels(){
   const tip=(ll,t,d,x)=>{if(n>160||!b.contains(ll))return;n++;L.tooltip({permanent:true,direction:d,offset:d==="right"?[9,0]:[0,0],className:"lbl"+(x||""),interactive:false}).setLatLng(ll).setContent(esc(t)).addTo(G.labels)};
   if(z>=17.500)items().filter(r=>shown(r.d.l)&&r.d.n).forEach(r=>r.d.k==="pt"?tip(r.d.v[0].slice(0,2),r.d.n,"right"):tip(r.d.k==="ar"?middle(r.d.v):r.d.v[Math.floor(r.d.v.length/2)].slice(0,2),r.d.n,"center"));
   if(z>=16&&S.bg.pins)REF.pins.forEach(r=>tip(bg(r.ll),r.n,"right"," ref"));
-  if(z>=19.500){if(S.bg.heads)REF.heads.forEach(r=>tip(bg(r.ll),r.n,"right"," ref"));if(S.bg.plan)REF.plan.forEach(r=>tip(bg(r.ll),r.n,"right"," ref"))}
+  if(z>=19.500){if(S.bg.heads)REF.heads.forEach(r=>tip(bg(r.ll),r.n,"right"," ref"));if(S.bg.plan)REF.plan.forEach(r=>tip(bg(r.ll),r.n,"right"," ref"));PLANSETS.forEach(p=>{if(S.bg[p[0]])REF[p[0]].forEach(r=>{if(!r.ln)tip(bg(r.ll),r.n,"right"," ref")})})}
 }
 let rz=null;map.on("zoomend",()=>{const b=map.getZoom()>=16.500;if(b!==rz){rz=b;drawRef()}});map.on("moveend",labels);
 
@@ -602,19 +618,20 @@ function newLayer(then){
     sheet('<h2>New layer</h2><label>Name<input id="ln" maxlength="60" placeholder="Drain pits, 7th green edge, cable run…" autocomplete="off"></label><h3>Colour</h3>'+swatch(c)+'<button class="btn go w" id="lg">Make the layer</button><p class="small">Everything else is hidden so you only see what you\'re plotting. Turn things back on in Layers.</p>');
     $$("#cs button").forEach(b=>b.onclick=()=>{c=b.dataset.c;$$("#cs button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
     const f=()=>{const n=$("#ln").value.trim();if(!n){toast("Give the layer a name.");$("#ln").focus();return}if(layers().some(l=>l.d.n.toLowerCase()===n.toLowerCase())){toast("There's already a layer called "+n+".");return}
-      const id=uid("L");layers().forEach(l=>{S.vis[l.id]=0});S.vis[id]=1;["heads","plan","hw","pins"].forEach(k=>{S.bg[k]=0});S.act=id;S.last=null;put("vis",S.vis);put("bg",S.bg);put("act",id);change("layer",id,{n,c,k:0,at:new Date(now()).toISOString(),by:S.me});drawRef();closeSheet();toast("Only “"+n+"” is showing now.");if(then)then()};
+      const id=uid("L");layers().forEach(l=>{S.vis[l.id]=0});S.vis[id]=1;EXTRA().forEach(k=>{S.bg[k]=0});S.act=id;S.last=null;put("vis",S.vis);put("bg",S.bg);put("act",id);change("layer",id,{n,c,k:0,at:new Date(now()).toISOString(),by:S.me});drawRef();closeSheet();toast("Only “"+n+"” is showing now.");if(then)then()};
     $("#lg").onclick=f;$("#ln").onkeydown=e=>{if(e.key==="Enter")f()};$("#ln").focus()});
 }
 function layerSheet(){
   const ls=layers(),dl=Object.values(CUR).filter(r=>r.del&&(r.kind==="layer"||(r.kind==="item"&&CUR[r.d.l]&&!CUR[r.d.l].del))).sort((a,b)=>b.ts-a.ts).slice(0,15);
   sheet('<h2>Layers</h2><button class="btn go w" id="nl">'+ic("plus")+'New layer</button>'+(ls.length?'<div class="grp" id="ll">'+ls.map(l=>{const n=items(l.id).length;return '<div class="row'+(l.id===S.act?" act":"")+'" data-id="'+l.id+'"><button class="ey" data-a="eye" aria-label="'+(shown(l.id)?"Hide ":"Show ")+esc(l.d.n)+'">'+ic(shown(l.id)?"eye":"off")+'</button><button class="mid" data-a="use"><i style="background:'+l.d.c+'"></i><span>'+esc(l.d.n)+(l.d.k?" "+ic("lock","width:15px;height:15px;vertical-align:-2px"):"")+'<small>'+n+(n===1?" item":" items")+(l.id===S.act?" · plotting here":"")+'</small></span></button><button class="ey" data-a="more" aria-label="Options for '+esc(l.d.n)+'">'+ic("dots")+'</button></div>'}).join("")+'</div><p class="small">Tap a layer to plot in it. Tap the eye to show or hide it.</p>':'<p class="mute">No layers yet. Make one for each thing you\'re mapping, such as drain pits or a green edge.</p>')+
     '<h3>Course map</h3><div class="grp">'+[["photo","Aerial photo","","Jan 2026"+(SH.m.length?", lined up with "+SH.m.length+" mark"+(SH.m.length>1?"s":""):"")]].concat(REFSETS).concat([["names","Names on the map","",""]]).map(r=>'<label class="row tg"><span>'+r[1]+(r[3]?'<small>'+r[3]+'</small>':"")+'</span><input type="checkbox" data-b="'+r[0]+'"'+(S.bg[r[0]]?" checked":"")+'></label>').join("")+'</div>'+
+    '<h3>Irrigation and drainage plans</h3><div class="grp">'+PLANSETS.filter(r=>REF[r[0]].length).map(r=>'<label class="row tg"><i style="background:'+r[2]+'"></i><span>'+esc(r[1])+'<small>'+esc(r[3])+'</small></span><input type="checkbox" data-b="'+r[0]+'"'+(S.bg[r[0]]?" checked":"")+'></label>').join("")+'</div>'+
     (dl.length?'<h3>Recently deleted</h3><div class="grp">'+dl.map(r=>'<div class="row"><span class="gt">'+esc(r.d.n)+'<small>'+(r.kind==="layer"?"Layer":"From "+esc(CUR[r.d.l].d.n))+" · "+esc(r.who)+'</small></span><button class="lk" data-back="'+r.id+'">Put back</button></div>').join("")+'</div>':"")+
     '<p class="small">Surveying as <b>'+esc(S.me||"nobody yet")+'</b>. <button class="lk in" id="cw">Change</button></p>');
   $("#nl").onclick=()=>newLayer();$("#cw").onclick=()=>whoSheet(layerSheet);
   if($("#ll"))$("#ll").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".row").dataset.id;
     if(b.dataset.a==="eye"){S.vis[id]=shown(id)?0:1;put("vis",S.vis);draw();keepScroll(layerSheet)}else if(b.dataset.a==="use"){S.act=id;S.vis[id]=1;S.last=null;put("act",id);put("vis",S.vis);draw();dock();closeSheet();zoomLayer(id)}else layerOpts(id)};
-  $$("[data-b]").forEach(b=>b.onchange=()=>{S.bg[b.dataset.b]=b.checked?1:0;put("bg",S.bg);drawRef()});
+  $$("[data-b]").forEach(b=>b.onchange=()=>{const k=b.dataset.b;S.bg[k]=b.checked?1:0;put("bg",S.bg);if(b.checked&&!R.on&&k!=="main"&&PLANSETS.some(p=>p[0]===k)){S.follow=false;zoomPlan(k)}drawRef()});
   $$("[data-back]").forEach(b=>b.onclick=()=>needMe(()=>{const r=CUR[b.dataset.back];change(r.kind,r.id,r.d);toast(r.d.n+" is back.");layerSheet()}));
 }
 function keepScroll(f){const y=$(".sheet").scrollTop;f();$(".sheet").scrollTop=y}
@@ -625,7 +642,7 @@ function layerOpts(id){
     (it.length?'<h3>In this layer</h3><div class="grp">'+it.slice().reverse().slice(0,60).map(r=>'<button class="row li" data-i="'+r.id+'"><span class="gt">'+esc(r.d.n)+'<small>'+(r.d.k==="pt"?"Point":r.d.k==="ln"?"Line, "+fmtD(lineLen(r.d.v)):"Area, "+fmtA(areaOf(r.d.v)))+(howOf(r.d.v)!=="r"?" · "+SRC[howOf(r.d.v)].toLowerCase():"")+'</small></span></button>').join("")+'</div>':"")+
     (l.d.k?"":'<h3>Change it</h3><label>Name<input id="on" maxlength="60" value="'+esc(l.d.n)+'" autocomplete="off"></label>'+swatch(c)+'<div class="acts"><button class="btn soft" id="ov">Save changes</button><button class="btn soft red" id="od">Delete layer</button></div>'));
   $("#oe").onclick=()=>exportSheet({layers:[id]});$("#os").onclick=()=>share(l.d.n,PAGE+"?layer="+id);
-  $("#oo").onclick=()=>{layers().forEach(x=>{S.vis[x.id]=x.id===id?1:0});["heads","plan","hw","pins"].forEach(k=>{S.bg[k]=0});put("vis",S.vis);put("bg",S.bg);draw();drawRef();closeSheet();S.follow=false;zoomLayer(id)};
+  $("#oo").onclick=()=>{layers().forEach(x=>{S.vis[x.id]=x.id===id?1:0});EXTRA().forEach(k=>{S.bg[k]=0});put("vis",S.vis);put("bg",S.bg);draw();drawRef();closeSheet();S.follow=false;zoomLayer(id)};
   $("#ok").onclick=()=>needMe(()=>{change("layer",id,{...l.d,k:l.d.k?0:1});layerOpts(id)});
   $$("[data-i]").forEach(b=>b.onclick=()=>{const r=CUR[b.dataset.i];S.vis[id]=1;put("vis",S.vis);S.follow=false;centre(middle(r.d.v),Math.max(19,map.getZoom()));itemSheet(r.id)});
   $$("#cs button").forEach(b=>b.onclick=()=>{c=b.dataset.c;$$("#cs button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
@@ -645,7 +662,9 @@ function itemSheet(id,edit){
   $("#ix").onclick=()=>{if(!canEdit(d.l))return;needMe(()=>{change("item",id,d,1);S.last=null;closeSheet();dock();toast(d.n+" deleted. You can put it back from Layers.",6000)})};
   if(edit){$("#in").focus();$("#in").select()}
 }
-function refSheet(r){const ll=bg(r.ll),c=EN(ll,gridOf(),gridOf());sheet('<h2>'+esc(r.n)+'</h2><p class="mute">'+esc(r.k)+(r.t?" · "+esc(r.t):"")+'</p><dl><dt>Easting</dt><dd>'+c.E.toFixed(1)+'</dd><dt>Northing</dt><dd>'+c.N.toFixed(1)+'</dd></dl><p class="small">'+esc((REFSETS.find(s=>REF[s[0]].includes(r))||[])[3]||"")+'. To fix the spot for good, stand on it and plot a point.</p><button class="btn go w" id="rg">Take me there</button>');$("#rg").onclick=()=>go(r.n,ll,r.t)}
+function refSheet(r){const src=esc((REFALL().find(s=>REF[s[0]].includes(r))||[])[3]||"");
+  if(r.ln){sheet('<h2>'+esc(r.n)+'</h2><p class="mute">'+esc(r.k)+(r.t?" · "+esc(r.t):"")+'</p>'+(/^Water/.test(r.k)?"":'<dl><dt>Length</dt><dd>'+Math.round(lineLen(r.v))+' m</dd></dl>')+'<p class="small">'+src+'.</p>');return}
+  const ll=bg(r.ll),c=EN(ll,gridOf(),gridOf());sheet('<h2>'+esc(r.n)+'</h2><p class="mute">'+esc(r.k)+(r.t?" · "+esc(r.t):"")+'</p><dl><dt>Easting</dt><dd>'+c.E.toFixed(1)+'</dd><dt>Northing</dt><dd>'+c.N.toFixed(1)+'</dd></dl><p class="small">'+src+'. To fix the spot for good, stand on it and plot a point.</p><button class="btn go w" id="rg">Take me there</button>');$("#rg").onclick=()=>go(r.n,ll,r.t)}
 async function share(title,url,ll){
   if(TEST)url+="&test=1";const g=ll?"https://www.google.com/maps?q="+ll[0].toFixed(7)+","+ll[1].toFixed(7):"";
   sheet('<h2>Share '+esc(title)+'</h2><div class="stack">'+(navigator.share?'<button class="btn go" id="s1">Send the link</button>':"")+'<button class="btn '+(navigator.share?"soft":"go")+'" id="s2">Copy the link</button>'+(g?'<button class="btn soft" id="s3">Copy a Google Maps link</button>':"")+'</div><p class="small">'+(g?"The first link opens it here, with Take me there. The Google Maps one is for a contractor who only needs to find it.":"The link opens the map with only this layer showing.")+'</p>');
@@ -657,11 +676,11 @@ async function share(title,url,ll){
 const FMT=[["dxf","12d or CAD","DXF"],["kml","Google Earth or Cirrus Pro","KML"],["csv","Spreadsheet","CSV"],["zip","GIS","Shapefile"]];
 const stamp=s=>{const d=new Date(s);return isNaN(d)?"":new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16).replace("T"," ")};
 function rowOf(r){const l=CUR[r.d.l];return {layer:l.d.n,col:l.d.c,name:r.d.n,type:r.d.k,v:r.d.v,note:r.d.t||"",by:r.d.by||r.who,at:stamp(r.d.at),how:SRC[howOf(r.d.v)]}}
-function refRows(k){const s=REFSETS.find(x=>x[0]===k);return REF[k].map(r=>({layer:k==="outline"?"Traced "+r.k:s[1],col:k==="outline"?"#ffffff":(r.c||s[2]),name:r.n,type:r.v?"ar":"pt",v:(r.v||[r.ll]).map(p=>bg(p).concat([null,null,"m"])),note:r.t||"",by:"",at:"",how:s[3]}))}
+function refRows(k){const s=REFALL().find(x=>x[0]===k);return REF[k].map(r=>({layer:k==="outline"?"Traced "+r.k:s[1],col:k==="outline"?"#ffffff":(r.c||s[2]),name:r.n,type:r.ln?"ln":r.v?"ar":"pt",v:(r.v||[r.ll]).map(p=>bg(p).concat([null,null,"m"])),note:r.t||"",by:"",at:"",how:s[3]}))}
 function exportSheet(o){
   o=o||{};const g=setting("grid"),one=o.item&&CUR[o.item],ls=layers();let f=get("fmt","dxf"),gr=g.d12||g.r||"2020";
   const pick=new Set(one?[]:(o.layers||ls.filter(l=>shown(l.id)&&items(l.id).length).map(l=>l.id)));
-  sheet('<h2>Export'+(one?" "+esc(one.d.n):"")+'</h2>'+(one?"":'<h3>What to export</h3><div class="grp">'+(ls.length?ls.map(l=>'<label class="row tg"><i style="background:'+l.d.c+'"></i><span>'+esc(l.d.n)+'<small>'+items(l.id).length+' items</small></span><input type="checkbox" data-l="'+l.id+'"'+(pick.has(l.id)?" checked":"")+'></label>').join(""):'<div class="row"><span class="mute">No survey layers yet</span></div>')+'</div><details><summary>Add things from the course map</summary><div class="grp">'+REFSETS.filter(s=>REF[s[0]].length).map(s=>'<label class="row tg"><span>'+s[1]+'<small>'+s[3]+'</small></span><input type="checkbox" data-l="ref:'+s[0]+'"></label>').join("")+'</div></details>')+
+  sheet('<h2>Export'+(one?" "+esc(one.d.n):"")+'</h2>'+(one?"":'<h3>What to export</h3><div class="grp">'+(ls.length?ls.map(l=>'<label class="row tg"><i style="background:'+l.d.c+'"></i><span>'+esc(l.d.n)+'<small>'+items(l.id).length+' items</small></span><input type="checkbox" data-l="'+l.id+'"'+(pick.has(l.id)?" checked":"")+'></label>').join(""):'<div class="row"><span class="mute">No survey layers yet</span></div>')+'</div><details><summary>Add things from the course map</summary><div class="grp">'+REFALL().filter(s=>REF[s[0]].length).map(s=>'<label class="row tg"><span>'+s[1]+'<small>'+s[3]+'</small></span><input type="checkbox" data-l="ref:'+s[0]+'"></label>').join("")+'</div></details>')+
     '<h3>What it\'s for</h3><div class="fm">'+FMT.map(x=>'<button class="opt'+(x[0]===f?" sel":"")+'" data-f="'+x[0]+'">'+x[1]+'<small>'+x[2]+'</small></button>').join("")+'</div><div id="gx"><h3>Grid</h3><div class="seg">'+[["2020","GDA2020"],["94","GDA94"]].map(x=>'<button data-g="'+x[0]+'" aria-pressed="'+(x[0]===gr)+'">'+x[1]+'</button>').join("")+'</div><p class="small">'+(g.d12?"Our 12d job is in "+(g.d12==="94"?"GDA94":"GDA2020")+". ":"The two are about 1.5 m apart, so it has to match the job it's going into. ")+(g.r?"":"The rover's own grid hasn't been checked against 12d yet, so treat this as not confirmed. Do the check from the card at the top.")+'</p></div><div class="acts" style="margin-top:16px"><button class="btn go" id="xd">Save the file</button><button class="btn soft" id="xs">Send it</button></div><p class="small">MGA zone 55, metres. Heights are a guide only.</p>');
   const gv=()=>{$("#gx").style.display=f==="kml"?"none":""};gv();
   $$("[data-f]").forEach(b=>b.onclick=()=>{f=b.dataset.f;put("fmt",f);$$("[data-f]").forEach(x=>x.classList.toggle("sel",x===b));gv()});$$("[data-g]").forEach(b=>b.onclick=()=>{gr=b.dataset.g;$$("[data-g]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
@@ -739,7 +758,7 @@ setInterval(()=>{status();if($("#nav")&&!fresh())navTick()},1000);setInterval(()
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(DEMO)demo();
 merge();SH=shiftNow();if(S.draft&&S.draft.v)S.mode="draw";draw();drawDraft();drawRef();dock();status();loadRef();pull().then(()=>{flush();openLink()});auto();
-if(!get("seen",0)&&!QS.get("item")&&!QS.get("layer")){put("seen",1);if(!window.SV_QUIET)helpSheet()}
+if(!get("seen",0)&&!QS.get("item")&&!QS.get("layer")&&!QS.get("plan")){put("seen",1);if(!window.SV_QUIET)helpSheet()}
 
 /* a pretend rover for looking around: ?demo=1 */
 function demo(){
