@@ -104,6 +104,11 @@ only tells the crew. Course Ops shows the same bar (on every tab while it is on)
   that week replies in that thread and ticks it.
 - Test mode (`?test=1`) uses `town_test` / `meter_test` and Andy's DM; `purge_test` clears them.
 
+## Survey layers (24 Dec 2026)
+
+Whatever is plotted in the survey tool (../survey/) is drawn here, read only: Survey chip, a list in the Layers sheet, tap for details. The Survey button opens the
+tool in a new tab. Data comes straight from the survey sheet's web address, not from live.json, and costs no Zapier tasks. Full notes: Turf Data `tasks/survey-tool.md`.
+
 ## Aerials
 
 The base map is the MetroMap Jan 2026 aerial that is already in CirrusPRO, cut into tiles (light on phones: only the
