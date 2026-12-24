@@ -1,6 +1,6 @@
 /* Ranfurlie Survey, no-signal copy (24 Dec 2026). The page and its data come fresh from the web first and fall back to the copy kept here;
    the photo tiles and Leaflet come from the copy first. The save address (script.google.com) is never touched. */
-const C="survey-v1",FRESH=["./","../moisture/geo2.json","../hardware/ref.json","../hardware/live.json","../pins/greens.json","../pins/today.json","tiles.json"];
+const C="survey-v1",FRESH=["./","../moisture/geo2.json","../hardware/ref.json","../hardware/live.json","../pins/greens.json","../pins/today.json","tiles.json","plans.json","../hardware/network.json"];
 const LIB=["https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","manifest.webmanifest","icon-192.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(FRESH.concat(LIB).map(u=>c.add(new Request(u,{cache:"reload"})).catch(()=>{})))))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("survey-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
