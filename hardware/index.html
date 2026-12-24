@@ -1465,7 +1465,7 @@ function loadNet(fresh){return fetch(NETFILE+"?v="+Date.now(),{cache:"no-store"}
   netIndex();if(MODE==="ml")mlApply(true)}).catch(function(){})}
 
 /* ---- mode switch ---- */
-function setMode(m){MODE=m;ls("hw.mode",m);document.body.classList.toggle("ml",m==="ml");$("#seg").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.m===m))});$(".bar h1").textContent=m==="ml"?"Mainline":"Hardware map";if(m!=="ml")setTool(null);closeSheet();applyShow();counts();if(m==="ml"){mlApply(true);mlBar()}}
+function setMode(m){MODE=m;ls("hw.mode",m);document.body.classList.toggle("ml",m==="ml");$("#seg").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.m===m))});$(".bar h1").textContent=m==="ml"?"Mainline":"Hardware map";if(m!=="ml")setTool(null);closeSheet();applyShow();counts();if(m==="ml"){mlApply(true);mlBar()}else mlApply()}
 $("#seg").onclick=function(e){var b=e.target.closest("button");if(b&&b.dataset.m!==MODE)setMode(b.dataset.m)};
 
 /* ---- Cirrus Pro: mainline and valves as small KML layers ---- */
