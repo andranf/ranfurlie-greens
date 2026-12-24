@@ -1479,6 +1479,9 @@ body.mm:has(.mm-3d.full){overflow:hidden}body.mm:has(.mm-3d.full) :is(.mm-nav,.m
 .mm-3d.full .v3-up{top:calc(12px + var(--m-safe))}
 .v3-lab.two{height:36px;padding:3px 9px 0;border-radius:11px;line-height:15.5px;font-size:12px;text-align:left}.v3-lab.two>span{display:block;font-weight:500;font-size:11.5px;line-height:14.5px;color:#0067c9;font-variant-numeric:tabular-nums}
 .v3-lab.go::after{content:"+";display:inline-grid;place-items:center;width:15px;height:15px;margin-left:6px;border-radius:50%;background:#0a84ff;color:#fff;font:700 12px/14px var(--m-f);vertical-align:1px}.v3-lab.go{padding-right:6px}.v3-lab.two.go::after{position:absolute;right:6px;top:4px;margin:0}.v3-lab.two.go{padding-right:26px}
+/* a page of assemblies (24 Dec 2026): the name sits under each picture */
+.v3-lab.two.grid{text-align:center;padding:2px 8px 0;background:none;box-shadow:none}.v3-lab.two.grid::after{content:none}
+.mm-3d.full .v3-lab.two.grid{color:inherit}
 .v3-msg.low{inset:auto 0 14px;padding:0 20px;pointer-events:none}
 .mm-pc{background:var(--m-studio)!important;box-shadow:none!important}.mm-pc canvas{width:46px;height:46px;display:block}
 body.mm #dash-root #x3 .x3-lvh{margin:6px 0 -4px;font:600 14px/1.3 var(--m-f);color:var(--m-mut)}
@@ -2994,7 +2997,7 @@ body.mm #dash-root #x3 .x3-lvh{margin:6px 0 -4px;font:600 14px/1.3 var(--m-f);co
 })();
 </script>
 <script>window.MX_PARTPHOTO_SRC = /github\.io$|^localhost$/.test(location.hostname) ? 'partphotos.json' : '/_blob/39ebafa1f20cfd58ddd9be94abc6d327';</script>   <!-- part photos for the parts desk: automation/parts_photos.py -->
-<script>(function () { var gh = /github\.io$|^localhost$/.test(location.hostname); window.MX3D_PHOTO_SRC = { 'gm3150@b': gh ? 'photogm3150_b.json' : '/_blob/faa1d5999ac6e720029ad62fb3d1821b', 'sp3040@b': gh ? 'photosp3040_b.json' : '/_blob/6810dcdf68d6ed4f5fc415dd1d3bb916', 'sp5040@b': gh ? 'photosp5040_b.json' : '/_blob/686561a9ec43ae9b17f0c691c39567da', '3370': gh ? 'photo3370.json' : '/_blob/c485f4dcd131910cbc41a221d0d48956', '5010h': gh ? 'photo5010h.json' : '/_blob/608c95460a106f74ba8dadf57f4893f1', 'flex2120': gh ? 'photoflex2120.json' : '/_blob/17d11da7fb05cdcaa194f05d7d19bec4', 'mdx': gh ? 'photomdx.json' : '/_blob/39193cd144726dd04d615e6c505094d7', 'gtx': gh ? 'photogtx.json' : '/_blob/7fede5609076305bbf377d7ed9566fda', 'jd2550': gh ? 'photojd2550.json' : '/_blob/ad7f04c5934d2c5525c8f9b02a898ec8', 'gm4300': gh ? 'photogm4300.json' : '/_blob/b1b69aeffaf3745e992427f8ceb2a144', 'mp5800': gh ? 'photomp5800.json' : '/_blob/6ad6a475a1ccad1f8e680f393faa1725', 'gm3150': gh ? 'photogm3150.json' : '/_blob/36e51aa79987c79d8bc209e4b56dd27d', 'sp3040': gh ? 'photosp3040.json' : '/_blob/89c76e56a237bad4360f54e298398442', 'sp5040': gh ? 'photosp5040.json' : '/_blob/91b693e5ce758c1aefcffe9aff2cf2c8', 'pc648s': gh ? 'photopc648s.json' : '/_blob/64421698ce48c0a90b57730fd81bb12c', 'jd8000a': gh ? 'photojd8000a.json' : '/_blob/a78530e005e493e0f913f4df9ebe9dc9', 'jd3520': gh ? 'photojd3520.json' : '/_blob/5d25b7ef02354d0be70b84b2fa1c73e4', 'jdhd200': gh ? 'photojdhd200.json' : '/_blob/58e3e9ebb3bef77c1635ed8cc7b1be5c', 'jdz997r': gh ? 'photojdz997r.json' : '/_blob/c815ba3e73e1edf9754292d39c3c069f', 'kubotal5740': gh ? 'photokubotal5740.json' : '/_blob/c61e890a9c7d63ba5627d3a8eae823dc', 'mf2850m': gh ? 'photomf2850m.json' : '/_blob/4a1de4fad22cc7cc5ac4aa4e5e69c29c', 'umx': gh ? 'photoumx.json' : '/_blob/728f4c22524c07cc7f55b03276adc22c', 'nhc227': gh ? 'photonhc227.json' : '/_blob/b1416f8cdf690dee491470b2eac2e155', 'sk35sr': gh ? 'photosk35sr.json' : '/_blob/113d0dde91c22a0e2d2f405e94e556ac', 'triton': gh ? 'phototriton.json' : '/_blob/aa0a841b157b092deadfba1089d80a82', 'trailer': gh ? 'phototrailer.json' : '/_blob/593d68d213a7d454af1cd7abd2872aa8', 'transpro80': gh ? 'phototranspro80.json' : '/_blob/eb0ef7e54bf1d9c4a837417c4a0af11b', 'trench150': gh ? 'phototrench150.json' : '/_blob/302bfbe0fa8ac524804c025e7d32219e', 'vd7215': gh ? 'photovd7215.json' : '/_blob/b47d873c49210745ebeb30778eb0f75f', 'ua60': gh ? 'photoua60.json' : '/_blob/c4b0ea67ead9b01541d006f4d1ad76e5', 'terrarake': gh ? 'phototerrarake.json' : '/_blob/08fb952c88fe1a9d8a678442e7aa9f87', 'ws1550': gh ? 'photows1550.json' : '/_blob/ae0e280010d4737b9be1dc14ad6c9c3a', 'sodcutter': gh ? 'photosodcutter.json' : '/_blob/be203d6eb32e99eb94038136f8b2abb7', 'gk75': gh ? 'photogk75.json' : '/_blob/ea75c029312677dc4fc9763334c3e748', 're50': gh ? 'photore50.json' : '/_blob/17a255cbaa84b59d4deb797168e59ea5', 'proforce': gh ? 'photoproforce.json' : '/_blob/f146d21d41e59a03c63285d054b30143', 'hoverpro': gh ? 'photohoverpro.json' : '/_blob/d4f4c961f36cdc5c107df9554845523c', 'rangepro': gh ? 'photorangepro.json' : '/_blob/3e419d5d5dbf4bf9681c00e8bd59f888', 'turfpro500': gh ? 'phototurfpro500.json' : '/_blob/cbc4101f8ab99eb623c82a96e83d4300', 'fjdz42p': gh ? 'photofjdz42p.json' : '/_blob/e20b5f0176c66c69ae3133e541d56332', 'victaztx': gh ? 'photovictaztx.json' : '/_blob/721c28f0edfebc4f405847f42bc85d85', 'fs240': gh ? 'photofs240.json' : '/_blob/6ba2d3b1c87213f0591ffd9480b9df4a' }; })();</script>
+<script>(function () { var gh = /github\.io$|^localhost$/.test(location.hostname); window.MX3D_PHOTO_SRC = { 'gm3150@b': gh ? 'photogm3150_b.json' : '/_blob/faa1d5999ac6e720029ad62fb3d1821b', 'sp3040@b': gh ? 'photosp3040_b.json' : '/_blob/6810dcdf68d6ed4f5fc415dd1d3bb916', 'sp5040@b': gh ? 'photosp5040_b.json' : '/_blob/686561a9ec43ae9b17f0c691c39567da', '3370': gh ? 'photo3370.json' : '/_blob/c485f4dcd131910cbc41a221d0d48956', '5010h': gh ? 'photo5010h.json' : '/_blob/608c95460a106f74ba8dadf57f4893f1', 'flex2120': gh ? 'photoflex2120.json' : '/_blob/17d11da7fb05cdcaa194f05d7d19bec4', 'mdx': gh ? 'photomdx.json' : '/_blob/39193cd144726dd04d615e6c505094d7', 'gtx': gh ? 'photogtx.json' : '/_blob/7fede5609076305bbf377d7ed9566fda', 'jd2550': gh ? 'photojd2550.json' : '/_blob/ad7f04c5934d2c5525c8f9b02a898ec8', 'gm4300': gh ? 'photogm4300.json' : '/_blob/3e1f142bb5c89edbb9158ca6ce055bb7', 'mp5800': gh ? 'photomp5800.json' : '/_blob/6ad6a475a1ccad1f8e680f393faa1725', 'gm3150': gh ? 'photogm3150.json' : '/_blob/36e51aa79987c79d8bc209e4b56dd27d', 'sp3040': gh ? 'photosp3040.json' : '/_blob/89c76e56a237bad4360f54e298398442', 'sp5040': gh ? 'photosp5040.json' : '/_blob/91b693e5ce758c1aefcffe9aff2cf2c8', 'pc648s': gh ? 'photopc648s.json' : '/_blob/64421698ce48c0a90b57730fd81bb12c', 'jd8000a': gh ? 'photojd8000a.json' : '/_blob/a78530e005e493e0f913f4df9ebe9dc9', 'jd3520': gh ? 'photojd3520.json' : '/_blob/5d25b7ef02354d0be70b84b2fa1c73e4', 'jdhd200': gh ? 'photojdhd200.json' : '/_blob/58e3e9ebb3bef77c1635ed8cc7b1be5c', 'jdz997r': gh ? 'photojdz997r.json' : '/_blob/c815ba3e73e1edf9754292d39c3c069f', 'kubotal5740': gh ? 'photokubotal5740.json' : '/_blob/c61e890a9c7d63ba5627d3a8eae823dc', 'mf2850m': gh ? 'photomf2850m.json' : '/_blob/4a1de4fad22cc7cc5ac4aa4e5e69c29c', 'umx': gh ? 'photoumx.json' : '/_blob/728f4c22524c07cc7f55b03276adc22c', 'nhc227': gh ? 'photonhc227.json' : '/_blob/b1416f8cdf690dee491470b2eac2e155', 'sk35sr': gh ? 'photosk35sr.json' : '/_blob/113d0dde91c22a0e2d2f405e94e556ac', 'triton': gh ? 'phototriton.json' : '/_blob/aa0a841b157b092deadfba1089d80a82', 'trailer': gh ? 'phototrailer.json' : '/_blob/593d68d213a7d454af1cd7abd2872aa8', 'transpro80': gh ? 'phototranspro80.json' : '/_blob/eb0ef7e54bf1d9c4a837417c4a0af11b', 'trench150': gh ? 'phototrench150.json' : '/_blob/302bfbe0fa8ac524804c025e7d32219e', 'vd7215': gh ? 'photovd7215.json' : '/_blob/b47d873c49210745ebeb30778eb0f75f', 'ua60': gh ? 'photoua60.json' : '/_blob/c4b0ea67ead9b01541d006f4d1ad76e5', 'terrarake': gh ? 'phototerrarake.json' : '/_blob/08fb952c88fe1a9d8a678442e7aa9f87', 'ws1550': gh ? 'photows1550.json' : '/_blob/ae0e280010d4737b9be1dc14ad6c9c3a', 'sodcutter': gh ? 'photosodcutter.json' : '/_blob/be203d6eb32e99eb94038136f8b2abb7', 'gk75': gh ? 'photogk75.json' : '/_blob/ea75c029312677dc4fc9763334c3e748', 're50': gh ? 'photore50.json' : '/_blob/17a255cbaa84b59d4deb797168e59ea5', 'proforce': gh ? 'photoproforce.json' : '/_blob/f146d21d41e59a03c63285d054b30143', 'hoverpro': gh ? 'photohoverpro.json' : '/_blob/d4f4c961f36cdc5c107df9554845523c', 'rangepro': gh ? 'photorangepro.json' : '/_blob/3e419d5d5dbf4bf9681c00e8bd59f888', 'turfpro500': gh ? 'phototurfpro500.json' : '/_blob/cbc4101f8ab99eb623c82a96e83d4300', 'fjdz42p': gh ? 'photofjdz42p.json' : '/_blob/e20b5f0176c66c69ae3133e541d56332', 'victaztx': gh ? 'photovictaztx.json' : '/_blob/721c28f0edfebc4f405847f42bc85d85', 'fs240': gh ? 'photofs240.json' : '/_blob/6ba2d3b1c87213f0591ffd9480b9df4a' }; })();</script>
 <script>
 /* Ranfurlie machinery parts explorer v2 (11 Nov 2026).
 A studio photo of each machine, cut into parts that lift and slide apart in depth. Every machine's outlines and parts
@@ -3079,7 +3082,7 @@ function subOwners(k) {
   if (!a.length) { var st = wtoks(SUB[k].name); a = Object.keys(COMP).filter(function (p) { var ct = wtoks(COMP[p].name); return st.some(function (w) { return ct.indexOf(w) >= 0; }); }); }
   SOWN[k] = a; return a;
 }
-function subsOf(pid) { return Object.keys(SUB).filter(function (k) { return !SUB[k].in && subOwners(k).indexOf(pid) >= 0; }); }
+function subsOf(pid) { return Object.keys(SUB).filter(function (k) { return !SUB[k].in && !SUB[k].fg && subOwners(k).indexOf(pid) >= 0; }); }
 
 // ------------------------------------------------------------------ live lookups
 function X() { return DB.x[S.id] || null; }
@@ -3254,11 +3257,16 @@ function build(j) {
   frame();
   if (!peeked && !RM && !pending) { peeked = true; setTimeout(function () { if (S.goal !== 0 || S.pid || sec.hidden) return; S.goal = 0.62; kick(); setTimeout(function () { if (S.goal === 0.62 && +slider.value === 0) { S.goal = 0; kick(); } }, 1700); }, 650); }
 }
-function locate(no) {   // the one piece (or assembly) in the take-apart that carries this number
-  if (!M || !M.DECK) return null; var n = norm(no), a = null, b = null, c = null; Object.keys(SUB).forEach(function (k) { var v = SUB[k]; if (v.no && norm(v.no) === n) a = a || k; else if (v.lv) return; else if (v.parts && v.parts[0] && norm(v.parts[0]) === n && !v.ns) b = b || k; else if ((v.parts || []).some(function (x) { return norm(x) === n; }) && !v.ns) c = c || k; }); return a || b || c;
+// which part of the machine opens to which take-apart pages, and which part a page belongs to
+function tops(pid) { return !M || !pid ? null : M.DECK && M.DECK.own.indexOf(pid) >= 0 ? ['deck'] : (M.TOP || {})[pid] || null; }
+function lvOf(k) { return !k || !M ? null : k === 'deck' ? (M.DECK ? { name: 'Deck', lv: M.DECK.items } : null) : SUB[k] && SUB[k].lv ? SUB[k] : null; }
+function holds(pid, k) { var T = tops(pid), g = 0; if (!T) return false; while (k && g++ < 9) { if (T.indexOf(k) >= 0) return true; if (k === 'deck') return false; k = SUB[k] ? SUB[k].up || SUB[k].in || (SUB[k].lv && !SUB[k].fg ? 'deck' : null) : null; } return false; }
+function home(k, pid) { if (pid && holds(pid, k)) return pid; if (S.deck && holds(S.deck, k)) return S.deck; if (holds('cu2', k)) return 'cu2'; var A = Object.keys(COMP).filter(function (p) { return holds(p, k); }); return A.filter(function (p) { return tops(p)[0] === k; })[0] || A[0] || S.deck; }
+function locate(no, pid) {   // the one piece (or assembly) in the take-apart that carries this number
+  if (!M || !(M.DECK || M.TOP)) return null; var n = norm(no), W = [null, null, null]; Object.keys(SUB).forEach(function (k) { var v = SUB[k], r = v.no && norm(v.no) === n ? 0 : v.lv || v.ns ? -1 : v.parts && v.parts[0] && norm(v.parts[0]) === n ? 1 : (v.parts || []).some(function (x) { return norm(x) === n; }) ? 2 : -1; if (r < 0 || W[r] || (pid && !holds(pid, k))) return; W[r] = k; }); return W[0] || W[1] || W[2];
 }
 function applyPending() {
-  var q = pending; pending = null; if (!q) { drawPanel(); return; } if (q.no && M.DECK && !q.sub && (!q.pid || M.DECK.own.indexOf(q.pid) >= 0)) { var lk = locate(q.no); if (lk) { q.pid = q.pid || S.deck || 'cu2'; q.sub = lk; } }
+  var q = pending; pending = null; if (!q) { drawPanel(); return; } if (q.no && !q.sub && (!q.pid || tops(q.pid))) { var lk = locate(q.no, q.pid); if (lk) { q.pid = q.pid || home(lk); q.sub = lk; } }
   if (q.unit && DB.fleet[q.unit] && unitsOf(S.id).some(function (u) { return u.fleet === q.unit; })) { S.unit = q.unit; drawHead(); buildList(); paintStatus(); }
   var pid = q.pid || null, sub = q.sub || null, no = q.no || null;
   if (!pid && q.item && !S.svc) { var sb = root.querySelector('.x3-tsvc'); sb.setAttribute('aria-pressed', 'true'); S.svc = true; paintStatus(); }
@@ -3367,12 +3375,16 @@ function hover(o, e, noTip) {
 }
 // parts that open up again: 'deck' is the deck in its assemblies, any other level is one assembly taken right down
 function level(k, pid, keep) {
-  if (!M || !M.DECK) k = null; if (k && k !== 'deck' && !(SUB[k] && SUB[k].lv)) k = 'deck'; if (pid && M.DECK && M.DECK.own.indexOf(pid) >= 0) S.deck = pid; if (k && !S.deck) S.deck = 'cu2'; S.lv = k || null; root.classList.toggle('has-lv', !!S.lv); if (keep) return;
+  if (k && !lvOf(k)) k = (tops(pid) || [null])[0]; if (k) S.deck = home(k, pid); S.lv = k || null; root.classList.toggle('has-lv', !!S.lv); if (keep) return;
   S.pid = S.sub = S.no = null; root.classList.remove('has-pid'); drawPanel(); markList(); kick(); if (window.MXM && MXM.leveled) MXM.leveled();
 }
 function select(pid, sub, no, inside) {
   if (pid && !COMP[pid]) pid = null;
-  if (M && M.DECK && pid && !inside) { var own = M.DECK.own.indexOf(pid) >= 0; if (own && S.lv && pid === 'cu2' && S.deck) pid = S.deck; if (own && sub && SUB[sub] && SUB[sub].lv) { level(sub, pid); return; } if (own && !sub) { level('deck', pid); return; } if (own && SUB[sub] && SUB[sub].in) { var ch = S.lv !== SUB[sub].in; level(SUB[sub].in, pid, true); if (ch && window.MXM && MXM.leveled) MXM.leveled(true); } else if (!own && S.lv) { level(null, null, true); if (window.MXM && MXM.leveled) MXM.leveled(true); } }
+  if (M && pid && !inside) {
+    var T = tops(pid), v = sub ? SUB[sub] : null; if (S.lv && pid === 'cu2' && S.deck && holds(S.deck, 'deck')) pid = S.deck;
+    if (v && v.lv) { level(sub, pid); return; } if (T && !sub) { level(T[0], pid); return; }
+    if (v && v.in) { var ch = S.lv !== v.in; level(v.in, pid, true); pid = S.deck; if (ch && window.MXM && MXM.leveled) MXM.leveled(true); } else if (!T && S.lv) { level(null, null, true); if (window.MXM && MXM.leveled) MXM.leveled(true); }
+  }
   if (pid && CUR && CUR.views) { var vk = viewFor(S.id, pid, S.view); if (vk !== S.view) { open(S.id, { pid: pid, sub: sub || null, no: no || null }, vk); return; } }
   S.pid = pid || null; S.sub = pid ? (sub || null) : null; S.no = no || null;
   if (S.only && S.only !== pid) { S.only = null; }
@@ -3542,24 +3554,31 @@ function fluidTable(rows) {
   rows.forEach(function (f) { var tr = el('tr'); tr.appendChild(el('td', null, f.system || f.what || '')); tr.appendChild(el('td', null, f.spec || '')); tr.appendChild(el('td', 'n', f.capacity_l != null ? num(f.capacity_l, 2) + ' L' : (f.qty_l != null ? num(f.qty_l, 2) + ' L' : ''))); if (f.source) tr.title = f.source; t.appendChild(tr); });
   return t;
 }
-function shareBtn(pid) { var b = el('button', 'x3-link', 'Copy a link to this'); b.type = 'button'; b.addEventListener('click', function () { copy(PUBLIC_URL + '#x/' + S.id + (pid ? '/' + pid + (S.lv && (S.sub || S.lv !== 'deck') ? '/' + (S.sub || S.lv) : '') : ''), b, 'Link copied'); }); return b; }
+function shareBtn(pid) { var b = el('button', 'x3-link', 'Copy a link to this'); b.type = 'button'; b.addEventListener('click', function () { copy(PUBLIC_URL + '#x/' + S.id + (pid ? '/' + pid + (S.lv && (S.sub || S.lv !== (tops(pid) || [])[0]) ? '/' + (S.sub || S.lv) : '') : ''), b, 'Link copied'); }); return b; }
 
 // ------------------------------------------------------------------ panel: a component
-function drawPanel() { if (!M || !panel) return; if (S.pid) drawComp(S.pid, S.sub); else if (S.lv === 'deck') drawComp(S.deck, null, true); else if (S.lv) drawLevel(S.lv); else drawOverview(); }
+function drawPanel() { if (!M || !panel) return; if (S.pid) drawComp(S.pid, S.sub); else if (S.lv && (tops(S.deck) || []).indexOf(S.lv) >= 0) drawComp(S.deck, null, true); else if (S.lv) drawLevel(S.lv); else drawOverview(); }
 // ------------------------------------------------------------------ the assembly that is open: what it is, then every piece in it with its number
-function deckName(p) { var n = (COMP[p] || {}).name || ''; n = n.replace(/^Cutting unit, /, '').replace(/ \(wing\)$/, ' wing'); return n.charAt(0).toUpperCase() + n.slice(1) + ' deck'; }
+function deckName(p) { var n = (COMP[p] || {}).name || ''; if (!holds(p, 'deck')) return n; n = n.replace(/^Cutting unit, /, '').replace(/ \(wing\)$/, ' wing'); return n.charAt(0).toUpperCase() + n.slice(1) + ' deck'; }
 function lead(k) { return window.MXM && MXM.thumbOf ? MXM.thumbOf(k) : null; }
-function many(v) { var q = v.q || 1, a = []; if (v.in === 'froller') a.push(q === 1 ? 'one in each roller' : q + ' in each roller'); else if (!v.of && !v.nc) a.push(q === 1 ? 'one on this deck' : q + ' on this deck'); return a.join(', '); }
+function many(v) { var q = v.q || 1, a = []; if (SUB[v.in] && SUB[v.in].fg) return v.wi ? '' : q === 1 ? 'one in this assembly' : q + ' in this assembly'; if (v.in === 'froller') a.push(q === 1 ? 'one in each roller' : q + ' in each roller'); else if (!v.of && !v.nc) a.push(q === 1 ? 'one on this deck' : q + ' on this deck'); return a.join(', '); }
 function pieceRow(k) {
-  var v = SUB[k], no = v.lv ? v.no : (v.parts || [])[0], info = no && !v.ns ? partInfo(no) : null, go = !!(v.lv || v.go), s = v.ns ? 'Not sold separately' : no ? no : v.lv ? v.lv.length + ' part numbers' : '';
+  var v = SUB[k], no = v.lv ? v.no : (v.parts || [])[0], info = no && !v.ns ? partInfo(no) : null, go = !!(v.lv || v.go), s = v.ns ? 'Not sold separately' : no ? no : v.lv ? v.lv.filter(function (q) { return SUB[q]; }).length + (SUB[v.lv[0]] && SUB[v.lv[0]].lv ? ' assemblies' : ' pieces') : '';
   var x = { lead: lead(k), t: v.name + ((v.q || 1) > 1 && !v.lv ? ' \u00d7 ' + v.q : ''), s: s, s2: [info && info.onHand > 0 ? num(info.onHand, 1) + ' on the shelf' : '', info && info.price != null ? money(info.price) + (info.kind === 'equivalent' ? ' aftermarket' : '') : ''].filter(Boolean).join(', '), qty: v.q && v.q <= 6 ? v.q : 1, on: function () { stopTour(); select(S.deck, v.go || k); }, go: go };
   return MXM.pieceRow(x, no && !v.ns && !v.lv ? { no: no, info: info, row: (DB.cat[CUR.slug] || {})[norm(no)] || null, fleet: S.unit } : null);
 }
-function pieces(ks) { var g = el('div', 'mm-grp x3-pcs'); ks.forEach(function (k) { if (SUB[k]) g.appendChild(pieceRow(k)); }); return g; }
+var ALLP = {};
+function pieces(ks) {   // a long list shows its first ten, so what is due on the part is never pages away
+  var g = el('div', 'mm-grp x3-pcs'), L_ = ks.filter(function (k) { return SUB[k]; }), id = S.lv + '|' + L_.length, cut = L_.length > 13 && !ALLP[id] ? 10 : L_.length, add = function (k) { g.appendChild(pieceRow(k)); }; L_.slice(0, cut).forEach(add);
+  if (cut < L_.length) { var b = el('button', 'mm-addrow', 'Show all ' + L_.length); b.type = 'button'; b.addEventListener('click', function () { ALLP[id] = 1; b.remove(); L_.slice(cut).forEach(add); }); g.appendChild(b); } return g;
+}
 function drawLevel(k) {
   var v = SUB[k], c = COMP[S.deck]; panel.replaceChildren(); var hd = el('div', 'x3-ph'), ht = el('div'); ht.appendChild(el('div', 'x3-psys', deckName(S.deck))); ht.appendChild(el('h3', 'x3-pt', v.name)); hd.appendChild(ht); panel.appendChild(hd);
-  if (v.no) { var g = el('div', 'mm-grp'), i = partInfo(v.no), rw = MXM.partOf({ no: v.no, info: i, row: (DB.cat[CUR.slug] || {})[norm(v.no)] || null, fleet: S.unit, lead: lead(k) }); g.appendChild(rw); panel.appendChild(el('p', 'x3-lvh', 'Complete')); panel.appendChild(g); }
-  panel.appendChild(el('p', 'x3-lvh', v.no ? 'Or piece by piece' : 'Piece by piece')); panel.appendChild(pieces(v.lv)); if (v.desc) panel.appendChild(rich(v.desc)); panel.appendChild(foot_(c, S.deck));
+  inside_(k, v); if (v.desc) panel.appendChild(rich(v.desc)); panel.appendChild(foot_(c, S.deck));
+}
+function inside_(k, v) {   // the whole assembly's own number first, when it has one, then what is in it
+  if (v.no && SUB[k]) { var g = el('div', 'mm-grp'), i = partInfo(v.no), rw = MXM.partOf({ no: v.no, info: i, row: (DB.cat[CUR.slug] || {})[norm(v.no)] || null, fleet: S.unit, lead: lead(k) }); g.appendChild(rw); panel.appendChild(el('p', 'x3-lvh', 'Complete')); panel.appendChild(g); }
+  var grp = v.lv.length && SUB[v.lv[0]] && SUB[v.lv[0]].lv; panel.appendChild(el('p', 'x3-lvh', grp ? (v.fg ? v.name + ': tap one to open it' : 'Tap one to open it') : v.no ? 'Or piece by piece' : 'Piece by piece')); panel.appendChild(pieces(v.lv));
 }
 function foot_(c, pid) { var foot = el('div', 'x3-pf'); if (M.LOOKUP) foot.appendChild(link(M.LOOKUP, M.lookupLabel || 'Parts lookup')); foot.appendChild(document.createTextNode(' \u00b7 ')); foot.appendChild(shareBtn(pid)); return foot; }
 function drawComp(pid, sub, open_) {
@@ -3569,7 +3588,7 @@ function drawComp(pid, sub, open_) {
   ht.appendChild(el('h3', 'x3-pt', s ? s.name : c.name)); hd.appendChild(ht); if (s && s.in) { one(pid, sub, s, hd); return; }
   var nav = el('div', 'x3-nav');
   if (!open_) [['‹', 'Previous part', -1], ['›', 'Next part', 1]].forEach(function (a) { var b = el('button', 'x3-x', a[0]); b.type = 'button'; b.setAttribute('aria-label', a[1]); b.title = a[1]; b.addEventListener('click', function () { stopTour(); step(a[2]); }); nav.appendChild(b); });
-  var xb = el('button', 'x3-x', '×'); xb.type = 'button'; xb.setAttribute('aria-label', 'Close'); xb.addEventListener('click', function () { stopTour(); select(null); }); if (!open_) { nav.appendChild(xb); hd.appendChild(nav); } panel.appendChild(hd); if (open_) { panel.appendChild(el('p', 'x3-lvh', 'Tap one to open it')); panel.appendChild(pieces(M.DECK.items)); }
+  var xb = el('button', 'x3-x', '×'); xb.type = 'button'; xb.setAttribute('aria-label', 'Close'); xb.addEventListener('click', function () { stopTour(); select(null); }); if (!open_) { nav.appendChild(xb); hd.appendChild(nav); } panel.appendChild(hd); if (open_) { var lv_ = lvOf(S.lv); if (lv_.fg && lv_.name !== c.name && !(SUB[lv_.lv[0]] || {}).lv) panel.appendChild(el('p', 'x3-pn', lv_.name + '.')); inside_(S.lv, lv_); }
   var its = itemsOf(pid), fts = faultsOf(pid), act = its.filter(function (i) { return i.status !== 'ok'; });
   var pills = el('div', 'x3-pills');
   if (fts.length) pills.appendChild(pill('overdue', fts.length + (fts.length === 1 ? ' open fault' : ' open faults')));
@@ -3617,15 +3636,19 @@ function drawComp(pid, sub, open_) {
   panel.appendChild(foot);
 }
 
+function inName(n) { return /^[A-Z][a-z]/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n; }
+function where(no, not) { var n = norm(no), U = {}; return Object.keys(SUB).filter(function (q) { var v = SUB[q]; if (v.lv || v.ns || !v.in || v.in === not || U[v.in] || !SUB[v.in] || !(v.parts && v.parts[0] && norm(v.parts[0]) === n)) return false; U[v.in] = 1; return true; }); }
 // one single piece: its number, how many, Order, and what to know
 function one(pid, k, v, hd) {
-  var nav = el('div', 'x3-nav'), L_ = SUB[v.in].lv, at = L_.indexOf(k); panel.replaceChildren(); hd.querySelector('.x3-psys').textContent = SUB[v.in].name + ', ' + deckName(pid).toLowerCase();
+  var nav = el('div', 'x3-nav'), L_ = SUB[v.in].lv, at = L_.indexOf(k); panel.replaceChildren(); hd.querySelector('.x3-psys').textContent = SUB[v.in].name + (holds(pid, 'deck') ? ', ' + deckName(pid).toLowerCase() : '');
   [['\u2039', 'Previous part', -1], ['\u203a', 'Next part', 1]].forEach(function (a) { var b = el('button', 'x3-x', a[0]); b.type = 'button'; b.setAttribute('aria-label', a[1]); b.addEventListener('click', function () { var n = L_[(at + a[2] + L_.length) % L_.length]; select(pid, n, null, true); }); nav.appendChild(b); });
   var xb = el('button', 'x3-x', '\u00d7'); xb.type = 'button'; xb.setAttribute('aria-label', 'Close'); xb.addEventListener('click', function () { select(null); }); nav.appendChild(xb); hd.appendChild(nav); panel.appendChild(hd);
-  var q = many(v), n = [v.only && v.only.indexOf(pid) < 0 ? 'Not on this deck.' : '', q ? q.charAt(0).toUpperCase() + q.slice(1) + (v.mq && v.mq !== v.q ? ', ' + v.mq + ' on the machine' : '') + '.' : '', v.desc].filter(Boolean).join(' ');
-  if (v.ns) { panel.appendChild(el('p', 'x3-pn', v.desc)); } else if (n) panel.appendChild(el('p', 'x3-pn', n));
+  var q = many(v), n = [v.only && v.only.indexOf(pid) < 0 ? 'Not on this deck.' : '', q ? q.charAt(0).toUpperCase() + q.slice(1) + (v.mq && v.mq !== v.q ? ', ' + v.mq + ' on the machine' : '') + '.' : '', v.wi && SUB[v.wi] ? 'Comes with the ' + inName(SUB[v.wi].name) + (v.ns ? ', not sold on its own.' : ', and sold on its own.') + (v.q > 1 ? ' ' + v.q + ' in each.' : '') : v.ns && !v.desc ? 'Toro does not sell this one on its own.' : '', v.desc].filter(Boolean).join(' ');
+  if (v.ns && !v.r) { panel.appendChild(el('p', 'x3-pn', v.desc)); } else if (n) panel.appendChild(el('p', 'x3-pn', n));
   if (v.go) { var b = el('button', 'x3-btn', 'Open it up'); b.type = 'button'; b.addEventListener('click', function () { select(pid, v.go); }); panel.appendChild(b); }
   var g = el('div', 'mm-grp'); (v.parts || []).forEach(function (no, i) { var inf = partInfo(no); g.appendChild(MXM.partOf({ no: no, info: inf, row: (DB.cat[CUR.slug] || {})[norm(no)] || null, fleet: S.unit, qty: !i && !v.ns && v.q <= 6 ? v.q : 1, lead: !i && !v.ns ? lead(k) : null })); }); if (g.firstChild) panel.appendChild(g);
+  var al = v.ns || !v.parts || !v.parts[0] ? [] : where(v.parts[0], v.in); if (al.length) { panel.appendChild(el('p', 'x3-lvh', al.length > 5 ? 'Also in ' + al.length + ' other places, such as' : 'Also used in')); var ag = el('div', 'mm-grp x3-pcs'); al.slice(0, 5).forEach(function (q) { var w = SUB[SUB[q].in]; ag.appendChild(MXM.pieceRow({ lead: null, t: w.name, s: SUB[q].q > 1 ? SUB[q].q + ' of them' : 'One', s2: '', on: function () { select(home(q), q); }, go: true }, null)); }); panel.appendChild(ag); }
+  if (/^[1-9]/.test(v.r || '') && SUB[v.in].pg) panel.appendChild(el('p', 'x3-pn', 'Number ' + v.r + ' on page ' + SUB[v.in].pg + ' of the parts book.'));
   panel.appendChild(foot_(COMP[pid], pid));
 }
 
@@ -3700,6 +3723,8 @@ function sindex() {
       (x.idx || []).forEach(function (c) { A.push({ k: 'Component', t: c[1], s: m.title + (c[2] ? ' · ' + c[2] : ''), id: m.id, sel: { pid: c[0] }, q: String(c[1]).toLowerCase(), w: 1 });
         (c[3] || []).forEach(function (no) { var nm = (x.pn || {})[no] || ((DB.cat[m.slug] || {})[norm(no)] || {}).name || ''; A.push({ k: 'Part', t: no + (nm ? '  ' + nm : ''), s: m.title + ' · ' + c[1], id: m.id, sel: { pid: c[0], no: no }, q: (no + ' ' + norm(no) + ' ' + nm).toLowerCase(), w: 0, no: norm(no) }); }); });
       (x.sub || []).forEach(function (c) { (c[2] || []).forEach(function (no) { var nm = (x.pn || {})[no] || ((DB.cat[m.slug] || {})[norm(no)] || {}).name || ''; A.push({ k: 'Part', t: no + (nm ? '  ' + nm : ''), s: m.title + (nm && nm.indexOf(c[1]) >= 0 ? '' : ' · ' + c[1]), id: m.id, sel: { no: no }, q: (no + ' ' + norm(no) + ' ' + nm).toLowerCase(), w: 0, no: norm(no) }); }); });
+      var got = {}; (x.idx || []).forEach(function (c) { (c[3] || []).forEach(function (no) { got[no] = 1; }); }); (x.sub || []).forEach(function (c) { (c[2] || []).forEach(function (no) { got[no] = 1; }); });
+      Object.keys(x.pn || {}).forEach(function (no) { if (got[no]) return; var nm = x.pn[no]; A.push({ k: 'Part', t: no + (nm ? '  ' + nm : ''), s: m.title, id: m.id, sel: { no: no }, q: (no + ' ' + norm(no) + ' ' + nm).toLowerCase(), w: 0, no: norm(no) }); });
     }
   });
   if (!Object.keys(DB.x).length && M) Object.keys(COMP).forEach(function (k) { A.push({ k: 'Component', t: COMP[k].name, s: CUR.title, id: S.id, sel: { pid: k }, q: COMP[k].name.toLowerCase(), w: 1 }); });
@@ -3740,7 +3765,7 @@ function shown() {
   if (!inited && !init()) return;
   if (!S.id) { var h = fromHash(); open(h ? h.id : REG[0].id, h ? h.sel : pending); } else { onResize(); }
 }
-window.MX3D = { open: open, openFor: openFor, has: has, MODELS: MODELS, REG: REG, resize: onResize, state: S, select: function (pid, sub) { stopTour(); select(pid, sub || null); }, comp: function (k) { return COMP && COMP[k]; }, sub: function (k) { return SUB && SUB[k]; }, level: function (k, pid) { stopTour(); level(k, pid || null); }, redraw: function () { if (S.lv || S.sub) drawPanel(); }, deck: function () { return M && M.DECK; }, unit: function (u) { if (u && DB.fleet && DB.fleet[u]) { S.unit = u; drawHead(); buildList(); paintStatus(); drawPanel(); } } };
+window.MX3D = { open: open, openFor: openFor, has: has, MODELS: MODELS, REG: REG, resize: onResize, state: S, select: function (pid, sub) { stopTour(); select(pid, sub || null); }, comp: function (k) { return COMP && COMP[k]; }, sub: function (k) { return SUB && SUB[k]; }, level: function (k, pid) { stopTour(); level(k, pid || null); }, redraw: function () { if (S.lv || S.sub) drawPanel(); }, deck: function () { return M && M.DECK; }, tops: tops, home: home, kids: function (k) { var v = lvOf(k), a = v ? v.lv.filter(lvOf) : []; return a.length ? a : Object.keys(SUB).filter(function (q) { return SUB[q].lv && SUB[q].up === k; }); }, levels: function () { return Object.keys(SUB).filter(function (q) { return SUB[q].lv; }); }, file: function (k) { return ((M && M.FILES) || {})[k] || 'deck'; }, unit: function (u) { if (u && DB.fleet && DB.fleet[u]) { S.unit = u; drawHead(); buildList(); paintStatus(); drawPanel(); } } };
 try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
 (function () {
   var s = document.getElementById('explore'); if (!s) return;
@@ -6091,13 +6116,14 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   }, true);
 })();
 </script>
-<script>(function () { var gh = /github\.io$|^localhost$/.test(location.hostname); window.MX_THUMB_SRC = gh ? 'thumbs.json' : '/_blob/c64b22c4023bb2e5e06991d7e8941460'; window.MX_AERIAL = gh ? '../clip/course.webp' : '/_blob/b61dbdab3b1efc9ba6ad0a88a54ab8e6'; window.MX_CUT = { gm4300: gh ? 'cut/gm4300.json' : '/_blob/2d6f95f07c390f19bb4a3430a8bae773', gm4300_deck: gh ? 'cut/gm4300_deck.json' : '/_blob/e09002d1342b0e167e4bb728622f9df9' }; })();</script>
+<script>(function () { var gh = /github\.io$|^localhost$/.test(location.hostname); window.MX_THUMB_SRC = gh ? 'thumbs.json' : '/_blob/c64b22c4023bb2e5e06991d7e8941460'; window.MX_AERIAL = gh ? '../clip/course.webp' : '/_blob/b61dbdab3b1efc9ba6ad0a88a54ab8e6'; window.MX_CUT = { gm4300: gh ? 'cut/gm4300.json' : '/_blob/2d6f95f07c390f19bb4a3430a8bae773', gm4300_deck: gh ? 'cut/gm4300_deck.json' : '/_blob/e09002d1342b0e167e4bb728622f9df9' }; var LV = { gm4300: { eng1: 'dab4a682f687a4f0a2a0d726c49f6100', eng2: '50f65ca51794917232813573e343c775', eng3: '96455d4fb3bbea9e724290aaab3feff3', bay: '2fb60b7fd1c027e1dd51ffec2b413817', hyd1: '4dbba3ba422fa4e82e0685aee1f176fb', hyd2: 'f2f2ac7862a3867f2a196e3e952e2ac4', frm: '15c8fa6e82201a80ad8d60c08301eaf7', cab: '2e2ece1e5262d3d9623990c5c531f8d0' } }; Object.keys(LV).forEach(function (m) { Object.keys(LV[m]).forEach(function (k) { window.MX_CUT[m + '_' + k] = gh ? 'cut/' + m + '_' + k + '.json' : '/_blob/' + LV[m][k]; }); }); })();</script>
 <script>
 /* mx-cut.js (24 Dec 2026): the photo that comes apart. A real product photo cut into its parts, with the pieces the camera cannot see
    (engine, filters, radiator, frame) modelled to match and lit the same way. Slide it apart, tap a part, and its numbers and Order open beside it.
    Data: machinery/cut/<id>.json, made by automation/photo_cut (list it in window.MX_CUT in machinery_page.html).
-   Levels (24 Dec 2026): some parts open up again. machinery/cut/<id>_deck.json holds the deck's assemblies taken right down; the page says which level is
-   showing (level(k)), and a tap on a piece that opens (go) or on a single piece goes back to the page through onPick. */
+   Levels (24 Dec 2026): parts open up again, down to the nuts and seals. The levels live in a few files, machinery/cut/<id>_<file>.json, fetched the first
+   time somebody goes in (deep(level) gives the address); hw in a file is the stock hardware, one picture each, shared by every piece that uses it (hk).
+   The page says which level is showing (level(k)), and a tap on a piece that opens (go) or on a single piece goes back to the page through onPick. */
 (function () {
   'use strict';
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6109,13 +6135,14 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   var CHIPS = [['all', 'Whole machine'], ['hood', 'Hood off'], ['engine', 'Engine'], ['deck', 'One deck'], ['hyd', 'Hydraulics'], ['wheels', 'Wheels'], ['cab', 'Seat and controls']];
   function cv2(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 
+  var CAP = 'Small parts are modelled from Toro\'s parts drawings: use them to find a part, not to measure from.';
   function mount(box, opt) {
     box.replaceChildren(); var stage = el('div', 'v3-stage'), cv = el('canvas'), lab = el('div', 'v3-labs'), msg = el('div', 'v3-msg', 'Loading the machine'), tools = el('div', 'v3-tools'), bar = el('div', 'v3-bar'), foc = el('div', 'v3-foc'), upb = el('button', 'v3-up'), cap = el('p', 'v3-cap'), X = cv.getContext('2d');
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Photo of the machine that comes apart. Tap a part, or pick it from the list below.'); stage.appendChild(cv); stage.appendChild(lab); stage.appendChild(msg); stage.appendChild(tools); upb.type = 'button'; upb.hidden = true; upb.addEventListener('click', function (e) { e.stopPropagation(); if (opt.onUp) opt.onUp(); }); stage.appendChild(upb); box.appendChild(stage); box.appendChild(bar); box.appendChild(foc); box.appendChild(cap);
     function tb(d, t, fn) { var b = el('button', 'v3-b'); b.type = 'button'; b.setAttribute('aria-label', t); b.title = t; b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; b.addEventListener('click', function (e) { e.stopPropagation(); fn(); }); tools.appendChild(b); return b; }
     var bF = tb('M15 4h5v5M9 20H4v-5M20 4l-6 6M4 20l6-6', 'Full screen', function () { full(!box.classList.contains('full')); }); tb('M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5', 'Start again', function () { reset(); });
     var go = el('button', 'v3-go', 'Break apart'), sl = el('input'); go.type = 'button'; sl.type = 'range'; sl.min = 0; sl.max = 100; sl.value = 0; sl.setAttribute('aria-label', 'How far apart'); bar.appendChild(go); bar.appendChild(sl);
-    var LV = null, LVP = null, LVE = false;   // the levels, fetched the first time somebody goes into the deck
+    var LV = {}, LVP = {}, LRU = [];   // the levels on hand, by name; the files they came in; and which file was used last
     function chips() {   // the main views, or inside an assembly the ones beside it
       var o = opt.level ? opt.level() : null, K = o && o.beside ? o.beside : CHIPS, sg = K.map(function (x) { return x[0]; }).join(); if (foc._s !== sg) { foc._s = sg; foc.replaceChildren(); K.forEach(function (f) { var b = el('button', 'mm-q', f[1]); b.type = 'button'; b.dataset.f = f[0]; b.addEventListener('click', function () { if (o && o.beside) { opt.onLevel(f[0]); return; } if (opt.onLevel && (f[0] === 'deck' || st.lv)) { st.touched = true; opt.onLevel(f[0] === 'deck' ? 'deck' : null); if (f[0] === 'deck') return; } focus(f[0]); }); foc.appendChild(b); }); foc.scrollLeft = 0; }
       upb.hidden = !(o && o.up); box.classList.toggle('lv', !!(o && o.up)); if (o && o.up) { upb.textContent = o.up; upb.setAttribute('aria-label', 'Back to ' + o.up); }
@@ -6139,18 +6166,24 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
         if (st.wantL !== undefined) { var wl = st.wantL; st.wantL = undefined; level(wl); } if (st.want) { select(st.want[0], st.want[1]); st.want = null; } kick();
       });
     }
-    function piece(o, p) { var b = { n: o.n, c: o.c, s: o.s || null, l: o.l, no: o.no || null, go: o.go || null, x: o.x, y: o.y, w: o.w, h: o.h, z: o.z || 0, p: p, m: o.m || null, ref: o.ref || null, inn: !!o.inn, out: !!o.out, dx: 0, dy: 0, a: 0, F: null, T: [0, 0, 0] }; BY[o.n] = b; return b; }
-    function deep() {   // the deck's levels
-      if (LVP || !opt.deep) return LVP || Promise.resolve(); LVP = fetch(opt.deep).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { var A = [], K = Object.keys(j); K.forEach(function (k) { j[k].layers.forEach(function (o) { A.push([k, o]); }); });
-        return Promise.all(A.map(function (x) { return pic(x[1].img); })).then(function (R) { if (dead) return; var N = A.map(function (x, i) { var b = piece(x[1], R[i]), q = j[x[0]].mode; b.lv = x[0]; b.f = j[x[0]].f; b.z = q[b.n] ? clamp(-q[b.n][0] / 260, -0.6, 0.6) : 0; b.hit = hitmap(b.p); return b; }); K.forEach(function (k) { J.modes[k] = j[k].mode; Object.keys(j[k].kits || {}).forEach(function (q) { KIT[q] = j[k].kits[q]; }); }); names0(N); B = B.concat(N); LV = j; if (opt.onDeep) opt.onDeep(); }); });
-      LVP.catch(function (e) { LVP = null; LVE = true; if (window.console) console.warn('deck', e); }); return LVP;
+    function piece(o, p) { var b = { n: o.n, c: o.c, s: o.s || null, l: o.l, no: o.no || null, t: o.t || null, r: o.r || 0, go: o.go || null, x: o.x, y: o.y, w: o.w, h: o.h, z: o.z || 0, p: p, m: o.m || null, ref: o.ref || null, inn: !!o.inn, out: !!o.out, dx: 0, dy: 0, a: 0, F: null, T: [0, 0, 0] }; BY[o.n] = b; return b; }
+    function deep(k) {   // fetch the file a level is in, once; the last few files stay on hand, so a phone is never asked to hold the whole machine in bits
+      var u = opt.deep ? opt.deep(k || 'deck') : null; if (!u) return Promise.reject(new Error('no level ' + k)); LRU = LRU.filter(function (x) { return x !== u; }); LRU.push(u); if (LVP[u]) return LVP[u];
+      LVP[u] = fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (f) {
+        var j = f.lv || f, hw = f.hw || {}, hp = {}, A = [], K = Object.keys(j); Object.keys(hw).forEach(function (q) { hp[q] = pic(hw[q]); }); K.forEach(function (q) { j[q].layers.forEach(function (o) { A.push([q, o]); }); });
+        return Promise.all(A.map(function (x) { return x[1].hk ? hp[x[1].hk] : pic(x[1].img); })).then(function (R) { if (dead) return; var N = A.map(function (x, i) { var b = piece(x[1], R[i]), q = j[x[0]].mode; b.lv = x[0]; b.file = u; b.grid = !!j[x[0]].grid; if (b.grid && b.el) b.el.classList.add('grid'); b.z = q[b.n] ? clamp(-q[b.n][0] / 260, -0.6, 0.6) : 0; b.hit = hitmap(b.p); return b; });
+          K.forEach(function (q) { J.modes[q] = j[q].mode; LV[q] = u; Object.keys(j[q].kits || {}).forEach(function (z) { KIT[z] = j[q].kits[z]; }); }); names0(N); B = B.concat(N); tidy_(); if (opt.onDeep) opt.onDeep(); }); });
+      LVP[u].catch(function (e) { delete LVP[u]; if (window.console) console.warn('level', k, e); }); return LVP[u];
+    }
+    function tidy_() {   // let go of the file nobody has looked at for longest
+      while (LRU.length > 4) { var u = LRU[0]; if (LV[st.foc] === u || LV[st.lv] === u) { if (LRU.length < 6) return; u = LRU[1]; } LRU = LRU.filter(function (x) { return x !== u; }); delete LVP[u]; Object.keys(LV).forEach(function (q) { if (LV[q] === u) { delete LV[q]; delete J.modes[q]; } }); B = B.filter(function (b) { if (b.file !== u) return true; if (b.el) b.el.remove(); delete BY[b.n]; return false; }); }
     }
     var KIT = {};
     // the page says which level to show: null is the whole machine, 'deck' the deck in its assemblies, or one assembly taken right down
     function level(k, quiet) {
-      if (!B.length || !SH) { st.wantL = k; return; } k = k || null; chips(); if (k === st.lv) { sync(); return; } var was = st.lv; st.lv = k; if (!k) { if (was) focus('all', true); chips(); sync(); return; } st.touched = true; flat(); st.lean = 0;
-      if (k === 'deck') { var fromIn = !!was; swap('deck'); if (!fromIn && !quiet) st.t = 0; to(1, fromIn ? 500 : 1500); deep(); chips(); sync(); return; }
-      if (LV) { enter(k); return; } if (st.foc !== 'deck') { swap('deck'); to(1, 900); } wait_(true); deep().then(function () { wait_(false); if (!dead && st.lv === k) enter(k); }, function () { wait_(true, 'The close-up could not load here. The parts list still works.'); });
+      if (!B.length || !SH) { st.wantL = k; return; } k = k || null; chips(); if (k === st.lv) { sync(); return; } var was = st.lv; st.lv = k; wait_(false); if (!k) { if (was) focus('all', true); chips(); sync(); return; } st.touched = true; flat(); st.lean = 0;
+      if (k === 'deck') { var fromIn = !!was; swap('deck'); if (!fromIn && !quiet) st.t = 0; to(1, fromIn ? 500 : 1500); deep('deck').catch(function () {}); chips(); sync(); return; }
+      if (LV[k]) { deep(k); enter(k); return; } wait_(true); sync(); deep(k).then(function () { if (dead || st.lv !== k) return; wait_(false); if (LV[k]) enter(k); else wait_(true, 'There is no close-up of this one yet. The parts list still works.'); }, function () { if (st.lv === k) wait_(true, 'The close-up could not load here. The parts list still works.'); });
     }
     function enter(k) { swap(k); st.t = RM ? 1 : 0; st.dur = 0; st.goal = 1; chips(); sync(); if (!RM) { st.from = 0; st.at = performance.now() + 260; st.dur = 1500; } if (st.wantS) { var q = st.wantS; st.wantS = null; select(q[0], q[1]); } kick(); }
     function wait_(on, t) { if (on) { msg.textContent = t || 'Opening it up'; msg.classList.add('low'); stage.appendChild(msg); } else msg.remove(); }
@@ -6158,12 +6191,12 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
 
     // where each piece should be, for the view and the slider
     function want(b, foc, t) {
-      var m = J.modes[foc === 'hood' ? 'all' : foc], o = m && m[b.n], q; if (!o) return null;
-      if (foc === 'all' || foc === 'hood') { q = ease(ramp(t, LIFT + 0.02, 1)); if (b.n === 'hood') { var k = ease(ramp(t, 0, LIFT)); return [J.lift[0] * k + (o[0] - J.lift[0]) * q, J.lift[1] * k + (o[1] - J.lift[1]) * q, 1]; } return [o[0] * q, o[1] * q, 1]; }
+      var m = J.modes[foc], o = m && m[b.n], q; if (!o) return null;
+      if (foc === 'all') { q = ease(ramp(t, LIFT + 0.02, 1)); if (b.n === 'hood') { var k = ease(ramp(t, 0, LIFT)); return [J.lift[0] * k + (o[0] - J.lift[0]) * q, J.lift[1] * k + (o[1] - J.lift[1]) * q, 1]; } return [o[0] * q, o[1] * q, 1]; }
       q = ease(t); var hid = b.inn ? ramp(t, 0.02, 0.22) : b.out ? 1 - ramp(t, 0.06, 0.34) : 1; return [o[0] * q, o[1] * q, hid];   // hidden pieces fade in as they come out; the photo of the shell gives way to the clean one under it
     }
     function to(v, ms) { st.from = st.t; st.goal = v; st.at = performance.now(); st.dur = RM ? 0 : ms || 1100; if (!st.dur) st.t = v; sync(); kick(); }
-    function sync() { go.textContent = st.goal > 0.5 ? 'Put together' : 'Break apart'; Array.prototype.forEach.call(foc.children, function (b) { b.setAttribute('aria-pressed', b.dataset.f === (st.foc === 'all' && Math.abs(st.goal - LIFT) < 0.005 ? 'hood' : st.lv || st.foc) ? 'true' : 'false'); }); var pr = foc.querySelector('[aria-pressed=true]'); if (pr && foc._p !== pr) { foc._p = pr; var L0 = pr.offsetLeft - foc.offsetLeft; if (L0 < foc.scrollLeft + 10 || L0 + pr.offsetWidth > foc.scrollLeft + foc.clientWidth - 10) foc.scrollLeft = Math.max(0, L0 - 60); } cap.textContent = J ? (st.lv && st.lv !== 'deck' ? J.credit2 || 'Small parts are modelled from Toro\'s parts drawings: use them to find a part, not to measure from.' : J.credit || '') : ''; }
+    function sync() { go.textContent = st.goal > 0.5 ? 'Put together' : 'Break apart'; Array.prototype.forEach.call(foc.children, function (b) { b.setAttribute('aria-pressed', b.dataset.f === (st.foc === 'all' && Math.abs(st.goal - LIFT) < 0.005 ? 'hood' : st.lv || st.foc) ? 'true' : 'false'); }); var pr = foc.querySelector('[aria-pressed=true]'); if (pr && foc._p !== pr) { foc._p = pr; var L0 = pr.offsetLeft - foc.offsetLeft; if (L0 < foc.scrollLeft + 10 || L0 + pr.offsetWidth > foc.scrollLeft + foc.clientWidth - 10) foc.scrollLeft = Math.max(0, L0 - 60); } cap.textContent = J ? (st.lv && st.lv !== 'deck' ? CAP : J.credit || '') : ''; }
     go.addEventListener('click', function () { st.touched = true; flat(); if (st.sel) opt.onPick(null); var up = st.goal > 0.5; to(up ? 0 : 1, st.foc === 'all' ? (up ? 1700 : 2600) : 1000); }); sl.addEventListener('input', function () { st.touched = true; st.t = st.goal = sl.value / 100; st.dur = 0; sync(); kick(); });
     function flat() { st.zoom = 1; st.px = st.py = 0; touch(); }
     function touch() { cv.style.touchAction = st.zoom > 1.04 || box.classList.contains('full') ? 'none' : 'pan-y'; }
@@ -6175,10 +6208,10 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     }
     function swap(k) { if (!B.length) { st.foc = k; return; } if (st.foc === k) return; B.forEach(function (b) { b.F = [b.dx, b.dy, b.a]; }); st.shF = shellA(); st.foc = k; st.mix = RM ? 1 : 0; st.mixAt = performance.now(); }
     function shellA() { return st.foc !== 'all' ? 0 : 1 - ramp(st.t, LIFT + 0.06, LIFT + 0.2); }
-    function isS(b, pid, sb) { return (b.c === pid || (/^cu/.test(pid) && b.c === 'cu2' && (b.lv || b.s))) && (!sb || b.s === sb || (KIT[sb] || []).indexOf(b.s) >= 0); }
+    function isS(b, pid, sb) { if (b.lv) return !!sb && (b.s === sb || (KIT[sb] || []).indexOf(b.s) >= 0); return (b.c === pid || (/^cu/.test(pid) && b.c === 'cu2' && b.s)) && (!sb || b.s === sb || (KIT[sb] || []).indexOf(b.s) >= 0); }
     function select(pid, sb) {
-      if (!B.length) { st.want = [pid, sb]; return; } if (pid && st.lv && st.lv !== 'deck' && !LV) { st.wantS = [pid, sb]; return; } st.sel = pid || null; st.sub = sb || null; flat(); if (!pid) { kick(); return; } st.touched = true;
-      if (st.lv && B.some(function (b) { return J.modes[st.foc][b.n] && isS(b, pid, sb); })) { if (st.goal < 0.5) to(1, 1300); sync(); kick(); return; }
+      if (!B.length) { st.want = [pid, sb]; return; } if (pid && st.lv && st.lv !== 'deck' && !LV[st.lv]) { st.wantS = [pid, sb]; return; } st.sel = pid || null; st.sub = sb || null; flat(); if (!pid) { kick(); return; } st.touched = true;
+      if (st.lv && J.modes[st.foc] && B.some(function (b) { return J.modes[st.foc][b.n] && isS(b, pid, sb); })) { if (st.goal < 0.5) to(1, 1300); sync(); kick(); return; }
       var m = J.modes[st.foc], inn = function (f) { return B.some(function (b) { return J.modes[f][b.n] && b.c === pid && (!sb || b.s === sb); }); };
       if (!inn(st.foc)) { if (sb && pid === 'cu2' && inn('deck')) swap('deck'); else if (sb && /^cu/.test(pid)) { st.sub = null; if (!inn(st.foc)) swap('all'); } else { st.sub = null; if (!inn(st.foc)) swap('all'); } }
       if (!B.some(function (b) { return b.c === pid; })) { st.sel = null; st.sub = null; } else if (st.goal < 0.5) to(1, 1300); sync(); kick();
@@ -6207,8 +6240,8 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
       if (st.sel) S = B.filter(function (b) { return b.on && !b.out && (st.lv ? isS(b, st.sel, st.sub) : b.c === st.sel && (!st.sub || b.s === st.sub)); }); if (S && !S.length) S = null;
       B.forEach(function (b) { var dim = S && S.indexOf(b) < 0 ? 0.13 : 1; if (b.d == null) b.d = 1; if (Math.abs(b.d - dim) > 0.01 && !RM) { b.d += (dim - b.d) * 0.24; again = true; } else b.d = dim; b.a = b.g * b.d; if (b.on && (b.g > 0.02 || st.mix < 1)) live.push(b); });
       // the view: just holds what is showing, easing as pieces travel
-      var sa = st.mix < 1 && !all ? (st.shF || 0) * (1 - mx) : shellA() * (st.mix < 1 ? mx + (st.shF || 0) * (1 - mx) : 1), R = (S || live).map(rect); if (all && !S && sa > 0.02) R = [[SH.x, SH.y, SH.w, SH.h], rect(BY.hood)]; var Q = bounds(R); if (all && !S) { var Q0 = bounds([[SH.x, SH.y, SH.w, SH.h], rect(BY.hood)]), k0 = ease(ramp(st.t, LIFT, LIFT + 0.35)), Q1 = bounds(live.map(rect)); Q = Q0.map(function (v, i) { return v + (Q1[i] - v) * k0; }); }
-      var cover = S && opt.cover ? clamp(opt.cover(stage), 0, h * 0.75) : 0; st.cov += (cover - st.cov) * (RM ? 1 : 0.2); if (Math.abs(cover - st.cov) > 1) again = true; var hh = Math.max(110, h - st.cov), pw = Q[2] - Q[0], ph = Q[3] - Q[1], pad = S ? 0.62 : 1, tx = Math.min(w - 20, w * 0.965), top = st.lv && !S ? 54 : 0, ty = hh - (S ? 64 : all ? 40 : st.lv ? top + 26 : 74), sc = Math.min(tx / pw, ty / ph) * pad; if (st.lv && st.lv !== 'deck' && !S && w < 620) sc *= 0.94; if (S && st.lv && LV && LV[st.foc]) { var QL = bounds(live.map(rect)), s0 = Math.min(tx / (QL[2] - QL[0]), ty / (QL[3] - QL[1])); sc = clamp(sc, s0 * 0.8, s0 * 2.3); } else if (S) sc = Math.min(sc, 1.5 * Math.min(w / 700, 1.4)); sc *= st.zoom;
+      var sa = st.mix < 1 && !all ? (st.shF || 0) * (1 - mx) : shellA() * (st.mix < 1 ? mx + (st.shF || 0) * (1 - mx) : 1), R = (S || live).map(rect); if (all && !S && sa > 0.02) R = [[SH.x, SH.y, SH.w, SH.h], rect(BY.hood)]; var Q = bounds(R); if (!S && LV[st.foc] && live.length && live[live.length - 1].grid) Q[3] += (Q[3] - Q[1]) * 0.13; if (all && !S) { var Q0 = bounds([[SH.x, SH.y, SH.w, SH.h], rect(BY.hood)]), k0 = ease(ramp(st.t, LIFT, LIFT + 0.35)), Q1 = bounds(live.map(rect)); Q = Q0.map(function (v, i) { return v + (Q1[i] - v) * k0; }); }
+      var cover = S && opt.cover ? clamp(opt.cover(stage), 0, h * 0.75) : 0; st.cov += (cover - st.cov) * (RM ? 1 : 0.2); if (Math.abs(cover - st.cov) > 1) again = true; var hh = Math.max(110, h - st.cov), pw = Q[2] - Q[0], ph = Q[3] - Q[1], pad = S ? 0.62 : 1, tx = Math.min(w - 20, w * 0.965), top = st.lv && !S ? 54 : 0, ty = hh - (S ? 64 : all ? 40 : st.lv ? top + 26 : 74), sc = Math.min(tx / pw, ty / ph) * pad; if (st.lv && st.lv !== 'deck' && !S && w < 620) sc *= 0.94; if (S && LV[st.foc]) { var QL = bounds(live.map(rect)), s0 = Math.min(tx / (QL[2] - QL[0]), ty / (QL[3] - QL[1])); sc = clamp(sc, s0 * 0.8, s0 * 2.3); } else if (S) sc = Math.min(sc, 1.5 * Math.min(w / 700, 1.4)); sc *= st.zoom;
       var want_ = { s: sc, x: (Q[0] + Q[2]) / 2, y: (Q[1] + Q[3]) / 2 - (S ? 0 : top ? top / 2 / sc : (all ? 6 : 13) / sc) }, k = !C || RM || (st.dur && !S && st.mix >= 1) ? 1 : 0.17; if (ptr._n) k = Math.max(k, 0.7); if (!C) C = { s: want_.s, x: want_.x, y: want_.y };
       if (st.dur && !S && st.mix >= 1 && Math.abs(C.s / want_.s - 1) > 0.06) k = 0.2;
       C.s *= Math.pow(want_.s / C.s, k); C.x += (want_.x - C.x) * k; C.y += (want_.y - C.y) * k; if (Math.abs(C.s / want_.s - 1) > 0.002 || Math.abs(want_.x - C.x) * C.s > 0.4 || Math.abs(want_.y - C.y) * C.s > 0.4) again = true;
@@ -6231,15 +6264,19 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     }
 
     // names, map style: the big ones first, and any that would sit on another is left out
-    function names0(A) { A.forEach(function (b) { if (!b.l) return; b.el = el('button', 'v3-lab' + (b.lv ? ' two' : '') + (b.go ? ' go' : ''), b.l); b.el.type = 'button'; b.el.tabIndex = -1; if (b.lv) b.el.appendChild(el('span', null, b.no || 'Not sold separately')); b.lh = b.lv ? 36 : 24; b.el.addEventListener('click', function (e) { e.stopPropagation(); opt.onPick(b.c, b.go || (st.foc === 'deck' || b.lv ? b.s : null)); }); lab.appendChild(b.el); }); }
+    function names0(A) { A.forEach(function (b) { if (!b.l) return; b.el = el('button', 'v3-lab' + (b.lv ? ' two' : '') + (b.go ? ' go' : ''), b.l); b.el.type = 'button'; b.el.tabIndex = -1; if (b.grid) b.el.classList.add('grid'); if (b.lv) b.el.appendChild(el('span', null, b.t || b.no || 'Not sold separately')); b.lh = b.lv ? 36 : 24; b.el.addEventListener('click', function (e) { e.stopPropagation(); opt.onPick(b.c, b.go || (st.foc === 'deck' || b.lv ? b.s : null)); }); lab.appendChild(b.el); }); }
     var RANK = { engine: 9, motor: 5, hood: 8, frame: 7, cu2: 7, seat: 6, rops: 6, tank: 6, tyreFL: 6, hydtank: 5, radiator: 5, steering: 4, battery: 4, dpf: 4, aircleaner: 4, liftF: 3, tyreRL: 3, hydf: 3, cowl: 3, fuelfilter: 2, oilfilter: 2 };
     // in a level: every name sits in clear space with a line to its part, like a parts drawing
-    var CG = null, CK = '', CP = [];
+    var CG = null, CK = '', CP = [], more_ = false;
     function callouts(S, V) {
       var show = !S && !st.dur && st.mix >= 1 && st.t > 0.6, K = B.filter(function (b) { return b.el; }); if (!show) { K.forEach(function (b) { b.el.classList.remove('on'); }); CK = ''; return; }
-      var key = [st.foc, w, h, V[0].toFixed(3), V[1].toFixed(0), V[2].toFixed(0), st.t.toFixed(2), st.lean.toFixed(2)].join(); if (key !== CK) { CK = key; CP = plan(V, K); }
+      var key = [st.foc, w, h, V[0].toFixed(3), V[1].toFixed(0), V[2].toFixed(0), st.t.toFixed(2), st.lean.toFixed(2)].join(); if (key !== CK) { CK = key; more_ = false; CP = K.some(function (b) { return b.on && b.grid; }) ? grid(V, K) : plan(V, K); cap2(); }
       CP.forEach(function (o) { var n = o.p, m = o.r, x = clamp(n[0], m[0] + 8, m[2] - 8), y = clamp(n[1], m[1], m[3]), d = Math.hypot(n[0] - x, n[1] - y); if (d < 5) return; X.lineCap = 'round'; [[3.4, 'rgba(255,255,255,.85)'], [1.4, '#0a84ff']].forEach(function (q) { X.strokeStyle = q[1]; X.lineWidth = q[0] * dpr; X.beginPath(); X.moveTo(x * dpr, y * dpr); X.lineTo(n[0] * dpr, n[1] * dpr); X.stroke(); }); X.fillStyle = '#fff'; X.beginPath(); X.arc(n[0] * dpr, n[1] * dpr, 4 * dpr, 0, 7); X.fill(); X.fillStyle = '#0a84ff'; X.beginPath(); X.arc(n[0] * dpr, n[1] * dpr, 2.7 * dpr, 0, 7); X.fill(); });
     }
+    function grid(V, K) {   // a page of assemblies: each name sits under its own picture
+      var s = V[0] / dpr; K.forEach(function (b) { if (!b.on) { b.el.classList.remove('on'); return; } b.lw = b.el.offsetWidth || 90; var x = (b.x + b.X + b.w / 2) * s + V[1] / dpr, y = (b.y + b.Y + b.h) * s + V[2] / dpr + 3, ok = x > 0 && x < w && y > 0 && y < h; b.el.classList.toggle('on', ok); if (ok) b.el.style.transform = 'translate(' + clamp(x - b.lw / 2, 3, w - b.lw - 3).toFixed(1) + 'px,' + Math.min(y, h - b.lh - 3).toFixed(1) + 'px)'; }); return [];
+    }
+    function cap2() { var t = B.some(function (b) { return b.on && b.grid; }) ? 'Tap one to take it apart.' : more_ ? 'Tap any piece, or zoom in for more names. They are all in the list ' + (w < 620 ? 'below.' : 'beside it.') : CAP; if (LV[st.foc] && cap.textContent !== t) cap.textContent = t; }
     function plan(V, K) {
       var q = 6, gw = Math.ceil(w / q), gh = Math.ceil(h / q), i, j; if (!CG) CG = cv2(1, 1); CG.width = gw; CG.height = gh; var x = CG.getContext('2d', { willReadFrequently: true }), A = B.filter(function (b) { return b.on && b.g > 0.5 && !b.out; }), s = V[0] / dpr, kv = [V[0] / dpr / q, V[1] / dpr / q, V[2] / dpr / q];
       A.forEach(function (b) { put(x, b, kv); }); var D = x.getImageData(0, 0, gw, gh).data, I = new Float32Array((gw + 1) * (gh + 1)); for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) I[(j + 1) * (gw + 1) + i + 1] = D[(j * gw + i) * 4 + 3] / 255 + I[j * (gw + 1) + i + 1] + I[(j + 1) * (gw + 1) + i] - I[j * (gw + 1) + i];
@@ -6247,7 +6284,9 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
       var U = [[0, 0, 112, 60], [w - 18 - (upb.offsetWidth || 0), 0, w, 60]], P = [], out = []; K = K.filter(function (b) { var ok = b.on && b.g > 0.5; if (!ok) b.el.classList.remove('on'); return ok; });
       K.forEach(function (b) {   // the spots of it that can be seen; a set of the same thing (two nuts, six studs) can be pointed at anywhere
         b.vs = []; A.filter(function (o) { return o === b || (o.s === b.s && !o.l); }).forEach(function (o) { spots(o).forEach(function (z) { var e = (o.x + o.X + o.w * z[0]) * s + V[1] / dpr, f = (o.y + o.Y + o.h * z[1]) * s + V[2] / dpr; if (e > 2 && f > 2 && e < w - 2 && f < h - 2 && at(e, f) === o) b.vs.push([e, f, z[2]]); }); });
-        if (!b.vs.length) b.vs.push([clamp((b.x + b.X + b.w / 2) * s + V[1] / dpr, 4, w - 4), clamp((b.y + b.Y + b.h / 2) * s + V[2] / dpr, 4, h - 4), 0]); b.vy = b.vs.reduce(function (a, z) { return a + z[1]; }, 0) / b.vs.length; if (!b.lw) b.lw = b.el.offsetWidth || 90; });
+        if (!b.vs.length) b.vs.push([clamp((b.x + b.X + b.w / 2) * s + V[1] / dpr, 4, w - 4), clamp((b.y + b.Y + b.h / 2) * s + V[2] / dpr, 4, h - 4), 0, 1]); b.vy = b.vs.reduce(function (a, z) { return a + z[1]; }, 0) / b.vs.length; if (!b.lw) b.lw = b.el.offsetWidth || 90; });
+      var lim = w < 620 ? 10 : clamp(Math.round(w * h / 21000), 10, 20); if (K.length > lim) { more_ = true; var K2 = K.slice().sort(function (a, b) { return (b.vs[0][3] ? 0 : 1) - (a.vs[0][3] ? 0 : 1) || (b.r - a.r) || b.w * b.h - a.w * a.h; }), keep = K2.slice(0, lim); K = K.filter(function (b) { var ok = keep.indexOf(b) >= 0; if (!ok) b.el.classList.remove('on'); return ok; }); }
+      if (st.zoom > 1.2) K = K.filter(function (b) { if (b.vs[0][3]) b.el.classList.remove('on'); return !b.vs[0][3]; });
       K.sort(function (a, b) { return a.vs.length < 5 && b.vs.length >= 5 ? -1 : b.vs.length < 5 && a.vs.length >= 5 ? 1 : a.vy - b.vy; });
       K.forEach(function (b) {
         var best = null, LH = b.lh, X0, Y0; for (Y0 = 6; Y0 <= h - LH - 5; Y0 += 9) for (X0 = 5; X0 <= w - b.lw - 5; X0 += 11) {
@@ -6294,7 +6333,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
         var u = (qx - bx) / bw, v = (qy - by) / bh; if (u < 0 || v < 0 || u >= 1 || v >= 1) continue; var H = b.hit; if (H.d[((v * H.h | 0) * H.w + (u * H.w | 0)) * 4 + 3] > 90) { if (whole && /^(frame|liftF|hydf|spindle)$/.test(b.n) && st.t < LIFT) continue; return b; } } return null;
     }
     function tap(e) {
-      if (!J || !st.V) return; st.touched = true; var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, b = null; (st.lv && LV ? [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [12, 12], [-12, 12], [12, -12], [-12, -12], [18, 0], [-18, 0], [0, 18], [0, -18]] : [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]]).some(function (o) { b = at(x + o[0], y + o[1]); return !!b; });
+      if (!J || !st.V) return; st.touched = true; var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, b = null; (LV[st.foc] ? [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8], [12, 12], [-12, 12], [12, -12], [-12, -12], [18, 0], [-18, 0], [0, 18], [0, -18]] : [[0, 0], [9, 0], [-9, 0], [0, 9], [0, -9]]).some(function (o) { b = at(x + o[0], y + o[1]); return !!b; });
       if (!b) { if (st.sel) opt.onPick(null); return; } if (b.go && (st.lv || st.foc === 'deck')) { opt.onPick(b.c, b.go); return; } var sb = st.foc === 'deck' || st.foc === 'hyd' || b.lv ? b.s : null; if (st.sel && isS(b, st.sel, sb) && (st.sub || null) === (sb || null)) { opt.onPick(null); return; } opt.onPick(b.c, sb || null);
     }
     function thumb(s, px) {   // a small picture of one piece for the lists
@@ -6306,6 +6345,8 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     document.addEventListener('visibilitychange', kick);
     chips();
     return { select: select, focus: focus, level: level, thumb: thumb, deep: deep, apart: to, full: full, state: st, show: function (v) { vis = v; if (v) { size(); kick(); } }, _pt: function (n) { var b = BY[n]; if (!b || !st.V) return null; var r = cv.getBoundingClientRect(), V = st.V; return [r.left + ((b.x + b.X + b.w / 2) * V[0] + V[1]) / dpr, r.top + ((b.y + b.Y + b.h / 2) * V[0] + V[2]) / dpr]; },
+      _first: function (q) { var b = B.filter(function (o) { return o.on && o.s === q && o.l; })[0]; return b ? b.n : null; },
+      _any: function (q) { var o = null, me = this; B.filter(function (b) { return b.on && b.s === q; }).some(function (b) { o = me._vis(b.n); return !!o; }); return o; },
       _vis: function (n) { var b = BY[n], V = st.V, s = V[0] / dpr, r = cv.getBoundingClientRect(), out = null; if (!b) return null; if (b.m) { var m = b.m, q = b.bx; spots(b).some(function (z) { var x = q[0] + q[2] * z[0], y = q[1] + q[3] * z[1], e = (m[0] * x + m[2] * y + m[4] + b.X) * s + V[1] / dpr, f = (m[1] * x + m[3] * y + m[5] + b.Y) * s + V[2] / dpr; if (at(e, f) === b && !z[2]) { out = [r.left + e, r.top + f]; return true; } return false; }); return out; } var L = spots(b).map(function (z) { return [(b.x + b.X + b.w * z[0]) * s + V[1] / dpr, (b.y + b.Y + b.h * z[1]) * s + V[2] / dpr, z[2]]; }).filter(function (z) { return at(z[0], z[1]) === b; }).sort(function (x, y) { return x[2] - y[2]; }); return L.length ? [r.left + L[0][0], r.top + L[0][1]] : null; },
       destroy: function () { dead = true; if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); B = []; box.replaceChildren(); } };
   }
@@ -6589,25 +6630,28 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var three = (window.MX_CUT || {})[id] && window.MXCUT; b.replaceChildren();   // the photo that comes apart (mx-cut.js) stands in for the outline photo on machines that have one
     var bx = $('mm-3d'); if (!bx) { bx = el('div', 'mm-3d'); bx.id = 'mm-3d'; var x3 = sec.querySelector('.x3'); x3.insertBefore(bx, x3.firstChild); }
     var on = !!(three && X3.on); sec.classList.toggle('mm-v3', on); bx.hidden = !on;
-    if (on && X3.id !== id) { if (X3.v) X3.v.destroy(); X3.id = id; X3.v = MXCUT.mount(bx, { src: window.MX_CUT[id], deep: window.MX_CUT[id + '_deck'], level: lvl, onLevel: function (k) { MX3D.level(k); }, onUp: upOne, onDeep: function () { MX3D.redraw(); }, onPick: function (pid, sb) { MX3D.select(pid, sb || null); }, onFull: poke, cover: function (sg) { var p = document.querySelector('#x3.has-pid .x3-panel'); if (!p || !mqP.matches) return 0; return sg.getBoundingClientRect().bottom - p.getBoundingClientRect().top; }, name: function (pid, sb) { var c = (sb && MX3D.sub(sb)) || MX3D.comp(pid); return c ? tidy(c.name) : ''; } }); }
+    if (on && X3.id !== id) { if (X3.v) X3.v.destroy(); X3.id = id; X3.v = MXCUT.mount(bx, { src: window.MX_CUT[id], deep: function (k) { return window.MX_CUT[id + '_' + MX3D.file(k)]; }, level: lvl, onLevel: function (k) { MX3D.level(k); }, onUp: upOne, onDeep: function () { MX3D.redraw(); }, onPick: function (pid, sb) { MX3D.select(pid || (sb ? MX3D.state.deck : null), sb || null); }, onFull: poke, cover: function (sg) { var p = document.querySelector('#x3.has-pid .x3-panel'); if (!p || !mqP.matches) return 0; return sg.getBoundingClientRect().bottom - p.getBoundingClientRect().top; }, name: function (pid, sb) { var c = (sb && MX3D.sub(sb)) || MX3D.comp(pid); return c ? tidy(c.name) : ''; } }); }
     if (X3.v) { X3.v.show(on); X3.v.level(MX3D.state.lv || null); } if (!on) setTimeout(function () { try { MX3D.resize(); } catch (e) {} }, 40);
     var lh = sec.querySelector('.x3-lh h3'), lq = sec.querySelector('.x3-lq'); if (lh) lh.textContent = 'Everything on it'; if (lq) lq.placeholder = 'Find a part or number on this machine';
   }
   // levels: the whole machine, the deck, one assembly of the deck, and now and then one more
   function lvl() {
-    var S = MX3D.state, k = S.lv, dk = MX3D.deck(); if (!k || !dk) return null; if (k === 'deck') return { up: 'Whole machine' }; var v = MX3D.sub(k), par = (v && v.up) || 'deck', short = function (q) { return MX3D.sub(q).name.replace(/^Deck (motor|chamber)/, function (_, a) { return a.charAt(0).toUpperCase() + a.slice(1); }).replace(/^(Deck support|Carrier frame|Height of cut).*/, '$1'); };
-    return par === 'deck' ? { up: 'Deck', beside: dk.items.map(function (q) { return [q, short(q)]; }) } : { up: short(par), beside: [[k, v.name]] };
+    var S = MX3D.state, k = S.lv; if (!k) return null; var T = MX3D.tops(S.deck) || [], v = MX3D.sub(k), short = function (q) { if (q === 'deck') return 'Deck'; var o = MX3D.sub(q); return o.sn || o.name.replace(/^Deck (motor|chamber)/, function (_, a) { return a.charAt(0).toUpperCase() + a.slice(1); }).replace(/^(Deck support|Carrier frame|Height of cut).*/, '$1'); }, row = function (L) { return L.map(function (q) { return [q, short(q)]; }); };
+    if (T.indexOf(k) >= 0) return { up: 'Whole machine', beside: T.length > 1 ? row(T) : null }; var par = (v && v.up) || 'deck', L = MX3D.kids(par); return { up: short(par), beside: L.length > 1 && L.indexOf(k) >= 0 ? row(L) : [[k, short(k)]] };
   }
   function upOne() {
-    var S = MX3D.state, v = S.lv && S.lv !== 'deck' ? MX3D.sub(S.lv) : null, to = S.lv === 'deck' || !S.lv ? null : (v && v.up) || 'deck'; if (S.pid) MX3D.select(null);
+    var S = MX3D.state, v = S.lv && S.lv !== 'deck' ? MX3D.sub(S.lv) : null, to = !S.lv || (MX3D.tops(S.deck) || []).indexOf(S.lv) >= 0 ? null : (v && v.up) || 'deck'; if (S.pid) MX3D.select(null);
     var st = history.state, w = route(); if (to) w.l = to; else { delete w.l; delete w.d; } if (st && st.mm && !st.dlg && st.from === key(w) && !LK.pushed && !document.querySelector('.mm-3d.full')) { history.back(); return; } MX3D.level(to);
   }
   function leveled(quiet) {
-    if (X3.v && X3.on) X3.v.level(MX3D.state.lv || null); if (!busy) sync(); if (quiet) return; var bx = $('mm-3d'); if (!bx || bx.hidden || bx.classList.contains('full')) return; var r = (mqP.matches ? bx : $('x3')).getBoundingClientRect(), y = r.top + window.scrollY - (mqP.matches ? 74 : 86); if (r.top > 70 && r.top < 260 && !mqP.matches) return; if (!busy && Math.abs(r.top - 74) > 24) setTimeout(function () { try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); } }, 30);
+    if (X3.v && X3.on) X3.v.level(MX3D.state.lv || null); if (!busy) sync(); if (quiet) return; var bx = $('mm-3d'); if (!bx || bx.hidden || bx.classList.contains('full')) return; var r = (mqP.matches ? bx : $('x3')).getBoundingClientRect(), y = r.top + window.scrollY - (mqP.matches ? 74 : 86); if (r.top > 70 && r.top < 260 && !mqP.matches) return; if (mqP.matches) snug(bx, 74); if (!busy && Math.abs(r.top - 74) > 24) setTimeout(function () { try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); } }, 30);
   }
+  // opened from a link, the page above the picture can still be filling in: once it has, put the picture back under the tabs, unless a hand has moved it
+  var HAND = 0; ['touchstart', 'wheel', 'mousedown', 'keydown'].forEach(function (e) { addEventListener(e, function () { HAND = Date.now(); }, { passive: true }); });
+  function snug(box, top) { var t0 = Date.now(); [900, 2200, 4200].forEach(function (ms) { setTimeout(function () { var r = box.getBoundingClientRect(), d = r.top - top; if (HAND > t0 || H.state.page !== 'explore' || !r.height || Math.abs(d) < 4 || Math.abs(d) > 260) return; window.scrollTo(0, window.scrollY + d); }, ms); }); }
   function picked(pid, sb) {
     if (X3.v && X3.on) X3.v.select(pid, sb); if (!pid || !mqP.matches) return; var st = $('explore'), bx = st && (st.classList.contains('mm-v3') ? $('mm-3d') : st.querySelector('.x3-view')); if (!bx || bx.classList.contains('full')) return;
-    var y = bx.getBoundingClientRect().top + window.scrollY - 74; setTimeout(function () { var p = document.querySelector('#x3 .x3-panel'); if (p) p.scrollTop = 0; try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); } }, 30);
+    snug(bx, 74); var y = bx.getBoundingClientRect().top + window.scrollY - 74; setTimeout(function () { var p = document.querySelector('#x3 .x3-panel'); if (p) p.scrollTop = 0; try { window.scrollTo({ top: y, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, y); } }, 30);
   }
 
   // ---------- tables read as lists on a phone
@@ -6628,7 +6672,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function sync() {
     if (busy) return; var r = route(); if (cur && key(r) === key(cur)) return; var deepen = cur && r.p === 'explore' && cur.p === 'explore' && cur.x === r.x;
     if (deepen && (LK.pushed || SKIP || document.querySelector('.mm-3d.full'))) { LK.later = true; return; }   // a pop-up is still closing, or the picture is full screen: take the step when that is done
-    var pa = function (l) { var v = l && l !== 'deck' && MX3D.sub(l); return v ? v.up : ''; }; if (deepen && pa(r.l) && pa(r.l) === pa(cur.l)) { cur = r; try { history.replaceState(Object.assign({}, history.state || {}, { mm: r }), ''); } catch (e) {} return; }   // across to the assembly beside it is not a step further in
+    var pa = function (o) { if (!o.l) return ''; if ((MX3D.tops(o.d) || []).indexOf(o.l) >= 0) return 'top ' + o.d; var v = MX3D.sub(o.l); return v ? v.up || 'deck' : ''; }; if (deepen && pa(r) && pa(r) === pa(cur)) { cur = r; try { history.replaceState(Object.assign({}, history.state || {}, { mm: r }), ''); } catch (e) {} return; }   // across to the assembly beside it is not a step further in
     if (cur && r.p === 'explore' && cur.p === 'explore' && !cur.x) { cur = r; try { history.replaceState({ mm: r }, ''); } catch (e) {} return; }
     try { if (!cur) history.replaceState({ mm: r }, ''); else { var st = history.state || {}; if (!st.dlg) history.replaceState(Object.assign({}, st, { y: window.scrollY }), ''); history.pushState({ mm: r, from: key(cur) }, ''); } } catch (e) {}
     var first = !cur; cur = r; if (!first && !deepen) window.scrollTo(0, 0);
