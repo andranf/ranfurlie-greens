@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Rover test</title>
+<style>
+:root{--bg:#f2f2f6;--card:#fff;--ink:#111114;--mute:#55555e;--line:#d9d9e0;--blue:#0a63d6;--ok:#157a35;--okbg:#dff3e4;--warn:#8a5200;--warnbg:#ffeccc;--bad:#b3261e;--badbg:#fbe0de}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--card:#2a2a2d;--ink:#f5f5f7;--mute:#b4b4bd;--line:#424248;--blue:#1f78ea;--ok:#7fe09a;--okbg:#17391f;--warn:#ffc56b;--warnbg:#402c08;--bad:#ff9d96;--badbg:#48191a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:19px;margin:0 0 10px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-top:14px;box-shadow:inset 0 0 0 1px var(--line)}
+button{font-family:inherit;font-size:19px;font-weight:600;line-height:1.2;min-height:56px;width:100%;border:0;border-radius:16px;background:var(--blue);color:#fff;padding:12px 18px;cursor:pointer}
+button.second{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#state{border-radius:20px;padding:18px;margin-top:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+#state b{display:block;font-size:26px;line-height:1.2;margin-bottom:4px}
+#state.ok{background:var(--okbg);color:var(--ok);box-shadow:none}
+#state.warn{background:var(--warnbg);color:var(--warn);box-shadow:none}
+#state.bad{background:var(--badbg);color:var(--bad);box-shadow:none}
+ol.checks{list-style:none;margin:0;padding:0}
+ol.checks li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+ol.checks li:first-child{border-top:0;padding-top:0}
+ol.checks i{flex:0 0 26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);font:700 15px/26px system-ui;text-align:center;color:transparent}
+ol.checks li.ok i{background:var(--ok);color:var(--card);box-shadow:none}
+ol.checks li.bad i{background:var(--bad);color:var(--card);box-shadow:none}
+dl{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:9px 14px;margin:0}
+dt{color:var(--mute)}
+dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+label{display:block;font-weight:600}
+input{font-family:inherit;font-size:19px;font-weight:600;line-height:1.2;width:100%;min-height:52px;margin-top:6px;border:0;border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--mute)}
+.out{margin-top:12px;font-weight:600}
+.row{display:grid;gap:10px;margin-top:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 ui-monospace,Consolas,monospace;margin:10px 0 0;max-height:260px;overflow:auto}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+#demo{display:none;background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:12px}
+</style>
+</head>
+<body>
+<main>
+<div id="demo">Example numbers only. No rover is connected.</div>
+<h1>Rover test</h1>
+<p class="mute">Checks whether a web page can use the RTK rover. It only listens to the rover: it changes no settings, saves nothing and sends nothing.</p>
+
+<div id="state" role="status" aria-live="polite"><b id="sT">Not connected</b><span id="sD">Close 12d completely, turn the rover on, then tap Connect.</span></div>
+
+<div class="card">
+<button id="go">Connect to the rover</button>
+<button id="stop" class="second" hidden>Disconnect</button>
+</div>
+
+<div class="card">
+<h2>The five checks</h2>
+<ol class="checks">
+<li id="c1"><i>✓</i><span>This tablet's browser can talk to the rover</span></li>
+<li id="c2"><i>✓</i><span>Rover connected</span></li>
+<li id="c3"><i>✓</i><span>Positions coming through</span></li>
+<li id="c4"><i>✓</i><span>Full RTK fix with 12d closed</span></li>
+<li id="c5"><i>✓</i><span>Matches a point from 12d</span></li>
+</ol>
+</div>
+
+<div class="card">
+<h2>Live from the rover</h2>
+<dl>
+<dt>Accuracy</dt><dd id="vA">–</dd>
+<dt>Easting</dt><dd id="vE">–</dd>
+<dt>Northing</dt><dd id="vN">–</dd>
+<dt>Height</dt><dd id="vH">–</dd>
+<dt>Satellites</dt><dd id="vS">–</dd>
+<dt>Corrections</dt><dd id="vC">–</dd>
+<dt>Tablet's own GPS</dt><dd id="vT">–</dd>
+</dl>
+<p class="mute" style="margin:12px 0 0">MGA zone 55, metres. Height is at the receiver, so the pole length still has to come off.</p>
+<p id="step" class="out" hidden></p>
+</div>
+
+<div class="card">
+<h2>Check it against 12d</h2>
+<p>Stand the pole on a point you already have in 12d. Hold it upright and still.</p>
+<button id="shot" disabled>Take a test shot</button>
+<p id="shotOut" class="out" aria-live="polite"></p>
+<div class="pair">
+<label>12d easting<input id="kE" inputmode="decimal" autocomplete="off" placeholder="345700.000"></label>
+<label>12d northing<input id="kN" inputmode="decimal" autocomplete="off" placeholder="5779200.000"></label>
+</div>
+<p id="cmp" class="out" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h2>Send the result back</h2>
+<p>Copy this and paste it to Claude, even if it failed. It says what to fix.</p>
+<button id="copy" class="second">Copy the result</button>
+<details style="margin-top:14px"><summary>What the rover is sending</summary><pre id="raw">Nothing yet.</pre></details>
+</div>
+</main>
+
+<script>
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var S={port:null,reader:null,run:false,bytes:0,lines:0,bad:0,gga:null,gst:null,last:0,opened:0,types:{},raw:[],shot:null,taking:null,tab:null,tabErr:"",err:"",best:0,dec:0,cmp:""};
+var DEMO=/[?&]demo=1/.test(location.search);
+
+/* ---------- position maths ---------- */
+/* GRS80 to MGA zone 55 (Krueger series). Same sums for GDA94 and GDA2020. */
+function mga(lat,lon){
+  var a=6378137,f=1/298.257222101,k0=.9996,n=f/(2-f),r=Math.PI/180,e=Math.sqrt(f*(2-f));
+  var A=a/(1+n)*(1+n*n/4+Math.pow(n,4)/64);
+  var al=[n/2-2/3*n*n+5/16*Math.pow(n,3)+41/180*Math.pow(n,4),13/48*n*n-3/5*Math.pow(n,3)+557/1440*Math.pow(n,4),61/240*Math.pow(n,3)-103/140*Math.pow(n,4),49561/161280*Math.pow(n,4)];
+  var p=lat*r,l=(lon-147)*r,s=Math.sin(p),t=Math.sinh(Math.atanh(s)-e*Math.atanh(e*s));
+  var xi=Math.atan2(t,Math.cos(l)),et=Math.asinh(Math.sin(l)/Math.sqrt(t*t+Math.cos(l)*Math.cos(l))),x=xi,y=et;
+  for(var j=1;j<=4;j++){x+=al[j-1]*Math.sin(2*j*xi)*Math.cosh(2*j*et);y+=al[j-1]*Math.cos(2*j*xi)*Math.sinh(2*j*et)}
+  return {E:500000+k0*A*y,N:10000000+k0*A*x};
+}
+function dm(v,h){if(!v)return NaN;var i=v.indexOf(".");if(i<0)i=v.length;var d=parseFloat(v.slice(0,i-2)),m=parseFloat(v.slice(i-2));var o=d+m/60;return h==="S"||h==="W"?-o:o}
+function dist(m){m=Math.abs(m);return m<1?Math.round(m*1000)+" mm":m.toFixed(2)+" m"}
+
+/* ---------- reading the rover ---------- */
+function sumOk(l){var i=l.lastIndexOf("*");if(i<0)return false;var c=0;for(var j=1;j<i;j++)c^=l.charCodeAt(j);return c===parseInt(l.slice(i+1,i+3),16)}
+function line(l){
+  var i=l.indexOf("$");if(i<0)return;l=l.slice(i).trim();
+  if(!/^\$[A-Z]{2}[A-Z]{3},/.test(l))return;
+  if(!sumOk(l)){S.bad++;return}
+  S.lines++;S.raw.push(l);if(S.raw.length>14)S.raw.shift();
+  var ty=l.slice(3,6);S.types[ty]=(S.types[ty]||0)+1;
+  var f=l.slice(0,l.lastIndexOf("*")).split(",");
+  if(ty==="GST"){var a=parseFloat(f[6]),b=parseFloat(f[7]);S.gst=isFinite(a)&&isFinite(b)?{h:Math.sqrt(a*a+b*b),v:parseFloat(f[8]),t:Date.now()}:null}
+  if(ty==="GGA"){
+    var g={q:parseInt(f[6],10)||0,lat:dm(f[2],f[3]),lon:dm(f[4],f[5]),sat:parseInt(f[7],10),hdop:parseFloat(f[8]),alt:parseFloat(f[9]),age:parseFloat(f[13]),t:Date.now()};
+    S.dec=((f[2]||"").split(".")[1]||"").length;
+    if(isFinite(g.lat)&&isFinite(g.lon)){var m=mga(g.lat,g.lon);g.E=m.E;g.N=m.N}else g.q=0;
+    S.gga=g;S.last=g.t;if(g.q===4)S.best=4;else if(S.best!==4&&g.q>S.best)S.best=g.q;
+    if(S.taking)collect(g);
+  }
+}
+async function connect(){
+  S.err="";
+  if(!("serial" in navigator)){S.err="This browser can't talk to Bluetooth devices.";draw();return}
+  var port;
+  try{port=await navigator.serial.requestPort()}
+  catch(e){S.err=e.name==="NotFoundError"?"Nothing was picked. If the rover wasn't in the list, pair it in the tablet's Bluetooth settings, then try again.":"Couldn't open the list: "+e.message;draw();return}
+  $("go").disabled=true;say("","Connecting…","This can take a few seconds.");
+  try{await port.open({baudRate:115200,bufferSize:8192})}
+  catch(e){$("go").disabled=false;S.err="Couldn't connect. Another app is probably still holding the rover: close 12d completely and try again. ("+e.message+")";draw();return}
+  S.port=port;S.run=true;S.opened=Date.now();S.bytes=S.lines=S.bad=S.last=0;S.gga=S.gst=null;S.types={};S.raw=[];
+  tablet();draw();read(port);
+}
+async function read(port){
+  var dec=new TextDecoder("latin1"),buf="";
+  try{
+    while(S.run&&port.readable){
+      S.reader=port.readable.getReader();
+      try{for(;;){var r=await S.reader.read();if(r.done)break;S.bytes+=r.value.length;buf+=dec.decode(r.value,{stream:true});
+        var p=buf.split(/\r\n|\n|\r/);buf=p.pop();if(buf.length>4000)buf=buf.slice(-1000);p.forEach(line)}}
+      finally{S.reader.releaseLock();S.reader=null}
+      if(S.run&&!DEMO&&!port.readable)break;
+      if(S.run)await new Promise(function(k){setTimeout(k,200)});
+    }
+  }catch(e){if(S.run)S.err="The rover dropped out: "+e.message}
+  if(S.run)stop();
+}
+async function stop(){
+  S.run=false;S.taking=null;
+  try{if(S.reader)await S.reader.cancel()}catch(e){}
+  try{if(S.port)await S.port.close()}catch(e){}
+  S.port=null;$("go").disabled=false;draw();
+}
+/* The tablet's own location, beside the rover's. If the two match, the tablet itself is being fed by the rover. */
+var watch=null;
+function tablet(){
+  if(watch!==null||!navigator.geolocation)return;
+  watch=navigator.geolocation.watchPosition(function(p){var m=mga(p.coords.latitude,p.coords.longitude);S.tab={E:m.E,N:m.N,acc:p.coords.accuracy};S.tabErr=""},
+    function(e){S.tabErr=e.code===1?"Not allowed":"No reading"},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+
+/* ---------- test shot: 10 readings, full fix only ---------- */
+var NEED=10;
+function collect(g){
+  if(g.q!==4){S.taking=null;$("shotOut").textContent="Lost the full fix part way through. Wait for green, then take it again.";return}
+  S.taking.push(g);$("shotOut").textContent="Hold still: "+S.taking.length+" of "+NEED;
+  if(S.taking.length<NEED)return;
+  var a=S.taking,E=0,N=0;S.taking=null;a.forEach(function(x){E+=x.E/NEED;N+=x.N/NEED});
+  var sp=0;a.forEach(function(x){sp=Math.max(sp,Math.hypot(x.E-E,x.N-N))});
+  S.shot={E:E,N:N,sp:sp};$("shotOut").textContent="E "+E.toFixed(3)+"   N "+N.toFixed(3)+". The "+NEED+" readings stayed within "+dist(sp)+".";compare();
+}
+function num(i){var v=$(i).value.replace(/[\s,]/g,"");return v===""?NaN:Number(v)}
+function compare(){
+  var e=num("kE"),n=num("kN"),o=$("cmp");mark("c5","");S.cmp="";
+  if(!isFinite(e)||!isFinite(n)){o.textContent="";return}
+  if(!S.shot){o.textContent="Take a test shot on that point first.";return}
+  var de=S.shot.E-e,dn=S.shot.N-n,d=Math.hypot(de,dn),t;
+  var ew=dist(de)+(de>=0?" east":" west"),ns=dist(dn)+(dn>=0?" north":" south");
+  /* GDA2020 sits about 0.49 m east and 1.47 m north of GDA94 at Ranfurlie. */
+  var sh=Math.min(Math.hypot(de-.49,dn-1.47),Math.hypot(de+.49,dn+1.47));
+  if(d<=.03){t="Matches 12d, "+dist(d)+" apart.";mark("c5","ok")}
+  else if(sh<=.12){t="Same spot on two different grids. The gap ("+ew+", "+ns+") is the difference between GDA94 and GDA2020, which can be corrected.";mark("c5","ok")}
+  else if(d<=.1){t="Close, but "+dist(d)+" apart ("+ew+", "+ns+"). Check the pole was upright and shoot it again."}
+  else if(Math.hypot(S.shot.E-n,S.shot.N-e)<5){t="The easting and northing look swapped."}
+  else{t="Doesn't match: "+ew+", "+ns+". Check it's the right point.";mark("c5","bad")}
+  o.textContent=t;S.cmp=t;
+}
+
+/* ---------- screen ---------- */
+function mark(i,c){var li=$(i);li.className=c;li.firstElementChild.textContent=c==="bad"?"✕":"✓"}
+function say(c,t,d){$("state").className=c;if($("sT").textContent!==t)$("sT").textContent=t;if($("sD").textContent!==d)$("sD").textContent=d}
+var FIX={0:"No position yet",1:"Position only, no corrections",2:"Basic corrections only",4:"Full RTK fix",5:"RTK float, not settled"};
+function draw(){
+  var on=S.run,g=S.gga,now=Date.now(),fresh=on&&g&&now-S.last<4000,can="serial" in navigator;
+  $("go").hidden=on;$("stop").hidden=!on;
+  mark("c1",can?"ok":"bad");mark("c2",on?"ok":"");mark("c3",fresh&&g.q>0?"ok":"");mark("c4",fresh&&g.q===4?"ok":"");
+  $("shot").disabled=!(fresh&&g.q===4)||!!S.taking;
+  if(S.err)say("bad","Didn't work",S.err);
+  else if(!can){$("go").disabled=true;say("bad","This browser can't do it","Open this page in Google Chrome on the rover's tablet, and update Chrome first. It won't work on an iPad or iPhone.")}
+  else if(!on){if(!$("go").disabled)say("","Not connected","Close 12d completely, turn the rover on, then tap Connect.")}
+  else if(!S.bytes&&now-S.opened>8000)say("warn","Connected, but the rover is silent","It isn't sending its position over Bluetooth. That's a setting on the rover.");
+  else if(S.bytes&&!S.types.GGA&&now-S.opened>8000)say("warn","Connected, but no positions",S.lines?"The rover is sending other information, not its position. That's a setting on the rover.":"The rover is sending data this page can't read. That's a setting on the rover.");
+  else if(!g)say("","Connected","Waiting for the first position…");
+  else if(!fresh)say("warn","Positions have stopped","Nothing for "+Math.round((now-S.last)/1000)+" seconds. Check the rover is on and close by.");
+  else if(g.q===4)say("ok","Full RTK fix","The page is reading the rover at full accuracy.");
+  else if(g.q===5)say("warn",FIX[5],"Corrections are arriving. Give it a minute in the open, away from trees.");
+  else if(g.q>0)say("warn",FIX[g.q]||"Fix type "+g.q,"The rover isn't getting RTK corrections. If this doesn't change in a few minutes, 12d is probably what feeds them.");
+  else say("warn",FIX[0],"The rover is talking but hasn't found its position. Move into the open.");
+  var L=fresh&&g.q>0,acc=S.gst&&now-S.gst.t<5000?S.gst:null;
+  $("vA").textContent=!L?"–":acc?"± "+dist(acc.h)+" across, ± "+dist(acc.v)+" height":(FIX[g.q]||"Fix type "+g.q)+" (rover sends no figure)";
+  $("vE").textContent=L?g.E.toFixed(3):"–";$("vN").textContent=L?g.N.toFixed(3):"–";
+  $("vH").textContent=L&&isFinite(g.alt)?g.alt.toFixed(3)+" m":"–";$("vS").textContent=L&&isFinite(g.sat)?g.sat:"–";
+  $("vC").textContent=!L?"–":isFinite(g.age)?g.age.toFixed(0)+" s old":g.q>=4?"Arriving":"None";
+  var tx="–";if(S.tab){tx="± "+dist(S.tab.acc);if(L)tx+=", "+dist(Math.hypot(S.tab.E-g.E,S.tab.N-g.N))+" from the rover"}else if(S.tabErr)tx=S.tabErr;$("vT").textContent=tx;
+  var st=$("step");st.hidden=!(L&&S.dec<6);
+  if(L&&S.dec<6)st.textContent="The rover is rounding its position to about "+dist(1855*Math.pow(10,-S.dec))+" steps before sending it. That's a setting on the rover.";
+  $("raw").textContent=S.raw.length?S.raw.join("\n"):S.bytes?S.bytes+" bytes received, none of it readable.":"Nothing yet.";
+}
+function report(){
+  var g=S.gga,o=["ROVER TEST "+new Date().toLocaleString("en-AU"),"Device: "+navigator.userAgent,"Can use Bluetooth serial: "+("serial" in navigator?"yes":"no"),"Status: "+$("sT").textContent+" - "+$("sD").textContent,"Best fix seen: "+(FIX[S.best]||S.best),"Received: "+S.bytes+" bytes, "+S.lines+" good lines, "+S.bad+" bad","Message types: "+(Object.keys(S.types).map(function(k){return k+" x"+S.types[k]}).join(", ")||"none")];
+  if(g)o.push("Accuracy: "+$("vA").textContent,"Position: E "+$("vE").textContent+" N "+$("vN").textContent+" H "+$("vH").textContent,"Corrections: "+$("vC").textContent,"Decimals in minutes: "+S.dec);
+  o.push("Tablet's own GPS: "+$("vT").textContent);
+  if(S.shot)o.push("Test shot: E "+S.shot.E.toFixed(3)+" N "+S.shot.N.toFixed(3)+", spread "+dist(S.shot.sp));
+  if(S.cmp)o.push("Against 12d: "+S.cmp);
+  if(S.raw.length)o.push("Last lines:",S.raw.slice(-6).join("\n"));
+  return (DEMO?"EXAMPLE NUMBERS, NO ROVER\n":"")+o.join("\n");
+}
+$("go").onclick=connect;$("stop").onclick=stop;
+$("shot").onclick=function(){S.taking=[];S.shot=null;$("cmp").textContent="";mark("c5","");$("shotOut").textContent="Hold still…";draw()};
+$("kE").oninput=$("kN").oninput=compare;
+$("copy").onclick=async function(){var b=this,t=report();try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){$("raw").textContent=t;document.querySelector("details").open=true;b.textContent="Couldn't copy: select the text below"}setTimeout(function(){b.textContent="Copy the result"},4000)};
+setInterval(draw,500);
+
+if(DEMO){
+  $("demo").style.display="block";
+  var nm=function(b){var c=0;for(var i=0;i<b.length;i++)c^=b.charCodeAt(i);return "$"+b+"*"+("0"+c.toString(16).toUpperCase()).slice(-2)+"\r\n"};
+  var fake={open:async function(){this.readable=new ReadableStream({start:function(c){var n=0,en=new TextEncoder();fake.t=setInterval(function(){n++;var q=n<4?5:4,j=function(){return (Math.random()-.5)*.000008};
+    c.enqueue(en.encode(nm("GNGGA,215100.00,3807."+(.2412345+j()).toFixed(7).slice(2)+",S,14514."+(.6612345+j()).toFixed(7).slice(2)+",E,"+q+",31,0.6,"+(21.482+Math.random()*.01).toFixed(3)+",M,3.9,M,1.0,0012")+nm("GNGST,215100.00,0.01,0.01,0.01,0,0.008,0.007,0.014")))},400)},cancel:function(){clearInterval(fake.t)}})},close:async function(){}};
+  Object.defineProperty(navigator,"serial",{configurable:true,value:{requestPort:async function(){return fake}}});
+}
+draw();
+</script>
+</body>
+</html>
