@@ -48,7 +48,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 <main>
 <div id="demo">Example numbers only. No rover is connected.</div>
 <h1>Rover test</h1>
-<p class="mute">Checks whether a web page can use the RTK rover. It only listens to the rover: it changes no settings, saves nothing and sends nothing.</p>
+<p class="mute">Checks whether a web page can use the RTK rover. It only listens to the rover: it changes no settings, saves nothing and sends nothing. <b>Version 2</b></p>
 
 <div id="state" role="status" aria-live="polite"><b id="sT">Not connected</b><span id="sD">Close 12d completely, turn the rover on, then tap Connect.</span></div>
 
@@ -108,6 +108,11 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 var $=function(i){return document.getElementById(i)};
 var S={port:null,reader:null,run:false,bytes:0,lines:0,bad:0,gga:null,gst:null,last:0,opened:0,types:{},raw:[],shot:null,taking:null,tab:null,tabErr:"",err:"",best:0,dec:0,cmp:""};
 var DEMO=/[?&]demo=1/.test(location.search);
+/* Android's Chrome only asks for Bluetooth permission when a page asks for Bluetooth serial devices and nothing else.
+   Without that it shows an empty list. Windows keeps the open request, because the rover can sit on a COM port there. */
+var ANDROID=/Android/i.test(navigator.userAgent)||!!(navigator.userAgentData&&navigator.userAgentData.platform==="Android");
+var SPP="00001101-0000-1000-8000-00805f9b34fb";
+var ASK=ANDROID?{allowedBluetoothServiceClassIds:[SPP],filters:[{bluetoothServiceClassId:SPP}]}:{};
 
 /* ---------- position maths ---------- */
 /* GRS80 to MGA zone 55 (Krueger series). Same sums for GDA94 and GDA2020. */
@@ -145,8 +150,8 @@ async function connect(){
   S.err="";
   if(!("serial" in navigator)){S.err="This browser can't talk to Bluetooth devices.";draw();return}
   var port;
-  try{port=await navigator.serial.requestPort()}
-  catch(e){S.err=e.name==="NotFoundError"?"Nothing was picked. If the rover wasn't in the list, pair it in the tablet's Bluetooth settings, then try again.":"Couldn't open the list: "+e.message;draw();return}
+  try{port=await navigator.serial.requestPort(ASK)}
+  catch(e){S.err=e.name==="NotFoundError"?ANDROID?"Nothing was picked. If the rover wasn't in the list: allow Chrome to use Nearby devices, restart this device, then try again. If it's still missing, forget the rover in Bluetooth settings and pair it again.":"Nothing was picked. If the rover wasn't in the list, pair it in the tablet's Bluetooth settings, then try again.":"Couldn't open the list: "+e.message;draw();return}
   $("go").disabled=true;say("","Connecting…","This can take a few seconds.");
   try{await port.open({baudRate:115200,bufferSize:8192})}
   catch(e){$("go").disabled=false;S.err="Couldn't connect. Another app is probably still holding the rover: close 12d completely and try again. ("+e.message+")";draw();return}
@@ -239,7 +244,7 @@ function draw(){
   $("raw").textContent=S.raw.length?S.raw.join("\n"):S.bytes?S.bytes+" bytes received, none of it readable.":"Nothing yet.";
 }
 function report(){
-  var g=S.gga,o=["ROVER TEST "+new Date().toLocaleString("en-AU"),"Device: "+navigator.userAgent,"Can use Bluetooth serial: "+("serial" in navigator?"yes":"no"),"Status: "+$("sT").textContent+" - "+$("sD").textContent,"Best fix seen: "+(FIX[S.best]||S.best),"Received: "+S.bytes+" bytes, "+S.lines+" good lines, "+S.bad+" bad","Message types: "+(Object.keys(S.types).map(function(k){return k+" x"+S.types[k]}).join(", ")||"none")];
+  var g=S.gga,o=["ROVER TEST v2 "+new Date().toLocaleString("en-AU"),"Device: "+navigator.userAgent,"Can use Bluetooth serial: "+("serial" in navigator?"yes":"no"),"Status: "+$("sT").textContent+" - "+$("sD").textContent,"Best fix seen: "+(FIX[S.best]||S.best),"Received: "+S.bytes+" bytes, "+S.lines+" good lines, "+S.bad+" bad","Message types: "+(Object.keys(S.types).map(function(k){return k+" x"+S.types[k]}).join(", ")||"none")];
   if(g)o.push("Accuracy: "+$("vA").textContent,"Position: E "+$("vE").textContent+" N "+$("vN").textContent+" H "+$("vH").textContent,"Corrections: "+$("vC").textContent,"Decimals in minutes: "+S.dec);
   o.push("Tablet's own GPS: "+$("vT").textContent);
   if(S.shot)o.push("Test shot: E "+S.shot.E.toFixed(3)+" N "+S.shot.N.toFixed(3)+", spread "+dist(S.shot.sp));
