@@ -340,6 +340,9 @@ body{letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 .town .tgl{width:51px;height:31px;box-shadow:none;background:var(--fill)}.town .tgl::after{top:2px;left:2px;width:27px;height:27px}.town.on .tgl::after{left:22px}
 .add{font-size:18px;font-weight:700;min-height:56px;padding:0 24px 0 18px;background:var(--tank);color:#fff;box-shadow:var(--shadow);gap:8px}
 .add svg{width:22px;height:22px}
+.adds{position:fixed;z-index:500;left:10px;right:10px;bottom:calc(22px + var(--safe-b));display:flex;justify-content:center;gap:8px;pointer-events:none}
+.adds .add{position:static;transform:none;pointer-events:auto;text-decoration:none}.adds .add:active{transform:scale(.97)}
+.adds .add.svy{background:var(--mat);color:var(--fg);padding:0 18px 0 14px}
 /* bottom panel and sheets */
 .mlbar>.glass,.placebar .glass,.shapebar .glass{border-radius:26px;padding:14px}
 .mlbar .st b{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.2}.mlbar .st small{font-size:14px}
@@ -374,7 +377,7 @@ body{letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 /* desktop: everything sits down the left, so the course is clear */
 @media (min-width:900px){
   .top{right:auto;width:432px;padding-left:20px;padding-top:20px}.row2{flex-wrap:wrap;row-gap:0}.row2 .chips{flex:1 0 100%;flex-wrap:wrap;overflow:visible;padding:2px 0 6px}
-  .add{left:20px;transform:none;bottom:24px}.add:active{transform:scale(.97)}
+  .adds{left:20px;right:auto;bottom:24px}
   .mlbar,.placebar,.shapebar{right:auto;width:432px;padding:0 0 20px 20px}
   .fabs,body.ml .fabs,body.ml.mledit .fabs{right:20px;bottom:28px}
   .tiles,.acts{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -399,7 +402,7 @@ body{letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
   <button class="ib glass" id="bLocate" aria-label="Show where I am"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg></button>
   <button class="ib glass hide-place" id="bFit" aria-label="Whole course"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
-<button class="add" id="bAdd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Pin something</button>
+<div class="adds"><button class="add" id="bAdd"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Pin something</button><a class="add svy" id="bSurvey" href="../survey/" target="_blank" rel="noopener" aria-label="Survey: plot, measure and export with the rover"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/></svg>Survey</a></div>
 
 <div class="cross" aria-hidden="true"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="15" fill="none" stroke="#fff" stroke-width="3"/><circle cx="38" cy="38" r="15" fill="none" stroke="#0aa6dc" stroke-width="1.4" stroke-dasharray="4 4"/><path d="M38 4v20M38 52v20M4 38h20M52 38h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="38" r="2.6" fill="#ff3b30" stroke="#fff" stroke-width="1.2"/></svg></div>
 <div class="hint glass" id="hint">Put the cross right on it</div>
@@ -524,8 +527,8 @@ function fitCourse(){var wide=innerWidth>=900;map.fitBounds(COURSE,{paddingTopLe
 function MODE0(){return document.body.classList.contains("ml")}
 fitCourse();
 var canvas=L.canvas({padding:.4,tolerance:6});
-var LG={heads:L.layerGroup(),plan:L.layerGroup(),issues:L.layerGroup(),assets:L.layerGroup(),fixed:L.layerGroup(),me:L.layerGroup().addTo(map),tmp:L.layerGroup().addTo(map)};
-var SHOW=Object.assign({issues:true,assets:true,plan:true,heads:true,fixed:false},ls("hw.show")||{});delete SHOW.lines;
+var LG={heads:L.layerGroup(),plan:L.layerGroup(),issues:L.layerGroup(),assets:L.layerGroup(),fixed:L.layerGroup(),survey:L.layerGroup(),me:L.layerGroup().addTo(map),tmp:L.layerGroup().addTo(map)};
+var SHOW=Object.assign({issues:true,assets:true,plan:true,heads:true,fixed:false,survey:true},ls("hw.show")||{});delete SHOW.lines;
 var labelLayer=L.layerGroup().addTo(map);
 
 function buildRef(){
@@ -573,6 +576,7 @@ function counts(recs){
   $("#sub").textContent=(nShut?"Water off at "+nShut+" valve"+(nShut===1?"":"s")+" · ":"")+(open?open+" open problem"+(open===1?"":"s"):"No open problems")+(assets?" · "+assets+" pinned":"")+(TEST?" · TEST":"");
   $("#sub").classList.toggle("bad",!!(open||nShut));
   var C=[["issues","Problems",open,"#ff3b30"],["assets","Hardware",assets,"#30d158"],["plan","As-built",REF.plan.length,"#ffd60a"],["heads","Heads",HEADS.length,"#ffffff"],["fixed","Fixed",fixed,"#8e8e93"]];
+  C.splice(2,0,["survey","Survey",svItems().length,"#bf5af2"]);
   $("#chips").innerHTML=C.map(function(c){return '<button class="chip glass'+(SHOW[c[0]]?"":" off")+'" data-k="'+c[0]+'"><span class="dot" style="background:'+c[3]+'"></span>'+c[1]+(c[2]!==""?' <span class="n">'+c[2]+'</span>':'')+'</button>'}).join("");
 }
 $("#chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;var k=b.dataset.k;
@@ -580,19 +584,50 @@ $("#chips").addEventListener("click",function(e){var b=e.target.closest(".chip")
   SHOW[k]=!SHOW[k];ls("hw.show",SHOW);applyShow();counts()});
 function applyShow(){
   var z=map.getZoom();
-  if(MODE==="ml"){["issues","assets","fixed","heads","plan"].forEach(function(k){map.removeLayer(LG[k])});labelLayer.clearLayers();mlApply();return}
-  ["issues","assets","fixed"].forEach(function(k){if(SHOW[k])LG[k].addTo(map);else map.removeLayer(LG[k])});
+  if(MODE==="ml"){["issues","assets","fixed","heads","plan","survey"].forEach(function(k){map.removeLayer(LG[k])});labelLayer.clearLayers();mlApply();return}
+  ["issues","assets","fixed","survey"].forEach(function(k){if(SHOW[k])LG[k].addTo(map);else map.removeLayer(LG[k])});
   if(SHOW.heads&&z>=16.5)LG.heads.addTo(map);else map.removeLayer(LG.heads);
   if(SHOW.plan&&z>=17)LG.plan.addTo(map);else map.removeLayer(LG.plan);
   labels();
 }
 /* names on heads and plan points once zoomed right in, only for what's on screen */
 function labels(){
-  labelLayer.clearLayers();var z=map.getZoom();if(z<19)return;var b=map.getBounds().pad(.05);var n=0;
+  labelLayer.clearLayers();var z=map.getZoom();svLabels(z);if(z<19)return;var b=map.getBounds().pad(.05);var n=0;
   if(SHOW.heads)HEADS.forEach(function(h){if(n>140||!b.contains([h.lat,h.lng]))return;n++;L.tooltip({permanent:true,direction:"right",offset:[5,0],className:"lbl-tip",interactive:false}).setLatLng([h.lat,h.lng]).setContent(h.n).addTo(labelLayer)});
   if(SHOW.plan)REF.plan.forEach(function(p){if(n>200||!b.contains([p[2],p[3]]))return;n++;L.tooltip({permanent:true,direction:"left",offset:[-7,0],className:"lbl-tip plan",interactive:false}).setLatLng([p[2],p[3]]).setContent(p[0]).addTo(labelLayer)});
 }
 map.on("zoomend moveend",function(){applyShow()});
+
+/* ---------- survey layers (24 Dec 2026) ----------
+   Everything plotted in the survey tool (../survey/), drawn here to look at. Read only: plotting, editing and exporting happen in the tool.
+   Same saved record as the tool: {id,kind,ts,who,del,d}. Notes: Turf Data tasks/survey-tool.md */
+var SVAPI=window.SV_API||"https://script.google.com/macros/s/AKfycbzNIORtaMBN-4CbHfjl28D9uWLTtqS16TZBPMPB_amS98j3sctrHjekmnlRkUpXik37/exec",SVK=TEST?"hw.survey.t":"hw.survey";
+var SV=ls(SVK)||{rev:"",items:{}},SVHIDE=ls("hw.svhide")||{};
+function svLayers(){return Object.keys(SV.items).map(function(k){return SV.items[k]}).filter(function(r){return r.kind==="layer"&&!r.del}).sort(function(a,b){return String(a.d.at||"").localeCompare(String(b.d.at||""))})}
+function svItems(l){return Object.keys(SV.items).map(function(k){return SV.items[k]}).filter(function(r){if(r.kind!=="item"||r.del||(l&&r.d.l!==l))return false;var y=SV.items[r.d.l];return !!(y&&!y.del)})}
+/* The tool can slide its photo to line up with the rover. This map's photo doesn't move, so the survey moves by the same amount the other way: drawn only, never saved. */
+function svShift(){var b=SV.items["S.base"],m=(b&&!b.del&&b.d.m)||[];if(!m.length)return [0,0];var a=0,o=0;m.forEach(function(x){a+=x.p[0]-x.q[0];o+=x.p[1]-x.q[1]});return [a/m.length,o/m.length]}
+function svLL(r){var s=svShift();return r.d.v.map(function(p){return [p[0]-s[0],p[1]-s[1]]})}
+function svSize(r){var v=r.d.v,s=0,i;if(r.d.k==="pt")return "";for(i=1;i<v.length;i++)s+=dist(v[i-1],v[i]);if(r.d.k==="ln")return s.toFixed(1)+" m long";
+  var kx=Math.cos(v[0][0]*Math.PI/180)*111320*(1+.0011),ky=110996,a=0;for(i=0;i<v.length;i++){var p=v[i],q=v[(i+1)%v.length];a+=(p[1]-v[0][1])*kx*(q[0]-v[0][0])*ky-(q[1]-v[0][1])*kx*(p[0]-v[0][0])*ky}return Math.round(Math.abs(a)/2).toLocaleString("en-AU")+" m\u00b2"}
+function drawSurvey(){
+  LG.survey.clearLayers();var rk={ar:0,ln:1,pt:2};
+  svItems().filter(function(r){return !SVHIDE[r.d.l]}).sort(function(a,b){return rk[a.d.k]-rk[b.d.k]}).forEach(function(r){
+    var c=SV.items[r.d.l].d.c,v=svLL(r),rough=r.d.v.some(function(p){return p[4]!=="r"}),m;
+    if(r.d.k==="pt")m=L.circleMarker(v[0],{renderer:canvas,radius:6.5,weight:2.2,color:rough?c:"#fff",fillColor:rough?"#1d1d1f":c,fillOpacity:rough?.55:1});
+    else m=(r.d.k==="ar"?L.polygon:L.polyline)(v,{renderer:canvas,weight:3.2,color:c,dashArray:rough?"7 6":null,fill:r.d.k==="ar",fillColor:c,fillOpacity:.2});
+    m.on("click",function(){if(!PLACE)openSurvey(r.id)});m.addTo(LG.survey)});
+}
+function svLabels(z){if(!SHOW.survey||z<17.75)return;var b=map.getBounds().pad(.05),n=0;svItems().forEach(function(r){if(SVHIDE[r.d.l]||!r.d.n||n>120)return;var v=svLL(r),ll=r.d.k==="pt"?v[0]:r.d.k==="ar"?L.latLngBounds(v).getCenter():v[Math.floor(v.length/2)];if(!b.contains(ll))return;n++;
+  L.tooltip({permanent:true,direction:r.d.k==="pt"?"right":"center",offset:r.d.k==="pt"?[8,0]:[0,0],className:"lbl-tip",interactive:false}).setLatLng(ll).setContent(esc(r.d.n)).addTo(labelLayer)})}
+function openSurvey(id){
+  var r=SV.items[id];if(!r)return;var l=SV.items[r.d.l],p=r.d.v[0],by=r.d.v.some(function(q){return q[4]==="h"})?"Put on by hand":r.d.v.some(function(q){return q[4]==="x"})?"Rough, no full fix":"RTK rover",ac=r.d.v.map(function(q){return q[3]}).filter(function(x){return x!=null}),t="../survey/?item="+encodeURIComponent(id)+(TEST?"&test=1":"");
+  sheet('<div class="head"><span class="ic" style="background:'+l.d.c+'22">'+svg("dot",l.d.c,2.4)+'</span><div><h2>'+esc(r.d.n||"No name")+'</h2><div class="muted">'+esc(l.d.n)+(svSize(r)?" · "+svSize(r):"")+'</div></div></div>'+(r.d.t?'<p>'+esc(r.d.t)+'</p>':"")+'<p class="faint" style="font-size:14px">'+esc(by)+(ac.length?" ±"+Math.round(Math.max.apply(null,ac)*1000)+" mm":"")+' · '+esc((r.d.by||r.who)+", "+when(r.d.at))+'</p><div class="row" style="margin-top:12px"><a class="btn go" style="flex:2;text-decoration:none;display:inline-flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="'+t+'">Open in Survey</a><a class="btn soft sm" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination='+p[0].toFixed(7)+','+p[1].toFixed(7)+'">Directions</a></div>',{peek:true});
+}
+function svMenu(){var a=svLayers();return '<h3>Survey layers</h3>'+(a.length?'<div class="list">'+a.map(function(l){var n=svItems(l.id).length;return '<button class="li" data-sv="'+l.id+'" aria-pressed="'+!SVHIDE[l.id]+'"><span class="ic" style="background:'+l.d.c+'22">'+svg(SVHIDE[l.id]?"dot":"tick",SVHIDE[l.id]?"#8e8e93":l.d.c,2.4)+'</span><span><b>'+esc(l.d.n)+'</b><small>'+n+(n===1?" item":" items")+(SVHIDE[l.id]?" · hidden":" · showing")+'</small></span></button>'}).join("")+'</div>':'<p class="faint">Nothing surveyed yet.</p>')+'<div class="row" style="margin-top:12px"><a class="btn soft sm" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="../survey/">Plot, measure or export in Survey</a></div>'}
+function wireSvMenu(s){s.querySelectorAll("[data-sv]").forEach(function(b){b.onclick=function(){var k=b.dataset.sv;if(SVHIDE[k])delete SVHIDE[k];else SVHIDE[k]=1;ls("hw.svhide",SVHIDE);SHOW.survey=true;ls("hw.show",SHOW);drawSurvey();applyShow();counts();var y=$(".sheet").scrollTop;$("#bMenu").onclick();$(".sheet").scrollTop=y}})}
+function loadSurvey(){return fetch(SVAPI+"?action=surveyData&rev="+encodeURIComponent(SV.rev)+(TEST?"&test=1":"")+"&t="+Date.now()).then(function(r){return r.json()}).then(function(d){if(!d.ok||d.same)return;var m={};d.items.forEach(function(x){m[x.id]=x});SV={rev:String(d.rev),items:m};ls(SVK,SV);drawSurvey();if(MODE!=="ml"){counts();labels()}}).catch(function(){})}
+drawSurvey();setTimeout(loadSurvey,1200);setInterval(function(){if(document.visibilityState==="visible")loadSurvey()},300000);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")loadSurvey()});
 
 /* ---------- my location ---------- */
 var watch=null,meDot=null,meAcc=null,lastFix=null;
@@ -914,6 +949,7 @@ $("#bMenu").onclick=function(){
   var recs=records();var open=recs.filter(function(r){return T[r.type].cat==="issue"&&r.status!=="fixed"});
   var h='<h2>Problems and layers</h2>';
   h+='<h3>Open problems</h3>'+(open.length?'<div class="list">'+open.sort(function(a,b){return (b.at||"").localeCompare(a.at||"")}).map(function(r){var t=T[r.type];return '<button class="li" data-id="'+r.id+'"><span class="ic" style="background:'+t.col+'22">'+svg(t.g,t.col)+'</span><span><b>'+esc(t.name)+(r.urgent?' · urgent':'')+'</b><small>'+esc((r.place||"")+" · "+when(r.at)+(r.by?" · "+r.by:""))+'</small></span></button>'}).join("")+'</div>':'<p class="faint">None open.</p>');
+  h+=svMenu();
   h+='<h3>Cirrus Pro layers</h3><p class="muted" style="font-size:14.5px">One small layer per type. Import the KML with the Layer Import Tool: new layers come in switched off on every device. Keep each under '+CIRRUS_SMALL+' points so it stays Small and doesn\'t bog phones down. Never import these as images.</p>';
   var rows=layerSets(recs);
   var CI=LIVE.cirrus||{};
@@ -921,7 +957,7 @@ $("#bMenu").onclick=function(){
   h+='<div class="row" style="margin-top:12px"><button class="btn soft sm" id="mCsv">Everything as CSV</button><button class="btn soft sm" id="mJson">GeoJSON</button></div>';
   h+=aerialHtml();
   var s=sheet(h);wireAerial(s);
-  s.querySelectorAll(".li").forEach(function(b){b.onclick=function(){closeSheet();openRecord(b.dataset.id)}});
+  s.querySelectorAll(".li[data-id]").forEach(function(b){b.onclick=function(){closeSheet();openRecord(b.dataset.id)}});wireSvMenu(s);
   s.querySelectorAll("button[data-i]").forEach(function(b){b.onclick=function(){var L=rows[+b.dataset.i];download(L.file+".kml",kml(L),"application/vnd.google-earth.kml+xml")}});
   $("#mCsv").onclick=function(){download("ranfurlie-hardware-"+new Date().toISOString().slice(0,10)+".csv",csv(recs),"text/csv")};
   $("#mJson").onclick=function(){download("ranfurlie-hardware-"+new Date().toISOString().slice(0,10)+".geojson",JSON.stringify(geojson(recs)),"application/geo+json")};
