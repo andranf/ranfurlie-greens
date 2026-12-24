@@ -1,6 +1,6 @@
 {
- "build_label": "week of 24 December 2026",
- "built": "2026-12-24T08:25+1100",
+ "build_label": "week of 25 December 2026",
+ "built": "2026-12-25T05:41+1100",
  "asof": "2026-12-23",
  "asof_label": "Wed 23 Dec",
  "asof_long": "Wednesday 23 December 2026",
@@ -242,104 +242,104 @@
   "source": "Open-Meteo",
   "days": [
    {
-    "d": "2026-12-24",
-    "dow": "Thu",
-    "lab": "24 Dec",
-    "tmax": 17.3,
-    "tmin": 12.1,
-    "t": 14.7,
-    "c": 0.6286,
-    "w": 0.0665,
-    "hot": false
-   },
-   {
     "d": "2026-12-25",
     "dow": "Fri",
     "lab": "25 Dec",
-    "tmax": 22.6,
-    "tmin": 11.0,
-    "t": 16.8,
-    "c": 0.8443,
-    "w": 0.1278,
+    "tmax": 22.3,
+    "tmin": 10.9,
+    "t": 16.6,
+    "c": 0.8261,
+    "w": 0.1205,
     "hot": false
    },
    {
     "d": "2026-12-26",
     "dow": "Sat",
     "lab": "26 Dec",
-    "tmax": 20.6,
+    "tmax": 21.5,
     "tmin": 14.5,
-    "t": 17.6,
-    "c": 0.9055,
-    "w": 0.1579,
+    "t": 18.0,
+    "c": 0.936,
+    "w": 0.1783,
     "hot": false
    },
    {
     "d": "2026-12-27",
     "dow": "Sun",
     "lab": "27 Dec",
-    "tmax": 24.4,
-    "tmin": 14.4,
-    "t": 19.4,
-    "c": 0.9941,
-    "w": 0.2533,
+    "tmax": 23.3,
+    "tmin": 16.5,
+    "t": 19.9,
+    "c": 0.9998,
+    "w": 0.2844,
     "hot": false
    },
    {
     "d": "2026-12-28",
     "dow": "Mon",
     "lab": "28 Dec",
-    "tmax": 27.4,
+    "tmax": 28.4,
     "tmin": 13.1,
-    "t": 20.2,
-    "c": 0.999,
-    "w": 0.3075,
+    "t": 20.8,
+    "c": 0.9907,
+    "w": 0.3423,
     "hot": false
    },
    {
     "d": "2026-12-29",
     "dow": "Tue",
     "lab": "29 Dec",
-    "tmax": 36.5,
-    "tmin": 15.6,
-    "t": 26.1,
-    "c": 0.5461,
-    "w": 0.7788,
-    "hot": true
+    "tmax": 32.9,
+    "tmin": 14.8,
+    "t": 23.9,
+    "c": 0.7827,
+    "w": 0.5935,
+    "hot": false
    },
    {
     "d": "2026-12-30",
     "dow": "Wed",
     "lab": "30 Dec",
-    "tmax": 20.5,
-    "tmin": 11.4,
-    "t": 15.9,
-    "c": 0.7625,
-    "w": 0.0991,
+    "tmax": 17.4,
+    "tmin": 10.9,
+    "t": 14.1,
+    "c": 0.568,
+    "w": 0.0552,
+    "hot": false
+   },
+   {
+    "d": "2026-12-31",
+    "dow": "Thu",
+    "lab": "31 Dec",
+    "tmax": 17.9,
+    "tmin": 10.3,
+    "t": 14.1,
+    "c": 0.5625,
+    "w": 0.0542,
     "hot": false
    }
   ]
  },
  "fc_band": [
-  14.7,
-  26.1
+  14.1,
+  23.9
  ],
- "headline_fc": "Heat on <em>Tue</em> pulls greens growth back",
+ "headline_fc": "Strong growth to Tue, then a <em>cold change</em>",
  "takeaways": [
   {
-   "tone": "hot",
-   "head": "Greens: heat on Tue",
-   "detail": "Bent and Poa GP drops to 55% on Tue (26.1 °C mean). The week averages 81%."
+   "tone": "cool",
+   "head": "Greens: strong to Tue, easing from Wed",
+   "detail": "Bent and Poa GP averages 91% Fri to Tue, then 57% once the cold change arrives Wed."
   },
   {
    "tone": "warm",
-   "head": "Couch: waking up",
-   "detail": "Warm-season GP averages 26%, best on Tue at 78%. Couch recovers best once GP holds above 50%."
+   "head": "Couch: still slow",
+   "detail": "Warm-season GP averages 23%, best on Tue at 59%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
-   "head": "Couch overtakes the greens on Tue",
-   "detail": "Above a 24.8 °C mean, warm-season GP passes cool-season GP. Tue is forecast at 26.1 °C."
+   "head": "Couch only overtakes the greens above 24.8 °C",
+   "detail": "That is where warm-season GP passes cool-season GP. No day this week gets there."
   }
  ]
 }
