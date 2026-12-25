@@ -1,5 +1,5 @@
 /* Field book, no-signal copy. The page comes fresh from the web and falls back to the copy here; pictures come from the copy first. Saving (script.google.com) is never touched. */
-const C="fieldbook-v1",KEEP=["./","course.webp","manifest.webmanifest","icon-192.png",/*ART*/];
+const C="fieldbook-v2",KEEP=["./","course.webp","manifest.webmanifest","icon-192.png",/*ART*/];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(KEEP.map(u=>c.add(new Request(u,{cache:"reload"})).catch(()=>{})))))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("fieldbook-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;const key=u.origin+u.pathname;
