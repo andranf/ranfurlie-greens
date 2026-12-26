@@ -99,6 +99,66 @@ html.embed body{background:transparent}html.embed .wrap{max-width:none}html.embe
 .rcv .rseg button[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
 .rcv [hidden]{display:none!important}
 .arrp{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:12px;padding:10px 14px;margin:12px 0 4px}.arrp h3{margin:0 0 2px;font-size:15px}.arrp ul{margin:6px 0 0;padding-left:18px}.arrp li{margin:3px 0}.arrp .m{color:var(--muted);font-size:13px}.last.just{color:var(--ok);font-weight:600}
+/* ---- One at a time (26 Dec 2026) ---- */
+.tbtns{margin-left:auto;display:flex;gap:8px;flex:0 0 auto}.tbtns .rcvb{margin-left:0;justify-content:center}
+@media (max-width:640px){.top{flex-wrap:wrap}.tbtns{flex:1 1 100%;margin-left:0}.tbtns .rcvb{flex:1 1 0;min-width:0;white-space:nowrap}html.house[data-fam="stock"]:not(.hs-in) .top{row-gap:28px;margin-bottom:14px}}
+.toast{z-index:90;pointer-events:none}html.wk-on .toast{bottom:190px}
+.walk{position:fixed;left:0;right:0;top:0;height:100vh;height:var(--wkh,100dvh);z-index:50;background:var(--bg);color:var(--fg);display:none;flex-direction:column}
+.walk.open{display:flex}html.wk-on,html.wk-on body{overflow:hidden}
+.wk-h{flex:0 0 auto;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+.wk-w{max-width:620px;margin:0 auto;width:100%}
+.wk-nav{display:flex;gap:6px;flex-wrap:wrap}
+#walk .wk-nav .b{flex:1 1 auto;padding:0 10px;font-size:13.5px;min-height:44px;white-space:nowrap}
+.wk-prog{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:12.5px;line-height:1.35;color:var(--muted);font-variant-numeric:tabular-nums}
+.wk-prog svg{width:36px;height:36px;flex:0 0 auto}.wk-prog circle{transition:stroke-dashoffset .5s}.wk-prog b{color:var(--fg)}
+.wk-m{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px}
+.wk-f{flex:0 0 auto;padding:10px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+.wk-f .r{display:flex;gap:8px}.wk-f .r+.r{margin-top:8px}.wk-f[hidden]{display:none}
+#walk .b,#walk .send,#walk .ghost{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:auto;min-height:48px;border-radius:24px;padding:0 14px;font:inherit;font-weight:600;font-size:15px;line-height:1.15;cursor:pointer;touch-action:manipulation;text-align:center}
+#walk .b{background:var(--chip);color:var(--fg);border:0;box-shadow:none}
+#walk .send{flex:1 1 0;min-height:52px;font-size:16px;min-width:0;border:0;color:#fff}#walk .send small{font-weight:500;opacity:.9;font-size:12.5px}
+#walk .send.same{background:var(--ok)!important}
+#walk .r .b{flex:1 1 0;min-width:0;padding:0 6px;font-size:13.5px}
+#walk .b[aria-pressed=true]{background:var(--bad);color:#fff}#walk .b:disabled{opacity:.4;cursor:default}
+.wk-sv{font-size:12.5px;color:var(--muted);text-align:center;margin-top:7px;min-height:17px}.wk-sv.bad{color:var(--bad);font-weight:600}.wk-sv.ok::before{content:"✓ "}
+.wk-img{position:relative;height:190px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center}.wk-img.no{height:auto;min-height:118px}
+.wk-img img{width:100%;height:100%;object-fit:contain;cursor:zoom-in;display:block}
+.wk-img .ph{padding:12px 16px;text-align:center}.wk-img .ph b{display:block;font-size:18px;letter-spacing:-.01em}.wk-img .ph span{display:block;color:var(--muted);font-size:14px;margin:2px 0 10px}
+#walk .wk-img .chg{position:absolute;right:8px;bottom:8px;min-height:40px;padding:0 12px;font-size:13px;background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+#walk label.b input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;min-height:0;padding:0}
+.wk-n{font-size:23px;line-height:1.15;letter-spacing:-.02em;margin:12px 0 2px;font-weight:700}
+.wk-t{color:var(--muted);font-size:14.5px}#walk .ai{font-size:14.5px;margin:2px 0 0}
+.wk-l{list-style:none;margin:10px 0 0;padding:0;font-size:15px;line-height:1.4}.wk-l li{padding:2px 0}.wk-l .big{font-size:17px}.wk-l .mut{color:var(--muted)}.wk-l .new{color:var(--ok);font-weight:600}.wk-l .wrn{color:var(--warn);font-weight:600}
+.bdg{display:inline-block;font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--chip);color:var(--muted);margin:0 5px 0 0;white-space:nowrap}
+.bdg.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.bdg.st,.bdg.sk,.bdg.fl{background:color-mix(in srgb,var(--warn) 17%,transparent);color:var(--warn)}.bdg.nv{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}.bdg.fo{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.wk-q{margin-top:12px;padding:12px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.wk-q .two,.wk-sh .two{display:flex;gap:10px}.wk-q .two>label,.wk-sh .two>label{flex:1 1 0;min-width:0}
+#walk .fld{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;font-size:13.5px;color:var(--muted);margin:0}#walk .fld input,#walk .fld select,#walk .fld textarea{width:100%;font-size:17px}
+#walk .wk-q .fld input[type=number]{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;min-height:54px}
+.wk-tot{min-height:21px;margin:8px 0;font-size:15px;font-variant-numeric:tabular-nums}.wk-tot .var{font-size:15px}
+.wk-bc{margin-top:12px;font-size:14px;color:var(--muted)}.wk-bc .cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.wk-bc .cd{display:inline-flex;align-items:center;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);border-radius:22px;padding-left:12px;color:var(--fg);font-variant-numeric:tabular-nums;font-size:14px;max-width:100%}.wk-bc .cd span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-bc .cd button{border:0;background:none;color:var(--muted);font-size:20px;min-width:44px;min-height:44px;cursor:pointer}
+.wk-sh{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.wk-sh>div{background:var(--bg);width:100%;max-width:560px;max-height:94%;overflow:auto;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media (min-width:600px){.wk-sh{align-items:center}.wk-sh>div{border-radius:24px}}
+.wk-sh h2{margin:0 0 4px;font-size:20px;letter-spacing:-.02em;padding-right:44px}.wk-sh .x{float:right;border:0;background:none;font-size:28px;line-height:1;color:var(--muted);min-width:44px;min-height:44px;margin:-8px -8px 0 0;cursor:pointer}
+.wk-sh .rs{display:flex;flex-direction:column;gap:8px;margin:12px 0}.wk-sh .rs .b{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);min-height:52px}.wk-sh .rs .b[aria-pressed=true]{background:var(--acc);color:#fff}
+.wk-sh .fld{margin:10px 0}.wk-sh .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.wk-big{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out}.wk-big img{max-width:100%;max-height:100%}
+.wk-fl{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.wk-fl::-webkit-scrollbar{display:none}#walk .wk-fl .chip{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:600}#walk .wk-fl .chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.wk-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:var(--panel);color:var(--fg);font:inherit;padding:11px 14px;min-height:56px;cursor:pointer;border-bottom:1px solid var(--line)}
+.wk-rows{border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);margin:0 0 14px}.wk-rows .wk-row:last-child{border-bottom:0}
+.wk-row .nm{font-size:16px}.wk-row .m{font-size:13.5px;color:var(--muted);line-height:1.35}.wk-row .bs{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;align-items:flex-end}.wk-row .bdg{margin:0}
+.wk-s h2{margin:2px 0 4px;font-size:22px;letter-spacing:-.02em}.wk-s h3{margin:16px 2px 6px;font-size:15px}.wk-s .acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.wk-cam{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3;margin:10px 0}.wk-cam[hidden]{display:none}.wk-cam video{width:100%;height:100%;object-fit:cover;display:block}
+.wk-cam .vf{position:absolute;left:8%;right:8%;top:22%;bottom:22%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+#walk .wk-cam .tor{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff}#walk .wk-cam .tor[aria-pressed=true]{background:#ffd60a;color:#000}
+#walk.kb .wk-img,#walk.kb .wk-prog,#walk.kb .wk-nav,#walk.kb .wk-f .r2,#walk.kb .wk-sv{display:none}
+#walk [hidden]{display:none!important}#walk label.b:not(.chg){position:relative}
+@media (max-height:480px){#walk .wk-prog,#walk .wk-sv{display:none}#walk .wk-img{height:120px}}
+#walk .wk-s .acts .kg{flex:1 1 100%}
+@media (max-width:362px){#walk .wk-f .send{font-size:14.5px;padding:0 8px}#walk .wk-f .r .b{font-size:12.5px;padding:0 3px}.wk-m{padding:10px}}
 </style>
 <link rel="stylesheet" href="/ranfurlie-greens/look/house.css?v=24dec"><script src="/ranfurlie-greens/look/house.js?v=24dec"></script>
 </head>
@@ -107,7 +167,8 @@ html.embed body{background:transparent}html.embed .wrap{max-width:none}html.embe
   <div class="top">
     <svg class="ring" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="ringfg" cx="23" cy="23" r="19" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" transform="rotate(-90 23 23)" stroke-dasharray="119.4" stroke-dashoffset="119.4"/><text id="ringtx" x="23" y="27" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">0%</text></svg>
     <div style="min-width:0"><h1>Shed stocktake</h1></div>
-  <button type="button" class="rcvb" id="rcvOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Stock arrived</button>
+  <div class="tbtns"><button type="button" class="rcvb" id="wkOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></svg>One at a time</button>
+  <button type="button" class="rcvb" id="rcvOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Stock arrived</button></div>
   </div>
   <div class="sub" id="sub" style="margin-top:6px">Loading…</div>
   <div class="bar"><input type="text" id="who" placeholder="Your name" autocomplete="name" style="flex:0 1 150px"><input type="search" id="q" placeholder="Search products or active ingredients"></div>
@@ -154,6 +215,19 @@ html.embed body{background:transparent}html.embed .wrap{max-width:none}html.embe
   <div class="cnt" id="rcvCnt"></div>
   <div class="acts"><button type="button" class="send" id="rcvSend" disabled>Send</button><button type="button" class="ghost" id="rcvMail">Send with a docket photo</button><button type="button" class="ghost" id="rcvCopy">Copy</button></div>
 </div></div>
+<div class="walk" id="walk" role="dialog" aria-modal="true" aria-label="Stocktake, one product at a time">
+  <div class="wk-h"><div class="wk-w">
+    <div class="wk-nav"><button type="button" class="b" id="wkBack">‹ Back to list</button><button type="button" class="b" id="wkScan">Scan</button><button type="button" class="b" id="wkAudit">Audit list</button><button type="button" class="b" id="wkFound" aria-label="Found on shelf, not in system">+ Found on shelf (not in system)</button></div>
+    <div class="wk-prog"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="wkRing" cx="23" cy="23" r="19" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" transform="rotate(-90 23 23)" stroke-dasharray="119.4" stroke-dashoffset="119.4"/><text id="wkPct" x="23" y="27" text-anchor="middle" font-size="11" font-weight="600" fill="var(--fg)">0%</text></svg><div id="wkProg" aria-live="polite"></div></div>
+  </div></div>
+  <div class="wk-m" id="wkMain"><div class="wk-w" id="wkBody"></div></div>
+  <div class="wk-f" id="wkFoot" hidden><div class="wk-w">
+    <div class="r"><button type="button" class="send" id="wkUpd" disabled>Update &amp; Next</button><button type="button" class="send same" id="wkSame">Confirm same qty</button></div>
+    <div class="r r2"><button type="button" class="b" id="wkSkip">Can’t find / Skip</button><button type="button" class="b" id="wkFlag">Flag issue</button><button type="button" class="b" id="wkRo" aria-pressed="false">Re-order</button><button type="button" class="b" id="wkUndo">Undo last</button></div>
+    <div class="wk-sv" id="wkSv" role="status"></div>
+  </div></div>
+  <div id="wkLayer"></div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 (function(){
@@ -259,12 +333,13 @@ function body(){
   done().forEach(([id,s])=>{if(s.st==='ok')ok.push(id);else{const i=BY[id];cnt.push(`CNT ${id} | ${fmt(total(i,s))} ${i.unit} | exp ${i.expected} | ${i.name}${s.note?' | '+s.note.replace(/\|/g,'/'):''}`)}});
   const ex=$('#extra').value.trim().split(/\n+/).filter(Boolean).map(l=>'NEW | '+l.replace(/\|/g,'/'));
   const ro=ros().map(([id,s])=>{const i=BY[id];const oh=hasCnt(s)||s.st==='ok'?`${fmt(onHand(i,s))} ${i.unit}`:`~${fmt(i.expected)} ${i.unit} (not counted)`;return `REORDER ${id} | ${i.name.replace(/\|/g,'/')} | on hand ${oh}`});
-  return [`STOCKTAKE v1 | snapshot ${D.snapshot} | by ${$('#who').value.trim()} | sent ${new Date().toISOString()}${started?' | started '+started:''}`,ok.length?'OK '+ok.join(','):'',...cnt,...ro,...ex,'END'].filter(Boolean).join('\n');
+  return [`STOCKTAKE v1 | snapshot ${D.snapshot} | by ${$('#who').value.trim()} | sent ${new Date().toISOString()}${started?' | started '+started:''}`,ok.length?'OK '+ok.join(','):'',...cnt,...ro,...ex,...WK.extra(),'END'].filter(Boolean).join('\n');
 }
-$('#send').onclick=()=>{const b=body(),n=done().length,r=ros().length;const sub=`Ranfurlie stocktake | ${new Date().toISOString().slice(0,10)} | ${$('#who').value.trim()} | ${n} items`+(r?` + ${r} re-order`:'');
-  sentAt=Date.now();save();const u=`mailto:${D.send_to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(b)}`;try{(EMBED?window.top:window).location.href=u}catch(e){location.href=u}toast('Opening your email app — press Send there');};
+function sendCount(){const b=body(),n=done().length,r=ros().length;const sub=`Ranfurlie stocktake | ${new Date().toISOString().slice(0,10)} | ${$('#who').value.trim()} | ${n} items`+(r?` + ${r} re-order`:'');
+  sentAt=Date.now();save();const u=`mailto:${D.send_to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(b)}`;try{(EMBED?window.top:window).location.href=u}catch(e){location.href=u}toast('Opening your email app — press Send there');WK.mailed()}
+$('#send').onclick=sendCount;
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(body());toast('Copied. Paste into an email to Andy')}catch(e){prompt('Copy this text',body())}};
-$('#clear').onclick=()=>{if(confirm('Clear this count and start again?')){state={};started='';sentAt=0;$('#extra').value='';save();render();tick()}};
+$('#clear').onclick=()=>{if(confirm('Clear this count and start again?')){state={};started='';sentAt=0;$('#extra').value='';WK.reset();save();render();tick()}};
 ['#who','#extra'].forEach(s=>$(s).addEventListener('input',()=>{save();tick()}));$('#q').addEventListener('input',render);
 $('#aisel').addEventListener('change',e=>{aisel=e.target.value;render()});
 function setView(v){view=v;document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));save();render()}
@@ -339,7 +414,270 @@ function arrBuild(){if(!D)return;const done=new Set(D.arrived_loaded||[]),now=Da
   box.hidden=false;box.innerHTML=`<div class="arrp"><h3>Just arrived</h3><div class="m">Goes into GreenKeeper and the figures below at the 2:41pm stock sync.</div><ul>${out.map(a=>(a.lines||[]).map(l=>`<li>${esc(l)} <span class="m">· ${esc(a.by)}, ${when(a)}${a.area&&a.area!=='chem'?' · '+esc(a.area):''}${a.supplier?' · '+esc(a.supplier):''}${a.docket?' #'+esc(a.docket):''}${a.test?' · TEST':''}</span></li>`).join('')).join('')}</ul></div>`;
   render()}
 function arrJust(i){const x=ARRBY[i.id];if(!x)return'';return x.map(({l,a})=>`<div class="last just">Just arrived: ${esc(l)} (${esc(a.by)}) · goes in at 2:41pm</div>`).join('')}
-function arrLoad(){fetch('stock_live.json?x='+Date.now()).then(r=>r.ok?r.json():null).then(l=>{ARRL=l;arrBuild()}).catch(()=>arrBuild())}
+function arrLoad(){fetch('stock_live.json?x='+Date.now()).then(r=>r.ok?r.json():null).then(l=>{ARRL=l;arrBuild();try{WK.live(l)}catch(e){console.error(e)}}).catch(()=>arrBuild())}
+/* ---- One at a time (Andy, 26 Dec 2026): a full-screen stock-take that shows one product, oldest-checked first. stock.html#walk opens it.
+   It is an extra way in: every count also lands in the list's own state, so Send count works from either.
+   Every save goes to this phone first (rgc-stock-walk-v1 + rgc-stock-walk-outbox), then to the same Zapier hook as Stock arrived, in batches
+   (kind=walk, about every 2 minutes: each post costs 2 Zapier tasks and the plan has 750 a month). The hook adds them to stock_live.json, which
+   every phone reads back. An entry only leaves the outbox once it is seen in stock_live.json (or in stock.json checks_loaded), because a
+   no-cors post never says whether it worked. The 2:41pm stock sync loads them (automation/stock_walk.py). ?walktest marks everything as a test. */
+const WK=(function(){
+const TEST=new URLSearchParams(location.search).has('walktest'),SFX=TEST?'-test':'',SK='rgc-stock-walk-v1'+SFX,OK='rgc-stock-walk-outbox'+SFX;
+const CYCLE=14,BATCH_MS=120000,BATCH_N=25,RETRY_MS=300000,DAY=864e5,TZ='Australia/Melbourne',PH_MAX=900000;
+const box=$('#walk'),body_=$('#wkBody'),foot=$('#wkFoot'),layer=$('#wkLayer');
+const rj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let S,OB,LIVE=null,saved=true,netBad=false,isOpen=false,view='',cur=null,wantOpen=false;
+let CHK={},SKP={},FND=[],BC={},CODE={},LOADED=new Set(),DEAD=new Set(),STC={};
+const SEEN=new Set();
+function rd(){S=rj(SK,{});S.log=S.log||[];S.hist=S.hist||[];OB=rj(OK,[]);if(!Array.isArray(OB))OB=[]}
+rd();let mailCut=S.mailAt||0;
+const wr=()=>{try{localStorage.setItem(SK,JSON.stringify(S));localStorage.setItem(OK,JSON.stringify(OB));saved=true}catch(e){saved=false}};
+const keep_=()=>{if(!TEST)save()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const clean=(t,n)=>String(t==null?'':t).replace(/[\u0000-\u001f|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,n||200);
+const r3=v=>Math.round(v*1000)/1000,q3=v=>r3(v).toLocaleString('en-AU',{maximumFractionDigits:3});
+const DF=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}),TF=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false});
+const mel=iso=>{if(/^\d{4}-\d\d-\d\d$/.test(iso||''))return{d:iso,t:''};const x=new Date(iso);return isNaN(x)?{d:'',t:''}:{d:DF.format(x),t:TF.format(x)}};
+const who=()=>clean($('#who').value,60);
+const nc=c=>{c=clean(c,120);if(/^[\d\s-]+$/.test(c))c=c.replace(/[\s-]/g,'');return /^0\d{12}$/.test(c)?c.slice(1):c};   /* a UPC-A read as EAN-13 has a 0 in front: same code */
+
+/* ---------- what is known: stock.json + stock_live.json + this phone ---------- */
+function merge(){if(!D)return;const L=LIVE||{},seen=new Set(),all=[];
+  LOADED=new Set([...(D.checks_loaded||[]),...(L.checks_loaded||[])]);
+  const add=(r,k)=>{if(!r||!r.uid||!r.at||seen.has(r.uid)||(r.test&&!TEST))return;seen.add(r.uid);all.push(Object.assign({},r,{kind:k}))};
+  [['checks','check'],['skips','skip'],['barcodes','barcode'],['found','found'],['photo_requests','stockphoto'],['undos','undo']].forEach(([a,k])=>(L[a]||[]).forEach(r=>add(r,k)));
+  S.log.forEach(r=>add(r,r.kind));
+  const by={};all.forEach(r=>{by[r.uid]=r});const undo=all.filter(r=>r.kind==='undo'),gone=new Set(undo.map(r=>r.ref));
+  DEAD=new Set(undo.filter(u=>!LOADED.has(u.uid)).map(u=>u.ref));   /* undone, but the 2:41pm sync hasn't taken it back out yet */
+  CHK={};SKP={};FND=[];BC={};CODE={};STC={};D.items.forEach(i=>{BC[i.id]=(i.barcodes||[]).map(nc)});
+  const fd=new Set(D.found_done||[]);
+  DEAD.forEach(u=>{const r=by[u];if(r&&r.kind==='barcode'&&LOADED.has(u)&&BC[r.id]){const c=nc(r.code);BC[r.id]=r.op==='remove'?[...new Set([...BC[r.id],c])]:BC[r.id].filter(x=>x!==c)}});
+  all.filter(r=>r.kind!=='undo'&&!gone.has(r.uid)).sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0).forEach(r=>{
+    if(r.kind==='check'){if(BY[r.id])CHK[r.id]=r}
+    else if(r.kind==='skip'){if(BY[r.id])SKP[r.id]=r}
+    else if(r.kind==='barcode'){if(LOADED.has(r.uid)||!BC[r.id])return;const c=nc(r.code);if(r.op!=='remove')Object.keys(BC).forEach(k=>{BC[k]=BC[k].filter(x=>x!==c)});else{BC[r.id]=BC[r.id].filter(x=>x!==c);return}BC[r.id].push(c)}
+    else if(r.kind==='found'&&!fd.has(r.uid))FND.push(r)});
+  Object.keys(BC).forEach(k=>BC[k].forEach(c=>{CODE[c]=k}))}
+function lastOf(i){let b=null;const put=x=>{if(x.d&&(!b||x.d+x.t>b.d+b.t))b=x};
+  if(!(i.checked&&i.checked.uid&&DEAD.has(i.checked.uid))){
+    if(i.last_count)put({d:i.last_count.date,t:(i.adj&&i.adj.kind==='count'&&i.adj.date===i.last_count.date&&i.adj.time)||'',by:i.last_count.by,q:i.last_count.counted});
+    if(i.checked&&i.checked.at)put(Object.assign(mel(i.checked.at),{by:i.checked.by,q:i.checked.qty}))}
+  const c=CHK[i.id];if(c)put(Object.assign(mel(c.at),{by:c.by,q:c.qty,live:!LOADED.has(c.uid)}));return b}   /* a delivery (adj.kind 'arrived') is never a check */
+function st(i){if(STC[i.id])return STC[i.id];const last=lastOf(i),td=mel(new Date().toISOString()).d,age=last?Math.round((Date.parse(td)-Date.parse(last.d))/DAY):null;
+  let sk=SKP[i.id]||null;if(sk&&last){const m=mel(sk.at);if(last.live?CHK[i.id].at>=sk.at:m.d+m.t<last.d+last.t)sk=null}
+  return STC[i.id]={last,in14:!!last&&age<=CYCLE,skip:sk}}
+function queue(){return D.items.filter(i=>!st(i).in14).sort((a,b)=>{const A=st(a),B=st(b);
+  if(!A.skip!==!B.skip)return A.skip?1:-1;if(A.skip&&A.skip.at!==B.skip.at)return A.skip.at<B.skip.at?-1:1;
+  if(!A.last!==!B.last)return A.last?1:-1;if(A.last){const x=A.last.d+A.last.t,y=B.last.d+B.last.t;if(x!==y)return x<y?-1:1}return a.name.localeCompare(b.name)})}
+function counts(){const c={all:D.items.length,in14:0,never:0,skip:0,found:FND.length};D.items.forEach(i=>{const s=st(i);if(s.in14)c.in14++;if(!s.last)c.never++;if(s.skip)c.skip++});c.open=c.all-c.in14;return c}
+const isFlag=r=>r.type==='flag';
+function badges(i){const s=st(i);return(s.skip?`<span class="bdg ${isFlag(s.skip)?'fl':'sk'}">${isFlag(s.skip)?'Flagged':'Skipped'}</span>`:'')+(s.in14?'<span class="bdg ok">Checked</span>':s.last?'<span class="bdg st">Stale</span>':'<span class="bdg nv">Never checked</span>')}
+
+/* ---------- saving ---------- */
+function put(rec){rec=Object.assign({uid:uid(),by:who(),at:new Date().toISOString()},rec);if(TEST)rec.test=true;S.log.push(rec);if(S.log.length>1500)S.log=S.log.slice(-1500);OB.push(Object.assign({},rec));wr();merge();head();flushSoon();return rec}
+const due=()=>{const n=Date.now();return OB.filter(o=>!o._s||n-o._s>RETRY_MS*Math.min(6,o._n||1))};
+let fT=0,busy=false,picking=false;
+function flushSoon(){const u=due();if(!u.length)return;if(u.filter(o=>o.kind!=='stockphoto').length>=BATCH_N){flush();return}if(!fT)fT=setTimeout(()=>{fT=0;flush()},BATCH_MS)}
+const bare=o=>{const r={};Object.keys(o).forEach(k=>{if(k[0]!=='_'&&k!=='test')r[k]=o[k]});return r};
+async function flush(beacon){clearTimeout(fT);fT=0;if(busy&&!beacon)return;const u=due();if(!u.length)return;busy=true;
+  try{const go=u.filter(o=>o.kind!=='stockphoto').slice(0,40),imgs=[];let size=0;
+    if(!beacon)for(const o of u.filter(o=>o.kind==='stockphoto').slice(0,8)){const p=await idb('get',o.uid).catch(()=>null);if(!p||!p.blob){OB=OB.filter(x=>x.uid!==o.uid);continue}
+      const b=await b64(p.blob);if(size&&size+b.length>PH_MAX)break;size+=b.length;imgs.push({uid:o.uid,mime:p.blob.type,img:b});go.push(o)}
+    if(!go.length)return;
+    const p=new URLSearchParams({kind:'walk',by:who()||go[0].by||'',sent:new Date().toISOString(),recs:JSON.stringify(go.map(bare))});if(imgs.length)p.set('photos',JSON.stringify(imgs));if(TEST)p.set('__test','1');
+    let ok=false;if(beacon)try{ok=navigator.sendBeacon(ARR_HOOK,p)}catch(e){}
+    if(!ok)try{await fetch(ARR_HOOK,{method:'POST',mode:'no-cors',body:p,keepalive:!imgs.length});ok=true}catch(e){}
+    netBad=!ok;if(ok){const ids=new Set(go.map(o=>o.uid)),n=Date.now();OB.forEach(o=>{if(ids.has(o.uid)){o._s=n;o._n=(o._n||0)+1}});[30000,75000,150000].forEach(t=>setTimeout(arrLoad,t))}
+    wr()}finally{busy=false;state_();if(OB.length&&!beacon)setTimeout(flushSoon,netBad?30000:1000)}}
+function live(l){if(l)LIVE=l;const L=LIVE||{};const got=new Set([].concat(L.checks||[],L.skips||[],L.barcodes||[],L.found||[],L.photo_requests||[],L.undos||[]).map(r=>r.uid));
+  if(!D)return;merge();const n=OB.length;OB=OB.filter(o=>!got.has(o.uid)&&!LOADED.has(o.uid));
+  const old=Date.now()-45*DAY;S.log=S.log.filter(r=>Date.parse(r.at)>old||OB.some(o=>o.uid===r.uid));if(OB.length!==n)wr();
+  if(isOpen){head();if(view==='card'&&cur.auto&&!layer.firstChild&&st(BY[cur.id]).in14&&CHK[cur.id]&&!Object.values(inp()).join('')){const x=BY[cur.id],k=CHK[x.id];next();toast(`${x.name} was just counted by ${k.by}`)}else if(view==='card')info();if(view==='audit')auditRows()}flushSoon()}
+addEventListener('online',()=>flush());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!picking&&OB.some(o=>!o._s))flush(true)}else if(isOpen)arrLoad()});
+addEventListener('pagehide',()=>{if(OB.some(o=>!o._s))flush(true)});
+addEventListener('storage',e=>{if(e.key===SK||e.key===OK){rd();merge();if(isOpen)head()}});
+setInterval(()=>{if(isOpen&&!document.hidden)arrLoad()},120000);
+function state_(){const e=$('#wkSv');if(!e)return;const n=OB.length;e.className='wk-sv'+(!saved?' bad':n?'':' ok');e.textContent=!saved?'Not saved. This phone’s storage is full or blocked, so keep the page open.':n?`Saved on this phone, waiting to sync (${n})`:'Saved'}
+
+/* ---------- photos: the repo's stock-img/, else the one taken on this phone (IndexedDB rgc-stock-img), else a plain card ---------- */
+let IDX={},PHO={};const MISS=new Set();
+fetch('stock-img/index.json?x='+Date.now()).then(r=>r.ok?r.json():{}).then(x=>{Object.keys(x||{}).forEach(k=>{if(/^stock-img\/[\w./-]+$/.test(x[k]))IDX[k]=x[k]})}).catch(()=>{});
+let dbp=null;const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('rgc-stock-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img',{keyPath:'uid'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{dbp=null;no(r.error)}}));
+const idb=(op,a)=>db().then(d=>new Promise((ok,no)=>{const s=d.transaction('img',op==='get'||op==='getAll'?'readonly':'readwrite').objectStore('img'),q=a===undefined?s[op]():s[op](a);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+const b64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>no(f.error);f.readAsDataURL(b)});
+idb('getAll').then(a=>{a.sort((x,y)=>x.at<y.at?-1:1).forEach(p=>{if(p.id&&p.blob)PHO[p.id]={uid:p.uid,url:URL.createObjectURL(p.blob)}});if(isOpen&&view==='card')pic()}).catch(()=>{});
+const src=i=>{const p=PHO[i.id];if(p&&!(LOADED.has(p.uid)&&IDX[i.id]))return p.url;return IDX[i.id]||'stock-img/'+i.id+'.webp'};
+async function shrink(file){const u=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>no(new Error('photo not readable'));m.src=u});
+    const k=Math.min(1,800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);const blob=(t,q)=>new Promise(ok=>c.toBlob(ok,t,q));let out=null;
+    for(const q of [.8,.68,.55,.42]){out=await blob('image/webp',q);if(!out||out.type!=='image/webp')out=await blob('image/jpeg',q);if(out&&out.size<=110000)break}
+    if(!out)throw new Error('photo not readable');return out}finally{URL.revokeObjectURL(u)}}
+async function addPhoto(file,i,foundUid){picking=false;if(!file)return;try{const b=await shrink(file),id=uid(),at=new Date().toISOString();
+    const rec={uid:id,at,kind:'stockphoto',id:i?i.id:'',name:i?i.name:'',found:foundUid||''};let kept=true;try{await idb('put',{uid:id,id:rec.id,blob:b,at})}catch(e){kept=false}
+    if(i){PHO[i.id]={uid:id,url:URL.createObjectURL(b)};MISS.delete(i.id);if(view==='card'&&cur&&cur.id===i.id)pic()}
+    if(kept){put(rec);if(i)toast('Photo saved')}else toast('This phone won’t store photos, so it shows here only')}catch(e){toast('Couldn’t read that photo. Try again')}}
+const fileBtn=(t,c)=>`<label class="b ${c||''}">${t}<input type="file" accept="image/*" capture="environment"></label>`;
+const wireFile=(el,fn)=>{const f=el.querySelector('input[type=file]');if(!f)return;f.onclick=()=>{picking=true;setTimeout(()=>{picking=false},180000)};f.onchange=()=>fn(f.files&&f.files[0])};
+function pic(){const i=BY[cur.id],w=body_.querySelector('.wk-img');if(!w)return;
+  const none=()=>{MISS.add(i.id);w.classList.add('no');w.innerHTML=`<div class="ph"><b>${esc(i.name)}</b><span>${esc(i.type)}${i.cont?` · ${fmt(i.cont)} ${i.unit} container`:''}</span>${fileBtn('Add photo')}</div>`;wireFile(w,f=>addPhoto(f,i))};
+  if(MISS.has(i.id)&&!PHO[i.id])return none();const im=new Image();im.alt=i.name+' label';im.decoding='async';im.onerror=none;im.onclick=()=>{const b=document.createElement('div');b.className='wk-big';b.appendChild(im.cloneNode());b.onclick=()=>b.remove();box.appendChild(b)};
+  w.classList.remove('no');im.src=src(i);w.replaceChildren(im);w.insertAdjacentHTML('beforeend',fileBtn('Change photo','chg'));wireFile(w,f=>addPhoto(f,i))}
+function preload(){const n=queue().find(i=>i.id!==(cur&&cur.id)&&!SEEN.has(i.id));if(n&&!MISS.has(n.id)&&!PHO[n.id]){const im=new Image();im.onerror=()=>MISS.add(n.id);im.src=src(n)}}
+
+/* ---------- header ---------- */
+function head(){if(!D)return;const c=counts(),p=c.in14/Math.max(1,c.all);$('#wkRing').style.strokeDashoffset=119.4*(1-p);$('#wkPct').textContent=Math.round(p*100)+'%';
+  $('#wkProg').innerHTML=`<b>${c.in14} of ${c.all}</b> checked in the last ${CYCLE} days · ${c.never} never checked · ${c.skip} skipped/flagged · ${c.found} found on shelf`;$('#wkUndo').disabled=!S.hist.length;state_()}
+
+/* ---------- the card ---------- */
+const inp=()=>({full:(body_.querySelector('.full')||{}).value||'',part:(body_.querySelector('.part')||{}).value||'',note:(body_.querySelector('.note')||{}).value||''});
+const okN=v=>v===''||(isFinite(+v)&&+v>=0);
+const filled=s=>(s.full!==''||s.part!=='')&&okN(s.full)&&okN(s.part);
+function info(){const i=BY[cur.id],s=st(i),l=s.last,e=body_.querySelector('.wk-l');if(!e)return;const li=[];
+  if(i.cont)li.push(`<li>${fmt(i.cont)} ${i.unit} container</li>`);
+  li.push(`<li class="big">On record: ${i.expected?expTxt(i):`<b>0 ${i.unit}</b>`}</li>`);
+  li.push(l?`<li class="${l.live?'new':'mut'}">${l.live?`Counted ${dmy(l.d)}${hm(l.t)} by ${esc(l.by)}: ${q3(l.q)} ${i.unit} · goes in at 2:41pm`:`Last counted ${dmyY(l.d).replace(/^\w{3} /,'')} by ${esc(l.by)}: ${q3(l.q)} ${i.unit}`}</li>`:'<li class="mut">Never counted</li>');
+  if(i.adj&&i.adj.kind==='arrived')li.push(`<li class="new">Stock arrived ${dmy(i.adj.date)} by ${esc(i.adj.by||'?')}: +${q3(i.adj.qty)} ${i.unit}</li>`);
+  (ARRBY[i.id]||[]).forEach(({l:t,a})=>li.push(`<li class="new">Just arrived: ${esc(t)} (${esc(a.by)}) · not in the record yet</li>`));
+  if(i.flag)li.push(`<li class="wrn">⚠ ${esc(i.flag)}</li>`);
+  if(s.skip)li.push(`<li class="wrn">${isFlag(s.skip)?'Flagged':'Skipped'} ${dmy(mel(s.skip.at).d)} by ${esc(s.skip.by)}: ${esc(s.skip.reason)}${s.skip.note?', '+esc(s.skip.note):''}</li>`);
+  e.innerHTML=li.join('');body_.querySelector('.wk-bd').innerHTML=badges(i);codes()}
+function codes(){const i=BY[cur.id],e=body_.querySelector('.wk-bc');if(!e)return;const c=BC[i.id]||[];
+  e.innerHTML=`${c.length?'Barcodes':'No barcode linked yet'}<div class="cs">${c.map(x=>`<span class="cd"><span>${esc(x)}</span><button type="button" data-c="${esc(x)}" aria-label="Remove barcode ${esc(x)}">×</button></span>`).join('')}<button type="button" class="b scn">Scan</button><button type="button" class="b adc">Add barcode</button></div>`;
+  e.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(confirm(`Remove barcode ${b.dataset.c} from ${i.name}?`))needWho(()=>{const r=put({kind:'barcode',id:i.id,name:i.name,code:b.dataset.c,op:'remove'});hist({uid:r.uid,id:i.id});codes();toast('Barcode removed')})});
+  e.querySelector('.scn').onclick=()=>scan(onCode);e.querySelector('.adc').onclick=()=>scan(c=>link(c,i),'Add a barcode to '+i.name)}
+function tot(){const i=BY[cur.id],s=inp(),t=body_.querySelector('.wk-tot'),ok=filled(s);$('#wkUpd').disabled=!ok;
+  if(!ok){t.textContent=(s.full!==''||s.part!=='')?'Check that number':'Enter what’s on the shelf';return}
+  const v=r3(total(i,s)),d=r3(v-i.expected),big=i.expected>0&&(v>=2*i.expected||v<=.5*i.expected)&&Math.abs(d)*(i.price||0)>=600;
+  t.innerHTML=`= <b>${q3(v)} ${i.unit}</b> <span class="var ${d<0?'neg':'pos'}">${d===0?'same as the record':(d>0?'+':'−')+q3(Math.abs(d))+' on the record'}</span>${big?'<br><span class="flag">⚠ Big difference. Check the container size and count again.</span>':''}`}
+function card(id,o){o=o||{};const i=BY[id];if(!i)return next();cur={id,via:o.via||'walk',ret:o.ret||null,auto:!!o.auto};view='card';foot.hidden=false;const d=o.inp||(S.draft&&S.draft.id===id?S.draft:{full:'',part:'',note:''});
+  body_.innerHTML=`<div class="wk-img"></div><div class="wk-n" tabindex="-1">${esc(i.name)}</div><div class="wk-t">${esc(i.type)}</div>${aiLine(i,false)}<div class="wk-bd" style="margin-top:8px"></div><ul class="wk-l"></ul>
+    <form class="wk-q" novalidate><div class="two">${i.cont?`<label class="fld">Full ${fmt(i.cont)} ${i.unit} containers<input type="number" inputmode="decimal" min="0" step="1" class="full" enterkeyhint="done"></label>`:''}<label class="fld">${i.cont?'Plus part container':'Amount'} (${i.unit})<input type="number" inputmode="decimal" min="0" step="0.1" class="part" enterkeyhint="done"></label></div>
+    <div class="wk-tot"></div><label class="fld">Note (optional)<input type="text" class="note" maxlength="200" autocomplete="off"></label><button type="submit" hidden></button></form><div class="wk-bc"></div>`;
+  ['full','part','note'].forEach(k=>{const e=body_.querySelector('.'+k);if(!e)return;e.value=d[k]||'';e.oninput=()=>{S.draft=Object.assign({id},inp());wr();tot()}});
+  body_.querySelector('form').onsubmit=e=>{e.preventDefault();if(filled(inp()))check(false)};
+  $('#wkSame').innerHTML=`<span>Confirm same qty<br><small>${q3(i.expected)} ${i.unit}</small></span>`;ro();pic();info();tot();head();$('#wkMain').scrollTop=0;preload()}
+function ro(){const i=BY[cur.id],b=$('#wkRo'),on=!!(state[i.id]&&state[i.id].ro);b.disabled=!!i.reorder;b.textContent=i.reorder?'On re-order list':on?'✓ Re-order':'Re-order';b.setAttribute('aria-pressed',String(on&&!i.reorder))}
+function hist(h){S.hist.push(h);S.hist=S.hist.slice(-20);wr();$('#wkUndo').disabled=false}
+function next(){const r=cur&&cur.ret;cur=null;const q=queue();if(r&&q.some(i=>i.id===r)&&!SEEN.has(r))return card(r);const n=q.find(i=>!SEEN.has(i.id));n?card(n.id,{auto:1}):finish()}
+function check(same){needWho(()=>{const i=BY[cur.id],s=inp();if(!same&&!filled(s))return;const qty=same?i.expected:r3(total(i,s)),note=clean(s.note),was=state[i.id]?Object.assign({},state[i.id]):null,n=Object.assign({},state[i.id]||{});
+    if(same){n.st='ok';delete n.full;delete n.part}else{n.st='diff';n.full=s.full;n.part=s.part}if(note)n.note=note;else delete n.note;setS(i.id,n);keep_();tick();   /* the list shows the same count, so Send count carries it */
+    const r=put({kind:'check',id:i.id,name:i.name,qty,unit:i.unit,exp:i.expected,same:same?1:0,note,via:cur.via,snap:D.snapshot});S.draft=null;hist({uid:r.uid,id:i.id,was,inp:s,ret:cur.ret,via:cur.via});SEEN.delete(i.id);
+    toast(`${i.name}: ${q3(qty)} ${i.unit}`);next()})}
+const REASON={skip:['Not on shelf / check later','Different shed','Discontinued?','Other'],flag:['Wrong container size','Damaged label','Leaking','Other']};
+function why(type){needWho(()=>{const i=BY[cur.id],sh=sheet(type==='skip'?'Can’t find it?':'What’s wrong with it?',`<div class="sub">${esc(i.name)} stays on the list until someone counts it.</div><div class="rs">${REASON[type].map(r=>`<button type="button" class="b" data-r="${esc(r)}" aria-pressed="false">${esc(r)}</button>`).join('')}</div><label class="fld">Note<input type="text" class="wn" maxlength="200" autocomplete="off" placeholder="optional"></label><div class="acts"><button type="button" class="send ws" disabled>Save</button></div>`);
+    let pick='';const n=sh.querySelector('.wn'),b=sh.querySelector('.ws'),need=()=>pick==='Other'||pick==='Wrong container size',upd=()=>{b.disabled=!pick||(need()&&!n.value.trim())};
+    const go=()=>{const s=inp(),r=put({kind:'skip',type,id:i.id,name:i.name,reason:pick,note:clean(n.value)});hist({uid:r.uid,id:i.id,inp:s,ret:cur.ret,via:cur.via});SEEN.add(i.id);S.draft=null;wr();unsheet();toast(type==='skip'?'Skipped. It stays on the list':'Flagged. It stays on the list');next()};
+    sh.querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{pick=x.dataset.r;if(!need())return go();sh.querySelectorAll('[data-r]').forEach(y=>y.setAttribute('aria-pressed',String(y===x)));n.placeholder=pick==='Other'?'What is it?':'What size is it? e.g. 20 L container';n.focus();upd()});
+    n.oninput=upd;b.onclick=go})}
+function undo(){const h=S.hist.pop();if(!h)return;put({kind:'undo',ref:h.uid,id:h.id||''});SEEN.delete(h.id);
+  if('was' in h){if(h.was)state[h.id]=h.was;else delete state[h.id];keep_();tick()}
+  wr();if(h.id&&BY[h.id]&&h.inp){S.draft=null;card(h.id,{inp:h.inp,ret:h.ret,via:h.via})}else if(view==='card')info();else if(view==='audit')auditRows();head();toast('Undone')}
+
+/* ---------- sheets ---------- */
+let onClose=null;
+function sheet(t,html){unsheet();const w=document.createElement('div');w.className='wk-sh';w.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${esc(t)}"><button type="button" class="x" aria-label="Close">×</button><h2>${esc(t)}</h2>${html}</div>`;w.querySelector('.x').onclick=unsheet;w.addEventListener('click',e=>{if(e.target===w)unsheet()});layer.appendChild(w);return w}
+function unsheet(){const f=onClose;onClose=null;if(f)f();layer.replaceChildren()}
+function needWho(fn){if(who())return fn();const sh=sheet('Who’s counting?','<label class="fld">Your name<input type="text" class="wh" autocomplete="name" maxlength="60"></label><div class="acts"><button type="button" class="send">Save</button></div>'),n=sh.querySelector('.wh'),go=()=>{if(!clean(n.value))return n.focus();$('#who').value=clean(n.value,60);save();tick();unsheet();fn()};sh.querySelector('.send').onclick=go;n.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};n.focus()}
+
+/* ---------- found on the shelf, not in the system ---------- */
+function found(code){needWho(()=>{let file=null;const sh=sheet('Found on shelf (not in system)',`<div class="sub">It shows under Found on shelf until it’s added to the product list.</div><label class="fld">Product name<input type="text" class="fn" maxlength="80" autocomplete="off"></label>
+    <div class="two"><label class="fld">How much<input type="number" inputmode="decimal" min="0" step="0.1" class="fq"></label><label class="fld">Unit<select class="fu"><option>L</option><option>kg</option><option>mL</option><option>g</option><option>each</option></select></label></div>
+    <label class="fld">Container size<input type="text" class="fc" maxlength="40" autocomplete="off" placeholder="e.g. 10 L drum"></label><div class="two" style="align-items:flex-end"><label class="fld">Barcode<input type="text" class="fb" maxlength="120" autocomplete="off" placeholder="optional"></label><button type="button" class="b fs">Scan</button></div>
+    <label class="fld">Note<input type="text" class="fx" maxlength="200" autocomplete="off" placeholder="optional"></label><div class="acts">${fileBtn('Add photo','fp')}<button type="button" class="send" disabled>Save</button></div>`);
+    const g=c=>sh.querySelector(c),keep=()=>({n:g('.fn').value,q:g('.fq').value,u:g('.fu').value,c:g('.fc').value,b:g('.fb').value,x:g('.fx').value,f:file}),ok=g('.send'),upd=()=>{const q=g('.fq').value;ok.disabled=!g('.fn').value.trim()||!okN(q)};
+    if(code&&typeof code==='object'){const k=code;g('.fn').value=k.n;g('.fq').value=k.q;g('.fu').value=k.u;g('.fc').value=k.c;g('.fb').value=k.b;g('.fx').value=k.x;if(k.f){file=k.f;g('.fp').firstChild.textContent='✓ Photo'}}else if(code)g('.fb').value=code;
+    sh.querySelectorAll('input').forEach(e=>{if(e.type!=='file')e.oninput=upd});wireFile(g('.fp'),f=>{file=f;picking=false;if(f)g('.fp').firstChild.textContent='✓ Photo'});
+    g('.fs').onclick=()=>{const k=keep();scan(c=>{k.b=c;found(k)},'Scan its barcode',()=>found(k))};
+    ok.onclick=()=>{const r=put({kind:'found',name:clean(g('.fn').value,80),qty:g('.fq').value===''?'':r3(+g('.fq').value),unit:g('.fu').value,cont:clean(g('.fc').value,40),code:nc(g('.fb').value),note:clean(g('.fx').value)});hist({uid:r.uid,id:''});if(file)addPhoto(file,null,r.uid);unsheet();toast(r.name+' added to Found on shelf');if(view==='audit')auditRows();else if(view==='sum')finish()};
+    upd();if(!g('.fn').value)g('.fn').focus()})}
+const fTxt=r=>[r.qty===''||r.qty==null?'':q3(+r.qty)+' '+r.unit,r.cont,r.code?'barcode '+r.code:'',r.note].filter(Boolean).join(' · ');
+function foundCard(r){const sh=sheet(r.name,`<span class="bdg fo">Found on shelf</span><p>${esc(fTxt(r))||'No amount given'}</p><div class="sub">Added ${dmy(mel(r.at).d)} by ${esc(r.by)}. It isn’t in the product list yet.</div><div class="acts"><button type="button" class="b rm">Remove this entry</button><button type="button" class="send cl">Close</button></div>`);
+  sh.querySelector('.cl').onclick=unsheet;sh.querySelector('.rm').onclick=()=>{if(!confirm(`Remove ${r.name} from Found on shelf?`))return;needWho(()=>{put({kind:'undo',ref:r.uid,id:''});S.hist=S.hist.filter(h=>h.uid!==r.uid);wr();unsheet();toast('Removed');if(view==='audit')auditRows();else if(view==='sum')finish()})}}
+
+/* ---------- audit list and the end of the queue ---------- */
+let aF='open',aQ='';
+const FIL=[['all','All'],['open','Not yet checked this cycle'],['never','Never checked'],['skip','Skipped / Flagged'],['found','Found on shelf'],['done','Checked']];
+const inF={all:()=>true,open:i=>!st(i).in14,never:i=>!st(i).last,skip:i=>!!st(i).skip,found:()=>false,done:i=>st(i).in14};
+function row(i){const s=st(i),l=s.last;return `<button type="button" class="wk-row" data-id="${i.id}"><span><span class="nm">${esc(i.name)}</span><span class="m"><br>${q3(i.expected)} ${i.unit} on record · ${l?`checked ${dmy(l.d)} by ${esc(l.by)}`:'never checked'}${s.skip?`<br>${esc(s.skip.reason)}${s.skip.note?', '+esc(s.skip.note):''} (${esc(s.skip.by)})`:''}</span></span><span class="bs">${badges(i)}</span></button>`}
+const fRow=r=>`<button type="button" class="wk-row" data-f="${r.uid}"><span><span class="nm">${esc(r.name)}</span><span class="m"><br>${esc(fTxt(r))||'no amount'} · ${esc(r.by)}</span></span><span class="bs"><span class="bdg fo">Found on shelf</span></span></button>`;
+function wireRows(e){e.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>card(b.dataset.id,{ret:back()}));e.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const r=FND.find(x=>x.uid===b.dataset.f);if(r)foundCard(r)})}
+let from=null;const back=()=>from;
+function audit(f){if(f)aF=f;from=view==='card'&&cur?(cur.ret||cur.id):from;view='audit';foot.hidden=true;
+  body_.innerHTML=`<div class="wk-s"><h2>Audit list</h2><div class="wk-fl" role="group" aria-label="Show"></div><input type="search" class="aq" placeholder="Search products or active ingredients" style="width:100%;margin-bottom:10px"><div class="ar"></div><div class="acts"><button type="button" class="send kg">Keep counting</button><button type="button" class="b sc">Send count by email</button></div><div class="sub">Counts go in by themselves at 2:41pm. The email is only a second copy.</div></div>`;
+  const q=body_.querySelector('.aq');q.value=aQ;q.oninput=()=>{aQ=q.value;auditRows()};body_.querySelector('.kg').onclick=()=>{const b=from;from=null;b&&BY[b]&&!st(BY[b]).in14&&!SEEN.has(b)?card(b):(cur=null,next())};body_.querySelector('.sc').onclick=mail;auditRows();$('#wkMain').scrollTop=0;head()}
+function auditRows(){const fl=body_.querySelector('.wk-fl'),ar=body_.querySelector('.ar');if(!ar)return;const n=k=>k==='found'?FND.length:D.items.filter(inF[k]).length+(k==='all'?FND.length:0),x=fl.scrollLeft;
+  fl.innerHTML=FIL.map(([k,t])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===aF}">${t} (${n(k)})</button>`).join('');fl.scrollLeft=x;fl.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{aF=b.dataset.k;auditRows()});
+  const q=aQ.trim().toLowerCase(),hit=i=>!q||(i.name+' '+(i.ai_key||'')).toLowerCase().includes(q),qi=queue(),rk={};qi.forEach((i,k)=>{rk[i.id]=k});
+  const L=D.items.filter(i=>inF[aF](i)&&hit(i)).sort((a,b)=>(rk[a.id]??1e4)-(rk[b.id]??1e4)||a.name.localeCompare(b.name)),F=aF==='found'||aF==='all'?FND.filter(r=>!q||r.name.toLowerCase().includes(q)):[];
+  ar.innerHTML=L.length||F.length?`<div class="wk-rows">${F.map(fRow).join('')}${L.map(row).join('')}</div>`:'<p class="sub">Nothing here.</p>';wireRows(ar)}
+function finish(){view='sum';cur=null;from=null;foot.hidden=true;flush();const q=queue(),fl=q.filter(i=>st(i).skip&&isFlag(st(i).skip)),sk=q.filter(i=>st(i).skip&&!isFlag(st(i).skip)),un=q.filter(i=>!st(i).skip),fx=D.items.filter(i=>st(i).in14&&st(i).skip),c=counts();
+  const sec=(t,h)=>h.length?`<h3>${t} (${h.length})</h3><div class="wk-rows">${h.join('')}</div>`:'';
+  body_.innerHTML=`<div class="wk-s"><h2>${q.length?`${q.length} still to sort out`:`${c.in14} of ${c.all} checked in the last ${CYCLE} days`}</h2><div class="sub">${q.length?'You’ve been through the queue. These haven’t been counted yet, so they stay on the list.':'Nothing is waiting in the queue. A product comes back here once its last check is more than '+CYCLE+' days old.'}</div>
+    <div class="acts">${q.length?'<button type="button" class="send kg">Keep going</button>':''}<button type="button" class="b al">Audit list</button><button type="button" class="b sc">Send count by email</button></div>
+    ${sec('Not checked',un.map(row))}${sec('Skipped',sk.map(row))}${sec('Flagged',fl.concat(fx).map(row))}${sec('Found on shelf, not in the system',FND.map(fRow))}</div>`;
+  const k=body_.querySelector('.kg');if(k)k.onclick=()=>{SEEN.clear();next()};body_.querySelector('.al').onclick=()=>audit('all');body_.querySelector('.sc').onclick=mail;wireRows(body_);$('#wkMain').scrollTop=0;head()}
+
+/* ---------- barcodes ---------- */
+const WANT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'];let zx=null;
+const zxLoad=()=>zx||(zx=new Promise((ok,no)=>{const s=document.createElement('script');s.src='stock-scan/zxing.min.js?v=0213';s.onload=()=>window.ZXing?ok(window.ZXing):no(new Error('no reader'));s.onerror=()=>{zx=null;no(new Error('reader not loaded'))};document.head.appendChild(s)}));
+/* UPC-E: ZXing's own UPC-E reader never matches, so this reads it from the bars. The digits' odd/even pattern gives the check digit, which has to agree. */
+const EW=['3211','2221','2122','1411','1132','1231','1114','1312','1213','3112'],EP=['EEEOOO','EEOEOO','EEOOEO','EEOOOE','EOEEOO','EOOEEO','EOOOEE','EOEOEO','EOEOOE','EOOEOE'];
+function eRow(r){const run=[];let p=r[0]?1:0,n=0;for(let k=0;k<r.length;k++){const b=r[k]?1:0;if(b===p)n++;else{run.push(n);p=b;n=1}}run.push(n);const o=r[0]?0:1;
+  for(let s=o;s+33<run.length;s+=2){const w=run.slice(s,s+33),m=w.reduce((a,b)=>a+b,0)/51;if(m<1.2||run[s-1]<m*5||run[s+33]<m*5)continue;if([0,1,2,27,28,29,30,31,32].some(k=>Math.abs(w[k]/m-1)>.6))continue;
+    let d='',e='';for(let k=0;k<6;k++){const q=w.slice(3+k*4,7+k*4),t=q.reduce((a,b)=>a+b,0)/7;let best=9,bd=0,be='';for(let x=0;x<10;x++)for(const y of['O','E']){const c=y==='O'?EW[x]:EW[x].split('').reverse().join('');let v=0;for(let z=0;z<4;z++)v+=Math.abs(q[z]/t-+c[z]);if(v<best){best=v;bd=x;be=y}}if(best>1.6){d='';break}d+=bd;e+=be}
+    if(d.length<6)continue;let ns=0,ck=EP.indexOf(e);if(ck<0){ns=1;ck=EP.indexOf(e.replace(/[EO]/g,c=>c==='E'?'O':'E'))}if(ck<0)continue;
+    const l=d[5],a=ns+(l<'3'?d.slice(0,2)+l+'0000'+d.slice(2,5):l==='3'?d.slice(0,3)+'00000'+d.slice(3,5):l==='4'?d.slice(0,4)+'00000'+d[4]:d.slice(0,5)+'0000'+l);let u=0;for(let k=0;k<11;k++)u+=+a[k]*(k%2?1:3);if((10-u%10)%10===ck)return ns+d+ck}return''}
+function eRead(x,W,H){for(let k=1;k<12;k++){const y=Math.round(H*k/12),p=x.getImageData(0,y,W,1).data;let lo=255,hi=0;for(let z=0;z<p.length;z+=4){if(p[z+1]<lo)lo=p[z+1];if(p[z+1]>hi)hi=p[z+1]}if(hi-lo<50)continue;const r=[];for(let z=0;z<p.length;z+=4)r.push(p[z+1]<(lo+hi)/2);const c=eRow(r)||eRow(r.reverse());if(c)return c}return''}
+async function reader(){if('BarcodeDetector' in window)try{const f=await BarcodeDetector.getSupportedFormats(),u=WANT.filter(x=>f.includes(x));if(u.includes('ean_13')&&u.includes('code_128')){const d=new BarcodeDetector({formats:u});return async v=>{const r=await d.detect(v);return r[0]?r[0].rawValue:''}}}catch(e){}
+  const Z=await zxLoad(),B=Z.BarcodeFormat,R=new Z.MultiFormatReader();R.setHints(new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[B.EAN_13,B.EAN_8,B.UPC_A,B.UPC_E,B.CODE_128,B.CODE_39,B.QR_CODE]],[Z.DecodeHintType.TRY_HARDER,true]]));
+  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let n=0;
+  return async v=>{const W=v.videoWidth,H=v.videoHeight;if(!W)return'';const all=n++%3===2,w=all?W:W*.86,h=all?H:H*.6,k=Math.min(1,960/w);c.width=Math.round(w*k);c.height=Math.round(h*k);x.drawImage(v,(W-w)/2,(H-h)/2,w,h,0,0,c.width,c.height);
+    try{return R.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(c)))).getText()}catch(e){return eRead(x,c.width,c.height)}}}
+function scan(cb,title,cancel){const sh=sheet(title||'Scan a barcode','<div class="wk-cam"><video playsinline muted autoplay></video><div class="vf"></div><button type="button" class="b tor" aria-pressed="false" hidden>Torch</button></div><div class="sub sm" role="status">Starting the camera…</div><form class="two" style="align-items:flex-end" novalidate><label class="fld">Type barcode<input type="text" class="tc" autocomplete="off" autocapitalize="characters" maxlength="120" enterkeyhint="go"></label><button type="submit" class="b">Use it</button></form><div class="acts"><button type="button" class="b cl" style="flex:1">Close</button></div>');
+  const v=sh.querySelector('video'),cam=sh.querySelector('.wk-cam'),m=sh.querySelector('.sm'),tb=sh.querySelector('.tor');let on=true,str=null,t=0,got=false;
+  const stop=()=>{on=false;clearTimeout(t);if(str)str.getTracks().forEach(k=>k.stop());str=null;v.srcObject=null};onClose=()=>{stop();if(!got&&cancel)setTimeout(cancel)};
+  const hit=c=>{c=nc(c);if(!c||got)return;got=true;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}unsheet();cb(c)};
+  sh.querySelector('.cl').onclick=unsheet;sh.querySelector('form').onsubmit=e=>{e.preventDefault();hit(sh.querySelector('.tc').value)};
+  const none=t=>{cam.hidden=true;m.textContent=t||'Camera not available. Type the barcode instead.';sh.querySelector('.tc').focus()};
+  (async()=>{try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no camera');
+      const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});if(!on){s.getTracks().forEach(k=>k.stop());return}str=s;v.srcObject=s;await v.play().catch(()=>{});
+      const k=s.getVideoTracks()[0],cap=k&&k.getCapabilities?k.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes('continuous'))k.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{});
+      if(cap.torch){tb.hidden=false;tb.onclick=()=>{const n=tb.getAttribute('aria-pressed')!=='true';k.applyConstraints({advanced:[{torch:n}]}).then(()=>tb.setAttribute('aria-pressed',String(n))).catch(()=>{})}}
+    }catch(e){if(on)none();return}
+    let rd;try{rd=await reader()}catch(e){if(on){stop();on=true;none('The barcode reader didn’t load. Type the barcode instead.')}return}
+    if(!on)return;m.textContent='Hold the barcode inside the frame.';let prev='';
+    const loop=async()=>{if(!on)return;let c='';try{if(v.readyState>=2)c=await rd(v)}catch(e){}if(!on)return;if(c&&c===prev)return hit(c);if(c)prev=c;t=setTimeout(loop,c?40:110)};loop()})()}   /* two reads the same before it counts */
+function onCode(c){const id=CODE[c],ret=view==='card'&&cur?(cur.ret||cur.id):from;if(id){card(id,{via:'scan',ret:id===ret?null:ret});return}
+  const f=FND.find(r=>r.code&&nc(r.code)===c);if(f){foundCard(f);return}
+  const sh=sheet('New barcode',`<p style="font-size:19px;font-weight:600;word-break:break-all;margin:8px 0">${esc(c)}</p><div class="sub">It isn’t linked to a product yet.</div><div class="rs"><button type="button" class="b lk">Link to an existing item</button><button type="button" class="b nw">Add new item with this barcode</button></div>`);
+  sh.querySelector('.lk').onclick=()=>choose(c,ret);sh.querySelector('.nw').onclick=()=>found(c)}
+function choose(c,ret){const sh=sheet('Which product is it?',`<div class="sub">Barcode ${esc(c)}</div><input type="search" class="lq" placeholder="Search products or active ingredients" style="width:100%;margin:10px 0" autocomplete="off"><div class="lr"></div>`),q=sh.querySelector('.lq'),r=sh.querySelector('.lr'),here=view==='card'&&cur?cur.id:null;
+  const draw=()=>{const s=q.value.trim().toLowerCase(),L=D.items.filter(i=>!s||(i.name+' '+(i.ai_key||'')).toLowerCase().includes(s)).sort((a,b)=>(b.id===here)-(a.id===here)||a.name.localeCompare(b.name)).slice(0,s?60:25);r.innerHTML=L.length?`<div class="wk-rows">${L.map(i=>`<button type="button" class="wk-row" data-id="${i.id}"><span><span class="nm">${esc(i.name)}</span><span class="m"><br>${i.id===here?'The one you’re on · ':''}${esc(i.ai_key||i.type)}${i.cont?` · ${fmt(i.cont)} ${i.unit}`:''}</span></span></button>`).join('')}</div>`:'<p class="sub">Nothing matches.</p>';
+    r.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>link(c,BY[b.dataset.id],ret))};q.oninput=draw;draw();q.focus()}
+function link(c,i,ret){const o=CODE[c];if(o===i.id){unsheet();toast('Already linked to '+i.name);if(view!=='card'||!cur||cur.id!==i.id)card(i.id,{via:'scan',ret});return}
+  if(o&&!confirm(`${c} is linked to ${BY[o].name}. Move it to ${i.name}?`)){unsheet();return}
+  needWho(()=>{const r=put({kind:'barcode',id:i.id,name:i.name,code:c,op:'add'});hist({uid:r.uid,id:i.id});unsheet();toast('Linked to '+i.name);if(view==='card'&&cur&&cur.id===i.id){cur.via='scan';codes()}else card(i.id,{via:'scan',ret:ret===i.id?null:ret})})}
+
+/* ---------- email: SKIP / FLAG / BARCODE / FOUND lines go in before END, only when there are some ---------- */
+function extra(){if(TEST)return[];const gone=new Set(S.log.filter(r=>r.kind==='undo').map(r=>r.ref));return S.log.filter(r=>Date.parse(r.at)>mailCut&&!gone.has(r.uid)).map(r=>{
+    if(r.kind==='skip')return `${isFlag(r)?'FLAG':'SKIP'} ${r.id} | ${clean(r.name)} | ${r.reason}${r.note?': '+r.note:''}`;
+    if(r.kind==='barcode'&&r.op!=='remove'&&CODE[nc(r.code)]===r.id)return `BARCODE ${r.id} | ${r.code}`;
+    if(r.kind==='found')return `FOUND | ${r.name} | ${r.qty===''?'?':q3(+r.qty)} ${r.unit} | barcode ${r.code||'-'} | ${[r.cont,r.note].filter(Boolean).join('; ')}`;return''}).filter(Boolean)}
+function mail(){needWho(()=>{if(!done().length&&!ros().length&&!extra().length){toast('Nothing to send yet');return}sendCount()})}
+const mailed=()=>{S.mailAt=Date.now();wr()},reset=()=>{mailCut=S.mailAt=Date.now();wr()};
+
+/* ---------- open and close ---------- */
+function open(){if(!D){wantOpen=true;return}if(isOpen)return;isOpen=true;box.classList.add('open');document.documentElement.classList.add('wk-on');if(location.hash!=='#walk')location.hash='walk';
+  merge();head();const d=S.draft;if(d&&BY[d.id]&&(d.full||d.part||d.note))card(d.id);else{cur=null;next()}arrLoad();flushSoon()}
+function close(){if(!isOpen)return;isOpen=false;unsheet();box.classList.remove('open','kb');document.documentElement.classList.remove('wk-on');if(location.hash==='#walk')history.replaceState(null,'',location.pathname+location.search);render();tick();if(OB.some(o=>!o._s))flush()}
+$('#wkOpen').onclick=open;$('#wkBack').onclick=close;$('#wkScan').onclick=()=>scan(onCode);$('#wkAudit').onclick=()=>{aQ='';audit()};$('#wkFound').onclick=()=>found();
+$('#wkUpd').onclick=()=>check(false);$('#wkSame').onclick=()=>check(true);$('#wkSkip').onclick=()=>why('skip');$('#wkFlag').onclick=()=>why('flag');$('#wkUndo').onclick=undo;
+$('#wkRo').onclick=()=>{const i=BY[cur.id],c=Object.assign({},state[i.id]||{});if(c.ro)delete c.ro;else c.ro=true;setS(i.id,c);save();tick();ro();if(c.ro)toast(i.name+' added to the re-order list')};
+addEventListener('hashchange',()=>{if(location.hash==='#walk')open();else close()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!isOpen)return;const b=box.querySelector('.wk-big');if(b)b.remove();else if(layer.firstChild)unsheet()});
+if(window.visualViewport){const vv=window.visualViewport,f=()=>{if(!isOpen)return;box.style.setProperty('--wkh',Math.round(vv.height)+'px');box.style.top=Math.round(vv.offsetTop)+'px';const a=document.activeElement;box.classList.toggle('kb',!!(a&&body_.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&view==='card'&&vv.height<innerHeight*.75))};vv.addEventListener('resize',f);vv.addEventListener('scroll',f)}
+return{ready(){merge();live();if(wantOpen||location.hash==='#walk'){wantOpen=false;open()}else if(OB.length)flush()},live,extra,mailed,reset}})();
 fetch('stock.json?x='+Date.now()).then(r=>r.json()).then(d=>{D=d;D.items.forEach(i=>{BY[i.id]=i});(d.groups||[]).forEach(g=>{G[g.id]=g});
   const s=load();if(s.snap&&!s.sentAt&&s.at&&Date.now()-s.at<4*864e5){state=s.state||{};$('#extra').value=s.extra||'';started=s.started||''}$('#who').value=s.who||'';if(s.view==='product')view='product';
   document.querySelectorAll('#view button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===view)));
@@ -349,7 +687,7 @@ fetch('stock.json?x='+Date.now()).then(r=>r.json()).then(d=>{D=d;D.items.forEach
   types.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.dataset.t=t;b.setAttribute('aria-pressed',t===type);b.onclick=()=>{type=t;[...C.querySelectorAll('[data-t]')].forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===t));render()};C.appendChild(b)});
   const lw=document.createElement('button');lw.className='chip lowc';lw.textContent='Low stock';lw.setAttribute('aria-pressed','false');lw.onclick=()=>{lowOnly=!lowOnly;lw.setAttribute('aria-pressed',String(lowOnly));render()};C.insertBefore(lw,C.children[1]||null);
   const z=document.createElement('button');z.className='chip';z.textContent='Show zero on record';z.setAttribute('aria-pressed','false');z.onclick=()=>{showZero=!showZero;z.setAttribute('aria-pressed',String(showZero));render()};C.appendChild(z);
-  render();tick();arrLoad();}).catch((e)=>{$('#sub').textContent='Could not load the product list. Check your connection and reload.'});
+  render();tick();arrLoad();try{WK.ready()}catch(e){console.error(e)}}).catch((e)=>{$('#sub').textContent='Could not load the product list. Check your connection and reload.'});
 })();
 </script>
 </body>

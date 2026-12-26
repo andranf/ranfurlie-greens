@@ -568,7 +568,7 @@ and the ethephon window opens <b data-source="eth_window" data-field="opens">—
     const want = v === 'arrived' ? 'stock.html?embed=1&form=arrived#arrived' : 'stock.html?embed=1';
     if (v !== 'overview' && $('#st-frame') && !$('#st-frame').src.endsWith(want)) $('#st-framebox').innerHTML = '';
     if (v !== 'overview' && !$('#st-frame')) {
-      const f = document.createElement('iframe'); f.id = 'st-frame'; f.className = 'st-frame'; f.title = v === 'arrived' ? 'Stock arrived' : 'Shed stocktake'; f.src = BASE + want;
+      const f = document.createElement('iframe'); f.id = 'st-frame'; f.className = 'st-frame'; f.allow = 'camera'; f.title = v === 'arrived' ? 'Stock arrived' : 'Shed stocktake'; f.src = BASE + want;
       $('#st-framebox').appendChild(f);
       const note = document.createElement('p'); note.className = 'rg-note'; note.innerHTML = `Trouble with the count here? <a href="${BASE || 'https://andranf.github.io/ranfurlie-greens/'}stock.html" target="_blank" rel="noopener">Open the stocktake on its own page</a>.`; $('#st-framebox').appendChild(note);
     }
