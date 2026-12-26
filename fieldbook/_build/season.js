@@ -1,6 +1,7 @@
 /* What to look for each month, and one-line facts. Used by the members field book (book/) and by the strip on the front page.
    Edit the one in ranfurlie-greens/fieldbook/_build, not the copy in ranfurlie-today/book: build.py makes that copy and adds the species names.
-   Rules: up to four a month, one short line each. Never a species whose spot is kept private and never a snake. */
+   Rules: up to four a month, one short line each. Never a species whose spot is kept private and never a snake.
+   build.py adds: sp and col (names and colours), bloom (which months each plant usually flowers, from "f" in species.js) and call (who recorded each call, from calls.json). */
 window.RF={
  month:{
   1:[["commonbrown","On the wing right through summer."],["jewelspider","A summer spider. Look for webs strung between the shrubs."],["blueskimmer","Try a warm, still day beside the water."],["bursaria","Its summer flowers bring in butterflies and native wasps."]],
@@ -33,6 +34,20 @@ window.RF={
   {k:"redgum",t:"About two in every three trees on the course belong to this district."},
   {k:"scorpion",t:"Wood scorpions glow green under a UV torch."},
   {k:"crestedpigeon",t:"A crested pigeon's wings whistle on take-off, which warns the rest of the flock."},
-  {k:"marshfrog",t:"The striped marsh frog's call is a single tock, like a tennis ball being hit."}
- ]
+  {k:"marshfrog",t:"The striped marsh frog's call is a single tock, like a tennis ball being hit."},
+  {k:"grasstriggerplant",t:"Touch the middle of a trigger-plant flower and a tiny arm flicks over to dab pollen on whatever's there."},
+  {k:"commonheath",t:"Victoria's floral emblem, the pink common heath, is one of the plants that's gone in at the 4th."},
+  {k:"bluepincushion",t:"There's only one species of blue pincushion in the world, and it only grows in Australia. It's in the ground at the 4th."},
+  {k:"chocolatelily",t:"Chocolate lilies smell like chocolate on a warm day. Ours are at the 4th."}
+ ],
+ /* the regulars: birds most people will pass on a round. Six a day get asked about on the Book page */
+ ev:["magpie","kookaburra","galah","fairywren","lapwing","wagtail","woodduck","raven","swamphen","wattlebird","lorikeet","miner"],
+ /* months each call is offered in "Calling now". Melbourne Water lists all four frogs as calling at any time of year; the banjo frog is left out of the cold months, when it's quieter. Not listed = all year */
+ calling:{banjofrog:[8,9,10,11,12,1,2,3,4],greengrocer:[11,12]}
 };
+/* one player for the whole page. Nothing loads until someone taps, and a second tap stops it */
+{let a=null,on=null;const off=()=>{if(on){on.classList.remove("go");on.setAttribute("aria-pressed","false");on.style.removeProperty("--p")}on=null};
+ RF.stop=()=>{if(a)a.pause();off()};
+ RF.play=(b,src)=>{if(on===b)return RF.stop();RF.stop();if(!a){a=new Audio();a.onended=off;a.ontimeupdate=()=>{if(on&&a.duration)on.style.setProperty("--p",(a.currentTime/a.duration*100).toFixed(1)+"%")}}
+  on=b;b.classList.add("go");b.setAttribute("aria-pressed","true");a.src=src;a.play().catch(e=>{if(on!==b||e.name==="AbortError")return;off();const s=b.querySelector("span");if(s){const t=s.textContent;s.textContent="Didn’t load. Try again.";setTimeout(()=>s.textContent=t,3000)}})}}
+
