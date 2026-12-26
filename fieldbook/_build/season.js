@@ -1,6 +1,6 @@
 /* What to look for each month, and one-line facts. Used by the members field book (book/) and by the strip on the front page.
    Edit the one in ranfurlie-greens/fieldbook/_build, not the copy in ranfurlie-today/book: build.py makes that copy and adds the species names.
-   Rules: up to four a month, one short line each. Never a species whose spot is kept private (bandicoot, orchid) and never a snake. */
+   Rules: up to four a month, one short line each. Never a species whose spot is kept private and never a snake. */
 window.RF={
  month:{
   1:[["commonbrown","On the wing right through summer."],["jewelspider","A summer spider. Look for webs strung between the shrubs."],["blueskimmer","Try a warm, still day beside the water."],["bursaria","Its summer flowers bring in butterflies and native wasps."]],
