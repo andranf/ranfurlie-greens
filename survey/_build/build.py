@@ -1,10 +1,10 @@
 """Builds the survey page. python3 build.py <repo or public_dash folder>  ->  <folder>/survey/
-core.js = sums and export files, app.js = the tool, page.html = markup and look, sw.js = no-signal copy."""
+core.js = sums and export files, scan.js = scanning a green from a cart, app.js = the tool, page.html = markup and look, sw.js = no-signal copy."""
 import sys,os,json,glob,re
 here=os.path.dirname(os.path.abspath(__file__)); root=sys.argv[1]; out=os.path.join(root,'survey'); os.makedirs(out,exist_ok=True)
 rd=lambda f:open(os.path.join(here,f),encoding='utf-8').read()
 src='src/' if os.path.isdir(os.path.join(here,'src')) else ''
-h=rd(src+'page.html').replace('/*CORE*/',rd(src+'core.js')).replace('/*APP*/',rd(src+'app.js'))
+h=rd(src+'page.html').replace('/*CORE*/',rd(src+'core.js')).replace('/*SCAN*/',rd(src+'scan.js')).replace('/*APP*/',rd(src+'app.js'))
 open(os.path.join(out,'index.html'),'w',encoding='utf-8',newline='\n').write(h)
 open(os.path.join(out,'sw.js'),'w',encoding='utf-8',newline='\n').write(rd(src+'sw.js'))
 t=sorted(os.path.relpath(p,os.path.join(root,'moisture/tiles')).replace('\\','/')[:-4] for p in glob.glob(os.path.join(root,'moisture/tiles/*/*/*.jpg')))

@@ -34,11 +34,12 @@ svg:not(.leaflet-zoom-animated){width:24px;height:24px;fill:none;stroke:currentC
 #dock{position:fixed;z-index:1000;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:26px;padding:12px;background:var(--mat);box-shadow:var(--sh)}
 .lay{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:3px 4px 10px}.lay i,.row i,.grp i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);flex:none}.lay i.none{background:var(--fill)}
 .lay span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.lay small,.row small,.opt small{display:block;font-size:13px;font-weight:500;color:var(--mute);white-space:normal;line-height:1.3}.lay em{font-style:normal;font-weight:600;color:var(--blue);font-size:15px}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.tools button{min-height:66px;border-radius:17px;background:var(--fill);display:grid;place-items:center;align-content:center;gap:3px;font-size:14px;font-weight:600}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tools button{min-height:66px;border-radius:17px;background:var(--fill);display:grid;place-items:center;align-content:center;gap:3px;font-size:13.5px;font-weight:600;letter-spacing:-.02em}
 .btn{min-height:52px;border-radius:16px;padding:10px 16px;font-size:17px;font-weight:700;letter-spacing:-.01em;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.2}.btn.go{background:var(--blue);color:#fff}.btn.soft{background:var(--fill)}.btn.bad{background:#c1271d;color:#fff}.btn.red{color:var(--bad)}.btn.w{width:100%;margin-top:10px}.btn:active,.tools button:active,.opt:active{opacity:.7}
 .lk{font-weight:600;color:var(--blue);min-height:44px;padding:0 8px;font-size:15.5px;white-space:nowrap}.lk.red{color:var(--bad)}.lk:disabled{opacity:.4}.lk.in{min-height:0;padding:0;font-size:inherit}
 .dh{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 0 4px;font-weight:600;color:var(--mute);font-size:15px}.dh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.num{display:block;font-size:27px;line-height:1.15;font-weight:700;letter-spacing:-.025em;margin:0 4px 8px;font-variant-numeric:tabular-nums}
 .r2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.r3{display:flex;justify-content:space-between;margin:4px 0 -8px}.tip{margin:0 4px 10px;font-size:15px;color:var(--mute)}.tip.big{color:var(--ink);font-weight:600;font-size:17px}
+#z3{display:block;width:100%;height:270px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);margin:4px 0 10px;touch-action:pan-y;cursor:grab;color:var(--mute)}.zk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:600;margin:0 2px}.zk span{display:inline-flex;align-items:center;gap:6px}.zk i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 .saved{display:flex;align-items:center;background:var(--okbg);color:var(--ok);border-radius:14px;padding:0 4px 0 13px;margin-bottom:10px;font-size:15px}.saved span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hold{padding:12px 6px 14px;text-align:center}.hold b{font-size:21px;letter-spacing:-.02em}.bar{height:12px;border-radius:6px;background:var(--fill);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#34c759;border-radius:6px;transition:width .15s}
 .seg{display:flex;background:var(--fill);border-radius:13px;padding:3px;margin:0 0 10px}.seg button{flex:1;min-height:42px;border-radius:10px;font-weight:600;font-size:15px;color:var(--mute)}.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:700}
@@ -60,7 +61,7 @@ label{display:block;font-weight:600;font-size:15px;margin-top:10px}label.row{dis
 dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;background:var(--card);border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;margin:10px 0}dt{color:var(--mute)}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .note{background:var(--warnbg);color:var(--warn);border-radius:15px;padding:12px 14px;font-weight:500}.note.ok{background:var(--okbg);color:var(--ok)}.note.bad{background:var(--badbg);color:var(--bad)}
 .ol{margin:0;padding-left:23px}.ol li{margin-bottom:7px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--blue)}.dt{display:block}.dt summary{color:var(--ink)}.dt p{font-weight:400;font-size:15.5px}
-#toast{position:fixed;z-index:1200;left:50%;transform:translate(-50%,-14px);top:calc(78px + env(safe-area-inset-top));max-width:min(92vw,460px);width:max-content;border-radius:20px;padding:12px 18px;background:rgba(28,28,30,.95);color:#fff;font-weight:600;font-size:15.5px;opacity:0;pointer-events:none;transition:.2s}#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{position:fixed;z-index:1200;left:50%;transform:translate(-50%,-14px);top:calc(78px + env(safe-area-inset-top));max-width:min(92vw,460px);width:max-content;border-radius:20px;padding:12px 18px;background:rgba(28,28,30,.95);color:#fff;font-weight:600;font-size:15.5px;overflow-wrap:anywhere;opacity:0;pointer-events:none;transition:.2s}#toast.on{opacity:1;transform:translate(-50%,0)}
 .lbl{background:rgba(0,0,0,.66);border:0;box-shadow:none;color:#fff;font:600 12px/1.2 var(--f);padding:3px 7px;border-radius:7px;white-space:nowrap}.lbl::before{display:none}.lbl.ref{background:rgba(0,0,0,.45);font-weight:500}
 .hd{display:block;width:22px;height:22px;margin:6px;border-radius:50%;background:#fff;border:4px solid var(--blue);box-shadow:0 1px 5px rgba(0,0,0,.6)}.hd.on{background:#ff3b30;border-color:#fff}.hd.mid{width:12px;height:12px;margin:7px;border:2px solid #fff;background:rgba(10,102,216,.75)}
 @media (max-width:899px){body.up #dock{visibility:hidden}}
@@ -215,6 +216,128 @@ function shp(rows,from,to,base){
   return zip(files);
 }
 
+/* ---------- scan a green (29 Dec 2026) ----------
+   Rover fixed to a cart or a mower: logs a point by itself every half second, second or two seconds while it's moving on a full fix, keeps every
+   point on the device as it lands and uploads in batches. Saved as ordinary lines of up to PART points so the record sheet and its script need no change:
+     item d:{k:'ln', sc scan id, sn scan name, sp part number, sm total so far, v:[[lat,lng,height,accuracy,'r']...], p height of the rover off the ground}
+   Never drawn as a line on the hardware map. The surface is worked out here from the points each time; nothing worked out is saved. */
+const PART=400,SCMIN=.12;
+let SCAN=null,SPIN=0;
+const scans=()=>{const m={};items().filter(r=>r.d.sc).forEach(r=>{const s=m[r.d.sc]=m[r.d.sc]||{id:r.d.sc,n:r.d.sn||"Scan",l:r.d.l,at:r.d.at,by:r.d.by,p:r.d.p,parts:[]};s.parts.push(r);if(String(r.d.at)<String(s.at))s.at=r.d.at});
+  Object.values(m).forEach(s=>s.parts.sort((a,b)=>a.d.sp-b.d.sp));return m};
+const scanPts=s=>[].concat(...s.parts.map(r=>r.d.v));
+const keepScan=()=>put("scan",SCAN?{...SCAN,paused:1,times:[]}:null);
+function scanStart(){ready(()=>{
+  const l=layer(S.act),k=Object.values(scans()).filter(s=>s.l===S.act).length+1;let ev=get("scanEv",.5);
+  sheet('<h2>Scan a green</h2><p class="mute">Fix the rover to the cart or mower so it can\'t lean or bounce, then drive. It logs by itself and uploads as it goes.</p>'+
+    '<label>Name<input id="zn" maxlength="50" value="'+esc(l.d.n+" scan"+(k>1?" "+k:""))+'" autocomplete="off"></label>'+
+    '<label>From the turf to the bottom of the rover, in metres<input id="zh" inputmode="decimal" value="'+esc(get("scanH",""))+'" placeholder="Measure it on the cart, such as 1.950" autocomplete="off"></label>'+
+    '<h3>Log a point every</h3><div class="seg" id="ze">'+[[.5,"½ second"],[1,"1 second"],[2,"2 seconds"]].map(x=>'<button data-v="'+x[0]+'" aria-pressed="'+(ev===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+
+    '<button class="btn go w" id="zg">Start the scan</button>'+
+    '<p class="small">Drive at walking pace. One lap around the edge, then up and back with the lines about 1.5 m apart. Good for slope and shape. Rover heights are only good to about 15 to 30 mm, so it won\'t show bumpiness or topdressing depth.</p>');
+  $$("#ze button").forEach(b=>b.onclick=()=>{ev=+b.dataset.v;put("scanEv",ev);$$("#ze button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
+  $("#zg").onclick=()=>{const n=$("#zn").value.trim(),h=Number($("#zh").value.trim().replace(",","."));
+    if(!n){toast("Give the scan a name.");return}if(!(h>0&&h<=5)){toast("Type the rover's height off the turf in metres, such as 1.95.");$("#zh").focus();return}
+    if(!full()){toast(R.on?"Wait for the full RTK fix (green).":"Connect the rover first.");return}
+    put("scanH",h);SCAN={id:uid("Z"),n,l:S.act,h,ev,buf:[],part:0,tot:0,dist:0,last:null,lt:0,paused:0,times:[],lo:null,hi:null,lost:0};S.mode="scan";S.follow=true;keepScan();closeSheet();G.draft.clearLayers();dock()};
+})}
+/* every position the rover sends comes through here */
+function scanTick(g){
+  const s=SCAN,t=Date.now();s.times.push(t);while(s.times.length>12)s.times.shift();
+  if(s.paused)return;
+  if(g.q!==4||!isFinite(g.alt)){if(!s.lost){s.lost=1;if(navigator.vibrate)navigator.vibrate([120,80,120]);dock()}return}
+  if(s.lost){s.lost=0;dock()}
+  if(t-s.lt<s.ev*1000-60)return;
+  const p=[+g.lat.toFixed(9),+g.lon.toFixed(9),+(g.alt-s.h).toFixed(3),accNow()!=null?+accNow().toFixed(3):null,"r"];
+  if(s.last){const d=gap(s.last,p);if(d<SCMIN)return;if(d<30)s.dist+=d}   /* parked: don't pile points up on one spot */
+  s.last=p;s.lt=t;s.buf.push(p);s.tot++;s.lo=s.lo==null?p[2]:Math.min(s.lo,p[2]);s.hi=s.hi==null?p[2]:Math.max(s.hi,p[2]);
+  L.circleMarker([p[0],p[1]],{renderer:refCv,pane:"ref",radius:3,stroke:false,fillColor:layer(s.l)?layer(s.l).d.c:"#fff",fillOpacity:.95,interactive:false}).addTo(G.draft);
+  if(s.buf.length>=PART)scanSave();else if(s.tot%5===0)keepScan();
+  scanNums();
+}
+function scanSave(){const s=SCAN;if(!s||!s.buf.length)return;const v=s.buf;s.buf=[];s.part++;
+  change("item",uid("F"),{k:"ln",l:s.l,n:s.n+" ("+s.part+")",t:"",v,at:new Date(now()).toISOString(),by:S.me,p:s.h,sc:s.id,sn:s.n,sp:s.part,sm:s.tot});keepScan()}
+const rate=()=>{const a=SCAN?SCAN.times:[];return a.length>3?(a.length-1)*1000/(a[a.length-1]-a[0]):0};
+function scanNums(){const s=SCAN,e=$("#zNum");if(!s||!e)return;e.textContent=s.tot.toLocaleString("en-AU")+" points";const r=rate(),slow=r&&r<.9/s.ev;
+  $("#zSub").textContent=fmtD(s.dist)+" driven"+(s.lo!=null?" · "+fmtD(s.hi-s.lo)+" high to low":"")+(slow?" · the rover is only sending "+(r<1.05?"1":r.toFixed(1))+" a second":"")}
+function scanDock(){const s=SCAN;return '<div class="dh"><span>Scanning '+esc(s.n)+'</span><button class="lk" id="zX">Cancel</button></div><b class="num" id="zNum"></b><p class="tip" id="zSub"></p>'+
+  (s.paused?'<p class="note">Paused. Nothing is being logged.</p>':s.lost||!full()?'<p class="note bad"><b>No full fix.</b> Nothing is being logged. Stop and wait for green.</p>':"")+
+  '<div class="r2"><button class="btn '+(s.paused?"go":"soft")+'" id="zP">'+(s.paused?"Carry on":"Pause")+'</button><button class="btn '+(s.paused?"soft":"go")+'" id="zF">Finish</button></div>'}
+function scanWire(on){
+  on("zP",()=>{const s=SCAN;if(s.paused&&!full()){toast(R.on?"Wait for the full RTK fix (green).":"Connect the rover first.");if(!R.on)connect();return}s.paused=s.paused?0:1;s.lost=0;keepScan();dock()});
+  on("zF",()=>{const s=SCAN;if(s.tot<20){toast("Only "+s.tot+" points so far. Drive a bit more, or cancel.");return}scanSave();endScan();scanView(s.id)});
+  on("zX",()=>{const s=SCAN;s.paused=1;dock();sheet('<h2>Throw this scan away?</h2><p class="mute">'+s.tot.toLocaleString("en-AU")+' points.</p><div class="acts"><button class="btn bad" id="dy">Throw it away</button><button class="btn soft" data-close>Keep it</button></div>');
+    $("#dy").onclick=()=>{items().filter(r=>r.d.sc===s.id).forEach(r=>change("item",r.id,r.d,1));endScan();closeSheet()}});
+  scanNums();
+}
+function endScan(){SCAN=null;S.mode="idle";keepScan();G.draft.clearLayers();draw();dock()}
+/* the page was closed or reloaded part way through: pick it up again, paused */
+function scanBack(){const s=get("scan",null);if(!s||!s.id||SCAN)return;SCAN={...s,times:[],paused:1,lost:0};S.mode="scan";
+  const c=layer(s.l)?layer(s.l).d.c:"#fff";items().filter(r=>r.d.sc===s.id).map(r=>r.d.v).concat([s.buf]).forEach(v=>v.forEach(p=>L.circleMarker([p[0],p[1]],{renderer:refCv,pane:"ref",radius:3,stroke:false,fillColor:c,fillOpacity:.95,interactive:false}).addTo(G.draft)))}
+
+/* ---------- the surface: a flat patch fitted to the points around each spot ----------
+   Same idea as the slope maps on the pins page (a plane over about 1 m, every half metre). Returns null if there isn't enough to go on. */
+function surface(v){
+  const o=v[0],k=perDeg(o[0]),P=v.filter(p=>p[2]!=null).map(p=>[(p[1]-o[1])*k.x,(p[0]-o[0])*k.y,p[2]]);if(P.length<20)return null;
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  const size=Math.max(x1-x0,y1-y0),st=size>120?2:size>60?1:.5,RR=Math.max(1.5,st*2),B={},bk=(a,b)=>Math.floor(a/RR)+","+Math.floor(b/RR);
+  P.forEach(p=>{const q=bk(p[0],p[1]);(B[q]=B[q]||[]).push(p)});
+  const near=(x,y,r)=>{const out=[],a=Math.floor(x/RR),b=Math.floor(y/RR),n=Math.ceil(r/RR);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)(B[(a+i)+","+(b+j)]||[]).forEach(p=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<=r)out.push([p[0]-x,p[1]-y,p[2],1-d/r*.8])});return out};
+  const fit=N=>{let w=0,sx=0,sy=0,sz=0,xx=0,xy=0,yy=0,xz=0,yz=0;N.forEach(([x,y,z,q])=>{w+=q;sx+=q*x;sy+=q*y;sz+=q*z});sx/=w;sy/=w;sz/=w;
+    N.forEach(([x,y,z,q])=>{x-=sx;y-=sy;z-=sz;xx+=q*x*x;xy+=q*x*y;yy+=q*y*y;xz+=q*x*z;yz+=q*y*z});
+    const D=xx*yy-xy*xy,tr=(xx+yy)/w,mn=(tr-Math.sqrt(Math.max(0,tr*tr-4*D/w/w)))/2;if(mn<.06)return null;   /* points all along one line can't give a slope */
+    const a=(xz*yy-yz*xy)/D,b=(yz*xx-xz*xy)/D;return {z:sz-a*sx-b*sy,a,b}};
+  const nx=Math.floor((x1-x0)/st)+1,ny=Math.floor((y1-y0)/st)+1,Z=[],Q=[];let lo=Infinity,hi=-Infinity,cnt=0,ss=0,mx=0,res=0,rn=0;
+  for(let j=0;j<ny;j++){Z.push([]);Q.push([]);for(let i=0;i<nx;i++){
+    const x=x0+i*st,y=y0+j*st;let N=near(x,y,RR),f=null;
+    if(N.length<5)N=near(x,y,RR*1.6);
+    /* only where there are points on more than one side, so it doesn't run on past the edge */
+    if(N.length>=5){const mxo=N.reduce((s,p)=>s+p[0],0)/N.length,myo=N.reduce((s,p)=>s+p[1],0)/N.length;if(Math.hypot(mxo,myo)<RR*.55){f=fit(N);
+      if(f){const e=N.map(p=>Math.abs(p[2]-(f.z+f.a*p[0]+f.b*p[1]))),rm=Math.sqrt(e.reduce((s,q)=>s+q*q,0)/e.length),K=N.filter((p,m)=>e[m]<=Math.max(.04,2.5*rm));if(K.length>=5&&K.length<N.length)f=fit(K)||f}}}
+    if(!f){Z[j].push(null);Q[j].push(null);continue}
+    const g=Math.hypot(f.a,f.b)*100;Z[j].push(f.z);Q[j].push(g);lo=Math.min(lo,f.z);hi=Math.max(hi,f.z);cnt++;ss+=g;mx=Math.max(mx,g)}}
+  if(cnt<12)return null;
+  P.forEach(p=>{const i=Math.round((p[0]-x0)/st),j=Math.round((p[1]-y0)/st);if(Z[j]&&Z[j][i]!=null){const N=near(p[0],p[1],RR),f=N.length>=5&&fit(N);if(f){res+=(p[2]-f.z)*(p[2]-f.z);rn++}}});
+  const all=[].concat(...Q).filter(q=>q!=null).sort((a,b)=>a-b);
+  return {Z,Q,nx,ny,st,lo,hi,area:cnt*st*st,mean:ss/cnt,p95:all[Math.floor(all.length*.95)],fit:rn?Math.sqrt(res/rn):null,n:P.length};
+}
+const SLOPE=[[1,"#a9d8ef","Under 1%"],[2,"#9bd3a0","1 to 2%"],[3,"#f3dc7a","2 to 3%"],[4,"#f0a860","3 to 4%"],[6,"#d9704f","4 to 6%"],[1e9,"#a3262a","Over 6%"]];
+const slopeCol=q=>SLOPE.find(s=>q<s[0])[1];
+const hexmix=(a,b,t)=>"rgb("+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t)).join(",")+")";
+const HT=["#2b5c8a","#4fa3b5","#a8d08d","#f2e08a","#d98b4f"],highCol=t=>{t=Math.max(0,Math.min(.9999,t))*4;const i=Math.floor(t);return hexmix(HT[i],HT[i+1],t-i)};
+function scanView(id){
+  const s=scans()[id];if(!s){toast("That scan isn't here any more.");return}
+  const F=surface(scanPts(s)),dl=when(s.at);let by="slope",ex=5,rot=-.6;
+  sheet('<h2>'+esc(s.n)+'</h2><p class="mute">'+esc((s.by||"")+", "+dl)+'</p>'+(F?'<canvas id="z3" aria-label="The green in 3D. Drag to turn it."></canvas><div class="seg" id="zb"><button data-v="slope" aria-pressed="true">Slope</button><button data-v="high" aria-pressed="false">Height</button></div><div class="zk" id="zk"></div>'+
+    '<h3>Make the heights stand out</h3><div class="seg" id="zx">'+[1,5,10].map(x=>'<button data-v="'+x+'" aria-pressed="'+(x===5)+'">'+(x===1?"True":"×"+x)+'</button>').join("")+'</div>'+
+    '<dl><dt>Points</dt><dd>'+F.n.toLocaleString("en-AU")+'</dd><dt>Covered</dt><dd>'+fmtA(F.area)+'</dd><dt>High to low</dt><dd>'+fmtD(F.hi-F.lo)+'</dd><dt>Average slope</dt><dd>'+F.mean.toFixed(1)+'%</dd><dt>Steepest parts</dt><dd>'+F.p95.toFixed(1)+'%</dd>'+(F.fit!=null?'<dt>Points agree to</dt><dd>± '+fmtD(F.fit)+'</dd>':"")+'</dl>':
+    '<p class="note">Not enough spread to draw a surface yet. The points are saved. Drive more lines across the green, not just one.</p>')+
+    '<div class="acts"><button class="btn go" id="zs">Save the points</button><button class="btn soft" id="zm">Show on the map</button></div><p class="small">Easting, northing and height for every point: loads into the pin tool as a slope survey, or into 12d. '+(setting("grid").r?"":"The rover hasn\'t been checked against 12d yet, so the grid isn\'t confirmed. ")+'Heights are a guide, not AHD.</p><button class="btn soft red w" id="zd">Delete this scan</button>',{onClose:()=>{SPIN++}});
+  $("#zs").onclick=()=>{const g=setting("grid"),from=g.r||"2020",to=g.d12||from,a=document.createElement("a"),nm="Ranfurlie_"+ascii(s.n).replace(/[^A-Za-z0-9]+/g,"_").slice(0,40)+"_GDA"+(to==="94"?"94":"2020")+"_"+stamp(s.at).slice(0,10)+".csv";
+    a.href=URL.createObjectURL(new Blob(["Easting,Northing,Height\r\n"+scanPts(s).filter(p=>p[2]!=null).map(p=>{const c=EN(p,from,to);return c.E.toFixed(3)+","+c.N.toFixed(3)+","+p[2].toFixed(3)}).join("\r\n")+"\r\n"],{type:"text/csv"}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Saved to Downloads: "+nm,6000)};
+  $("#zm").onclick=()=>{closeSheet();S.follow=false;S.vis[s.l]=1;put("vis",S.vis);draw();map.fitBounds(L.latLngBounds(scanPts(s).map(p=>[p[0],p[1]])).pad(.15),{...pad(),maxZoom:21})};
+  $("#zd").onclick=()=>{if(!canEdit(s.l))return;needMe(()=>{s.parts.forEach(r=>change("item",r.id,r.d,1));closeSheet();toast(s.n+" deleted. You can put it back from Layers.",6000)})};
+  if(!F)return;
+  const cv=$("#z3"),me=++SPIN;
+  const paint=()=>{
+    const w=cv.clientWidth,h=cv.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(!w)return;if(cv.width!==Math.round(w*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
+    const c=cv.getContext("2d");c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);
+    const cx=(F.nx-1)*F.st/2,cy=(F.ny-1)*F.st/2,cr=Math.cos(rot),sr=Math.sin(rot),tilt=.52,mz=(F.hi+F.lo)/2,ext=Math.hypot(cx,cy)*2,sc=Math.min(w/ext*1.08,h/(ext*tilt+(F.hi-F.lo)*ex*.86)*1.02);
+    const pr=(i,j)=>{const x=i*F.st-cx,y=j*F.st-cy,X=x*cr-y*sr,Y=x*sr+y*cr;return [w/2+X*sc,h/2-Y*tilt*sc-(F.Z[j][i]-mz)*ex*.86*sc,Y]};
+    const q=[];for(let j=0;j<F.ny-1;j++)for(let i=0;i<F.nx-1;i++){const z=[F.Z[j][i],F.Z[j][i+1],F.Z[j+1][i+1],F.Z[j+1][i]];if(z.some(a=>a==null))continue;const p=[pr(i,j),pr(i+1,j),pr(i+1,j+1),pr(i,j+1)];q.push([p,(p[0][2]+p[2][2])/2,(z[0]+z[1]+z[2]+z[3])/4,(F.Q[j][i]+F.Q[j][i+1]+F.Q[j+1][i+1]+F.Q[j+1][i])/4])}
+    q.sort((a,b)=>b[1]-a[1]);c.lineWidth=.8;c.lineJoin="round";
+    q.forEach(([p,,z,g])=>{const f=by==="slope"?slopeCol(g):highCol((z-F.lo)/Math.max(.001,F.hi-F.lo));c.fillStyle=f;c.strokeStyle=f;c.beginPath();p.forEach((a,i)=>i?c.lineTo(a[0],a[1]):c.moveTo(a[0],a[1]));c.closePath();c.fill();c.stroke()});
+    /* north */
+    const nx=-sr,ny=cr*tilt,m=Math.hypot(nx,ny)||1,ox=w-28,oy=30;c.strokeStyle=c.fillStyle=getComputedStyle(cv).color;c.lineWidth=2;c.beginPath();c.moveTo(ox-nx/m*11,oy+ny/m*11);c.lineTo(ox+nx/m*11,oy-ny/m*11);c.stroke();c.font="700 12px system-ui";c.textAlign="center";c.textBaseline="middle";c.fillText("N",ox+nx/m*20,oy-ny/m*20);
+  };
+  const key=()=>{$("#zk").innerHTML=by==="slope"?SLOPE.map(x=>'<span><i style="background:'+x[1]+'"></i>'+x[2]+'</span>').join(""):'<span><i style="background:'+HT[0]+'"></i>Low</span><span><i style="background:'+HT[2]+'"></i>Middle</span><span><i style="background:'+HT[4]+'"></i>High</span>'};
+  $$("#zb button").forEach(b=>b.onclick=()=>{by=b.dataset.v;$$("#zb button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));key();paint()});
+  $$("#zx button").forEach(b=>b.onclick=()=>{ex=+b.dataset.v;$$("#zx button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));paint()});
+  let dx=null,touched=false;cv.onpointerdown=e=>{dx=e.clientX;touched=true;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dx==null)return;rot+=(e.clientX-dx)*.01;dx=e.clientX;paint()};cv.onpointerup=cv.onpointercancel=()=>{dx=null};
+  key();paint();
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches){let t0=null;const spin=t=>{if(me!==SPIN||touched||!document.body.contains(cv))return;if(t0==null)t0=t;rot=-.6+(t-t0)*.00025;paint();if(t-t0<13000)requestAnimationFrame(spin)};requestAnimationFrame(spin)}
+}
+
 /* ---------- set-up ---------- */
 const API=window.SV_API||"https://script.google.com/macros/s/AKfycbzNIORtaMBN-4CbHfjl28D9uWLTtqS16TZBPMPB_amS98j3sctrHjekmnlRkUpXik37/exec";
 const PAGE="https://andranf.github.io/ranfurlie-greens/survey/";
@@ -233,7 +356,7 @@ const I={
   layers:'<path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.5 9.5 5 9.5-5"/><path d="m2.5 17 9.5 5 9.5-5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 1 1 4 2.6c-.9.5-1.3 1-1.3 2M12 17v.3"/>',
   out:'<path d="M12 15V4M8 7.5 12 3.5l4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',locate:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   pt:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/>',ln:'<circle cx="5" cy="18" r="2.3"/><circle cx="19" cy="6" r="2.3"/><path d="M6.7 16.4 17.3 7.6"/>',ar:'<path d="M5 6.5 18 5l2 11-9 4z"/><circle cx="5" cy="6.5" r="1.6"/><circle cx="18" cy="5" r="1.6"/><circle cx="20" cy="16" r="1.6"/><circle cx="11" cy="20" r="1.6"/>',
-  ms:'<path d="m3 16 13-13 5 5L8 21z"/><path d="m7 12 2 2M10 9l3 3M13 6l2 2"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',off:'<path d="M4 4l16 16"/><path d="M9.5 6a9 9 0 0 1 2.5-.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6 7.8A15 15 0 0 0 2.5 12S6 18.5 12 18.5c1.500 0 2.800-.4 4-1"/>',
+  sc:'<path d="M3 17.5c3-4 5-4 8-1.500s6 2 10-2"/><path d="M3 12c3-4 5-4 8-1.500s6 2 10-2"/><path d="M3 6.500c3-4 5-4 8-1.500s6 2 10-2"/>',ms:'<path d="m3 16 13-13 5 5L8 21z"/><path d="m7 12 2 2M10 9l3 3M13 6l2 2"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',off:'<path d="M4 4l16 16"/><path d="M9.5 6a9 9 0 0 1 2.5-.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6 7.8A15 15 0 0 0 2.5 12S6 18.5 12 18.5c1.500 0 2.800-.4 4-1"/>',
   dots:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',plus:'<path d="M12 5v14M5 12h14"/>',arrow:'<path d="M12 20V4M5.500 10.500 12 4l6.500 6.500"/>'};
 const ic=(k,s)=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(s?' style="'+s+'"':'')+'>'+I[k]+'</svg>';
 
@@ -364,7 +487,8 @@ function draw(){
   G.work.clearLayers();for(const k in SHAPE)delete SHAPE[k];
   const o={renderer:workSv,pane:"work"},rk={ar:0,ln:1,pt:2};
   items().filter(r=>shown(r.d.l)&&!(S.mode==="shape"&&S.sel===r.id)).sort((a,b)=>rk[a.d.k]-rk[b.d.k]).forEach(r=>{
-    const c=CUR[r.d.l].d.c,v=r.d.v.map(p=>[p[0],p[1]]),sel=S.sel===r.id,rough=r.d.v.some(p=>p[4]!=="r");let m;
+    const c=CUR[r.d.l].d.c,v=r.d.v.map(p=>[p[0],p[1]]);if(r.d.sc){if(SCAN&&SCAN.id===r.d.sc)return;L.polyline(v,{...o,weight:2,color:c,opacity:.75}).on("click",e=>{if(S.mode!=="idle")return;L.DomEvent.stop(e);scanView(r.d.sc)}).addTo(G.work);return}
+    const sel=S.sel===r.id,rough=r.d.v.some(p=>p[4]!=="r");let m;
     if(r.d.k==="pt"){if(sel)L.circleMarker(v[0],{...o,radius:15,weight:3,color:"#fff",fill:false,interactive:false}).addTo(G.work);
       m=L.circleMarker(v[0],{...o,radius:7,weight:2.4,color:rough?c:"#fff",fillColor:rough?"#1d1d1f":c,fillOpacity:rough?.55:1})}
     else{const P=r.d.k==="ar"?L.polygon:L.polyline;P(v,{...o,weight:sel?9:5.500,color:sel?"#fff":"#000",opacity:sel?.95:.4,fill:false,interactive:false}).addTo(G.work);
@@ -376,7 +500,7 @@ function draw(){
 function labels(){
   G.labels.clearLayers();if(!S.bg.names)return;const z=map.getZoom(),b=map.getBounds().pad(.05);let n=0;
   const tip=(ll,t,d,x)=>{if(n>160||!b.contains(ll))return;n++;L.tooltip({permanent:true,direction:d,offset:d==="right"?[9,0]:[0,0],className:"lbl"+(x||""),interactive:false}).setLatLng(ll).setContent(esc(t)).addTo(G.labels)};
-  if(z>=17.500)items().filter(r=>shown(r.d.l)&&r.d.n).forEach(r=>r.d.k==="pt"?tip(r.d.v[0].slice(0,2),r.d.n,"right"):tip(r.d.k==="ar"?middle(r.d.v):r.d.v[Math.floor(r.d.v.length/2)].slice(0,2),r.d.n,"center"));
+  if(z>=17.500)items().filter(r=>shown(r.d.l)&&r.d.n&&!r.d.sc).forEach(r=>r.d.k==="pt"?tip(r.d.v[0].slice(0,2),r.d.n,"right"):tip(r.d.k==="ar"?middle(r.d.v):r.d.v[Math.floor(r.d.v.length/2)].slice(0,2),r.d.n,"center"));
   if(z>=16&&S.bg.pins)REF.pins.forEach(r=>tip(bg(r.ll),r.n,"right"," ref"));
   if(z>=19.500){if(S.bg.heads)REF.heads.forEach(r=>tip(bg(r.ll),r.n,"right"," ref"));if(S.bg.plan)REF.plan.forEach(r=>tip(bg(r.ll),r.n,"right"," ref"));PLANSETS.forEach(p=>{if(S.bg[p[0]])REF[p[0]].forEach(r=>{if(!r.ln)tip(bg(r.ll),r.n,"right"," ref")})})}
 }
@@ -427,7 +551,7 @@ async function read(port){
 async function disconnect(){R.want=false;R.on=false;try{if(R.reader)await R.reader.cancel()}catch(e){}try{if(R.port)await R.port.close()}catch(e){}try{if(R.wake)await R.wake.release()}catch(e){}R.port=null;status();dock();drawMe()}
 function line(l){const p=parseNmea(l);if(!p)return;R.lines++;if(p.ty==="GST")R.gst={h:p.h,v:p.v,t:Date.now()};if(p.ty==="GGA"){R.g=p;R.last=Date.now();tick(p)}}
 function tick(g){
-  if(CAP)collect(g);
+  if(SCAN)scanTick(g);if(CAP)collect(g);
   const d=S.draft;
   if(d&&d.walk&&S.mode==="draw"&&g.q===4&&!CAP){const l=d.v[d.v.length-1];if(!l||gap(l,[g.lat,g.lon])>=S.walk)addCorner(vtx([g]))}
   drawMe();if(NAV)navTick();
@@ -476,12 +600,13 @@ function collect(g){
   try{c.done(v)}finally{dock()}
 }
 const howOf=v=>v.some(p=>p[4]==="h")?"h":v.some(p=>p[4]==="x")?"x":"r";
-function nextName(l,k){const a=items(l).filter(r=>r.d.k===k&&r.d.n),b=a.length?a[a.length-1].d.n:"",m=/^(.*?)(\d+)$/.exec(b);if(m)return m[1]+(+m[2]+1);return (b?b+" ":{pt:"Point ",ln:"Line ",ar:"Area "}[k])+(b?2:1)}
+function nextName(l,k){const a=items(l).filter(r=>r.d.k===k&&r.d.n&&!r.d.sc),b=a.length?a[a.length-1].d.n:"",m=/^(.*?)(\d+)$/.exec(b);if(m)return m[1]+(+m[2]+1);return (b?b+" ":{pt:"Point ",ln:"Line ",ar:"Area "}[k])+(b?2:1)}
 function saveItem(k,v,n){
   const id=uid("F");S.last=id;change("item",id,{k,l:S.act,n:n||nextName(S.act,k),t:"",v,at:new Date(now()).toISOString(),by:S.me,p:S.pole});if(S.vis[S.act]===0){S.vis[S.act]=1;put("vis",S.vis);draw()}return id;
 }
 function ready(then){if(!layer(S.act)){const a=layers();if(!a.length)newLayer(()=>ready(then));else{layerSheet();toast("Pick the layer to plot in, or make a new one.")}return}if(canEdit(S.act))needMe(then)}
 function start(k){
+  if(k==="sc")return scanStart();
   if(k==="ms"){S.draft={k:"ln",v:[],ms:1,hand:!R.on};S.mode="draw"}
   else return ready(()=>{
     if(k==="pt"){if(full())return shoot(5,v=>saveItem("pt",[v]));return pointChoice()}
@@ -565,19 +690,21 @@ function dock(){
       (d.ms?'<div class="seg" id="dK"><button data-k="ln" aria-pressed="'+(d.k==="ln")+'">Distance</button><button data-k="ar" aria-pressed="'+(d.k==="ar")+'">Area</button></div>':"")+
       (d.hand?'<p class="tip">Tap the map to add each corner.</p>':d.walk?'<p class="tip">Walking: a corner every '+S.walk+' m while the dot is green.</p>':"")+
       '<div class="r2">'+(d.hand?"":d.walk?'<button class="btn bad" id="dW">Stop walking</button>':'<button class="btn go" id="dA">Add corner</button>')+'<button class="btn '+(d.hand&&d.v.length>1?"go":"soft")+'" id="dF">Finish</button></div><div class="r3"><button class="lk" id="dU"'+(d.v.length?"":" disabled")+'>Undo last</button>'+(d.hand||d.walk?"":'<button class="lk" id="dW">Walk the edge</button>')+'<button class="lk" id="dH">'+(d.hand?"Use the rover":"By hand")+'</button></div>'}
+  else if(m==="scan"&&SCAN)h=scanDock();
   else if(m==="cross")h='<p class="tip big">'+esc(S.cross.txt)+'</p><div class="r2"><button class="btn go" id="cY">'+esc(S.cross.btn)+'</button><button class="btn soft" id="cN">Cancel</button></div>';
   else if(m==="shape"){const s=S.shape;h='<div class="dh"><span>Reshape '+esc(CUR[S.sel].d.n)+'</span><button class="lk" id="hX">Cancel</button></div><p class="tip">'+(s.i==null?(s.k==="pt"?"Drag the point, or tap it to shoot it again with the rover.":"Drag a corner to move it. Tap one to pick it. Tap a small dot to add one."):"Corner "+(s.i+1)+" picked.")+'</p>'+(s.i!=null?'<div class="r3"><button class="lk" id="hR">Shoot it again</button>'+(s.k!=="pt"&&s.v.length>(s.k==="ar"?3:2)?'<button class="lk red" id="hD">Take it out</button>':"")+'</div>':"")+'<button class="btn go w" id="hS">Save the shape</button>'}
   else if(m==="nav")h='<div id="nav"><svg id="dial" viewBox="0 0 100 100"></svg><div><span class="nn">'+esc(NAV.name)+'</span><b class="num" id="nD">–</b><span id="nT"></span></div></div><p class="tip" id="nS"></p>'+(NAV.note?'<p class="tip">'+esc(NAV.note)+'</p>':"")+'<button class="btn soft w" id="nX">Done</button>';
   else{const a=layer(S.act),l=S.last&&CUR[S.last]&&!CUR[S.last].del?CUR[S.last]:null;
     h=(l?'<div class="saved"><span><b>'+esc(l.d.n)+'</b> '+(l.d.k==="pt"?(l.d.v[0][3]!=null?"± "+fmtD(l.d.v[0][3]):"by hand"):l.d.k==="ln"?fmtD(lineLen(l.d.v)):fmtA(areaOf(l.d.v)))+'</span><button class="lk" id="sN">Name it</button><button class="lk red" id="sU">Undo</button></div>':"")+
-      '<button class="lay" id="kL">'+(a?'<i style="background:'+a.d.c+'"></i><span>'+esc(a.d.n)+(a.d.k?" (locked)":"")+'<small>'+items(a.id).length+' in this layer</small></span><em>Change</em>':(layers().length?'<i class="none"></i><span>Pick a layer<small>'+layers().length+' on the map</small></span><em>Choose</em>':'<i class="none"></i><span>No layer yet<small>Make one to start plotting</small></span><em>New layer</em>'))+'</button>'+
-      '<div class="tools">'+[["pt","Point"],["ln","Line"],["ar","Area"],["ms","Measure"]].map(t=>'<button data-t="'+t[0]+'">'+ic(t[0])+t[1]+'</button>').join("")+'</div>'+(R.on||R.busy?"":'<button class="btn go w" id="kC">Connect the rover</button>')}
+      '<button class="lay" id="kL">'+(a?'<i style="background:'+a.d.c+'"></i><span>'+esc(a.d.n)+(a.d.k?" (locked)":"")+'<small>'+things(a.id)+' in this layer</small></span><em>Change</em>':(layers().length?'<i class="none"></i><span>Pick a layer<small>'+layers().length+' on the map</small></span><em>Choose</em>':'<i class="none"></i><span>No layer yet<small>Make one to start plotting</small></span><em>New layer</em>'))+'</button>'+
+      '<div class="tools">'+[["pt","Point"],["ln","Line"],["ar","Area"],["ms","Measure"],["sc","Scan"]].map(t=>'<button data-t="'+t[0]+'">'+ic(t[0])+t[1]+'</button>').join("")+'</div>'+(R.on||R.busy?"":'<button class="btn go w" id="kC">Connect the rover</button>')}
   el.innerHTML=h;
   const on=(i,f)=>{const e=$("#"+i,el);if(e)e.onclick=f};
   on("dX",dropDraft);on("dF",finish);on("dA",()=>shoot(3,addCorner));on("dU",()=>{S.draft.v.pop();keepDraft();drawDraft();dock()});on("dW",()=>{if(S.draft.walk){S.draft.walk=0;keepDraft();dock();return}walkSheet()});
   on("dH",()=>{const d=S.draft;if(d.hand&&!R.on){connect();return}d.hand=!d.hand;d.walk=0;keepDraft();dock();drawMe()});$$("#dK button",el).forEach(b=>b.onclick=()=>{S.draft.k=b.dataset.k;keepDraft();drawDraft();dock()});
   on("cY",()=>S.cross.done(clearMid()));on("cN",()=>S.cross.cancel());
   on("hX",()=>endShape(false));on("hS",()=>endShape(true));on("hD",()=>{S.shape.v.splice(S.shape.i,1);S.shape.i=null;S.shape.ch=1;drawHandles();dock()});on("hR",()=>shoot(5,v=>{S.shape.v[S.shape.i]=v;S.shape.ch=1;drawHandles()}));
+  if(m==="scan"&&SCAN)scanWire(on);
   on("nX",stopNav);on("sN",()=>itemSheet(S.last,true));on("sU",()=>{const r=CUR[S.last];if(r&&canEdit(r.d.l)){change("item",r.id,r.d,1);S.last=null;dock();toast(r.d.n+" taken off.")}});
   on("kL",()=>layers().length?layerSheet():newLayer());on("kC",connect);$$(".tools button",el).forEach(b=>b.onclick=()=>start(b.dataset.t));
   if(m==="nav")navTick();
@@ -622,37 +749,40 @@ function newLayer(then){
     $("#lg").onclick=f;$("#ln").onkeydown=e=>{if(e.key==="Enter")f()};$("#ln").focus()});
 }
 function layerSheet(){
-  const ls=layers(),dl=Object.values(CUR).filter(r=>r.del&&(r.kind==="layer"||(r.kind==="item"&&CUR[r.d.l]&&!CUR[r.d.l].del))).sort((a,b)=>b.ts-a.ts).slice(0,15);
-  sheet('<h2>Layers</h2><button class="btn go w" id="nl">'+ic("plus")+'New layer</button>'+(ls.length?'<div class="grp" id="ll">'+ls.map(l=>{const n=items(l.id).length;return '<div class="row'+(l.id===S.act?" act":"")+'" data-id="'+l.id+'"><button class="ey" data-a="eye" aria-label="'+(shown(l.id)?"Hide ":"Show ")+esc(l.d.n)+'">'+ic(shown(l.id)?"eye":"off")+'</button><button class="mid" data-a="use"><i style="background:'+l.d.c+'"></i><span>'+esc(l.d.n)+(l.d.k?" "+ic("lock","width:15px;height:15px;vertical-align:-2px"):"")+'<small>'+n+(n===1?" item":" items")+(l.id===S.act?" · plotting here":"")+'</small></span></button><button class="ey" data-a="more" aria-label="Options for '+esc(l.d.n)+'">'+ic("dots")+'</button></div>'}).join("")+'</div><p class="small">Tap a layer to plot in it. Tap the eye to show or hide it.</p>':'<p class="mute">No layers yet. Make one for each thing you\'re mapping, such as drain pits or a green edge.</p>')+
+  const ls=layers(),dl=Object.values(CUR).filter(r=>r.del&&(r.kind==="layer"||(r.kind==="item"&&CUR[r.d.l]&&!CUR[r.d.l].del&&!(r.d.sc&&r.d.sp>1)))).sort((a,b)=>b.ts-a.ts).slice(0,15);
+  sheet('<h2>Layers</h2><button class="btn go w" id="nl">'+ic("plus")+'New layer</button>'+(ls.length?'<div class="grp" id="ll">'+ls.map(l=>{const n=things(l.id);return '<div class="row'+(l.id===S.act?" act":"")+'" data-id="'+l.id+'"><button class="ey" data-a="eye" aria-label="'+(shown(l.id)?"Hide ":"Show ")+esc(l.d.n)+'">'+ic(shown(l.id)?"eye":"off")+'</button><button class="mid" data-a="use"><i style="background:'+l.d.c+'"></i><span>'+esc(l.d.n)+(l.d.k?" "+ic("lock","width:15px;height:15px;vertical-align:-2px"):"")+'<small>'+n+(n===1?" item":" items")+(l.id===S.act?" · plotting here":"")+'</small></span></button><button class="ey" data-a="more" aria-label="Options for '+esc(l.d.n)+'">'+ic("dots")+'</button></div>'}).join("")+'</div><p class="small">Tap a layer to plot in it. Tap the eye to show or hide it.</p>':'<p class="mute">No layers yet. Make one for each thing you\'re mapping, such as drain pits or a green edge.</p>')+
     '<h3>Course map</h3><div class="grp">'+[["photo","Aerial photo","","Jan 2026"+(SH.m.length?", lined up with "+SH.m.length+" mark"+(SH.m.length>1?"s":""):"")]].concat(REFSETS).concat([["names","Names on the map","",""]]).map(r=>'<label class="row tg"><span>'+r[1]+(r[3]?'<small>'+r[3]+'</small>':"")+'</span><input type="checkbox" data-b="'+r[0]+'"'+(S.bg[r[0]]?" checked":"")+'></label>').join("")+'</div>'+
     '<h3>Irrigation and drainage plans</h3><div class="grp">'+PLANSETS.filter(r=>REF[r[0]].length).map(r=>'<label class="row tg"><i style="background:'+r[2]+'"></i><span>'+esc(r[1])+'<small>'+esc(r[3])+'</small></span><input type="checkbox" data-b="'+r[0]+'"'+(S.bg[r[0]]?" checked":"")+'></label>').join("")+'</div>'+
-    (dl.length?'<h3>Recently deleted</h3><div class="grp">'+dl.map(r=>'<div class="row"><span class="gt">'+esc(r.d.n)+'<small>'+(r.kind==="layer"?"Layer":"From "+esc(CUR[r.d.l].d.n))+" · "+esc(r.who)+'</small></span><button class="lk" data-back="'+r.id+'">Put back</button></div>').join("")+'</div>':"")+
+    (dl.length?'<h3>Recently deleted</h3><div class="grp">'+dl.map(r=>'<div class="row"><span class="gt">'+esc(r.d.sn||r.d.n)+'<small>'+(r.kind==="layer"?"Layer":"From "+esc(CUR[r.d.l].d.n))+" · "+esc(r.who)+'</small></span><button class="lk" data-back="'+r.id+'">Put back</button></div>').join("")+'</div>':"")+
     '<p class="small">Surveying as <b>'+esc(S.me||"nobody yet")+'</b>. <button class="lk in" id="cw">Change</button></p>');
   $("#nl").onclick=()=>newLayer();$("#cw").onclick=()=>whoSheet(layerSheet);
   if($("#ll"))$("#ll").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".row").dataset.id;
     if(b.dataset.a==="eye"){S.vis[id]=shown(id)?0:1;put("vis",S.vis);draw();keepScroll(layerSheet)}else if(b.dataset.a==="use"){S.act=id;S.vis[id]=1;S.last=null;put("act",id);put("vis",S.vis);draw();dock();closeSheet();zoomLayer(id)}else layerOpts(id)};
   $$("[data-b]").forEach(b=>b.onchange=()=>{const k=b.dataset.b;S.bg[k]=b.checked?1:0;put("bg",S.bg);if(b.checked&&!R.on&&k!=="main"&&PLANSETS.some(p=>p[0]===k)){S.follow=false;zoomPlan(k)}drawRef()});
-  $$("[data-back]").forEach(b=>b.onclick=()=>needMe(()=>{const r=CUR[b.dataset.back];change(r.kind,r.id,r.d);toast(r.d.n+" is back.");layerSheet()}));
+  $$("[data-back]").forEach(b=>b.onclick=()=>needMe(()=>{const r=CUR[b.dataset.back];(r.d.sc?Object.values(CUR).filter(x=>x.kind==="item"&&x.del&&x.d.sc===r.d.sc):[r]).forEach(x=>change(x.kind,x.id,x.d));toast((r.d.sn||r.d.n)+" is back.");layerSheet()}));
 }
+const things=l=>{const a=items(l),z=new Set();let n=0;a.forEach(r=>{if(r.d.sc)z.add(r.d.sc);else n++});return n+z.size};
 function keepScroll(f){const y=$(".sheet").scrollTop;f();$(".sheet").scrollTop=y}
 function zoomLayer(id){const v=[].concat(...items(id).map(r=>r.d.v.map(p=>[p[0],p[1]])));if(v.length&&!S.follow||v.length&&!R.on)map.fitBounds(L.latLngBounds(v).pad(.15),{...pad(),maxZoom:20})}
 function layerOpts(id){
-  const l=layer(id),it=items(id),A=it.filter(r=>r.d.k==="ar").reduce((s,r)=>s+areaOf(r.d.v),0),Ln=it.filter(r=>r.d.k==="ln").reduce((s,r)=>s+lineLen(r.d.v),0);let c=l.d.c;
-  sheet('<h2>'+esc(l.d.n)+'</h2><p class="mute">'+[it.filter(r=>r.d.k==="pt").length+" points",Ln?fmtD(Ln)+" of line":"",A?fmtA(A)+" in total":""].filter(Boolean).join(" · ")+'</p><div class="acts"><button class="btn go" id="oe">Export</button><button class="btn soft" id="os">Share a link</button><button class="btn soft" id="oo">Show only this</button><button class="btn soft" id="ok">'+(l.d.k?"Unlock":"Lock")+'</button></div>'+
+  const l=layer(id),all=items(id),it=all.filter(r=>!r.d.sc),zs=Object.values(scans()).filter(s=>s.l===id),A=it.filter(r=>r.d.k==="ar").reduce((s,r)=>s+areaOf(r.d.v),0),Ln=it.filter(r=>r.d.k==="ln").reduce((s,r)=>s+lineLen(r.d.v),0);let c=l.d.c;
+  sheet('<h2>'+esc(l.d.n)+'</h2><p class="mute">'+[it.length||!zs.length?it.filter(r=>r.d.k==="pt").length+" points":"",Ln?fmtD(Ln)+" of line":"",A?fmtA(A)+" in total":"",zs.length?zs.length+(zs.length===1?" scan":" scans"):""].filter(Boolean).join(" · ")+'</p><div class="acts"><button class="btn go" id="oe">Export</button><button class="btn soft" id="os">Share a link</button><button class="btn soft" id="oo">Show only this</button><button class="btn soft" id="ok">'+(l.d.k?"Unlock":"Lock")+'</button></div>'+
+    (zs.length?'<h3>Scans</h3><div class="grp">'+zs.reverse().map(s=>'<button class="row li" data-z="'+s.id+'"><span class="gt">'+esc(s.n)+'<small>'+scanPts(s).length.toLocaleString("en-AU")+' points · '+esc(when(s.at))+'</small></span></button>').join("")+'</div>':"")+
     (it.length?'<h3>In this layer</h3><div class="grp">'+it.slice().reverse().slice(0,60).map(r=>'<button class="row li" data-i="'+r.id+'"><span class="gt">'+esc(r.d.n)+'<small>'+(r.d.k==="pt"?"Point":r.d.k==="ln"?"Line, "+fmtD(lineLen(r.d.v)):"Area, "+fmtA(areaOf(r.d.v)))+(howOf(r.d.v)!=="r"?" · "+SRC[howOf(r.d.v)].toLowerCase():"")+'</small></span></button>').join("")+'</div>':"")+
     (l.d.k?"":'<h3>Change it</h3><label>Name<input id="on" maxlength="60" value="'+esc(l.d.n)+'" autocomplete="off"></label>'+swatch(c)+'<div class="acts"><button class="btn soft" id="ov">Save changes</button><button class="btn soft red" id="od">Delete layer</button></div>'));
   $("#oe").onclick=()=>exportSheet({layers:[id]});$("#os").onclick=()=>share(l.d.n,PAGE+"?layer="+id);
   $("#oo").onclick=()=>{layers().forEach(x=>{S.vis[x.id]=x.id===id?1:0});EXTRA().forEach(k=>{S.bg[k]=0});put("vis",S.vis);put("bg",S.bg);draw();drawRef();closeSheet();S.follow=false;zoomLayer(id)};
   $("#ok").onclick=()=>needMe(()=>{change("layer",id,{...l.d,k:l.d.k?0:1});layerOpts(id)});
+  $$("[data-z]").forEach(b=>b.onclick=()=>scanView(b.dataset.z));
   $$("[data-i]").forEach(b=>b.onclick=()=>{const r=CUR[b.dataset.i];S.vis[id]=1;put("vis",S.vis);S.follow=false;centre(middle(r.d.v),Math.max(19,map.getZoom()));itemSheet(r.id)});
   $$("#cs button").forEach(b=>b.onclick=()=>{c=b.dataset.c;$$("#cs button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
   if($("#ov"))$("#ov").onclick=()=>needMe(()=>{const n=$("#on").value.trim();if(!n)return;change("layer",id,{...l.d,n,c});closeSheet();toast("Saved.")});
-  if($("#od"))$("#od").onclick=()=>{sheet('<h2>Delete “'+esc(l.d.n)+'”?</h2><p class="mute">It goes for everyone, with the '+it.length+' item'+(it.length===1?"":"s")+' in it. You can put it back from the bottom of Layers.</p><div class="acts"><button class="btn bad" id="dy">Delete layer</button><button class="btn soft" data-close>Keep it</button></div>');$("#dy").onclick=()=>needMe(()=>{change("layer",id,l.d,1);if(S.act===id){S.act="";put("act","")}S.last=null;closeSheet();dock()})};
+  if($("#od"))$("#od").onclick=()=>{sheet('<h2>Delete “'+esc(l.d.n)+'”?</h2><p class="mute">It goes for everyone, with the '+things(id)+' item'+(things(id)===1?"":"s")+' in it. You can put it back from the bottom of Layers.</p><div class="acts"><button class="btn bad" id="dy">Delete layer</button><button class="btn soft" data-close>Keep it</button></div>');$("#dy").onclick=()=>needMe(()=>{change("layer",id,l.d,1);if(S.act===id){S.act="";put("act","")}S.last=null;closeSheet();dock()})};
 }
 function when(s){const d=new Date(s);return isNaN(d)?"":d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})+", "+d.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})}
 const gridOf=()=>setting("grid").r||"2020";
 function itemSheet(id,edit){
-  const r=CUR[id];if(!r||r.del)return;const d=r.d,l=CUR[d.l],p=d.v[0],how=howOf(d.v),acc=d.v.map(q=>q[3]).filter(x=>x!=null),c=EN(p,gridOf(),gridOf());S.sel=id;draw();
+  const r=CUR[id];if(!r||r.del)return;if(r.d.sc)return scanView(r.d.sc);const d=r.d,l=CUR[d.l],p=d.v[0],how=howOf(d.v),acc=d.v.map(q=>q[3]).filter(x=>x!=null),c=EN(p,gridOf(),gridOf());S.sel=id;draw();
   const rows=d.k==="pt"?[["Easting",c.E.toFixed(3)],["Northing",c.N.toFixed(3)],["Height",p[2]!=null?p[2].toFixed(3)+" m (guide only)":"Not recorded"]]:d.k==="ln"?[["Length",fmtD(lineLen(d.v))],["Corners",d.v.length]]:[["Area",fmtA(areaOf(d.v))],["Around the edge",fmtD(lineLen(d.v,true))],["Corners",d.v.length]];
   rows.push(["How",SRC[how]+(acc.length?", ± "+fmtD(Math.max(...acc)):"")],["Plotted",(d.by||r.who)+", "+when(d.at)],["Layer",l.d.n]);
   sheet('<h2>'+esc(d.n||"No name")+'</h2>'+(d.t?'<p class="mute">'+esc(d.t)+'</p>':"")+'<dl>'+rows.map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join("")+'</dl><div class="acts"><button class="btn go" id="ig">Take me there</button><button class="btn soft" id="ie">Export</button><button class="btn soft" id="is">Share location</button><button class="btn soft" id="ir">'+(d.k==="pt"?"Move it":"Reshape")+'</button></div><h3>Name and note</h3><label>Name<input id="in" maxlength="80" value="'+esc(d.n)+'" autocomplete="off"></label><label>Note<textarea id="it" maxlength="400" rows="2">'+esc(d.t)+'</textarea></label><label>Layer<select id="il">'+layers().map(x=>'<option value="'+x.id+'"'+(x.id===d.l?" selected":"")+'>'+esc(x.d.n)+'</option>').join("")+'</select></label><div class="acts"><button class="btn soft" id="iv">Save changes</button><button class="btn soft red" id="ix">Delete</button></div>',{onClose:()=>{S.sel=null;draw()}});
@@ -728,7 +858,7 @@ function lineUp(){
 }
 const FIXIT='<div class="grp"><details class="row dt"><summary>The rover isn\'t in the list</summary><p>Pair it in the device\'s Bluetooth settings first. “Previously connected” in those settings is normal: the real connection is made from this page.</p><p><b>On the H6:</b> Settings &gt; Apps &gt; Chrome &gt; Permissions &gt; Nearby devices &gt; Allow, then restart the H6.</p></details><details class="row dt"><summary>“Couldn\'t connect”</summary><p>Something else has the rover. Close 12d and any South app, and turn Bluetooth off on the other tablet. If that doesn\'t do it, turn the rover off and on.</p></details><details class="row dt"><summary>It connects but never goes green</summary><p>Get out in the open, away from trees and the shed, and give it a few minutes. If it says “No corrections”, the rover has lost its correction service: check its SIM or signal.</p></details></div>';
 function helpSheet(){
-  sheet('<h2>How to use this</h2><h3>Every time</h3><ol class="ol"><li>Turn the rover on. Close 12d and any South app: only one thing can use the rover at a time.</li><li>Tap <b>Connect the rover</b> and pick it from the list.</li><li>Wait outside for the card at the top to go green: <b>Full RTK fix</b>.</li></ol><h3>Plot something</h3><ol class="ol"><li>Tap the layer name and pick a layer, or make a new one. One layer for each kind of thing: drain pits, a green edge, a cable run.</li><li><b>Point:</b> stand the pole on it, hold it upright and still, tap Point. It saves by itself. Tap <b>Name it</b> once and the next ones count up: Pit 1, Pit 2, Pit 3.</li><li><b>Line or area:</b> tap Add corner at each corner, then Finish. For curves, tap <b>Walk the edge</b> and it drops corners as you go.</li><li><b>Measure</b> gives you a distance or an area without saving it.</li></ol><h3>Find something again</h3><p>Tap it on the map, then <b>Take me there</b>. The arrow turns as you walk. In the last metre and a half it shows how far north, south, east or west to move. It works for sprinkler heads, valves and today\'s pins too: turn them on in Layers.</p><h3>Get a file out</h3><p>Tap the export button at the top. Pick the layers, pick what it\'s for (12d, Google Earth, spreadsheet, GIS) and save it. To export one thing, tap it on the map first.</p><h3>No signal</h3><p>Keep going. Everything is kept on the device and uploads when it\'s back in range. Open this page once on Wi-Fi first so the map is saved. <span id="hs"></span></p><h3>What to trust</h3><p>Solid dots and lines came off the rover with a full fix. Hollow dots and dashed lines were rough or put on by hand. The photo and the course map are only good to about 1 to 2 m. Use 12d for levels, volumes, boundaries and anything a contractor builds from.</p><h3>If it won\'t connect</h3>'+FIXIT);
+  sheet('<h2>How to use this</h2><h3>Every time</h3><ol class="ol"><li>Turn the rover on. Close 12d and any South app: only one thing can use the rover at a time.</li><li>Tap <b>Connect the rover</b> and pick it from the list.</li><li>Wait outside for the card at the top to go green: <b>Full RTK fix</b>.</li></ol><h3>Plot something</h3><ol class="ol"><li>Tap the layer name and pick a layer, or make a new one. One layer for each kind of thing: drain pits, a green edge, a cable run.</li><li><b>Point:</b> stand the pole on it, hold it upright and still, tap Point. It saves by itself. Tap <b>Name it</b> once and the next ones count up: Pit 1, Pit 2, Pit 3.</li><li><b>Line or area:</b> tap Add corner at each corner, then Finish. For curves, tap <b>Walk the edge</b> and it drops corners as you go.</li><li><b>Measure</b> gives you a distance or an area without saving it.</li></ol><h3>Scan a green</h3><ol class="ol"><li>Fix the rover to the cart or mower, upright and solid. Measure from the turf to the bottom of the rover.</li><li>Tap <b>Scan</b>, type that height in, pick how often it logs, and start.</li><li>Drive one lap around the edge, then up and back about 1.5 m apart, at walking pace. It logs by itself and uploads as it goes. If the fix drops out it stops and tells you.</li><li>Tap <b>Finish</b> for the green in 3D, with its slopes. <b>Save the points</b> gives you the file for the pin tool or 12d.</li></ol><h3>Find something again</h3><p>Tap it on the map, then <b>Take me there</b>. The arrow turns as you walk. In the last metre and a half it shows how far north, south, east or west to move. It works for sprinkler heads, valves and today\'s pins too: turn them on in Layers.</p><h3>Get a file out</h3><p>Tap the export button at the top. Pick the layers, pick what it\'s for (12d, Google Earth, spreadsheet, GIS) and save it. To export one thing, tap it on the map first.</p><h3>No signal</h3><p>Keep going. Everything is kept on the device and uploads when it\'s back in range. Open this page once on Wi-Fi first so the map is saved. <span id="hs"></span></p><h3>What to trust</h3><p>Solid dots and lines came off the rover with a full fix. Hollow dots and dashed lines were rough or put on by hand. The photo and the course map are only good to about 1 to 2 m. Use 12d for levels, volumes, boundaries and anything a contractor builds from.</p><h3>If it won\'t connect</h3>'+FIXIT);
   swState();
 }
 
@@ -752,18 +882,18 @@ if("serviceWorker" in navigator&&!DEMO&&/github\.io$/.test(location.hostname)){
 /* ---------- go ---------- */
 $("#fix").onclick=()=>{R.err="";roverSheet()};$("#bLayers").onclick=layerSheet;$("#bOut").onclick=()=>exportSheet();$("#bHelp").onclick=helpSheet;$("#bFit").onclick=()=>{S.follow=false;$("#bLocate").classList.remove("on");fitCourse()};
 $("#bLocate").onclick=()=>{S.follow=true;$("#bLocate").classList.add("on");if(!R.on)phone();const h=here();if(h)centre(h.ll,Math.max(20,map.getZoom()));else{toast(R.on?"Waiting for the rover…":"Finding you with this device's own GPS…");const t=setInterval(()=>{const q=here();if(q){clearInterval(t);if(S.follow)centre(q.ll,19)}},500);setTimeout(()=>clearInterval(t),25000)}};
-addEventListener("online",()=>{flush();pull()});addEventListener("beforeunload",e=>{if(CAP){e.preventDefault()}});
+addEventListener("online",()=>{flush();pull()});addEventListener("beforeunload",e=>{if(CAP||(SCAN&&!SCAN.paused)){if(SCAN)keepScan();e.preventDefault()}});
 document.addEventListener("visibilitychange",async()=>{if(document.visibilityState!=="visible")return;flush();pull();try{if(R.on&&navigator.wakeLock)R.wake=await navigator.wakeLock.request("screen")}catch(e){}});
 setInterval(()=>{status();if($("#nav")&&!fresh())navTick()},1000);setInterval(()=>{if(document.visibilityState==="visible"){flush();pull()}},60000);setInterval(()=>{if(S.out.length)flush()},15000);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if(DEMO)demo();
-merge();SH=shiftNow();if(S.draft&&S.draft.v)S.mode="draw";draw();drawDraft();drawRef();dock();status();loadRef();pull().then(()=>{flush();openLink()});auto();
+merge();SH=shiftNow();if(S.draft&&S.draft.v)S.mode="draw";scanBack();draw();drawDraft();drawRef();dock();status();loadRef();pull().then(()=>{flush();openLink()});auto();
 if(!get("seen",0)&&!QS.get("item")&&!QS.get("layer")&&!QS.get("plan")){put("seen",1);if(!window.SV_QUIET)helpSheet()}
 
 /* a pretend rover for looking around: ?demo=1 */
 function demo(){
   const nm=b=>{let c=0;for(let i=0;i<b.length;i++)c^=b.charCodeAt(i);return "$"+b+"*"+("0"+c.toString(16).toUpperCase()).slice(-2)+"\r\n"},pos=window.SV_POS=window.SV_POS||[-38.12069,145.24435],a=(v,w)=>{v=Math.abs(v);const d=Math.floor(v);return String(d).padStart(w,"0")+((v-d)*60).toFixed(7).padStart(10,"0")},t0=Date.now();let t;
-  const f={open:async function(){this.readable=new ReadableStream({start:c=>{const en=new TextEncoder();t=setInterval(()=>{const z=()=>(Math.random()-.5)*1.4e-7,q=window.SV_Q||(Date.now()-t0<1500?5:4);c.enqueue(en.encode(nm("GNGGA,215100.00,"+a(pos[0]+z(),2)+",S,"+a(pos[1]+z(),3)+",E,"+q+",31,0.6,"+(21.48+Math.random()*.01).toFixed(3)+",M,3.9,M,1.0,0012")+nm("GNGST,215100.00,0.01,0.01,0.01,0,0.008,0.007,0.014")))},200)},cancel:()=>clearInterval(t)})},close:async()=>{}};
+  const f={open:async function(){this.readable=new ReadableStream({start:c=>{const en=new TextEncoder();t=setInterval(()=>{const z=()=>(Math.random()-.5)*1.4e-7,q=window.SV_Q||(Date.now()-t0<1500?5:4);c.enqueue(en.encode(nm("GNGGA,215100.00,"+a(pos[0]+z(),2)+",S,"+a(pos[1]+z(),3)+",E,"+q+",31,0.6,"+((window.SV_ALT==null?21.48:window.SV_ALT)+Math.random()*.01).toFixed(3)+",M,3.9,M,1.0,0012")+nm("GNGST,215100.00,0.01,0.01,0.01,0,0.008,0.007,0.014")))},200)},cancel:()=>clearInterval(t)})},close:async()=>{}};
   Object.defineProperty(navigator,"serial",{configurable:true,value:{requestPort:async()=>f,getPorts:async()=>[]}});
 }
 

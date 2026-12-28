@@ -604,7 +604,7 @@ map.on("zoomend moveend",function(){applyShow()});
 var SVAPI=window.SV_API||"https://script.google.com/macros/s/AKfycbzNIORtaMBN-4CbHfjl28D9uWLTtqS16TZBPMPB_amS98j3sctrHjekmnlRkUpXik37/exec",SVK=TEST?"hw.survey.t":"hw.survey";
 var SV=ls(SVK)||{rev:"",items:{}},SVHIDE=ls("hw.svhide")||{};
 function svLayers(){return Object.keys(SV.items).map(function(k){return SV.items[k]}).filter(function(r){return r.kind==="layer"&&!r.del}).sort(function(a,b){return String(a.d.at||"").localeCompare(String(b.d.at||""))})}
-function svItems(l){return Object.keys(SV.items).map(function(k){return SV.items[k]}).filter(function(r){if(r.kind!=="item"||r.del||(l&&r.d.l!==l))return false;var y=SV.items[r.d.l];return !!(y&&!y.del)})}
+function svItems(l){return Object.keys(SV.items).map(function(k){return SV.items[k]}).filter(function(r){if(r.kind!=="item"||r.del||r.d.sc||(l&&r.d.l!==l))return false;/* sc = part of a cart scan: hundreds of points, only shown in the survey tool */var y=SV.items[r.d.l];return !!(y&&!y.del)})}
 /* The tool can slide its photo to line up with the rover. This map's photo doesn't move, so the survey moves by the same amount the other way: drawn only, never saved. */
 function svShift(){var b=SV.items["S.base"],m=(b&&!b.del&&b.d.m)||[];if(!m.length)return [0,0];var a=0,o=0;m.forEach(function(x){a+=x.p[0]-x.q[0];o+=x.p[1]-x.q[1]});return [a/m.length,o/m.length]}
 function svLL(r){var s=svShift();return r.d.v.map(function(p){return [p[0]-s[0],p[1]-s[1]]})}
