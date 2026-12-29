@@ -62,7 +62,7 @@ function need(p,q){
       return {...o,none:1,w:"The label doesn't say for "+r.d.toLowerCase(),tgt:r.d};
     }
   }
-  if(p.water){const w=p.water;if(w.wet)return {...o,wet:[w.wet[0],w.wet[1]],within:w.wet[2],w:w.w};if(w.dry)return {...o,dry:w.dry,w:w.w};if(w.soil)return {...o,soil:1,w:w.w}}
+  if(p.water){const w=p.water;if(w.wet)return {...o,wet:[w.wet[0],w.wet[1]],within:w.wet[2],goes:w.goes,w:w.w};if(w.dry)return {...o,dry:w.dry,w:w.w};if(w.soil)return {...o,soil:1,w:w.w}}
   if(L&&L.rows.length&&!(q&&q.tgt))return {...o,ask:1,w:"Pick what it's for first"};
   return {...o,none:1,w:"Nothing on file about watering in"};
 }
@@ -79,7 +79,7 @@ function water(sheet,P){
     o.mm=rnd(mm*2)/2;o.lo=lo;o.hi=hi;o.lead=lead.n;o.over=hi!=null&&lo>hi;
   }else o.mm=null;
   const t=wet.concat(wetNo).map(n=>n.within).filter(Boolean);o.within=t.length?Math.min(...t):null;
-  o.passes=o.mm?Math.max(1,Math.ceil(o.mm/2-1e-9)):null;
+  o.passes=o.mm?Math.max(1,Math.ceil(o.mm/2-1e-9),...wet.map(n=>n.goes||1)):null;
   o.why=wet.concat(wetNo,soil).map(n=>n.n+": "+n.w);
   return o;
 }
