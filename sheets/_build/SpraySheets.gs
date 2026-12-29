@@ -113,7 +113,7 @@ function ssPractice() {
   const J = JSON.parse(UrlFetchApp.fetch('https://andranf.github.io/ranfurlie-greens/sheets/practice.json?t=' + Date.now()).getContentText()), day = ssToday_();
   const id = 'S' + Date.now().toString(36).toUpperCase(), was = J.issue.id;
   J.issue.test = J.close.test = true; J.issue.d.date = day; J.close.d.date = day; J.issue.post = J.issue.post.split(was.toLowerCase()).join(id.toLowerCase());
-  J.issue.id = J.close.id = id; J.issue.cid = J.close.cid = id;
+  J.issue.id = J.close.id = id; J.issue.cid = J.close.cid = id; J.issue.water = true;
   const a = ssIssue_(J.issue), m = ssMix_({ id: J.issue.id, test: '1' }), c = ssClose_(J.close), n = ssPublic_({}).items.length;
   Logger.log('issued rev ' + a.d.rev + ', posted ' + (a.posted || 0) + ', notes ' + JSON.stringify(a.notes) + ' | sheet PDF ' + (a.pdf ? a.pdf.url : 'none') + ' | mixing guide ok=' + m.ok + ' | record notes ' + JSON.stringify(c.notes) + ' PDF ' + (c.pdf ? c.pdf.url : 'none') + ' | practice rows in the public list ' + n);
 }
@@ -294,9 +294,9 @@ function ssAsk_(b, id, d) {
     ssPut_(b, [{ id: 'W' + id, kind: 'water', d: rec }]);
   });
   if (test) return rec;
-  if (!key || !/^https:\/\/api\.anthropic\.com\//.test(url || '')) return Object.assign(rec, { err: 'Watering is on the list, but the link to Claude is not switched on yet, so nothing has been set in Cirrus.' });
+  if (!key || !/^https:\/\/api\.anthropic\.com\//.test(url || '')) return Object.assign(rec, { err: 'Watering is asked for. Claude sets it on the next hourly run, about 40 past the hour from 5:40 am to 9:40 pm. Wait for Ready to run.' });
   const r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + key, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'experimental-cc-routine-2026-04-01' }, payload: JSON.stringify({ text: 'Water request ' + rq }), muteHttpExceptions: true });
-  return r.getResponseCode() < 300 ? rec : Object.assign(rec, { err: 'Claude did not take the watering request (' + r.getResponseCode() + '). Press Set the watering again.' });
+  return r.getResponseCode() < 300 ? rec : Object.assign(rec, { err: 'Claude did not answer straight away (' + r.getResponseCode() + '). It sets the watering on the next hourly run, about 40 past the hour. Wait for Ready to run.' });
 }
 function ssWater_(b) {
   const o = ssRows_(b.test === true)[String(b.id)]; if (!o || o.d.st !== 'issued') throw new Error('That sheet is not issued.');
