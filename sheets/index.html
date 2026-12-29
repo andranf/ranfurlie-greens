@@ -150,6 +150,7 @@ function programs(ids,A){
   const on={},miss=[];ids.forEach(i=>{const a=A[i];if(!a)return;const p=PROG[a.s];
     if(a.h===4&&a.s==="Greens"){miss.push("4th green (on Lynx)");return}
     if(a.h===5&&a.s==="Tees"){miss.push("5th tee (on Lynx)");return}
+    if(p===24&&!a.h&&!/^(Members' putting green|Himalayan green|Greens nursery)$/.test(a.n)){miss.push(a.n);return}
     if(p)on[p]=1;else miss.push(a.s)});
   return {on:Object.keys(on).map(Number),miss:[...new Set(miss)]};
 }
@@ -393,9 +394,9 @@ function endPick(ok){const p=V.pick;V.pick=null;document.body.classList.remove("
 const inHalf=a=>V.half==="all"||(a.h&&(V.half==="f"?a.h<=9:a.h>9));
 function dock(){
   if(!V.pick)return;const sel=V.pick.areas,m=SS.areaOf(sel,A);
-  const chip=s=>{const g=AL.filter(a=>a.s===s&&inHalf(a)&&(V.half!=="all"||s!=="Greens"||a.h)),all=g.length&&g.every(a=>sel.indexOf(a.id)>=0);return g.length?'<button class="chip" data-a="surf" data-s="'+esc(s)+'" aria-pressed="'+all+'">'+esc({"Approaches and surrounds":"Surrounds","Range and practice":"Range","Nurseries and other":"Nurseries","Amstel lawns":"Amstel"}[s]||s)+'</button>':""};
+  const chip=s=>{const g=AL.filter(a=>a.s===s&&inHalf(a)&&!a.x),all=g.length&&g.every(a=>sel.indexOf(a.id)>=0);return g.length?'<button class="chip" data-a="surf" data-s="'+esc(s)+'" aria-pressed="'+all+'">'+esc({"Approaches and surrounds":"Surrounds","Range and practice":"Range","Nurseries and other":"Nurseries","Amstel lawns":"Amstel"}[s]||s)+'</button>':""};
   $("dock").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="num">'+(m/1e4).toFixed(2)+' ha</div><div class="small">'+(sel.length?sel.length+" area"+(sel.length>1?"s":"")+", "+Math.round(m).toLocaleString("en-AU")+" m²":"Tap areas on the map, or use the buttons")+'</div></div><div style="display:flex;gap:8px"><button class="btn soft" data-a="pickclear">Clear</button><button class="btn go" data-a="pickdone">Done</button></div></div>'+
-    '<div class="seg">'+[["all","All holes"],["f","Front 9"],["b","Back 9"]].map(x=>'<button data-a="half" data-h="'+x[0]+'" aria-pressed="'+(V.half===x[0])+'">'+x[1]+'</button>').join("")+'</div><div class="chips" style="margin-bottom:0">'+SURF.map(chip).join("")+'</div>';
+    '<div class="seg">'+[["all","All holes"],["f","Front 9"],["b","Back 9"]].map(x=>'<button data-a="half" data-h="'+x[0]+'" aria-pressed="'+(V.half===x[0])+'">'+x[1]+'</button>').join("")+'</div><div class="chips" style="margin-bottom:0">'+SURF.map(x=>chip(x)+(x==="Greens"&&V.half==="all"&&A.g13578?'<button class="chip" data-a="hima" aria-pressed="'+(sel.indexOf("g13578")>=0)+'">Himalayan</button>':"")).join("")+'</div>';
 }
 
 /* ---------- the draft ---------- */
@@ -539,8 +540,8 @@ const ACT={
   open(e){V.id=e.dataset.id;go("sheet")},
   new(){needMe(()=>{const dr=get("draft",null);if(dr&&(dr.areas.length||dr.prods.length)&&!DB.items[dr.id]&&!confirmed("Start a new sheet? The unfinished one on this phone goes."))return;V.s=blank();go("build")})},resume(){needMe(()=>{V.s=get("draft",null)||blank();go("build")})},
   pick(){startPick(V.s.areas,a=>{V.s.areas=a;blocks()})},pickdone(){endPick(1)},pickclear(){V.pick.areas=[];paint();dock()},half(e){V.half=e.dataset.h;dock()},
-  surf(e){const s=e.dataset.s,g=AL.filter(a=>a.s===s&&inHalf(a)&&(V.half!=="all"||s!=="Greens"||a.h)).map(a=>a.id),all=g.every(i=>V.pick.areas.indexOf(i)>=0);V.pick.areas=V.pick.areas.filter(i=>g.indexOf(i)<0).concat(all?[]:g);paint();dock()},
-  hamap(){V.s.haSet=0;blocks()},rigs(e){V.s.rig={...RIGS.find(r=>r.s===e.dataset.s)};blocks()},rig(e){V.s.rig={...RIGS[+e.dataset.i]};blocks()},split(e){V.s.split=e.dataset.v;blocks()},
+  surf(e){const s=e.dataset.s,g=AL.filter(a=>a.s===s&&inHalf(a)&&!a.x).map(a=>a.id),all=g.every(i=>V.pick.areas.indexOf(i)>=0);V.pick.areas=V.pick.areas.filter(i=>g.indexOf(i)<0).concat(all?[]:g);paint();dock()},
+  hima(){const a=V.pick.areas,i=a.indexOf("g13578");if(i<0)a.push("g13578");else a.splice(i,1);paint();dock()},hamap(){V.s.haSet=0;blocks()},rigs(e){V.s.rig={...RIGS.find(r=>r.s===e.dataset.s)};blocks()},rig(e){V.s.rig={...RIGS[+e.dataset.i]};blocks()},split(e){V.s.split=e.dataset.v;blocks()},
   add(){V.cat="";picker()},cat(e){V.cat=V.cat===e.dataset.c?"":e.dataset.c;document.querySelectorAll('#layer [data-a="cat"]').forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===V.cat));plist()},
   addp(e){const p=P[e.dataset.id],rows=p.lab?p.lab.rows:[];V.s.prods.push({id:p.id,r:p.last?p.last.r:rows.length===1?rows[0].lo:p.rate&&p.rate.lo||0,tgt:rows.length===1?rows[0].k:""});shut();blocks()},drop(e){V.s.prods=V.s.prods.filter(q=>q.id!==e.dataset.id);blocks()},per(e){const q=V.s.prods.find(x=>x.id===e.dataset.id);q.per=q.per==="100"?"":"100";blocks()},
   savedraft(e){send(e,"Saving",async()=>{const s=JSON.parse(JSON.stringify(V.s)),id=s.id;delete s.id;s.st="draft";const r=await call("ssSave",{items:[{id,kind:"sheet",d:s,cid:uid("C")}]});if(!r.ok)throw new Error(r.error);keep(id,"sheet",s);put("draft",null);say("Saved. It's on the calendar as a draft.");V.day=s.date;V.month=s.date.slice(0,7);go("cal")})},
