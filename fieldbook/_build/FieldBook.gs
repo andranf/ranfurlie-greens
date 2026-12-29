@@ -14,6 +14,11 @@
  *
  *   POST fbPending / fbDecide {review}  member finds waiting, and approve or deny (review passcode only)
  *
+ * TREES (29 Dec 2026), page fieldbook/trees/. Staff use the staff passcode. Tree contractors have their own, which opens the trees and NOTHING else here.
+ *   POST fbtLogin {code}   POST fbtData {token, rev, chk, arev}   POST fbtSave {token, items}   POST fbtPhoto / fbtGetPhotos {token, id(s)}
+ *   "Trees 2024" tab = the arborist's audit, never changed. "Tree log" tab = everything since, ADD ONLY. Risk ratings and work still to do are in there,
+ *   so none of it ever goes in a public file.
+ *
  * MEMBER FINDS come in through a SEPARATE web address, the deployment "Field book members inbox". It is made from a version saved with
  * FB_GATE = 'members', and that version answers fbmSend and fbmStatus and NOTHING ELSE in this project, so the address on the
  * members page can't be used to reach staff names, keys, the survey or the safety register. Always put FB_GATE back to 'off' afterwards.
@@ -28,7 +33,9 @@ const FB_HEAD = {
   'Survey counts': ['Survey ID', 'Date', 'Counted by', 'Spot', 'Minutes', 'Species', 'Scientific name', 'Native or introduced', 'Count'],
   Photos: ['Photo ID', 'Saved at', 'File ID', 'Small'],
   'Member finds': ['Sent at', 'ID', 'Status', 'Member name', 'Says it is', 'Count', 'Seen at', 'Where', 'Latitude', 'Longitude', 'Location from', 'Note', 'Photo ID', 'Decided at', 'Decided as', 'Reason given', 'Data', 'Phone'],
-  Settings: ['Setting', 'Value', 'What it does']
+  Settings: ['Setting', 'Value', 'What it does'],
+  'Trees 2024': ['Tag', 'Area', 'Position', 'Botanical name', 'Common name', 'Origin', 'Height m', 'Canopy radius m', 'Trunk width cm', 'Age', 'Health', 'Structure', 'What was seen', 'Arborist comments', 'Priority', 'Recommended work', 'Work detail', 'Useful life', 'Audit map', 'Casey register no', 'Latitude', 'Longitude', 'Position from'],
+  'Tree log': ['Changed at', 'Saved at', 'ID', 'Tag', 'What', 'Date', 'Who', 'From', 'Species', 'Area', 'Work done', 'Priority now', 'Note', 'Photos', 'Latitude', 'Longitude', 'Removed', 'Data', 'Client ID', 'Device']
 };
 const FB_HIDE = ['bandicoot', 'orchid'];   // where these are never leaves the staff side
 const FB_MAX = 60;
@@ -40,6 +47,7 @@ const FB_LIMIT = { day: 150, hour: 50, phone: 12, waiting: 300 };   // member fi
   const g = globalThis, prevGet = g.doGet, prevPost = g.doPost;
   if (typeof prevGet !== 'function' || typeof prevPost !== 'function') return;
   const act = { fbLogin: b => fbLogin_(b), fbData: b => fbData_(b), fbSave: b => fbSave_(b), fbPhoto: b => fbPhoto_(b), fbGetPhotos: b => fbGetPhotos_(b), fbPending: b => fbPending_(), fbDecide: b => fbDecide_(b) };
+  const tree = { fbtLogin: b => fbtLogin_(b), fbtData: fbtData_, fbtSave: fbtSave_, fbtPhoto: fbtPhoto_, fbtGetPhotos: fbtGetPhotos_ };
   if (FB_GATE === 'members') { g.doGet = fbMemGet_; g.doPost = fbMemPost_; return; }
   g.doGet = function (e) {
     const p = (e && e.parameter) || {};
@@ -54,6 +62,13 @@ const FB_LIMIT = { day: 150, hour: 50, phone: 12, waiting: 300 };   // member fi
         if (b.action !== 'fbLogin' && !fbOk_(b.token)) return json_({ ok: false, locked: true, error: 'Put the staff passcode in again.' });
         if ((b.action === 'fbPending' || b.action === 'fbDecide') && !fbOk_(b.review, 1)) return json_({ ok: false, relock: true, error: 'Put the review passcode in again.' });
         return json_(act[b.action](b));
+      } catch (err) { return json_({ ok: false, error: msg_(err) }); }
+    }
+    if (b && typeof b.action === 'string' && Object.prototype.hasOwnProperty.call(tree, b.action)) {
+      try {
+        const role = b.action === 'fbtLogin' ? '' : fbtRole_(b.token);
+        if (b.action !== 'fbtLogin' && !role) return json_({ ok: false, locked: true, error: 'Put the passcode in again.' });
+        return json_(tree[b.action](b, role));
       } catch (err) { return json_({ ok: false, error: msg_(err) }); }
     }
     return prevPost(e);
@@ -93,6 +108,7 @@ function fbSetup() {
   const have = fbSet_(), st = fbTab_('Settings'), add = [];
   if (!('Review passcode' in have)) add.push(['Review passcode', fbCode_(), "Yours only. Type it in place of the staff one to approve or deny members' finds."]);
   if (!('Member finds' in have)) add.push(['Member finds', 'On', 'Put Off here to stop members sending finds in.']);
+  if (!('Tree contractor passcode' in have)) add.push(['Tree contractor passcode', fbCode_(), 'For tree contractors. Opens the trees page and nothing else. Change it when a job is finished to shut them out.']);
   if (add.length) st.getRange(st.getLastRow() + 1, 1, add.length, 3).setNumberFormat('@').setValues(add);
   Logger.log('Field book sheet: ' + ss.getUrl());
 }
@@ -304,6 +320,86 @@ function fbDecide_(b) {
 }
 function fbBinPhoto_(id) { const sh = fbTab_('Photos'), l = sh.getLastRow(); if (l < 2) return; const v = sh.getRange(2, 1, l - 1, 3).getValues(), i = v.findIndex(r => String(r[0]) === id); if (i < 0) return; try { DriveApp.getFileById(String(v[i][2])).setTrashed(true); } catch (e) {} sh.deleteRows(i + 2, 1); }
 
+/* ---- trees ---- */
+const FBT_KIND = { fine: 'Checked, looks fine', limb: 'Lost a limb', gone: 'Removed', work: 'Work done', look: 'Needs a look', note: 'Note', move: 'Position fixed' };
+const FBT_PRI = ['High', 'Moderate', 'Low', 'None'];
+const FB_T = n => FB_HEAD['Trees 2024'].indexOf(n), FB_TL = n => FB_HEAD['Tree log'].indexOf(n);
+function fbtRole_(t) {
+  if (typeof t !== 'string' || t.length !== 64) return '';
+  const s = fbSet_(), a = fbNorm_(s['Staff passcode']), c = fbNorm_(s['Tree contractor passcode']); if (!s.Key) return '';
+  if (a.length > 5 && t === sha_('fb|' + s.Key + '|' + a)) return 'staff';
+  return c.length > 5 && t === sha_('fbc|' + s.Key + '|' + c) ? 'contractor' : '';
+}
+function fbtLogin_(b) {
+  const s = fbSet_(), code = fbNorm_(b.code), c = fbNorm_(s['Tree contractor passcode']);
+  if (Number(CacheService.getScriptCache().get('fbTry') || 0) < 40 && s.Key && c.length > 5 && code === c && c !== fbNorm_(s['Staff passcode']) && c !== fbNorm_(s['Review passcode'])) return { ok: true, token: sha_('fbc|' + s.Key + '|' + c), role: 'contractor' };
+  const r = fbLogin_(b); return r.ok ? { ok: true, token: r.token, role: 'staff' } : r;   // same count of wrong tries as the book
+}
+function fbtAudit_() { const sh = fbTab_('Trees 2024'), l = sh.getLastRow(); return l > 1 ? sh.getRange(2, 1, l - 1, FB_HEAD['Trees 2024'].length).getValues() : []; }
+function fbtRows_() {
+  const sh = fbTab_('Tree log'), l = sh.getLastRow(), o = {};
+  if (l > 1) sh.getRange(2, 1, l - 1, FB_HEAD['Tree log'].length).getValues().forEach(r => {
+    const id = String(r[FB_TL('ID')] || ''), ts = Number(r[FB_TL('Changed at')]) || 0; if (!id || (o[id] && o[id].ts > ts)) return;
+    let d; try { d = JSON.parse(String(r[FB_TL('Data')])); } catch (e) { return; }
+    o[id] = { id: id, ts: ts, who: String(r[FB_TL('Who')]), role: String(r[FB_TL('From')]), del: String(r[FB_TL('Removed')]) === 'Yes' ? 1 : 0, d: d };
+  });
+  return { rev: l, items: o };
+}
+function fbtData_(b, role) {
+  const out = { ok: true, role: role };
+  if (b.chk) { const a = fbtAudit_(), h = sha_(JSON.stringify(a)).slice(0, 16); out.arev = h; if (String(b.arev || '') !== h) { out.head = FB_HEAD['Trees 2024']; out.trees = a; } }
+  const last = fbTab_('Tree log').getLastRow();
+  if (String(b.rev || '') === String(last)) { out.same = true; out.rev = last; return out; }
+  const r = fbtRows_(); out.rev = r.rev;
+  out.items = Object.keys(r.items).map(k => { const x = r.items[k]; return role === 'contractor' && x.role !== 'contractor' ? Object.assign({}, x, { who: 'Course staff' }) : x; });
+  if (role === 'staff') out.staff = fbStaff_();
+  return out;
+}
+function fbtClean_(it, role, now, tags, have) {
+  const id = String((it && it.id) || ''), s = it && it.d, who = fbText_(it && it.who, 80);
+  if (!/^T[A-Z0-9]{4,40}$/.test(id)) throw new Error('Bad ID.');
+  if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('Nothing to save.');
+  if (who.length < 2) throw new Error('Put your name in first.');
+  if (!Object.prototype.hasOwnProperty.call(FBT_KIND, String(s.k))) throw new Error('Pick what happened.');
+  const t = tags[String(s.g)]; if (!t) throw new Error('No tree has that tag.');
+  if (!/^20\d\d-\d\d-\d\d$/.test(String(s.on)) || isNaN(Date.parse(s.on)) || Date.parse(s.on) > now + 864e5) throw new Error('Check the date.');
+  const was = have[id]; if (was && role === 'contractor' && was.role !== 'contractor') throw new Error('Course staff logged that one, so only they can change it.');
+  if (was && String(was.d.g) !== String(s.g)) throw new Error('That entry belongs to another tree.');
+  const d = { g: Number(s.g), k: String(s.k), on: String(s.on), n: String(s.n || '').replace(/[\u0000-\u0009\u000b-\u001f]+/g, ' ').trim().slice(0, 600) };
+  if (s.pr) { if (FBT_PRI.indexOf(String(s.pr)) < 0) throw new Error('Bad priority.'); d.pr = String(s.pr); }
+  if (d.k === 'work') { d.w = (Array.isArray(s.w) ? s.w : []).slice(0, 12).map(x => String(x).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 60)).filter(Boolean); d.left = s.left ? 1 : 0; if (!d.w.length && d.n.length < 3) throw new Error('Say what was done.'); }
+  if ((d.k === 'note' || d.k === 'look') && d.n.length < 3) throw new Error('Add a few words.');
+  if (d.k === 'move') { d.la = Number(s.la); d.lo = Number(s.lo); if (!(d.la > -38.1245 && d.la < -38.1165 && d.lo > 145.2375 && d.lo < 145.2512)) throw new Error("That spot isn't on the course."); }
+  if (s.ph) { d.ph = (Array.isArray(s.ph) ? s.ph : []).map(String).slice(0, 6); if (!d.ph.every(p => /^PTR-[A-Z0-9]{8,38}$/.test(p))) throw new Error('Bad photo.'); }
+  let ts = Math.round(Number(it.ts)) || now; if (ts > now + 60000) ts = now;
+  return { id: id, d: d, who: who, role: was ? was.role : role, ts: ts, del: it.del ? 'Yes' : '', cid: String(it.cid || '').slice(0, 60), t: t };
+}
+function fbtSave_(b, role) {
+  const list = Array.isArray(b.items) ? b.items : [], now = Date.now(), ok = [], bad = [], done = [];
+  if (!list.length || list.length > FB_MAX) throw new Error('Send between 1 and ' + FB_MAX + ' changes at a time.');
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const tags = {}; fbtAudit_().forEach(r => { tags[String(r[0])] = { s: r[FB_T('Common name')], a: r[FB_T('Area')] }; });
+    const sh = fbTab_('Tree log'), H = FB_HEAD['Tree log'], cur = fbtRows_(), have = cur.items, seen = {};
+    const from = Math.max(2, cur.rev - 1500); if (cur.rev >= from) sh.getRange(from, FB_TL('Client ID') + 1, cur.rev - from + 1, 1).getValues().forEach(r => { if (r[0]) seen[String(r[0])] = 1; });
+    list.forEach(it => { try { const o = fbtClean_(it, role, now, tags, have); have[o.id] = o; ok.push(o); } catch (err) { bad.push({ cid: String((it && it.cid) || ''), error: msg_(err) }); } });
+    const at = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), rows = [];
+    ok.forEach(o => {
+      done.push(o.cid); if (o.cid && seen[o.cid]) return; if (o.cid) seen[o.cid] = 1; const d = o.d;
+      // a removal keeps the name of whoever made it in Who; the entry it takes out keeps its own row above
+      rows.push([o.ts, at, o.id, d.g, FBT_KIND[d.k], d.on, o.who, o.role, fbText_(o.t.s, 80), fbText_(o.t.a, 60), fbText_((d.w || []).join(', ') + (d.k === 'work' && d.left ? ' (more to do)' : ''), 300), d.pr || '', fbText_(d.n, 600), (d.ph || []).join(', '), d.la || '', d.lo || '', o.del, JSON.stringify(d), o.cid, fbText_(b.ua, 160)]);
+    });
+    if (rows.length) {
+      const l = sh.getLastRow(), need = l + rows.length - sh.getMaxRows(), num = ['Changed at', 'Tag', 'Latitude', 'Longitude']; if (need > 0) sh.insertRowsAfter(sh.getMaxRows(), need + 500);
+      const g = sh.getRange(l + 1, 1, rows.length, H.length); g.setNumberFormats(rows.map(() => H.map(h => (num.indexOf(h) < 0 ? '@' : 'General')))); g.setValues(rows); SpreadsheetApp.flush();
+    }
+    return { ok: true, done: done, bad: bad, rev: sh.getLastRow() };
+  } finally { lock.releaseLock(); }
+}
+/* tree photos share the photo folder and tab, but only IDs starting PTR- can be put in or read from the trees page */
+function fbtPhoto_(b) { if (!/^PTR-[A-Z0-9]{8,38}$/.test(String(b.id || ''))) throw new Error('Bad photo.'); return fbPhoto_(b); }
+function fbtGetPhotos_(b) { const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter(i => /^PTR-[A-Z0-9]{8,38}$/.test(i)); if (!ids.length) return { ok: true, photos: {} }; return fbGetPhotos_({ ids: ids, full: b.full }); }
+
 /* ---- check it from the editor: saves one sighting, one survey and one photo, reads them back, then takes its own rows and file out ---- */
 function fbSelfTest() {
   const post = o => JSON.parse(doPost({ postData: { contents: JSON.stringify(o) } }).getContent()), get = p => JSON.parse(doGet({ parameter: p }).getContent()), out = [];
@@ -332,10 +428,21 @@ function fbSelfTest() {
   const ap = post({ action: 'fbData', token: t }).items.filter(x => x.id === 'S' + M + 1)[0]; say('approved one is in the book, without the name', ap && ap.d.k === 'bandicoot' && ap.d.m === 1 && !ap.d.mp && !/Self Test/.test(JSON.stringify(ap)));
   const ss = mp({ action: 'fbmStatus', ids: [M + 1, M + 2, 'MNOTREAL'] }).finds; say('member sees the answer', ss[M + 1].s === 'Approved' && ss[M + 2].s === 'Denied' && /Too far/.test(ss[M + 2].why) && !ss.MNOTREAL);
   say("members' address does nothing else", ['fbData', 'fbLogin', 'fbSave', 'fbPending', 'surveySave', 'keys'].every(x => mp({ action: x, token: t, review: rv.review }).error === 'Not available.') && ['ping', 'surveyData', 'fbPublic'].every(x => fbMemGet_({ parameter: { action: x } }).getContent() === '{"ok":true}'));
-  fbBinPhoto_('PTEST1'); fbBinPhoto_('P' + M + 1);
-  const MINE = /^([SVCP]TEST\d|[SAP]?MTESTTESTTEST\d)$/;   // only rows this test made
-  const wipe = (tab, col) => { const n = tab.getLastRow(); for (let i = n; i > Math.max(1, n - 40); i--) if (MINE.test(String(tab.getRange(i, col, 1, 1).getValues()[0][0]))) tab.deleteRows(i, 1); }, has = (tab, col) => { const n = tab.getLastRow(); return n > 1 && tab.getRange(2, col, n - 1, 1).getValues().some(r => MINE.test(String(r[0]))); }, F = fbTab_('Member finds');
-  [[L, 4], [P, 1], [C, 1], [F, 2]].forEach(q => wipe(q[0], q[1])); say('cleared up', ![[L, 4], [P, 1], [C, 1], [F, 2]].some(q => has(q[0], q[1])));
+  const cc = post({ action: 'fbtLogin', code: fbSet_()['Tree contractor passcode'] }), ct = cc.token, st = post({ action: 'fbtLogin', code: code }), day = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), X = 'TTESTTEST', PT = 'PTR-TESTTEST1';
+  const te = (i, o, who) => Object.assign({ id: X + i, cid: X + i + Math.random(), who: who || 'Self Test', ts: Date.now(), d: { g: 1, k: 'note', on: day, n: 'self test' } }, o || {}), tsv = (tk, items) => post({ action: 'fbtSave', token: tk, ua: 'self test', items: items });
+  say('trees: both passcodes', cc.ok && cc.role === 'contractor' && st.role === 'staff' && st.token === t && ct !== t); say('trees: wrong passcode, no token', !post({ action: 'fbtLogin', code: 'nope12' }).ok && post({ action: 'fbtData' }).locked === true);
+  say('trees: contractor gets nothing from the book', ['fbData', 'fbSave', 'fbPhoto', 'fbGetPhotos', 'fbPending', 'fbDecide'].every(x => post({ action: x, token: ct, items: [], ids: ['PTEST1'] }).locked === true));
+  const ta = post({ action: 'fbtData', token: ct, chk: 1 }); say('trees: audit loads', ta.ok && ta.trees.length === 1713 && ta.trees[0].length === ta.head.length && !ta.staff); say('trees: audit not sent twice', !post({ action: 'fbtData', token: ct, chk: 1, arev: ta.arev }).trees);
+  say('trees: staff save', tsv(t, [te(1), te(2, { d: { g: 1054, k: 'work', on: day, w: ['Deadwood'], left: 1, pr: 'Moderate', n: '' } })]).done.length === 2); say('trees: contractor save', tsv(ct, [te(3, { who: 'Climber, Tree Co', d: { g: 1054, k: 'limb', on: day, n: 'self test', ph: [PT] } })]).done.length === 1);
+  say('trees: photo in and out', post({ action: 'fbtPhoto', token: ct, id: PT, full: px, small: px }).ok && post({ action: 'fbtGetPhotos', token: ct, ids: [PT, 'PTEST1'] }).photos[PT] === px && !post({ action: 'fbtGetPhotos', token: ct, ids: ['PTEST1'] }).photos.PTEST1 && !post({ action: 'fbtPhoto', token: ct, id: 'PTEST9', full: px, small: px }).ok);
+  const mine = tk => post({ action: 'fbtData', token: tk }).items.filter(x => x.id.indexOf(X) === 0), tc = mine(ct), tf = mine(t); say('trees: contractor sees no staff names', tc.length === 3 && tc.filter(x => x.who === 'Course staff').length === 2 && tf.filter(x => x.who === 'Self Test').length === 2);
+  say("trees: contractor can't change a staff entry", tsv(ct, [te(1, { del: 1 })]).bad.length === 1); say('trees: contractor can undo their own', tsv(ct, [te(3, { del: 1, d: { g: 1054, k: 'limb', on: day, n: 'self test' } })]).done.length === 1 && mine(ct).filter(x => x.id === X + 3)[0].del === 1);
+  say('trees: bad ones refused', tsv(t, [te(4, { d: { g: 9999, k: 'note', on: day, n: 'self test' } }), te(5, { d: { g: 1, k: 'nope', on: day, n: 'self test' } }), te(6, { d: { g: 1, k: 'move', on: day, la: -37.8, lo: 145 } }), te(7, { d: { g: 1, k: 'fine', on: '2031-01-01' } })]).bad.length === 4);
+  say("trees: not on the members' address or in the public feed", ['fbtLogin', 'fbtData', 'fbtSave', 'fbtPhoto', 'fbtGetPhotos'].every(x => mp({ action: x, token: t, code: code }).error === 'Not available.') && !/TTESTTEST|self test/.test(JSON.stringify(get({ action: 'fbPublic' }))));
+  fbBinPhoto_(PT); fbBinPhoto_('PTEST1'); fbBinPhoto_('P' + M + 1);
+  const MINE = /^([SVCP]TEST\d|[SAP]?MTESTTESTTEST\d|TTESTTEST\d|PTR-TESTTEST\d)$/;   // only rows this test made
+  const wipe = (tab, col) => { const n = tab.getLastRow(); for (let i = n; i > Math.max(1, n - 40); i--) if (MINE.test(String(tab.getRange(i, col, 1, 1).getValues()[0][0]))) tab.deleteRows(i, 1); }, has = (tab, col) => { const n = tab.getLastRow(); return n > 1 && tab.getRange(2, col, n - 1, 1).getValues().some(r => MINE.test(String(r[0]))); }, F = fbTab_('Member finds'), TL = fbTab_('Tree log');
+  [[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3]].forEach(q => wipe(q[0], q[1])); say('cleared up', ![[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3]].some(q => has(q[0], q[1])));
   say('ping', get({ action: 'ping' }).ok); say('clip log', get({ action: 'clipData' }).ok); say('survey tool', get({ action: 'surveyData' }).ok);
   Logger.log(out.join('\n') + '\n' + (out.some(x => /^FAIL/.test(x)) ? 'SOMETHING FAILED' : 'ALL GOOD'));
 }
