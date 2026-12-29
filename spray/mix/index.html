@@ -91,6 +91,7 @@ function programs(ids,A){
   const on={},miss=[];ids.forEach(i=>{const a=A[i];if(!a)return;const p=PROG[a.s];
     if(a.h===4&&a.s==="Greens"){miss.push("4th green (on Lynx)");return}
     if(a.h===5&&a.s==="Tees"){miss.push("5th tee (on Lynx)");return}
+    if(p===24&&!a.h&&!/^(Members' putting green|Himalayan green|Greens nursery)$/.test(a.n)){miss.push(a.n);return}
     if(p)on[p]=1;else miss.push(a.s)});
   return {on:Object.keys(on).map(Number),miss:[...new Set(miss)]};
 }
