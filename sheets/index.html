@@ -183,6 +183,7 @@ function checks(s,x){
       if(d>=0&&iv&&iv<999&&d<iv)add("stop",p.n+": last went on "+dShort(last.d)+", "+d+" day"+(d===1?"":"s")+" before. The label wants at least "+iv,p.id)}
     if(p.minw&&s.rig&&s.rig.lha<p.minw)add("check",p.n+": label wants at least "+p.minw+" L/ha of water, this set-up is "+s.rig.lha,p.id);
     if(p.alone&&ps.length>1)add("check",p.alone,p.id);
+    (p.noton||[]).forEach(n=>{const hit=[...new Set(s.areas.map(i=>(A[i]||{}).s))].filter(z=>n[0].indexOf(z)>=0);if(hit.length)add(n[1],p.n+": "+n[2]+". You've picked "+list(hit).toLowerCase(),p.id)});
     if(p.k==="trikombi"&&s.rig&&/knapsack/i.test(s.rig.s))add("stop","Tri-Kombi's label says not from a knapsack",p.id);
     if(p.k==="compass"&&s.rig&&(s.rig.method==="handgun"||/knapsack/i.test(s.rig.s)))add("stop","Compass's label says not from a handgun or knapsack",p.id);
   });
@@ -220,7 +221,7 @@ function recipe(s,ti,kit){
   const step=big?50:tk.l>=60?5:1,dn=v=>Math.floor(v/step)*step,near=v=>Math.round(v/step)*step;
   const vol=p=>p.r*tk.ha*(p.u==="kg"?(lib[p.k].l_per_kg||.55):1),tot=ps.reduce((a,p)=>a+vol(p),0);
   /* how full before the first product: two thirds, unless a label wants it lower */
-  let f=.667;ps.forEach((p,i)=>{const w=kit.fill[p.k];if(w&&w[1]!=null){const b=ps.slice(0,i).reduce((a,q)=>a+vol(q),0)/tk.l;f=Math.min(f,w[1]-b-.03)}});
+  let f=.667,why=null;ps.forEach((p,i)=>{const w=kit.fill[p.k];if(w&&w[1]!=null){const b=ps.slice(0,i).reduce((a,q)=>a+vol(q),0)/tk.l,x=w[1]-b-.03;if(x<f){f=x;why=p}}});
   let fill=Math.max(step,near(f*tk.l));while(fill>step&&fill+tot>tk.l*.97)fill-=step;
   let level=fill;const out=[];
   ps.forEach((p,i)=>{
@@ -229,7 +230,7 @@ function recipe(s,ti,kit){
     else if(m<1){e.show=String(Math.round(m*1000));e.u="mL"}else{e.show=m<10?m.toFixed(2):trim(m,2);e.u="L"}
     e.amt=rnd(v,4);
     const w=kit.fill[p.k];
-    if(w&&w[0]){let to=dn(Math.min(w[0]*tk.l+step*.5,tk.l*.98-left));if(to-level>=step*.99&&to>w[0]*tk.l*.9){e.pre_l=rnd(to-level,4);level=to}}
+    if(w&&w[0]){let to=dn(Math.min(w[0]*tk.l+step*.5,tk.l*.98-left));if((to-level>=step*.99||(level<w[0]*tk.l*.98&&to-level>=step*.2))&&to>w[0]*tk.l*.9){e.pre_l=rnd(to-level,4);level=to}}
     level+=v;out.push(e);
   });
   const phs=ps.map(p=>kit.ph[p.k]).filter(Boolean),rig=s.rig,n=s.tk.reduce((a,t)=>a+t.n,0),same=tk.n;
@@ -240,6 +241,7 @@ function recipe(s,ti,kit){
   if(n>1)R.facts.push("Whole job: "+n+" tanks, "+trim(s.ha,2)+" ha");
   if(s.lastload)R.last_load=s.lastload;
   if(s.site)R.site_check=s.site;
+  if(why&&f<.6)R.fill_why=esc(lib[why.k].name)+"'s label wants it in with the tank no more than "+(kit.fill[why.k][1]===.25?"a quarter":kit.fill[why.k][1]===.5?"half":Math.round(kit.fill[why.k][1]*100)+"%")+" full, so it starts lower than usual.";
   if(phs.length)R.ph_max=Math.min(...phs);
   const wt=s.wat&&s.wat.on;
   if(wt)R.facts.push("Water in: "+s.wat.mm+" mm"+(s.wat.passes>1?" in "+s.wat.passes+" passes":"")+(s.wat.within?", "+within(s.wat.within):""));
@@ -247,7 +249,8 @@ function recipe(s,ti,kit){
   if(wt)rules.unshift("Water in "+s.wat.mm+" mm"+(s.wat.passes>1?" ("+s.wat.passes+" passes)":"")+(s.wat.within?" "+within(s.wat.within):"")+(s.wat.prog&&s.wat.prog.length?": run "+s.wat.prog.map(x=>PNAME[x]||x).join(" and ")+" in Cirrus Pro":""));
   (s.wat&&s.wat.miss||[]).forEach(m=>{if(wt)rules.push("Not on the wash-in program, water by hand or from Lynx: "+esc(m))});
   if(!wt&&s.dryh)rules.unshift("Keep water off it for "+(s.dryh>1?s.dryh+" hours":"1 hour"));
-  rules.push("Wind over 20 km/h or gusts over 30: stop","Never spray near golfers: work in the gaps behind groups");
+  const low=ps.filter(p=>(kit.wind||{})[p.k]).sort((a,b)=>kit.wind[a.k]-kit.wind[b.k])[0];
+  rules.push(low?"Wind over "+kit.wind[low.k]+" km/h ("+esc(lib[low.k].name)+"'s label) or gusts over 30: stop":"Wind over 20 km/h or gusts over 30: stop","Never spray near golfers: work in the gaps behind groups");
   if(rig.method==="handgun"){R.method="handgun";R.check_title="Rig check";
     R.checks=[["pre","Pre-start done in TurfDog",""],["rinse","Tank rinsed since last load",s.lastload?"Last load: "+s.lastload:""],["filters","Filters washed and refitted, lids tight",""],["leaks","No leaks at hoses, fittings or the "+(/knapsack/i.test(rig.s)?"wand":"gun"),""],
       ["rate","Bucket test done: "+rig.sp,""],["kit","Spill kit, wash water and eyewash on board",""],["sds","Labels and SDSs for all "+ps.length+" products at the shed",""],["site",s.site||"Spray signs out",""],["wx","Weather in the window","Wind under 15 km/h, gusts under 30"]]}
