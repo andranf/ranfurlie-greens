@@ -1,14 +1,14 @@
 {
  "build_label": "week of 30 December 2026",
- "built": "2026-12-30T05:41+1100",
- "asof": "2026-12-28",
- "asof_label": "Mon 28 Dec",
- "asof_long": "Monday 28 December 2026",
+ "built": "2026-12-30T06:19+1100",
+ "asof": "2026-12-29",
+ "asof_label": "Tue 29 Dec",
+ "asof_long": "Tuesday 29 December 2026",
  "latest": {
-  "t": 26.7,
-  "cool": 0.483,
-  "warm": 0.8281,
-  "label": "Mon 28 Dec"
+  "t": 27.8,
+  "cool": 0.373,
+  "warm": 0.9008,
+  "label": "Tue 29 Dec"
  },
  "model": {
   "cool_opt": 20.0,
@@ -18,13 +18,6 @@
   "crossover": 24.84
  },
  "hist": [
-  {
-   "d": "2026-11-29",
-   "lab": "29 Nov",
-   "t": 15.5,
-   "c": 0.72,
-   "w": 0.0862
-  },
   {
    "d": "2026-11-30",
    "lab": "30 Nov",
@@ -227,17 +220,24 @@
    "t": 26.7,
    "c": 0.483,
    "w": 0.8281
+  },
+  {
+   "d": "2026-12-29",
+   "lab": "29 Dec",
+   "t": 27.8,
+   "c": 0.373,
+   "w": 0.9008
   }
  ],
  "stats": {
-  "cool14": 0.799,
-  "cool14_prev": 0.864,
-  "warm14": 0.35976500054577876,
-  "warm14_prev": 0.24873129124734442,
-  "clip14": 8.0,
-  "gvx21": 24.6
+  "cool14": 0.762,
+  "cool14_prev": 0.863,
+  "warm14": 0.41328720378086486,
+  "warm14_prev": 0.24811838297254005,
+  "clip14": 7.11,
+  "gvx21": 26.1
  },
- "headline_hist": "Greens GP is <em>holding</em> steady",
+ "headline_hist": "Heat has <em>eased</em> greens GP",
  "forecast": {
   "source": "Open-Meteo",
   "days": [
@@ -245,96 +245,96 @@
     "d": "2026-12-30",
     "dow": "Wed",
     "lab": "30 Dec",
-    "tmax": 20.2,
-    "tmin": 13.3,
-    "t": 16.8,
-    "c": 0.8398,
-    "w": 0.1259,
+    "tmax": 19.5,
+    "tmin": 12.7,
+    "t": 16.1,
+    "c": 0.7777,
+    "w": 0.1038,
     "hot": false
    },
    {
     "d": "2026-12-31",
     "dow": "Thu",
     "lab": "31 Dec",
-    "tmax": 17.6,
-    "tmin": 11.3,
-    "t": 14.5,
-    "c": 0.601,
-    "w": 0.0611,
+    "tmax": 17.9,
+    "tmin": 11.7,
+    "t": 14.8,
+    "c": 0.6396,
+    "w": 0.0687,
     "hot": false
    },
    {
     "d": "2027-01-01",
     "dow": "Fri",
     "lab": "1 Jan",
-    "tmax": 21.4,
-    "tmin": 11.6,
-    "t": 16.5,
-    "c": 0.8167,
-    "w": 0.117,
+    "tmax": 21.2,
+    "tmin": 11.5,
+    "t": 16.4,
+    "c": 0.8024,
+    "w": 0.1119,
     "hot": false
    },
    {
     "d": "2027-01-02",
     "dow": "Sat",
     "lab": "2 Jan",
-    "tmax": 23.8,
-    "tmin": 11.1,
-    "t": 17.4,
-    "c": 0.8981,
-    "w": 0.1536,
+    "tmax": 24.0,
+    "tmin": 10.4,
+    "t": 17.2,
+    "c": 0.8785,
+    "w": 0.1432,
     "hot": false
    },
    {
     "d": "2027-01-03",
     "dow": "Sun",
     "lab": "3 Jan",
-    "tmax": 24.0,
-    "tmin": 12.1,
-    "t": 18.1,
-    "c": 0.9391,
-    "w": 0.1806,
+    "tmax": 23.3,
+    "tmin": 12.2,
+    "t": 17.8,
+    "c": 0.9197,
+    "w": 0.1667,
     "hot": false
    },
    {
     "d": "2027-01-04",
     "dow": "Mon",
     "lab": "4 Jan",
-    "tmax": 21.5,
-    "tmin": 12.0,
-    "t": 16.8,
-    "c": 0.8398,
-    "w": 0.1259,
+    "tmax": 22.9,
+    "tmin": 11.3,
+    "t": 17.1,
+    "c": 0.8702,
+    "w": 0.1392,
     "hot": false
    },
    {
     "d": "2027-01-05",
     "dow": "Tue",
     "lab": "5 Jan",
-    "tmax": 35.1,
-    "tmin": 11.2,
-    "t": 23.1,
-    "c": 0.8487,
-    "w": 0.5332,
+    "tmax": 30.1,
+    "tmin": 10.9,
+    "t": 20.5,
+    "c": 0.9959,
+    "w": 0.3247,
     "hot": false
    }
   ]
  },
  "fc_band": [
-  14.5,
-  23.1
+  14.8,
+  20.5
  ],
  "headline_fc": "Close to <em>ideal</em> growing weather for the greens",
  "takeaways": [
   {
    "tone": "cool",
    "head": "Greens: near peak growth",
-   "detail": "Bent and Poa GP averages 83% this week. Expect strong clip yields and quick recovery."
+   "detail": "Bent and Poa GP averages 84% this week. Expect strong clip yields and quick recovery."
   },
   {
    "tone": "warm",
    "head": "Couch: still slow",
-   "detail": "Warm-season GP averages 19%, best on Tue at 53%. Couch recovers best once GP holds above 50%."
+   "detail": "Warm-season GP averages 15%, best on Tue at 32%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
