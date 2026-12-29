@@ -17,7 +17,7 @@
  * Log and Register are ADD ONLY. A change is a new row. The legal record is the Register tab and the PDFs:
  * Agricultural and Veterinary Chemicals (Control of Use) Regulations 2017 (Vic) reg 6: made within 48 hours, kept 2 years. Nothing here deletes.
  * Manual runs from the editor: ssSetup (makes the sheet, folder and anything missing), ssSelfTest (checks the routing, writes nothing),
- * ssPractice (one whole practice sheet, marked Test, posts to Andy only).
+ * ssPractice (one whole practice sheet, marked Test, nothing to Slack).
  * Added 29 Dec 2026.
  */
 const SS_HEAD = {
@@ -89,7 +89,7 @@ function ssSetup() {
    ['Crew passcode', ssCode_(), 'Lets the crew look at sheets and finish the record. They cannot issue or change a sheet.'],
    ['Can issue sheets', 'Andy Anderson, Ben Hartley, Neil Harper', 'Names offered on the Issued by list, separated by commas.'],
    ['Done for', 'Ranfurlie Golf Club, 825 Cranbourne-Frankston Rd, Cranbourne VIC 3977', 'Goes on every record as who the spraying was done for.'],
-   ['Slack post address', '', 'The Zapier hook that puts the post in #spraying. Leave blank to stop the posts.'],
+   ['Slack post address', '', 'The Slack incoming webhook for #spraying (starts https://hooks.slack.com/). Leave blank to stop the posts.'],
    ['Claude address', '', 'The web address of the Claude task that sets the watering in Cirrus Pro.'],
    ['Claude key', '', 'Paste the key for that Claude task here. It is moved out of this sheet the next time anyone opens the tool, and this cell then says Saved.']
   ].forEach(r => { if (!have[r[0]]) st.appendRow(r); });
@@ -108,13 +108,13 @@ function ssSelfTest() {
   Logger.log('ping ok=' + g.ok + ' | ssPublic ok=' + p.ok + ' items=' + (p.items || []).length + ' ' + (p.error || '') + ' | locked without a passcode=' + (n.locked === true));
 }
 
-/* a whole practice sheet, start to finish: issue, PDF, post (a DM to Andy), then the record. Rows are marked Test, nothing counts */
+/* a whole practice sheet, start to finish: issue, PDF, then the record. Rows are marked Test, nothing counts */
 function ssPractice() {
   const J = JSON.parse(UrlFetchApp.fetch('https://andranf.github.io/ranfurlie-greens/sheets/practice.json?t=' + Date.now()).getContentText()), day = ssToday_();
   const id = 'S' + Date.now().toString(36).toUpperCase(), was = J.issue.id;
   J.issue.test = J.close.test = true; J.issue.d.date = day; J.close.d.date = day; J.issue.post = J.issue.post.split(was.toLowerCase()).join(id.toLowerCase());
   J.issue.id = J.close.id = id; J.issue.cid = J.close.cid = id;
-  const a = ssIssue_(J.issue), m = ssMix_({ id: J.issue.id }), c = ssClose_(J.close), n = ssPublic_({}).items.length;
+  const a = ssIssue_(J.issue), m = ssMix_({ id: J.issue.id, test: '1' }), c = ssClose_(J.close), n = ssPublic_({}).items.length;
   Logger.log('issued rev ' + a.d.rev + ', posted ' + (a.posted || 0) + ', notes ' + JSON.stringify(a.notes) + ' | sheet PDF ' + (a.pdf ? a.pdf.url : 'none') + ' | mixing guide ok=' + m.ok + ' | record notes ' + JSON.stringify(c.notes) + ' PDF ' + (c.pdf ? c.pdf.url : 'none') + ' | practice rows in the public list ' + n);
 }
 
@@ -226,8 +226,9 @@ function ssIssue_(b) {
     ssPut_(b, [{ id: id, kind: 'sheet', d: d, cid: b.cid }]);
   });
   out.d = d;
-  try { const f = ssPdf_(id, d, null, b.img, test); out.pdf = f; ssLocked_(() => ssPut_(b, [{ id: 'P' + id, kind: 'pdf', d: { sheet: f, st: 'issued' } }])); } catch (e) { out.notes.push('The PDF copy did not save: ' + msg_(e)); }
-  if (b.post) { const r = ssSlack_(b.post, test, id); if (r) out.notes.push(r); else out.posted = 1; }
+  if (b.post) { let r; try { r = ssSlack_(b.post, test, id); } catch (e) { r = 'Slack could not be reached. Copy the post and put it in yourself.'; } if (r) out.notes.push(r); else out.posted = 1; }
+  try { out.pdf = ssPdf_(id, d, null, b.img, test); } catch (e) { out.notes.push('The PDF copy did not save: ' + msg_(e)); }
+  ssLocked_(() => ssPut_(b, [{ id: 'P' + id, kind: 'pdf', d: { sheet: out.pdf || null, st: 'issued', posted: out.posted || 0 } }]));
   if (b.water && d.wat && d.wat.on) { const w = ssAsk_(b, id, d); out.water = w; if (w.err) out.notes.push(w.err); }
   return out;
 }
@@ -271,11 +272,13 @@ function ssClose_(b) {
   return out;
 }
 
-/* ---- Slack, through the Zapier hook in Settings ---- */
+/* ---- Slack: straight to #spraying through Slack's own incoming webhook (the address in Settings). No Zapier: on 29 Dec 2026 Zapier hit its
+   monthly task limit, answered OK to every post and held them all ---- */
 function ssSlack_(text, test, id) {
-  const u = ssSettings_()['Slack post address']; if (!/^https:\/\/hooks\.zapier\.com\//.test(u || '')) return 'Not posted in #spraying: the post address is not set up yet.';
-  const r = UrlFetchApp.fetch(u, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ kind: 'sheet', id: id, text: String(text).slice(0, 3500), test: test ? '1' : '' }), muteHttpExceptions: true });
-  return r.getResponseCode() < 300 ? '' : 'Slack post not accepted (' + r.getResponseCode() + ').';
+  if (test) return 'Practice: nothing goes to Slack.';
+  const u = ssSettings_()['Slack post address']; if (!/^https:\/\/hooks\.slack\.com\//.test(u || '')) return 'Not posted in #spraying yet. Copy the post and put it in yourself.';
+  const r = UrlFetchApp.fetch(u, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ text: String(text).slice(0, 3500), unfurl_links: false, unfurl_media: false }), muteHttpExceptions: true });
+  return r.getResponseCode() === 200 ? '' : 'Slack did not take the post (' + r.getResponseCode() + '). Copy the post and put it in yourself.';
 }
 
 /* ---- watering in: writes the request, then starts the Claude task. Claude writes back in Water results. It only sets run times, never runs anything ---- */
@@ -318,7 +321,7 @@ function ssPdf_(id, d, c, img, test) {
     row('Applicator', e(c.app.n) + ', ' + e(c.app.ph) + (c.app.ac ? ', ACUP ' + e(c.app.ac) : '')) + row('Supervisor', c.sup && c.sup.n ? e(c.sup.n) + ', ' + e(c.sup.ph) : '') + row('Done for', e(c.client)) + row('Watered in', d.wat && d.wat.on ? e(c.wmm || d.wat.mm) + ' mm' : '') + row('Notes', e(c.notes)) + '</table>';
   else h += '<h2>The job</h2><table class="k">' + row('Date', D(d.date) + (d.start ? ', ' + T(d.start) + ' start' : '')) + row('Where', e(d.where)) + row('Area', d.ha + ' ha') + row('Applicator', e(d.app.n)) + row('Supervisor', e(d.sup && d.sup.n)) + row('Water in', d.wat && d.wat.on ? d.wat.mm + ' mm in ' + d.wat.passes + ' pass' + (d.wat.passes > 1 ? 'es' : '') : 'No') + row('Keep off until', e(d.ree)) + row('Notes', e(d.notes).replace(/\n/g, '<br>')) + '</table>';
   h += '<h2>Products</h2><table class="p"><tr><th>Product</th><th>APVMA no.</th><th>Rate</th><th>' + (c ? 'Used' : 'Total') + '</th><th>For</th>' + (c ? '<th>Batch</th>' : '') + '</tr>' + d.prods.map(p => '<tr><td><b>' + e(p.sn || p.n) + '</b><br><span class="s">' + e(p.ai) + '</span></td><td>' + e(p.ap) + '</td><td>' + rt(p.r, p.u) + '</td><td>' + am(c && Number((c.amts || {})[p.id]) || p.r * ha, p.u) + '</td><td>' + e(p.tn || p.why) + '</td>' + (c ? '<td>' + e((c.batch || {})[p.id]) + '</td>' : '') + '</tr>').join('') + '</table>';
-  h += '<h2>Sprayer</h2><table class="k">' + row('Sprayer', e(d.rig.s)) + row('Water', d.rig.lha + ' L/ha') + row('Nozzles', e(d.rig.nz)) + row('Speed', e(d.rig.sp)) + row('Pressure', e(d.rig.pr)) + row('Boom height', e(d.rig.bh)) + row('Tanks', d.tk.map(t => (t.n > 1 ? t.n + ' x ' : '') + Math.round(t.l) + ' L (' + Math.round(t.ha * 100) / 100 + ' ha)').join(' + ')) + '</table>' + (pic ? '<h2>Areas</h2>' + pic : '') + '</body></html>';
+  h += '<h2>Sprayer</h2><table class="k">' + row('Sprayer', e(d.rig.s)) + row('Water', d.rig.lha + ' L/ha') + row('Nozzles', e(d.rig.nz)) + row('Speed', e(d.rig.sp)) + row('Pressure', e(d.rig.pr)) + row('Boom height', e(d.rig.bh)) + row('Tanks', d.tk.map(t => (t.n > 1 ? t.n + ' x ' : '') + Math.round(t.l) + ' L (' + Math.round(t.ha * 100) / 100 + ' ha)').join(' + ')) + '</table>' + (pic ? '<h2 style="page-break-before:always">Areas</h2>' + pic : '') + '</body></html>';
   const name = (c ? c.date : d.date) + ' ' + String(d.n).replace(/[^\w \-().]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) + ' ' + id + (c ? ' RECORD' + (c.amend ? ' amended ' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd HHmm') : '') : ' sheet' + (d.rev > 1 ? ' v' + d.rev : '')) + '.pdf';
   const f = ssFolder_(c ? c.date : d.date, test).createFile(Utilities.newBlob(h, 'text/html', 'x.html').getAs('application/pdf').setName(name)); return { id: f.getId(), url: f.getUrl(), name: name };
 }
