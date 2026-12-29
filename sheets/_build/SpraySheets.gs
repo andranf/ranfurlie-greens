@@ -16,7 +16,8 @@
  *
  * Log and Register are ADD ONLY. A change is a new row. The legal record is the Register tab and the PDFs:
  * Agricultural and Veterinary Chemicals (Control of Use) Regulations 2017 (Vic) reg 6: made within 48 hours, kept 2 years. Nothing here deletes.
- * Manual runs from the editor: ssSetup (makes the sheet, folder and anything missing), ssSelfTest (checks the routing, writes nothing).
+ * Manual runs from the editor: ssSetup (makes the sheet, folder and anything missing), ssSelfTest (checks the routing, writes nothing),
+ * ssPractice (one whole practice sheet, marked Test, posts to Andy only).
  * Added 29 Dec 2026.
  */
 const SS_HEAD = {
@@ -105,6 +106,16 @@ function ssSettings_() {
 function ssSelfTest() {
   const g = JSON.parse(doGet({ parameter: { action: 'ping' } }).getContent()), p = JSON.parse(doGet({ parameter: { action: 'ssPublic' } }).getContent()), n = JSON.parse(doPost({ postData: { contents: JSON.stringify({ action: 'ssData', token: 'x' }) } }).getContent());
   Logger.log('ping ok=' + g.ok + ' | ssPublic ok=' + p.ok + ' items=' + (p.items || []).length + ' ' + (p.error || '') + ' | locked without a passcode=' + (n.locked === true));
+}
+
+/* a whole practice sheet, start to finish: issue, PDF, post (a DM to Andy), then the record. Rows are marked Test, nothing counts */
+function ssPractice() {
+  const J = JSON.parse(UrlFetchApp.fetch('https://andranf.github.io/ranfurlie-greens/sheets/practice.json?t=' + Date.now()).getContentText()), day = ssToday_();
+  const id = 'S' + Date.now().toString(36).toUpperCase(), was = J.issue.id;
+  J.issue.test = J.close.test = true; J.issue.d.date = day; J.close.d.date = day; J.issue.post = J.issue.post.split(was.toLowerCase()).join(id.toLowerCase());
+  J.issue.id = J.close.id = id; J.issue.cid = J.close.cid = id;
+  const a = ssIssue_(J.issue), m = ssMix_({ id: J.issue.id }), c = ssClose_(J.close), n = ssPublic_({}).items.length;
+  Logger.log('issued rev ' + a.d.rev + ', posted ' + (a.posted || 0) + ', notes ' + JSON.stringify(a.notes) + ' | sheet PDF ' + (a.pdf ? a.pdf.url : 'none') + ' | mixing guide ok=' + m.ok + ' | record notes ' + JSON.stringify(c.notes) + ' PDF ' + (c.pdf ? c.pdf.url : 'none') + ' | practice rows in the public list ' + n);
 }
 
 /* ---- passcodes ---- */
@@ -242,7 +253,7 @@ function ssClose_(b) {
     amended = !!was; c.at = at; c.by = ssText_(b.who, 60); c.cid = ssText_(b.cid, 60); c.amend = amended ? 1 : 0; c.client = s['Done for'] || '';
     ssPut_(b, [{ id: 'C' + id, kind: 'close', d: c }]);
     const P = ssTab_('People'), pv = P.getDataRange().getValues();
-    [c.app, c.sup].forEach(q => { if (!q || !q.n || !dig(q.ph)) return; const i = pv.findIndex(r => String(r[0]) === q.n), row = [ssText_(q.n, 60), String(q.ph).replace(/[^\d+ ]/g, '').trim().slice(0, 20), ssText_(q.ac || (i > 0 ? pv[i][2] : ''), 30), at, c.by]; if (i > 0) { if (String(pv[i][1]) !== row[1] || (q.ac && String(pv[i][2]) !== row[2])) P.getRange(i + 1, 1, 1, 5).setNumberFormat('@').setValues([row]); } else { ssAppend_('People', [row]); pv.push(row); } });
+    if (!test) [c.app, c.sup].forEach(q => { if (!q || !q.n || !dig(q.ph)) return; const i = pv.findIndex(r => String(r[0]) === q.n), row = [ssText_(q.n, 60), String(q.ph).replace(/[^\d+ ]/g, '').trim().slice(0, 20), ssText_(q.ac || (i > 0 ? pv[i][2] : ''), 30), at, c.by]; if (i > 0) { if (String(pv[i][1]) !== row[1] || (q.ac && String(pv[i][2]) !== row[2])) P.getRange(i + 1, 1, 1, 5).setNumberFormat('@').setValues([row]); } else { ssAppend_('People', [row]); pv.push(row); } });
     return { dup: 0 };
   });
   if (done.dup) return { ok: true, d: done.d, notes: [] };
