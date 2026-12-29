@@ -684,7 +684,7 @@ function render(){
       '<div class="amount">'+big(String(SHEET.startFill),"L")+tank(0,SHEET.startFill,!!st.fillAt)+'<div class="sub"><span>clean water</span><span>'+esc(R.fill_sub||"agitator on")+'</span></div></div>'+
       '<ol class="how">'+(R.fill_how?R.fill_how.map(function(x){return '<li>'+esc(x)+'</li>'}).join(""):'<li>Fill to '+SHEET.startFill+' L on the gauge</li><li>Agitator on until sprayed out</li><li>Rinse empty drums into the tank as you go</li>')+'</ol>'+
       '<div class="actions">'+back()+'<button class="btn go" type="button" data-act="fill">'+(st.fillAt?"Filled "+hm(st.fillAt)+" · Next":SHEET.startFill+" L in")+'</button></div>'+
-      '<details class="more"><summary>Why '+SHEET.startFill+' L</summary><div class="morebody"><p style="margin:0">About two-thirds of the '+SHEET.total+' L mix, so every product goes into plenty of moving water. The '+N+' products add about '+fmt(PROD_L,0)+' L, then you top up to '+SHEET.total+' L.</p></div></details>';
+      '<details class="more"><summary>Why '+SHEET.startFill+' L</summary><div class="morebody"><p style="margin:0">'+(R.fill_why||'About two-thirds of the '+SHEET.total+' L mix, so every product goes into plenty of moving water.')+' The '+N+' products add about '+fmt(PROD_L,0)+' L, then you top up to '+SHEET.total+' L.</p></div></details>';
   }
   else if(s.k==="prod"){
     var p=s.p, done=st.added[p.id];
@@ -701,7 +701,7 @@ function render(){
         '<dt>What</dt><dd>'+p.what+'</dd><dt>Type</dt><dd>'+p.form+'</dd>'+
         '<dt>Why here</dt><dd>'+fill(p.why,p)+'</dd><dt>Hazard</dt><dd>'+p.hazFull+'</dd>'+
         '<dt>PPE</dt><dd>'+p.ppe.map(function(k){return FULL[k]}).join("; ")+'</dd>'+
-        '<dt>Sheet</dt><dd>Order '+p.sheet+' on the GreenKeeper sheet</dd></dl>'+
+        (p.sheet?'<dt>Sheet</dt><dd>Order '+p.sheet+' on the GreenKeeper sheet</dd>':'')+'</dl>'+
         '<div class="src">'+p.src+'</div></div></details>';
   }
   else if(s.k==="topup"){
@@ -753,7 +753,7 @@ function renderRecipe(){
   var h='<li class="'+(st.fillAt?"done":(cur.k==="fill"?"now":""))+'"><span class="o">'+(st.fillAt?"✓":"W")+'</span><span class="nm">Water</span><span class="q">'+SHEET.startFill+'<u>L</u></span></li>';
   P.forEach(function(p,i){
     var cls=st.added[p.id]?"done":(cur.p===p?"now":"");
-    h+='<li class="'+cls+'"><span class="o">'+(st.added[p.id]?"✓":(i+1))+'</span><span class="nm">'+p.name+'<small>'+p.rate+(p.sheet!==i+1?' · sheet order '+p.sheet:'')+'</small></span><span class="q">'+p.show+'<u>'+p.u+'</u></span></li>';
+    h+='<li class="'+cls+'"><span class="o">'+(st.added[p.id]?"✓":(i+1))+'</span><span class="nm">'+p.name+'<small>'+p.rate+(p.sheet&&p.sheet!==i+1?' · sheet order '+p.sheet:'')+'</small></span><span class="q">'+p.show+'<u>'+p.u+'</u></span></li>';
   });
   h+='<li class="'+(st.topAt?"done":(cur.k==="topup"?"now":""))+'"><span class="o">'+(st.topAt?"✓":"W")+'</span><span class="nm">Top up to '+SHEET.total+' L</span><span class="q">'+fmt(SHEET.total-ALL)+'<u>L</u></span></li>';
   $("recipe").innerHTML=h;
