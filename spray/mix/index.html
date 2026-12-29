@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en-AU">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mixing guide</title>
+<meta name="robots" content="noindex">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f2f2f6;color:#1d1d1f;font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Segoe UI",Roboto,sans-serif}main{max-width:340px;padding:24px;text-align:center}h1{font-size:24px;letter-spacing:-.02em;margin:0 0 8px}@media (prefers-color-scheme:dark){body{background:#1c1c1e;color:#f5f5f7}}</style>
+<main><h1 id="h">Opening the mixing guide</h1><p id="p"></p></main>
+<script>/* Spray sheet sums, checks and the recipe builder. No screen code in here, so the page, the mixing guide and the tests all use the same sums.
+   Notes: Turf Data tasks/spray-sheets.md */
+const SS=(function(){
+"use strict";
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dObj=iso=>{const p=String(iso).split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]))};
+const dShort=iso=>{const d=dObj(iso);return DOW[d.getUTCDay()]+" "+d.getUTCDate()+" "+MON[d.getUTCMonth()]};
+const dLong=iso=>dShort(iso)+" "+dObj(iso).getUTCFullYear();
+const days=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
+const rnd=(v,n)=>{const k=Math.pow(10,n==null?0:n);return Math.round((v+Number.EPSILON)*k)/k};
+const trim=(v,n)=>String(rnd(v,n));
+const base=u=>u==="mL"||u==="L"?"L":"kg";
+/* an amount in L or kg, written the way the crew measure it */
+function amt(v,u){const b=base(u);if(!(v>0))return "0 "+b;if(v<1)return b==="L"?rnd(v*1000)+" mL":rnd(v*1000)+" g";if(v<10)return trim(v,2)+" "+b;return trim(v,v<100?1:0)+" "+b}
+const rateText=(r,u)=>{const b=base(u);return r<1&&r>0?trim(r*1000,1)+(b==="L"?" mL/ha":" g/ha"):trim(r,2)+" "+b+"/ha"};
+const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+
+/* ---------- areas ---------- */
+const areaOf=(ids,A)=>ids.reduce((t,i)=>t+(A[i]?A[i].a:0),0);
+function runs(h){h=[...new Set(h)].sort((a,b)=>a-b);const o=[];h.forEach(n=>{const l=o[o.length-1];if(l&&n===l[1]+1)l[1]=n;else o.push([n,n])});return o.map(r=>r[0]===r[1]?""+r[0]:r[1]===r[0]+1?r[0]+", "+r[1]:r[0]+" to "+r[1]).join(", ")}
+/* what was sprayed, in words: one line per surface */
+function where(ids,A,all){
+  const by={};ids.forEach(i=>{const a=A[i];if(a)(by[a.s]=by[a.s]||[]).push(a)});
+  return Object.keys(by).map(s=>{
+    const t=by[s],m=t.reduce((x,a)=>x+a.a,0),hs=t.filter(a=>a.h).map(a=>a.h),ot=t.filter(a=>!a.h).map(a=>a.n);
+    const full=all?Object.values(A).filter(a=>a.s===s&&a.h):[],every=full.length&&full.every(a=>ids.indexOf(a.id)>=0);
+    const w=[];if(hs.length)w.push(every?"all holes":(new Set(hs).size===1?"hole ":"holes ")+runs(hs));
+    if(ot.length)w.push(ot.length>4?ot.length+" other areas":list(ot));
+    return {s,m,t:w.join(", plus "),n:t.length,holes:[...new Set(hs)].sort((a,b)=>a-b)}});
+}
+const whereLine=w=>w.map(x=>x.s+": "+x.t).join(". ");
+
+/* ---------- tanks ---------- */
+/* total litres split into tanks. full = full tanks then what's left; even = the same in every tank */
+function tanks(ha,rig,split){
+  const tot=ha*rig.lha,cap=Math.min(rig.mix||rig.cap,rig.cap);if(!(tot>0)||!(cap>0))return [];
+  const n=Math.ceil(tot/cap-1e-6);
+  if(split==="even"||n===1)return [{l:tot/n,ha:ha/n,n}];
+  const f=Math.floor(tot/cap+1e-6),rest=tot-f*cap,o=[{l:cap,ha:cap/rig.lha,n:f}];
+  if(rest>.5)o.push({l:rest,ha:rest/rig.lha,n:1});return o;
+}
+const tankCount=t=>t.reduce((a,x)=>a+x.n,0);
+const perTank=(p,t)=>p.r*t.ha;
+
+/* ---------- watering in ---------- */
+/* what one product wants, given what it's being sprayed for */
+function need(p,q){
+  const L=p.lab,o={n:p.n};
+  if(L&&q&&q.tgt){
+    const r=L.rows.find(x=>x.k===q.tgt);
+    if(r){
+      if(r.w==="required"){const h=/within 1 h|commencing within 1/i.test(r.wq||""),im=/immediate/i.test(r.wq||"");return {...o,wet:r.mm||null,within:h?60:im?30:null,w:(L.via?"Same active as "+L.via+". ":"")+(r.wq||"Label: water in"),tgt:r.d}}
+      if(r.w==="leave_dry"||r.w==="do_not")return {...o,dry:1,w:r.wq||"Label: leave it on the leaf",tgt:r.d,leaf:1};
+      return {...o,none:1,w:"The label doesn't say for "+r.d.toLowerCase(),tgt:r.d};
+    }
+  }
+  if(p.water){const w=p.water;if(w.wet)return {...o,wet:[w.wet[0],w.wet[1]],within:w.wet[2],w:w.w};if(w.dry)return {...o,dry:w.dry,w:w.w};if(w.soil)return {...o,soil:1,w:w.w}}
+  if(L&&L.rows.length&&!(q&&q.tgt))return {...o,ask:1,w:"Pick what it's for first"};
+  return {...o,none:1,w:"Nothing on file about watering in"};
+}
+/* the whole tank: should it be watered in, how much, how soon, and does anything in it say no */
+function water(sheet,P){
+  const ns=sheet.prods.map(q=>P[q.id]?need(P[q.id],q):null).filter(Boolean);
+  const wet=ns.filter(n=>n.wet),wetNo=ns.filter(n=>("wet" in n)&&!n.wet),soil=ns.filter(n=>n.soil),dry=ns.filter(n=>n.dry),ask=ns.filter(n=>n.ask);
+  const want=wet.length>0||wetNo.length>0||soil.length>0,o={want,ns,ask,dry,clash:want&&(wet.length||wetNo.length)&&dry.length>0,why:[]};
+  if(!want)return o;
+  const lo=Math.max(0,...wet.map(n=>n.wet[0])),his=wet.map(n=>n.wet[1]).filter(Boolean),hi=his.length?Math.min(...his):null;
+  if(wet.length){
+    const lead=wet.filter(n=>n.wet[0]===lo)[0],h=lead.wet[1];
+    let mm=h&&h>lo?(lo+h)/2:lo;if(hi&&mm>hi)mm=hi;if(mm<lo)mm=lo;
+    o.mm=rnd(mm*2)/2;o.lo=lo;o.hi=hi;o.lead=lead.n;o.over=hi!=null&&lo>hi;
+  }else o.mm=null;
+  const t=wet.concat(wetNo).map(n=>n.within).filter(Boolean);o.within=t.length?Math.min(...t):null;
+  o.passes=o.mm?Math.max(1,Math.ceil(o.mm/2-1e-9)):null;
+  o.why=wet.concat(wetNo,soil).map(n=>n.n+": "+n.w);
+  return o;
+}
+const within=m=>!m?"":m<60?"straight away":m<120?"within 1 hour":m<1440?"within "+Math.round(m/60)+" hours":"within "+Math.round(m/1440)+" days";
+/* which Cirrus programs water which surface. Nothing else has a wash-in program */
+const PROG={"Greens":24,"Approaches and surrounds":24,"Fairways":46,"Tees":46};
+const PNAME={24:"#24 Spray App Grns/Srds",46:"#46 Spray App Tee/Fwy/Approach"};
+function programs(ids,A){
+  const on={},miss=[];ids.forEach(i=>{const a=A[i];if(!a)return;const p=PROG[a.s];
+    if(a.h===4&&a.s==="Greens"){miss.push("4th green (on Lynx)");return}
+    if(a.h===5&&a.s==="Tees"){miss.push("5th tee (on Lynx)");return}
+    if(p)on[p]=1;else miss.push(a.s)});
+  return {on:Object.keys(on).map(Number),miss:[...new Set(miss)]};
+}
+
+/* ---------- checks before it's issued ---------- */
+const PEST={Fungicide:1,Herbicide:1,Insecticide:1,PGR:1};
+function checks(s,x){
+  const o=[],P=x.P,A=x.A,add=(l,t,id)=>o.push({l,t,id}),ps=s.prods.map(q=>({q,p:P[q.id]})).filter(z=>z.p);
+  if(!s.areas.length)add("must","Tap the areas on the map first");
+  if(!(s.ha>0))add("must","Sprayed area is missing");
+  if(!s.rig||!(s.rig.lha>0))add("must","Pick the sprayer set-up");
+  if(!ps.length)add("must","Add at least one product");
+  if(!s.date)add("must","Pick the date");
+  if(!s.app||!s.app.n)add("must","Pick who's spraying");
+  ps.forEach(({q,p})=>{
+    if(!(q.r>0)){add("must",p.n+": put a rate in",p.id);return}
+    const rows=p.lab?p.lab.rows:[],row=rows.find(r=>r.k===q.tgt),b=base(p.u);
+    let lo=null,hi=null,src="label";
+    if(row){lo=row.lo;hi=row.hi}else if(p.rate){lo=p.rate.lo;hi=p.rate.hi}else if(rows.length){const h=rows.map(r=>r.hi).filter(Boolean),l=rows.map(r=>r.lo).filter(Boolean);hi=h.length?Math.max(...h):null;lo=l.length?Math.min(...l):null}
+    if(hi&&q.r>hi*1.005)add("stop",p.n+": "+rateText(q.r,b)+" is over the top label rate ("+rateText(hi,b)+(row?" for "+row.d.toLowerCase():"")+"). Off-label in Victoria only holds at or under it",p.id);
+    else if(lo&&q.r<lo*.995)add("check",p.n+": "+rateText(q.r,b)+" is under the label rate ("+rateText(lo,b)+(row?" for "+row.d.toLowerCase():"")+")",p.id);
+    if(rows.length&&!row)add("check",p.n+": pick what it's for, so the rate, interval and watering in can be checked",p.id);
+    if(!hi&&!lo&&PEST[p.t])add("check",p.n+": no label rate on file. Check "+rateText(q.r,b)+" against the drum",p.id);
+    if(PEST[p.t]&&!p.k)add("note",p.n+": no mixing notes on file, so it can't go in a mixing recipe yet",p.id);
+    const need=q.r*s.ha,have=x.stock?x.stock(p.id):null;
+    if(s.ha>0&&have!=null&&need>have+1e-6)add("check",p.n+": needs "+amt(need,b)+", "+(have>0?amt(have,b)+" on the shelf":"none on the shelf"),p.id);
+    /* same product again on the same ground */
+    const last=x.last?x.last(p.id,s):null;
+    if(last&&s.date){const d=days(last.d,s.date),iv=row&&row.iv?row.iv[0]:rows.length?Math.min(...rows.map(r=>r.iv&&r.iv[0]||999)):null;
+      if(d>=0&&iv&&iv<999&&d<iv)add("stop",p.n+": last went on "+dShort(last.d)+", "+d+" day"+(d===1?"":"s")+" before. The label wants at least "+iv,p.id)}
+    if(p.minw&&s.rig&&s.rig.lha<p.minw)add("check",p.n+": label wants at least "+p.minw+" L/ha of water, this set-up is "+s.rig.lha,p.id);
+    if(p.alone&&ps.length>1)add("check",p.alone,p.id);
+    if(p.k==="trikombi"&&s.rig&&/knapsack/i.test(s.rig.s))add("stop","Tri-Kombi's label says not from a knapsack",p.id);
+    if(p.k==="compass"&&s.rig&&(s.rig.method==="handgun"||/knapsack/i.test(s.rig.s)))add("stop","Compass's label says not from a handgun or knapsack",p.id);
+  });
+  const g=x.groups||{};
+  ps.filter(z=>z.p.t==="Fungicide"&&z.p.g).forEach(({p})=>{
+    const prev=x.lastFungicide?x.lastFungicide(s):null;if(!prev)return;
+    const a=String(p.g).split(/\D+/).filter(Boolean),hit=a.filter(n=>prev.g.indexOf(n)>=0);
+    if(hit.length)add("check",p.n+" is Group "+hit.join(" and ")+", the same as the last fungicide on this ground ("+prev.n+", "+dShort(prev.d)+")",p.id)});
+  const ks={};ps.forEach(z=>{if(z.p.k)ks[z.p.k]=z.p});
+  (x.clash||[]).forEach(c=>{if(ks[c.a]&&ks[c.b])add(c.l,c.w.replace("{a}",ks[c.a].n).replace("{b}",ks[c.b].n),ks[c.b].id)});
+  if(ks.magellan&&ps.filter(z=>PEST[z.p.t]).length>2)add("check","Magellan's label says no more than one other pesticide in the tank with it",ks.magellan.id);
+  const w=water(s,P);
+  if(w.clash)add("check","Watering in: "+list(w.ns.filter(n=>n.wet||("wet" in n)).map(n=>n.n))+" needs it, "+list(w.dry.map(n=>n.n))+" has to stay dry"+(w.dry.length===1&&w.dry[0].dry>1?" for "+w.dry[0].dry+" hours":" first")+". One of them won't do its job");
+  if(w.over)add("check","Watering in: the products want different amounts. The most one of them allows is "+w.hi+" mm, another needs at least "+w.lo+" mm");
+  if(w.want&&s.wat&&!s.wat.on&&(w.mm||w.ns.some(n=>("wet" in n)&&!n.wet)))add("check","The label wants this watered in, and watering in is switched off on the sheet");
+  if(s.wat&&s.wat.on){
+    if(!(s.wat.mm>0))add("must","Watering in is on: put the mm in");
+    if(w.dry.length&&!w.want)add("check","Watering in is on, but "+list(w.dry.map(n=>n.n))+" has to stay dry"+(w.dry[0].dry>1?" for "+w.dry[0].dry+" hours":""));
+    if(w.lo&&s.wat.mm<w.lo)add("check",s.wat.mm+" mm is under the "+w.lo+" mm "+w.lead+"'s label wants");
+    if(w.hi&&s.wat.mm>w.hi)add("check",s.wat.mm+" mm is over the "+w.hi+" mm the label allows");
+    const pr=programs(s.areas,A);if(pr.miss.length)add("note","No wash-in program covers: "+list(pr.miss)+". Water "+(pr.miss.length>1?"those":"that")+" in by hand or from Lynx");
+  }
+  if(s.ha>0&&s.rig&&s.rig.lha>0){const t=tanks(s.ha,s.rig,s.split);t.forEach(k=>{const v=ps.reduce((a,z)=>a+z.q.r*k.ha*(base(z.p.u)==="kg"?(z.p.lpk||.55):1),0);if(v>k.l*.5)add("check","The products alone are "+Math.round(v)+" L of a "+Math.round(k.l)+" L tank. Check the rates")})}
+  const rk={must:0,stop:1,check:2,note:3};return o.sort((a,b)=>rk[a.l]-rk[b.l]);
+}
+
+/* ---------- tank order and the mixing recipe ---------- */
+const order=(prods,P)=>{const o=q=>(P&&P[q.id]||{}).ord||q.o||60;return prods.slice().sort((a,b)=>o(a)-o(b))};
+const canMix=(s,P)=>s.prods.length>0&&s.prods.every(q=>P[q.id]&&P[q.id].k);
+const slugOf=(id,t)=>"sheet-"+String(id).toLowerCase()+(t?"-t"+t:"");
+/* sheet + the mixing library -> the recipe the mixing guide reads. Same maths as spray/_build/build.py */
+function recipe(s,ti,kit){
+  const tk=s.tk[ti],lib=kit.products,cfg=kit.config,ps=s.prods.slice().sort((a,b)=>(a.o||kit.ord[a.k]||60)-(b.o||kit.ord[b.k]||60)),big=tk.l>=200;
+  ps.forEach(p=>{if(!lib[p.k])throw new Error("No mixing notes for "+p.n)});
+  const step=big?50:tk.l>=60?5:1,dn=v=>Math.floor(v/step)*step,near=v=>Math.round(v/step)*step;
+  const vol=p=>p.r*tk.ha*(p.u==="kg"?(lib[p.k].l_per_kg||.55):1),tot=ps.reduce((a,p)=>a+vol(p),0);
+  /* how full before the first product: two thirds, unless a label wants it lower */
+  let f=.667;ps.forEach((p,i)=>{const w=kit.fill[p.k];if(w&&w[1]!=null){const b=ps.slice(0,i).reduce((a,q)=>a+vol(q),0)/tk.l;f=Math.min(f,w[1]-b-.03)}});
+  let fill=Math.max(step,near(f*tk.l));while(fill>step&&fill+tot>tk.l*.97)fill-=step;
+  let level=fill;const out=[];
+  ps.forEach((p,i)=>{
+    const L=lib[p.k],e=Object.assign({},L,{id:p.k,rate:rateText(p.r,p.u)}),m=p.r*tk.ha,v=vol(p),left=ps.slice(i).reduce((a,q)=>a+vol(q),0);
+    if(p.u==="kg"){if(m<1){e.show=String(Math.round(m*1000));e.u="g"}else{e.show=m.toFixed(m<10?2:1).replace(/\.?0+$/,"");e.u="kg"}}
+    else if(m<1){e.show=String(Math.round(m*1000));e.u="mL"}else{e.show=m<10?m.toFixed(2):trim(m,2);e.u="L"}
+    e.amt=rnd(v,4);
+    const w=kit.fill[p.k];
+    if(w&&w[0]){let to=dn(Math.min(w[0]*tk.l+step*.5,tk.l*.98-left));if(to-level>=step*.99&&to>w[0]*tk.l*.9){e.pre_l=rnd(to-level,4);level=to}}
+    level+=v;out.push(e);
+  });
+  const phs=ps.map(p=>kit.ph[p.k]).filter(Boolean),rig=s.rig,n=s.tk.reduce((a,t)=>a+t.n,0),same=tk.n;
+  const R={slug:slugOf(s.id,ti+1),title:s.n+(s.tk.length>1?(ti===0&&tk.n>1?", full tanks":ti===0?", full tank":", last tank"):""),sheet_name:s.n,sheet_id:s.id,sprayer:rig.s,applicator:[s.app.n,s.app.s||""],
+    date:dShort(s.date),date_long:dLong(s.date),date_iso:s.date,area_ha:rnd(tk.ha,4),rate_lha:rig.lha,mix_l:rnd(tk.l,tk.l<100?1:0),tank_cap_l:rig.cap,fill_l:fill,nozzles:rig.nz,speed:rig.sp,pressure:rig.pr,products:out};
+  R.facts=[rig.s+" · "+rig.nz+" · "+rig.sp+" · "+rig.pr,rig.lha+" L/ha",(same>1?same+" tanks of ":"")+R.mix_l+" L, "+trim(tk.ha,2)+" ha "+(same>1?"each":"")].map(t=>t.trim());
+  if(s.where)R.facts.push(s.where);
+  if(n>1)R.facts.push("Whole job: "+n+" tanks, "+trim(s.ha,2)+" ha");
+  if(s.lastload)R.last_load=s.lastload;
+  if(s.site)R.site_check=s.site;
+  if(phs.length)R.ph_max=Math.min(...phs);
+  const wt=s.wat&&s.wat.on;
+  if(wt)R.facts.push("Water in: "+s.wat.mm+" mm"+(s.wat.passes>1?" in "+s.wat.passes+" passes":"")+(s.wat.within?", "+within(s.wat.within):""));
+  const rules=(s.notes?s.notes.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(esc):[]);
+  if(wt)rules.unshift("Water in "+s.wat.mm+" mm"+(s.wat.passes>1?" ("+s.wat.passes+" passes)":"")+(s.wat.within?" "+within(s.wat.within):"")+(s.wat.prog&&s.wat.prog.length?": run "+s.wat.prog.map(x=>PNAME[x]||x).join(" and ")+" in Cirrus Pro":""));
+  (s.wat&&s.wat.miss||[]).forEach(m=>{if(wt)rules.push("Not on the wash-in program, water by hand or from Lynx: "+esc(m))});
+  if(!wt&&s.dryh)rules.unshift("Keep water off it for "+(s.dryh>1?s.dryh+" hours":"1 hour"));
+  rules.push("Wind over 20 km/h or gusts over 30: stop","Never spray near golfers: work in the gaps behind groups");
+  if(rig.method==="handgun"){R.method="handgun";R.check_title="Rig check";
+    R.checks=[["pre","Pre-start done in TurfDog",""],["rinse","Tank rinsed since last load",s.lastload?"Last load: "+s.lastload:""],["filters","Filters washed and refitted, lids tight",""],["leaks","No leaks at hoses, fittings or the "+(/knapsack/i.test(rig.s)?"wand":"gun"),""],
+      ["rate","Bucket test done: "+rig.sp,""],["kit","Spill kit, wash water and eyewash on board",""],["sds","Labels and SDSs for all "+ps.length+" products at the shed",""],["site",s.site||"Spray signs out",""],["wx","Weather in the window","Wind under 15 km/h, gusts under 30"]]}
+  const sc=(cfg.sprayer_checks||{})[rig.s]||null;
+  if(sc){R.check_replace=sc.check_replace||{};if(sc.fill_sub)R.fill_sub=sc.fill_sub}
+  R.spray_rules=(sc&&sc.spray_rules_first||[]).concat(rules);
+  const post=(cfg.post_checks||[]).concat(sc&&sc.post_checks||[]).filter((c,i,a)=>a.findIndex(z=>z[0]===c[0])===i).map(c=>c[0]==="gk"?["gk","Spray record finished","Start and finish, wind, area sprayed and batch numbers. <a href=\""+(s.close_url||"../../sheets/")+"\">Open the record</a>"]:c.slice());
+  R.post_checks=post;R.webhook=cfg.webhook||"";R.page_url=cfg.page_url;R.tanks_url=cfg.page_url+"tanks.json";R.data_url=cfg.data_url||"";R.sheets_api=cfg.sheets_api||"";R.crew=cfg.crew||[];
+  R.others=s.tk.map((t,i)=>({slug:slugOf(s.id,i+1),title:i===ti?"":(i===0?"Full tanks":"Last tank")+", "+rnd(t.l)+" L"})).filter(z=>z.title);
+  return R;
+}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+/* the mixing guide page from the recipe, the way build.py fills the template */
+function page(R,tpl){
+  const facts=R.facts.map(x=>'<span class="fact">'+esc(x)+"</span>").join(""),data=JSON.stringify(R).replace(/<\//g,"<\\/"),v={WHEN:esc(R.sprayer+" · "+R.date),TITLE:esc(R.title),FACTS:facts,DEMO:"",NSTEPS:String(3+R.products.length+2),CAP:R.tank_cap_l.toLocaleString("en-AU"),MIX:String(R.mix_l),RECIPE:data};
+  return tpl.replace(/\{\{([A-Z]+)\}\}/g,(m,k)=>k in v?v[k]:m);
+}
+/* the #spraying post */
+function post(s,url,sheetUrl){
+  const o=order(s.prods),t=s.tk,n=tankCount(t),L=[];
+  L.push(":droplet: *"+s.n+"*, "+dShort(s.date)+(s.start?", "+clock(s.start)+" start":""));
+  L.push((s.app.s?"<@"+s.app.s+">":s.app.n)+" you're on this one.");
+  L.push("*Where:* "+s.where+" ("+trim(s.ha,2)+" ha)");
+  L.push("*Setup:* "+[s.rig.s,s.rig.lha+" L/ha",s.rig.nz,s.rig.sp,s.rig.pr].filter(Boolean).join(" · ")+". "+t.map(k=>(k.n>1?k.n+" x ":"")+rnd(k.l)+" L").join(" + "));
+  L.push("*FILTER OUT? O-RING BACK IN.*");
+  if(/JD/.test(s.rig.s))L.push("*Before you spray:* round yellow agitator valve SHUT, red recirculation tap (back right) SHUT.");
+  L.push("*Tank order"+(n>1?" (first tank)":"")+":* "+o.map(p=>p.n+" "+amt(p.r*t[0].ha,p.u)).join(", "));
+  if(s.wat&&s.wat.on)L.push("*Water in:* "+s.wat.mm+" mm"+(s.wat.passes>1?" in "+s.wat.passes+" passes":"")+(s.wat.within?", "+within(s.wat.within):"")+".");
+  if(url)t.forEach((k,i)=>L.push((i?"":":test_tube: ")+"<"+url(i+1)+"|"+(t.length>1?(i?"Last tank":"Full tank"):"Mixing guide")+">"));
+  L.push("<"+sheetUrl+"|Finish the spray record here> once the tank's empty.");
+  return L.join("\n");
+}
+const clock=t=>{const p=String(t).split(":"),h=+p[0];return (h%12||12)+":"+p[1]+(h<12?" am":" pm")};
+
+/* ---------- the legal record ---------- */
+/* Victoria: Agricultural and Veterinary Chemicals (Control of Use) Regulations 2017, reg 6. Within 48 hours, kept 2 years */
+function recordGaps(s,c){
+  const o=[];if(!c)return ["Record not started"];
+  if(!c.date)o.push("Date sprayed");if(!c.start||!c.finish)o.push("Start and finish time");
+  if(!(c.ha>0))o.push("Area sprayed");if(!(c.areas||[]).length)o.push("Where it was sprayed");
+  if(!(+c.wind>=0)||c.wind===""||c.wind==null)o.push("Wind speed");if(!c.dir)o.push("Wind direction");
+  if(!c.app||!c.app.n)o.push("Who sprayed it");if(!c.app||String(c.app.ph||"").replace(/\D/g,"").length<8)o.push("Applicator's phone number");
+  if(c.sup&&c.sup.n&&String(c.sup.ph||"").replace(/\D/g,"").length<8)o.push("Supervisor's phone number");
+  if(!c.sign)o.push("Tick to say it's a true record");
+  return o;
+}
+const dueBy=(date,time)=>{const p=(time||"12:00").split(":"),d=dObj(date);return new Date(d.getTime()+(48+ +p[0])*36e5+ +p[1]*6e4)};
+function status(s,c,today){if(s.st==="void")return "void";if(s.st==="draft")return "draft";if(c&&!c.redo)return "done";return s.date<today?"due":s.date===today?"today":"planned"}
+return {MON,DOW,dObj,dShort,dLong,days,rnd,trim,base,amt,rateText,list,areaOf,where,whereLine,tanks,tankCount,perTank,need,water,within,programs,PNAME,checks,order,canMix,slugOf,recipe,page,post,clock,recordGaps,dueBy,status,esc,PEST,runs};
+})();
+if(typeof module!=="undefined")module.exports=SS;
+</script>
+<script>
+/* Mixing guide made straight from an issued spray sheet (29 Dec 2026). The page itself is spray/_build/template.html, the same one build.py fills:
+   this fetches the sheet, works the tank out with the shared sums and fills it in. Nothing is typed twice. Notes: Turf Data tasks/spray-sheets.md */
+(async function(){
+  var API=window.SS_API||"https://script.google.com/macros/s/AKfycbyAi1mi0iK0GI5Lt50wK9J5uZjjUcLjvuHWwxgv7f-oGz9ha4MlGtsX1bA4zkbpMC3z/exec",q=new URLSearchParams(location.search),m=/^sheet-(s[a-z0-9]{5,20})-t(\d{1,2})$/.exec(String(q.get("s")||"").toLowerCase()),K="ss-mix-"+q.get("s"),test=q.get("test")==="1";
+  function stop(h,p){document.getElementById("h").textContent=h;document.getElementById("p").textContent=p}
+  if(!m)return stop("Which tank?","Open the mixing guide from the spray sheet or the #spraying post.");
+  try{
+    var get=function(u){return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("x");return r})},sheet=null,others=[],old=null;
+    var kit=await(await get("kit.json")).json(),tpl=await(await get("template.html")).text();
+    try{old=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
+    try{var j=await(await fetch(API+"?action=ssMix&id="+m[1]+(test?"&test=1":"")+"&t="+Date.now(),{redirect:"follow"})).json();if(!j.ok){try{localStorage.removeItem(K)}catch(e){}return stop("Don't mix this one",j.error)}sheet=j.sheet;others=j.others||[];try{localStorage.setItem(K,JSON.stringify(j))}catch(e){}}
+    catch(e){if(!old)throw e;sheet=old.sheet;others=old.others||[]}   /* no signal at the filling bay: the copy this phone already opened */
+    var i=+m[2]-1;if(!sheet.tk[i])return stop("No such tank","Open the mixing guide from the spray sheet again.");
+    sheet.close_url="../../sheets/?s="+m[1]+(test?"&test=1":"");
+    var R=SS.recipe(sheet,i,kit);R.more_tanks=R.others.map(function(o){return {slug:o.slug,title:o.title,sprayer:R.sprayer,applicator:R.applicator[0],date_iso:R.date_iso}}).concat(others);delete R.others;
+    var h='<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>'+SS.esc(R.title)+'</title>\n'+SS.page(R,tpl)+'\n</html>';
+    document.open();document.write(h);document.close();
+  }catch(e){stop("Couldn't open it","Check the signal and try again. If it keeps happening, tell Andy, Ben or Neil.")}
+})();
+</script>
+</html>
