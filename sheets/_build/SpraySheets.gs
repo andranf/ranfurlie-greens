@@ -180,7 +180,7 @@ function ssPublic_(p) {
     const d = x.d, c = (o['C' + x.id] || {}).d, w = (o['W' + x.id] || {}).d;
     return { id: x.id, st: d.st, title: d.n, date: d.date, start: d.start || '', ha: d.ha, where: d.where, surfaces: d.surf || [], areas: d.areas, sprayer: d.rig && d.rig.s, lha: d.rig && d.rig.lha, gk: d.gk ? 1 : 0, mix: d.mix ? 1 : 0,
       prods: d.prods.map(q => ({ id: q.id, k: q.k || '', name: q.sn || q.n, type: q.t, unit: q.u, rate: q.r, group: q.g || '', target: q.tgt || '', amount: Math.round(q.r * d.ha * 1000) / 1000, used: c ? Number((c.amts || {})[q.id]) || Math.round(q.r * c.ha * 1000) / 1000 : null })),
-      water: d.wat && d.wat.on ? { mm: d.wat.mm, passes: d.wat.passes, programs: d.wat.prog || [], status: w && w.res ? w.res.st : w ? 'asked' : '' } : null,
+      water: d.wat && d.wat.on ? { mm: d.wat.mm, passes: d.wat.passes, programs: d.wat.prog || [], rq: w ? w.rq : '', status: w && w.res ? w.res.st : w ? 'asked' : '' } : null,
       done: c ? { date: c.date, start: c.start, finish: c.finish, ha: c.ha, at: c.at } : null };
   });
   return { ok: true, now: new Date().toISOString(), items: out.sort((a, b) => a.date < b.date ? -1 : 1) };
