@@ -375,7 +375,12 @@ function paint(){
     m.setStyle(y?{color:"#fff",weight:2.2,opacity:1,fillColor:"#0a84ff",fillOpacity:.62}:{color:"#fff",weight:a.src==="r"?1.8:1.1,opacity:faint?.22:.72,fillColor:"#fff",fillOpacity:V.pick?.07:.01})});
   names();
 }
-function names(){labels.clearLayers();if(map.getZoom()<17.25)return;const b=map.getBounds();let n=0;AL.forEach(a=>{if(a.s==="Rough"||(a.s==="Bunkers"&&map.getZoom()<18.5)||n>90)return;const c=SHP[a.id]&&SHP[a.id].getBounds().getCenter();if(!c||!b.contains(c))return;n++;L.tooltip({permanent:true,direction:"center",className:"lbl",interactive:false}).setLatLng(c).setContent(esc(a.n)).addTo(labels)})}
+function names(){   /* a name only where it fits: big enough on screen and not over another name. Greens first */
+  labels.clearLayers();if(map.getZoom()<16||!U.token)return;const vb=map.getBounds(),put=[],W={Greens:0,Fairways:1,Tees:2,"Approaches and surrounds":3},z=map.getZoom();
+  AL.filter(a=>a.s!=="Rough"&&(a.s!=="Bunkers"||z>=18.5)&&SHP[a.id]).sort((a,b)=>(W[a.s]??4)-(W[b.s]??4)).forEach(a=>{
+    const b=SHP[a.id].getBounds(),c=b.getCenter();if(put.length>70||!vb.contains(c))return;const p=map.latLngToContainerPoint(b.getNorthWest()),q=map.latLngToContainerPoint(b.getSouthEast()),m=map.latLngToContainerPoint(c),w=a.n.length*6.6+16;
+    if(Math.max(q.x-p.x,q.y-p.y)<(a.s==="Greens"?34:w*.9))return;const r=[m.x-w/2-3,m.y-12,m.x+w/2+3,m.y+12];if(put.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))return;put.push(r);
+    L.tooltip({permanent:true,direction:"center",className:"lbl",interactive:false}).setLatLng(c).setContent(esc(a.n)).addTo(labels)})}
 map.on("moveend",names);
 function tap(id){const a=A[id];if(!V.pick){say(a.n+", "+Math.round(a.a).toLocaleString("en-AU")+" m²");return}const i=V.pick.areas.indexOf(id);if(i<0)V.pick.areas.push(id);else V.pick.areas.splice(i,1);paint();dock()}
 /* the areas as a picture for the PDF copy */
