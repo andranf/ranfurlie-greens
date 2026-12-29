@@ -36,7 +36,7 @@ svg:not(.leaflet-zoom-animated){width:24px;height:24px;fill:none;stroke:currentC
 .lay span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.lay small,.row small,.opt small{display:block;font-size:13px;font-weight:500;color:var(--mute);white-space:normal;line-height:1.3}.lay em{font-style:normal;font-weight:600;color:var(--blue);font-size:15px}
 .tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tools button{min-height:66px;border-radius:17px;background:var(--fill);display:grid;place-items:center;align-content:center;gap:3px;font-size:13.5px;font-weight:600;letter-spacing:-.02em}
 .btn{min-height:52px;border-radius:16px;padding:10px 16px;font-size:17px;font-weight:700;letter-spacing:-.01em;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.2}.btn.go{background:var(--blue);color:#fff}.btn.soft{background:var(--fill)}.btn.bad{background:#c1271d;color:#fff}.btn.red{color:var(--bad)}.btn.w{width:100%;margin-top:10px}.btn:active,.tools button:active,.opt:active{opacity:.7}
-.lk{font-weight:600;color:var(--blue);min-height:44px;padding:0 8px;font-size:15.5px;white-space:nowrap}.lk.red{color:var(--bad)}.lk:disabled{opacity:.4}.lk.in{min-height:0;padding:0;font-size:inherit}
+[hidden]{display:none!important}.tk{width:22px;text-align:center;color:var(--blue);font-size:19px}#zt{margin-bottom:8px}#zt [aria-pressed="true"]{background:var(--fill)}.lk{font-weight:600;color:var(--blue);min-height:44px;padding:0 8px;font-size:15.5px;white-space:nowrap}.lk.red{color:var(--bad)}.lk:disabled{opacity:.4}.lk.in{min-height:0;padding:0;font-size:inherit}
 .dh{display:flex;justify-content:space-between;align-items:center;margin:-6px 0 0 4px;font-weight:600;color:var(--mute);font-size:15px}.dh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.num{display:block;font-size:27px;line-height:1.15;font-weight:700;letter-spacing:-.025em;margin:0 4px 8px;font-variant-numeric:tabular-nums}
 .r2{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.r3{display:flex;justify-content:space-between;margin:4px 0 -8px}.tip{margin:0 4px 10px;font-size:15px;color:var(--mute)}.tip.big{color:var(--ink);font-weight:600;font-size:17px}
 #z3{display:block;width:100%;height:270px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);margin:4px 0 10px;touch-action:pan-y;cursor:grab;color:var(--mute)}.zk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:600;margin:0 2px}.zk span{display:inline-flex;align-items:center;gap:6px}.zk i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
@@ -220,27 +220,47 @@ function shp(rows,from,to,base){
    Rover fixed to a cart or a mower: logs a point by itself every half second, second or two seconds while it's moving on a full fix, keeps every
    point on the device as it lands and uploads in batches. Saved as ordinary lines of up to PART points so the record sheet and its script need no change:
      item d:{k:'ln', sc scan id, sn scan name, sp part number, sm total so far, v:[[lat,lng,height,accuracy,'r']...], p height of the rover off the ground}
+   Going back to an area ADDS to the scan that's there (Andy, 29 Dec 2026: "never overwrites, it just adds to"). Each go is a visit, vs = visit id; the first scans
+   had none. Cancel and "Take it out" only ever touch one visit. Heights from later visits are levelled to the earlier ones for the picture and the csv, never in the record.
    Never drawn as a line on the hardware map. The surface is worked out here from the points each time; nothing worked out is saved. */
 const PART=400,SCMIN=.12;
 let SCAN=null,SPIN=0;
 const scans=()=>{const m={};items().filter(r=>r.d.sc).forEach(r=>{const s=m[r.d.sc]=m[r.d.sc]||{id:r.d.sc,n:r.d.sn||"Scan",l:r.d.l,at:r.d.at,by:r.d.by,p:r.d.p,parts:[]};s.parts.push(r);if(String(r.d.at)<String(s.at))s.at=r.d.at});
-  Object.values(m).forEach(s=>s.parts.sort((a,b)=>a.d.sp-b.d.sp));return m};
-const scanPts=s=>[].concat(...s.parts.map(r=>r.d.v));
+  Object.values(m).forEach(s=>{const t={};s.parts.forEach(r=>{const k=r.d.vs||"";if(!t[k]||String(r.d.at)<t[k])t[k]=String(r.d.at)});
+    s.parts.sort((a,b)=>{const x=a.d.vs||"",y=b.d.vs||"";return x===y?a.d.sp-b.d.sp:t[x]<t[y]?-1:1});
+    s.visits=[];s.parts.forEach(r=>{const k=r.d.vs||"";let v=s.visits.find(q=>q.id===k);if(!v)s.visits.push(v={id:k,at:t[k],by:r.d.by,p:r.d.p,parts:[]});v.parts.push(r)});s.last=s.visits[s.visits.length-1].at});return m};
+const scanPts=s=>[].concat(...s.parts.map(r=>r.d.v)),visPts=v=>[].concat(...v.parts.map(r=>r.d.v)),num=n=>n.toLocaleString("en-AU");
+/* two visits sit a centimetre or two apart in height (rover), or a lot more if the height typed in was wrong. Median gap to the points already there within 0.75 m; needs 10 of them. */
+function levelled(s){
+  if(s.visits.length<2)return {v:scanPts(s),off:[0]};
+  const o=scanPts(s)[0],k=perDeg(o[0]),C=.75,B={},cell=(p,a,b)=>(Math.floor((p[1]-o[1])*k.x/C)+a)+","+(Math.floor((p[0]-o[0])*k.y/C)+b),add=v=>v.forEach(p=>{if(p[2]!=null){const c=cell(p,0,0);(B[c]=B[c]||[]).push(p)}}),out=[],off=[];
+  s.visits.forEach((q,n)=>{let v=visPts(q),d=0;if(n){const g=[];v.forEach(p=>{if(p[2]==null)return;let w=0,z=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)(B[cell(p,a,b)]||[]).forEach(e=>{const m=gap(p,e);if(m<=C){const u=1/(m+.1);w+=u;z+=u*e[2]}});if(w)g.push(p[2]-z/w)});
+      g.sort((a,b)=>a-b);d=g.length>=10?g[g.length>>1]:null}off.push(d);if(d)v=v.map(p=>p[2]==null?p:[p[0],p[1],+(p[2]-d).toFixed(3),p[3],p[4]]);add(v);out.push(...v)});
+  return {v:out,off};
+}
 const keepScan=()=>put("scan",SCAN?{...SCAN,paused:1,times:[]}:null);
-function scanStart(){ready(()=>{
-  const l=layer(S.act),k=Object.values(scans()).filter(s=>s.l===S.act).length+1;let ev=get("scanEv",.5);
+function scanStart(want){ready(()=>{
+  const l=layer(S.act),had=Object.values(scans()).filter(s=>s.l===S.act).sort((a,b)=>a.last<b.last?1:-1),k=had.length+1;let ev=get("scanEv",.5),to=(had.find(s=>s.id===want)||had[0]||{id:""}).id;
   sheet('<h2>Scan a green</h2><p class="mute">Fix the rover to the cart or mower so it can\'t lean or bounce, then drive. It logs by itself and uploads as it goes.</p>'+
-    '<label>Name<input id="zn" maxlength="50" value="'+esc(l.d.n+" scan"+(k>1?" "+k:""))+'" autocomplete="off"></label>'+
+    (had.length?'<h3>Add to a scan in '+esc(l.d.n)+'</h3><div class="grp" id="zt">'+had.map(s=>'<button class="row li" data-t="'+s.id+'"><span class="gt">'+esc(s.n)+'<small>'+num(scanPts(s).length)+' points, last '+esc(when(s.last))+'</small></span><b class="tk"></b></button>').join("")+'<button class="row li" data-t=""><span class="gt">Start a separate scan<small>Leaves the others as they are</small></span><b class="tk"></b></button></div><p class="small" id="zw"></p>':"")+
+    '<label id="znl">Name<input id="zn" maxlength="50" value="'+esc(l.d.n+" scan"+(k>1?" "+k:""))+'" autocomplete="off"></label>'+
     '<label>From the turf to the bottom of the rover, in metres<input id="zh" inputmode="decimal" value="'+esc(get("scanH",""))+'" placeholder="Measure it on the cart, such as 1.950" autocomplete="off"></label>'+
     '<h3>Log a point every</h3><div class="seg" id="ze">'+[[.5,"½ second"],[1,"1 second"],[2,"2 seconds"]].map(x=>'<button data-v="'+x[0]+'" aria-pressed="'+(ev===x[0])+'">'+x[1]+'</button>').join("")+'</div>'+
-    '<button class="btn go w" id="zg">Start the scan</button>'+
+    '<button class="btn go w" id="zg"></button>'+
     '<p class="small">Drive at walking pace. One lap around the edge, then up and back with the lines about 1.5 m apart. Good for slope and shape. Rover heights are only good to about 15 to 30 mm, so it won\'t show bumpiness or topdressing depth.</p>');
   $$("#ze button").forEach(b=>b.onclick=()=>{ev=+b.dataset.v;put("scanEv",ev);$$("#ze button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)))});
-  $("#zg").onclick=()=>{const n=$("#zn").value.trim(),h=Number($("#zh").value.trim().replace(",","."));
+  const pick=()=>{const s=had.find(q=>q.id===to);$$("#zt button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.t===to));b.querySelector(".tk").textContent=b.dataset.t===to?"✓":""});$("#znl").hidden=!!s;$("#zg").textContent=s?"Add to this scan":"Start the scan";
+    if($("#zw"))$("#zw").textContent=s?"The "+num(scanPts(s).length)+" points already there stay, and show faintly on the map so you can see the gaps.":""};
+  $$("#zt button").forEach(b=>b.onclick=()=>{to=b.dataset.t;pick()});pick();
+  $("#zg").onclick=()=>{const old=scans()[to],n=old?old.n:$("#zn").value.trim(),h=Number($("#zh").value.trim().replace(",","."));
     if(!n){toast("Give the scan a name.");return}if(!(h>0&&h<=5)){toast("Type the rover's height off the turf in metres, such as 1.95.");$("#zh").focus();return}
     if(!full()){toast(R.on?"Wait for the full RTK fix (green).":"Connect the rover first.");return}
-    put("scanH",h);SCAN={id:uid("Z"),n,l:S.act,h,ev,buf:[],part:0,tot:0,dist:0,last:null,lt:0,paused:0,times:[],lo:null,hi:null,lost:0};S.mode="scan";S.follow=true;keepScan();closeSheet();G.draft.clearLayers();dock()};
+    put("scanH",h);SCAN={id:old?old.id:uid("Z"),vs:uid("V"),was:old?scanPts(old).length:0,n,l:S.act,h,ev,buf:[],part:old?Math.max(...old.parts.map(r=>r.d.sp||0)):0,tot:0,dist:0,last:null,lt:0,paused:0,times:[],lo:null,hi:null,lost:0};S.mode="scan";S.follow=true;keepScan();closeSheet();G.draft.clearLayers();scanDots();draw();dock()};
 })}
+/* what's on the map while scanning: earlier visits faint, this one bright */
+const scanDot=(p,c,old)=>L.circleMarker([p[0],p[1]],{renderer:refCv,pane:"ref",radius:old?2.5:3,stroke:false,fillColor:c,fillOpacity:old?.5:.95,interactive:false}).addTo(G.draft);
+const mine=r=>r.d.sc===SCAN.id&&(r.d.vs||"")===(SCAN.vs||"");
+function scanDots(){const s=SCAN,c=layer(s.l)?layer(s.l).d.c:"#fff";items().filter(r=>r.d.sc===s.id).forEach(r=>r.d.v.forEach(p=>scanDot(p,mine(r)?c:"#fff",!mine(r))));s.buf.forEach(p=>scanDot(p,c))}
 /* every position the rover sends comes through here */
 function scanTick(g){
   const s=SCAN,t=Date.now();s.times.push(t);while(s.times.length>12)s.times.shift();
@@ -251,29 +271,28 @@ function scanTick(g){
   const p=[+g.lat.toFixed(9),+g.lon.toFixed(9),+(g.alt-s.h).toFixed(3),accNow()!=null?+accNow().toFixed(3):null,"r"];
   if(s.last){const d=gap(s.last,p);if(d<SCMIN)return;if(d<30)s.dist+=d}   /* parked: don't pile points up on one spot */
   s.last=p;s.lt=t;s.buf.push(p);s.tot++;s.lo=s.lo==null?p[2]:Math.min(s.lo,p[2]);s.hi=s.hi==null?p[2]:Math.max(s.hi,p[2]);
-  L.circleMarker([p[0],p[1]],{renderer:refCv,pane:"ref",radius:3,stroke:false,fillColor:layer(s.l)?layer(s.l).d.c:"#fff",fillOpacity:.95,interactive:false}).addTo(G.draft);
+  scanDot(p,layer(s.l)?layer(s.l).d.c:"#fff");
   if(s.buf.length>=PART)scanSave();else if(s.tot%5===0)keepScan();
   scanNums();
 }
 function scanSave(){const s=SCAN;if(!s||!s.buf.length)return;const v=s.buf;s.buf=[];s.part++;
-  change("item",uid("F"),{k:"ln",l:s.l,n:s.n+" ("+s.part+")",t:"",v,at:new Date(now()).toISOString(),by:S.me,p:s.h,sc:s.id,sn:s.n,sp:s.part,sm:s.tot});keepScan()}
+  change("item",uid("F"),{k:"ln",l:s.l,n:s.n+" ("+s.part+")",t:"",v,at:new Date(now()).toISOString(),by:S.me,p:s.h,sc:s.id,sn:s.n,sp:s.part,sm:(s.was||0)+s.tot,...(s.vs?{vs:s.vs}:{})});keepScan()}
 const rate=()=>{const a=SCAN?SCAN.times:[];return a.length>3?(a.length-1)*1000/(a[a.length-1]-a[0]):0};
-function scanNums(){const s=SCAN,e=$("#zNum");if(!s||!e)return;e.textContent=s.tot.toLocaleString("en-AU")+" points";const r=rate(),slow=r&&r<.9/s.ev;
-  $("#zSub").textContent=fmtD(s.dist)+" driven"+(s.lo!=null?" · "+fmtD(s.hi-s.lo)+" high to low":"")+(slow?" · the rover is only sending "+(r<1.05?"1":r.toFixed(1))+" a second":"")}
-function scanDock(){const s=SCAN;return '<div class="dh"><span>Scanning '+esc(s.n)+'</span><button class="lk" id="zX">Cancel</button></div><b class="num" id="zNum"></b><p class="tip" id="zSub"></p>'+
+function scanNums(){const s=SCAN,e=$("#zNum");if(!s||!e)return;e.textContent=num(s.tot)+(s.was?" new":"")+(s.tot===1?" point":" points");const r=rate(),slow=r&&r<.9/s.ev;
+  $("#zSub").textContent=(s.was?num(s.was)+" from before · ":"")+fmtD(s.dist)+" driven"+(s.lo!=null?" · "+fmtD(s.hi-s.lo)+" high to low":"")+(slow?" · the rover is only sending "+(r<1.05?"1":r.toFixed(1))+" a second":"")}
+function scanDock(){const s=SCAN;return '<div class="dh"><span>'+(s.was?"Adding to ":"Scanning ")+esc(s.n)+'</span><button class="lk" id="zX">Cancel</button></div><b class="num" id="zNum"></b><p class="tip" id="zSub"></p>'+
   (s.paused?'<p class="note">Paused. Nothing is being logged.</p>':s.lost||!full()?'<p class="note bad"><b>No full fix.</b> Nothing is being logged. Stop and wait for green.</p>':"")+
   '<div class="r2"><button class="btn '+(s.paused?"go":"soft")+'" id="zP">'+(s.paused?"Carry on":"Pause")+'</button><button class="btn '+(s.paused?"soft":"go")+'" id="zF">Finish</button></div>'}
 function scanWire(on){
   on("zP",()=>{const s=SCAN;if(s.paused&&!full()){toast(R.on?"Wait for the full RTK fix (green).":"Connect the rover first.");if(!R.on)connect();return}s.paused=s.paused?0:1;s.lost=0;keepScan();dock()});
-  on("zF",()=>{const s=SCAN;if(s.tot<20){toast("Only "+s.tot+" points so far. Drive a bit more, or cancel.");return}scanSave();endScan();scanView(s.id)});
-  on("zX",()=>{const s=SCAN;s.paused=1;dock();sheet('<h2>Throw this scan away?</h2><p class="mute">'+s.tot.toLocaleString("en-AU")+' points.</p><div class="acts"><button class="btn bad" id="dy">Throw it away</button><button class="btn soft" data-close>Keep it</button></div>');
-    $("#dy").onclick=()=>{items().filter(r=>r.d.sc===s.id).forEach(r=>change("item",r.id,r.d,1));endScan();closeSheet()}});
+  on("zF",()=>{const s=SCAN;if(s.tot<(s.was?1:20)){toast("Only "+s.tot+" points so far. Drive a bit more, or cancel.");return}scanSave();endScan();scanView(s.id)});
+  on("zX",()=>{const s=SCAN;s.paused=1;dock();sheet('<h2>Throw '+(s.was?"the new points":"this scan")+' away?</h2><p class="mute">'+num(s.tot)+' point'+(s.tot===1?"":"s")+' from this go.'+(s.was?" The "+num(s.was)+" from before stay.":"")+'</p><div class="acts"><button class="btn bad" id="dy">Throw it away</button><button class="btn soft" data-close>Keep it</button></div>');
+    $("#dy").onclick=()=>{items().filter(mine).forEach(r=>change("item",r.id,r.d,1));endScan();closeSheet()}});
   scanNums();
 }
 function endScan(){SCAN=null;S.mode="idle";keepScan();G.draft.clearLayers();draw();dock()}
 /* the page was closed or reloaded part way through: pick it up again, paused */
-function scanBack(){const s=get("scan",null);if(!s||!s.id||SCAN)return;SCAN={...s,times:[],paused:1,lost:0};S.mode="scan";
-  const c=layer(s.l)?layer(s.l).d.c:"#fff";items().filter(r=>r.d.sc===s.id).map(r=>r.d.v).concat([s.buf]).forEach(v=>v.forEach(p=>L.circleMarker([p[0],p[1]],{renderer:refCv,pane:"ref",radius:3,stroke:false,fillColor:c,fillOpacity:.95,interactive:false}).addTo(G.draft)))}
+function scanBack(){const s=get("scan",null);if(!s||!s.id||SCAN)return;SCAN={...s,times:[],paused:1,lost:0};S.mode="scan";scanDots()}
 
 /* ---------- the surface: a flat patch fitted to the points around each spot ----------
    Same idea as the slope maps on the pins page (a plane over about 1 m, every half metre). Returns null if there isn't enough to go on. */
@@ -307,16 +326,22 @@ const hexmix=(a,b,t)=>"rgb("+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),1
 const HT=["#2b5c8a","#4fa3b5","#a8d08d","#f2e08a","#d98b4f"],highCol=t=>{t=Math.max(0,Math.min(.9999,t))*4;const i=Math.floor(t);return hexmix(HT[i],HT[i+1],t-i)};
 function scanView(id){
   const s=scans()[id];if(!s){toast("That scan isn't here any more.");return}
-  const F=surface(scanPts(s)),dl=when(s.at);let by="slope",ex=5,rot=-.6;
-  sheet('<h2>'+esc(s.n)+'</h2><p class="mute">'+esc((s.by||"")+", "+dl)+'</p>'+(F?'<canvas id="z3" aria-label="The green in 3D. Drag to turn it."></canvas><div class="seg" id="zb"><button data-v="slope" aria-pressed="true">Slope</button><button data-v="high" aria-pressed="false">Height</button></div><div class="zk" id="zk"></div>'+
+  const Lv=levelled(s),F=surface(Lv.v),dl=when(s.at),nv=s.visits.length;let by="slope",ex=5,rot=-.6;
+  const lvl=d=>d==null?"Doesn't cross the earlier points, so its height isn't tied in. Drive a line or two across the old ones.":Math.abs(d)<.15?(Math.abs(d)<.004?"Same height as before":fmtD(Math.abs(d))+(d>0?" higher":" lower")+" than before, levelled here"):fmtD(Math.abs(d))+(d>0?" higher":" lower")+" than before. Check the rover height typed in. Levelled here";
+  sheet('<h2>'+esc(s.n)+'</h2><p class="mute">'+(nv>1?nv+" visits, last "+esc(when(s.last)):esc((s.by||"")+", "+dl))+'</p>'+(F?'<canvas id="z3" aria-label="The green in 3D. Drag to turn it."></canvas><div class="seg" id="zb"><button data-v="slope" aria-pressed="true">Slope</button><button data-v="high" aria-pressed="false">Height</button></div><div class="zk" id="zk"></div>'+
     '<h3>Make the heights stand out</h3><div class="seg" id="zx">'+[1,5,10].map(x=>'<button data-v="'+x+'" aria-pressed="'+(x===5)+'">'+(x===1?"True":"×"+x)+'</button>').join("")+'</div>'+
     '<dl><dt>Points</dt><dd>'+F.n.toLocaleString("en-AU")+'</dd><dt>Covered</dt><dd>'+fmtA(F.area)+'</dd><dt>High to low</dt><dd>'+fmtD(F.hi-F.lo)+'</dd><dt>Average slope</dt><dd>'+F.mean.toFixed(1)+'%</dd><dt>Steepest parts</dt><dd>'+F.p95.toFixed(1)+'%</dd>'+(F.fit!=null?'<dt>Points agree to</dt><dd>± '+fmtD(F.fit)+'</dd>':"")+'</dl>':
     '<p class="note">Not enough spread to draw a surface yet. The points are saved. Drive more lines across the green, not just one.</p>')+
-    '<div class="acts"><button class="btn go" id="zs">Save the points</button><button class="btn soft" id="zm">Show on the map</button></div><p class="small">Easting, northing and height for every point: loads into the pin tool as a slope survey, or into 12d. '+(setting("grid").r?"":"The rover hasn\'t been checked against 12d yet, so the grid isn\'t confirmed. ")+'Heights are a guide, not AHD.</p><button class="btn soft red w" id="zd">Delete this scan</button>',{onClose:()=>{SPIN++}});
+    '<div class="acts"><button class="btn go" id="za">Add more points</button><button class="btn soft" id="zs">Save the points</button><button class="btn soft" id="zm">Show on the map</button></div>'+
+    (nv>1?'<h3>Visits</h3><div class="grp">'+s.visits.map((v,i)=>'<div class="row"><span class="gt">'+esc(when(v.at))+'<small>'+num(visPts(v).length)+' points, '+esc(v.by||"")+(i?". "+lvl(Lv.off[i]):"")+'</small></span><button class="lk" data-vi="'+i+'">Take it out</button></div>').join("")+'</div>':"")+
+    '<p class="small">Easting, northing and height for every point: loads into the pin tool as a slope survey, or into 12d. '+(setting("grid").r?"":"The rover hasn\'t been checked against 12d yet, so the grid isn\'t confirmed. ")+'Heights are a guide, not AHD.'+(nv>1?" Later visits are levelled to the first in that file; the record keeps every point as shot.":"")+'</p><button class="btn soft red w" id="zd">Delete this scan</button>',{onClose:()=>{SPIN++}});
   $("#zs").onclick=()=>{const g=setting("grid"),from=g.r||"2020",to=g.d12||from,a=document.createElement("a"),nm="Ranfurlie_"+ascii(s.n).replace(/[^A-Za-z0-9]+/g,"_").slice(0,40)+"_GDA"+(to==="94"?"94":"2020")+"_"+stamp(s.at).slice(0,10)+".csv";
-    a.href=URL.createObjectURL(new Blob(["Easting,Northing,Height\r\n"+scanPts(s).filter(p=>p[2]!=null).map(p=>{const c=EN(p,from,to);return c.E.toFixed(3)+","+c.N.toFixed(3)+","+p[2].toFixed(3)}).join("\r\n")+"\r\n"],{type:"text/csv"}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Saved to Downloads: "+nm,6000)};
+    a.href=URL.createObjectURL(new Blob(["Easting,Northing,Height\r\n"+Lv.v.filter(p=>p[2]!=null).map(p=>{const c=EN(p,from,to);return c.E.toFixed(3)+","+c.N.toFixed(3)+","+p[2].toFixed(3)}).join("\r\n")+"\r\n"],{type:"text/csv"}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Saved to Downloads: "+nm,6000)};
   $("#zm").onclick=()=>{closeSheet();S.follow=false;S.vis[s.l]=1;put("vis",S.vis);draw();map.fitBounds(L.latLngBounds(scanPts(s).map(p=>[p[0],p[1]])).pad(.15),{...pad(),maxZoom:21})};
-  $("#zd").onclick=()=>{if(!canEdit(s.l))return;needMe(()=>{s.parts.forEach(r=>change("item",r.id,r.d,1));closeSheet();toast(s.n+" deleted. You can put it back from Layers.",6000)})};
+  const sure=(h,t,b,f)=>{if(!canEdit(s.l))return;sheet('<h2>'+h+'</h2><p class="mute">'+t+' You can put it back from Layers.</p><div class="acts"><button class="btn bad" id="dy">'+b+'</button><button class="btn soft" id="dn">Keep it</button></div>');$("#dn").onclick=()=>scanView(id);$("#dy").onclick=()=>needMe(f)};
+  $("#za").onclick=()=>{closeSheet();S.act=s.l;S.vis[s.l]=1;S.last=null;put("act",s.l);put("vis",S.vis);dock();scanStart(id)};
+  $$("[data-vi]").forEach(b=>b.onclick=()=>{const v=s.visits[+b.dataset.vi];sure("Take this visit out?",num(visPts(v).length)+" points from "+esc(when(v.at))+". The other visits stay.","Take it out",()=>{v.parts.forEach(r=>change("item",r.id,r.d,1));closeSheet();scanView(id);toast("Taken out. You can put it back from Layers.",6000)})});
+  $("#zd").onclick=()=>sure("Delete “"+esc(s.n)+"”?","All "+num(scanPts(s).length)+" points"+(nv>1?", from all "+nv+" visits":"")+", for everyone.","Delete it",()=>{s.parts.forEach(r=>change("item",r.id,r.d,1));closeSheet();toast(s.n+" deleted. You can put it back from Layers.",6000)});
   if(!F)return;
   const cv=$("#z3"),me=++SPIN;
   const paint=()=>{
@@ -749,17 +774,17 @@ function newLayer(then){
     $("#lg").onclick=f;$("#ln").onkeydown=e=>{if(e.key==="Enter")f()};$("#ln").focus()});
 }
 function layerSheet(){
-  const ls=layers(),dl=Object.values(CUR).filter(r=>r.del&&(r.kind==="layer"||(r.kind==="item"&&CUR[r.d.l]&&!CUR[r.d.l].del&&!(r.d.sc&&r.d.sp>1)))).sort((a,b)=>b.ts-a.ts).slice(0,15);
+  const ls=layers(),dl=Object.values(CUR).filter(r=>r.del&&(r.kind==="layer"||(r.kind==="item"&&CUR[r.d.l]&&!CUR[r.d.l].del&&!(r.d.sc&&Object.values(CUR).some(x=>x.del&&x.d.sc===r.d.sc&&(x.d.vs||"")===(r.d.vs||"")&&x.d.sp<r.d.sp))))).sort((a,b)=>b.ts-a.ts).slice(0,15);
   sheet('<h2>Layers</h2><button class="btn go w" id="nl">'+ic("plus")+'New layer</button>'+(ls.length?'<div class="grp" id="ll">'+ls.map(l=>{const n=things(l.id);return '<div class="row'+(l.id===S.act?" act":"")+'" data-id="'+l.id+'"><button class="ey" data-a="eye" aria-label="'+(shown(l.id)?"Hide ":"Show ")+esc(l.d.n)+'">'+ic(shown(l.id)?"eye":"off")+'</button><button class="mid" data-a="use"><i style="background:'+l.d.c+'"></i><span>'+esc(l.d.n)+(l.d.k?" "+ic("lock","width:15px;height:15px;vertical-align:-2px"):"")+'<small>'+n+(n===1?" item":" items")+(l.id===S.act?" · plotting here":"")+'</small></span></button><button class="ey" data-a="more" aria-label="Options for '+esc(l.d.n)+'">'+ic("dots")+'</button></div>'}).join("")+'</div><p class="small">Tap a layer to plot in it. Tap the eye to show or hide it.</p>':'<p class="mute">No layers yet. Make one for each thing you\'re mapping, such as drain pits or a green edge.</p>')+
     '<h3>Course map</h3><div class="grp">'+[["photo","Aerial photo","","Jan 2026"+(SH.m.length?", lined up with "+SH.m.length+" mark"+(SH.m.length>1?"s":""):"")]].concat(REFSETS).concat([["names","Names on the map","",""]]).map(r=>'<label class="row tg"><span>'+r[1]+(r[3]?'<small>'+r[3]+'</small>':"")+'</span><input type="checkbox" data-b="'+r[0]+'"'+(S.bg[r[0]]?" checked":"")+'></label>').join("")+'</div>'+
     '<h3>Irrigation and drainage plans</h3><div class="grp">'+PLANSETS.filter(r=>REF[r[0]].length).map(r=>'<label class="row tg"><i style="background:'+r[2]+'"></i><span>'+esc(r[1])+'<small>'+esc(r[3])+'</small></span><input type="checkbox" data-b="'+r[0]+'"'+(S.bg[r[0]]?" checked":"")+'></label>').join("")+'</div>'+
-    (dl.length?'<h3>Recently deleted</h3><div class="grp">'+dl.map(r=>'<div class="row"><span class="gt">'+esc(r.d.sn||r.d.n)+'<small>'+(r.kind==="layer"?"Layer":"From "+esc(CUR[r.d.l].d.n))+" · "+esc(r.who)+'</small></span><button class="lk" data-back="'+r.id+'">Put back</button></div>').join("")+'</div>':"")+
+    (dl.length?'<h3>Recently deleted</h3><div class="grp">'+dl.map(r=>'<div class="row"><span class="gt">'+esc(r.d.sn||r.d.n)+'<small>'+(r.kind==="layer"?"Layer":"From "+esc(CUR[r.d.l].d.n))+(r.d.sc?" · "+esc(when(r.d.at)):"")+" · "+esc(r.who)+'</small></span><button class="lk" data-back="'+r.id+'">Put back</button></div>').join("")+'</div>':"")+
     '<p class="small">Surveying as <b>'+esc(S.me||"nobody yet")+'</b>. <button class="lk in" id="cw">Change</button></p>');
   $("#nl").onclick=()=>newLayer();$("#cw").onclick=()=>whoSheet(layerSheet);
   if($("#ll"))$("#ll").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const id=b.closest(".row").dataset.id;
     if(b.dataset.a==="eye"){S.vis[id]=shown(id)?0:1;put("vis",S.vis);draw();keepScroll(layerSheet)}else if(b.dataset.a==="use"){S.act=id;S.vis[id]=1;S.last=null;put("act",id);put("vis",S.vis);draw();dock();closeSheet();zoomLayer(id)}else layerOpts(id)};
   $$("[data-b]").forEach(b=>b.onchange=()=>{const k=b.dataset.b;S.bg[k]=b.checked?1:0;put("bg",S.bg);if(b.checked&&!R.on&&k!=="main"&&PLANSETS.some(p=>p[0]===k)){S.follow=false;zoomPlan(k)}drawRef()});
-  $$("[data-back]").forEach(b=>b.onclick=()=>needMe(()=>{const r=CUR[b.dataset.back];(r.d.sc?Object.values(CUR).filter(x=>x.kind==="item"&&x.del&&x.d.sc===r.d.sc):[r]).forEach(x=>change(x.kind,x.id,x.d));toast((r.d.sn||r.d.n)+" is back.");layerSheet()}));
+  $$("[data-back]").forEach(b=>b.onclick=()=>needMe(()=>{const r=CUR[b.dataset.back];(r.d.sc?Object.values(CUR).filter(x=>x.kind==="item"&&x.del&&x.d.sc===r.d.sc&&(x.d.vs||"")===(r.d.vs||"")):[r]).forEach(x=>change(x.kind,x.id,x.d));toast((r.d.sn||r.d.n)+" is back.");layerSheet()}));
 }
 const things=l=>{const a=items(l),z=new Set();let n=0;a.forEach(r=>{if(r.d.sc)z.add(r.d.sc);else n++});return n+z.size};
 function keepScroll(f){const y=$(".sheet").scrollTop;f();$(".sheet").scrollTop=y}
@@ -767,7 +792,7 @@ function zoomLayer(id){const v=[].concat(...items(id).map(r=>r.d.v.map(p=>[p[0],
 function layerOpts(id){
   const l=layer(id),all=items(id),it=all.filter(r=>!r.d.sc),zs=Object.values(scans()).filter(s=>s.l===id),A=it.filter(r=>r.d.k==="ar").reduce((s,r)=>s+areaOf(r.d.v),0),Ln=it.filter(r=>r.d.k==="ln").reduce((s,r)=>s+lineLen(r.d.v),0);let c=l.d.c;
   sheet('<h2>'+esc(l.d.n)+'</h2><p class="mute">'+[it.length||!zs.length?it.filter(r=>r.d.k==="pt").length+" points":"",Ln?fmtD(Ln)+" of line":"",A?fmtA(A)+" in total":"",zs.length?zs.length+(zs.length===1?" scan":" scans"):""].filter(Boolean).join(" · ")+'</p><div class="acts"><button class="btn go" id="oe">Export</button><button class="btn soft" id="os">Share a link</button><button class="btn soft" id="oo">Show only this</button><button class="btn soft" id="ok">'+(l.d.k?"Unlock":"Lock")+'</button></div>'+
-    (zs.length?'<h3>Scans</h3><div class="grp">'+zs.reverse().map(s=>'<button class="row li" data-z="'+s.id+'"><span class="gt">'+esc(s.n)+'<small>'+scanPts(s).length.toLocaleString("en-AU")+' points · '+esc(when(s.at))+'</small></span></button>').join("")+'</div>':"")+
+    (zs.length?'<h3>Scans</h3><div class="grp">'+zs.reverse().map(s=>'<button class="row li" data-z="'+s.id+'"><span class="gt">'+esc(s.n)+'<small>'+num(scanPts(s).length)+' points · '+(s.visits.length>1?s.visits.length+" visits, last ":"")+esc(when(s.last))+'</small></span></button>').join("")+'</div>':"")+
     (it.length?'<h3>In this layer</h3><div class="grp">'+it.slice().reverse().slice(0,60).map(r=>'<button class="row li" data-i="'+r.id+'"><span class="gt">'+esc(r.d.n)+'<small>'+(r.d.k==="pt"?"Point":r.d.k==="ln"?"Line, "+fmtD(lineLen(r.d.v)):"Area, "+fmtA(areaOf(r.d.v)))+(howOf(r.d.v)!=="r"?" · "+SRC[howOf(r.d.v)].toLowerCase():"")+'</small></span></button>').join("")+'</div>':"")+
     (l.d.k?"":'<h3>Change it</h3><label>Name<input id="on" maxlength="60" value="'+esc(l.d.n)+'" autocomplete="off"></label>'+swatch(c)+'<div class="acts"><button class="btn soft" id="ov">Save changes</button><button class="btn soft red" id="od">Delete layer</button></div>'));
   $("#oe").onclick=()=>exportSheet({layers:[id]});$("#os").onclick=()=>share(l.d.n,PAGE+"?layer="+id);
