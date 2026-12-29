@@ -121,7 +121,7 @@ function need(p,q){
       return {...o,none:1,w:"The label doesn't say for "+r.d.toLowerCase(),tgt:r.d};
     }
   }
-  if(p.water){const w=p.water;if(w.wet)return {...o,wet:[w.wet[0],w.wet[1]],within:w.wet[2],w:w.w};if(w.dry)return {...o,dry:w.dry,w:w.w};if(w.soil)return {...o,soil:1,w:w.w}}
+  if(p.water){const w=p.water;if(w.wet)return {...o,wet:[w.wet[0],w.wet[1]],within:w.wet[2],goes:w.goes,w:w.w};if(w.dry)return {...o,dry:w.dry,w:w.w};if(w.soil)return {...o,soil:1,w:w.w}}
   if(L&&L.rows.length&&!(q&&q.tgt))return {...o,ask:1,w:"Pick what it's for first"};
   return {...o,none:1,w:"Nothing on file about watering in"};
 }
@@ -138,7 +138,7 @@ function water(sheet,P){
     o.mm=rnd(mm*2)/2;o.lo=lo;o.hi=hi;o.lead=lead.n;o.over=hi!=null&&lo>hi;
   }else o.mm=null;
   const t=wet.concat(wetNo).map(n=>n.within).filter(Boolean);o.within=t.length?Math.min(...t):null;
-  o.passes=o.mm?Math.max(1,Math.ceil(o.mm/2-1e-9)):null;
+  o.passes=o.mm?Math.max(1,Math.ceil(o.mm/2-1e-9),...wet.map(n=>n.goes||1)):null;
   o.why=wet.concat(wetNo,soil).map(n=>n.n+": "+n.w);
   return o;
 }
@@ -341,7 +341,9 @@ async function pull(quiet){
 }
 const keep=(id,kind,d)=>{DB.items[id]={id,kind,ts:Date.now(),who:U.me,d};DB.rev="";put("db",DB)};
 const rec=(p,id)=>{const r=DB.items[p+id];return r?r.d:null},closeOf=id=>rec("C",id),waterOf=id=>rec("W",id),pdfOf=id=>rec("P",id);
-const sheets=()=>Object.values(DB.items).filter(r=>r.kind==="sheet"&&r.d.st!=="gone").map(r=>({id:r.id,...r.d}));
+/* a draft only keeps product ids and rates: fill in the name, unit and place in the tank off the product list */
+const named=d=>d&&d.prods?{...d,prods:d.prods.map(q=>{const p=P[q.id];return p&&q.n==null?{k:p.k,o:p.ord,n:p.n,t:p.t,u:p.u,ap:p.ap,...q}:q})}:d;
+const sheets=()=>Object.values(DB.items).filter(r=>r.kind==="sheet"&&r.d.st!=="gone").map(r=>({id:r.id,...named(r.d)}));
 const stat=s=>SS.status(s,closeOf(s.id),today());
 const office=()=>U.role==="office";
 
@@ -413,7 +415,7 @@ const allow=()=>{const r=DB.items["X.allow"];return r?r.d.v||{}:{}};
 function mapHa(ids){const al=allow();return ids.reduce((t,i)=>t+(A[i]?A[i].a*(1+(+al[A[i].s]||0)/100):0),0)/1e4}
 function sync(){   /* works out everything that follows from what's been typed */
   const s=V.s;s.hamap=SS.rnd(mapHa(s.areas),4);if(!s.haSet)s.ha=SS.rnd(s.hamap,2);
-  const w=SS.water(s,P);if(s.wat.auto){s.wat.on=w.want&&(w.mm||w.ns.some(n=>n.soil||("wet" in n)))&&!(w.clash&&!w.mm)?1:0;s.wat.mm=w.mm||(w.want?3:0);s.wat.passes=Math.max(1,Math.ceil(s.wat.mm/2))}
+  const w=SS.water(s,P);if(s.wat.auto){s.wat.on=w.want&&(w.mm||w.ns.some(n=>n.soil||("wet" in n)))&&!(w.clash&&!w.mm)?1:0;s.wat.mm=w.mm||(w.want?3:0);s.wat.passes=Math.max(1,w.passes||Math.ceil(s.wat.mm/2))}
   s.wat.within=w.within||null;const pr=SS.programs(s.areas,A);s.wat.prog=pr.on;s.wat.miss=pr.miss;
   s.dryh=w.dry.filter(n=>!n.leaf).length?Math.max(...w.dry.filter(n=>!n.leaf).map(n=>n.dry)):0;
   s.tk=s.rig&&s.ha>0?SS.tanks(s.ha,s.rig,s.split):[];
@@ -488,7 +490,7 @@ function bChecks(){const s=V.s,c=flagList(),must=c.filter(x=>x.l==="must"),stop=
 /* ---- one sheet ---- */
 const mixUrl=(id,t)=>new URL("../spray/mix/?s="+SS.slugOf(id,t)+(TEST?"&test=1":""),location.href).href,sheetUrl=id=>location.origin+location.pathname+"?s="+id.toLowerCase()+(TEST?"&test=1":"");
 function vSheet(){
-  const r=DB.items[V.id];if(!r)return tabs()+'<p>That sheet isn\'t here.</p>';const s={id:V.id,...r.d};if(s.lite){full(V.id);return '<h1>'+esc(s.n)+'</h1><p class="mute">Opening…</p>'}
+  const r=DB.items[V.id];if(!r)return tabs()+'<p>That sheet isn\'t here.</p>';const s={id:V.id,...named(r.d)};if(s.lite){full(V.id);return '<h1>'+esc(s.n)+'</h1><p class="mute">Opening…</p>'}
   const c=closeOf(s.id),w=waterOf(s.id),pf=pdfOf(s.id)||{},st=stat(s),live=s.st==="issued";
   let o='<button class="lk" data-a="home">Back to the calendar</button><h1>'+esc(s.n)+'</h1><p><b class="st '+st+'">'+STN[st]+'</b> <span class="mute">'+SS.dLong(s.date)+(s.start?", "+SS.clock(s.start):"")+(s.rev>1?", version "+s.rev:"")+'</span></p>';
   if(s.st==="void")o+='<div class="note bad"><b>Pulled by '+esc(s.voidBy)+'</b>'+esc(s.why)+'</div>';
