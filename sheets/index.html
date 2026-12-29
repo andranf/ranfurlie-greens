@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ranfurlie Spray Sheets</title>
+<meta name="description" content="Build, issue and record spray applications.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3c4a35">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../survey/icon-192.png">
+<link rel="apple-touch-icon" href="../survey/icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* Ranfurlie spray sheets (29 Dec 2026). The house look, same tokens as the survey tool. Built from sheets/_build. Notes: Turf Data tasks/spray-sheets.md */
+:root{--mat:rgba(250,250,252,.94);--sheet:#f2f2f6;--card:#fff;--ink:#1d1d1f;--mute:rgba(60,60,67,.84);--line:rgba(60,60,67,.18);--fill:rgba(120,120,128,.16);--blue:#0a66d8;--ok:#157a35;--okbg:#dff3e4;--warn:#8a4b00;--warnbg:#ffeccc;--bad:#c1271d;--badbg:#fbe0de;--sh:0 10px 40px -12px rgba(0,0,0,.4),0 2px 8px -2px rgba(0,0,0,.16);--f:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root{--mat:rgba(28,28,30,.94);--sheet:#1c1c1e;--card:#2c2c2e;--ink:#f5f5f7;--mute:rgba(235,235,245,.78);--line:rgba(120,120,128,.42);--fill:rgba(120,120,128,.34);--blue:#1f78ea;--ok:#7fe09a;--okbg:#17391f;--warn:#ffc56b;--warnbg:#402c08;--bad:#ff9d96;--badbg:#48191a}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{font:16.5px/1.42 var(--f);color:var(--ink);overflow:hidden;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}a{color:var(--blue);font-weight:600}
+svg:not(.leaflet-zoom-animated){width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#map{position:fixed;inset:0;background:#3c4a35;font-family:var(--f)}.leaflet-control-attribution{background:rgba(0,0,0,.35)!important;color:#fff!important;font-size:9.5px!important}.leaflet-control-attribution a{color:#fff!important}.leaflet-attribution-flag{display:none!important}
+.glass{background:var(--mat);box-shadow:var(--sh)}
+.top{position:fixed;z-index:1000;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 10px 0;pointer-events:none}.top>*{pointer-events:auto}
+#ttl{flex:1 1 0;min-width:0;border-radius:20px;padding:8px 14px 9px;text-align:left;min-height:54px}#ttl b{display:block;font-size:17px;line-height:1.2;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ttl span{display:block;font-size:13px;font-weight:500;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:none}
+#panel{position:fixed;z-index:900;left:0;right:0;bottom:0;top:calc(150px + env(safe-area-inset-top));background:var(--sheet);border-radius:26px 26px 0 0;box-shadow:var(--sh);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 14px calc(30px + env(safe-area-inset-bottom))}
+#dock{display:none;position:fixed;z-index:1000;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:26px;padding:12px;background:var(--mat);box-shadow:var(--sh)}
+body.pick #dock{display:block}
+.btn{min-height:50px;border-radius:16px;padding:10px 16px;font-size:16.5px;font-weight:700;letter-spacing:-.01em;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.2;text-decoration:none;color:inherit}.btn.go{background:var(--blue);color:#fff}.btn.soft{background:var(--fill)}.btn.bad{background:#c1271d;color:#fff}.btn.red{color:var(--bad)}.btn.w{width:100%;margin-top:10px}.btn:active,.opt:active,.chip:active{opacity:.7}.btn:disabled{opacity:.45;cursor:default}
+.lk{font-weight:600;color:var(--blue);min-height:44px;padding:0 6px;font-size:15.5px;white-space:nowrap}.lk.red{color:var(--bad)}
+h1{font-size:25px;line-height:1.15;letter-spacing:-.024em;margin:2px 4px 6px;overflow-wrap:anywhere}h2{font-size:19px;letter-spacing:-.018em;margin:24px 4px 8px;line-height:1.2}h2 small{font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0}h3{font-size:15px;margin:16px 4px 6px}p{margin:0 4px 10px}.mute{color:var(--mute)}.small{font-size:14px;color:var(--mute)}
+.grp{background:var(--card);border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;margin-top:10px}.pad{padding:12px 14px}.row{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:8px 14px;border-top:1px solid var(--line);text-align:left;font-weight:600}.grp>.row:first-child{border-top:0}.row>span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.row small{display:block;font-size:13.5px;font-weight:500;color:var(--mute);line-height:1.35}.row em{font-style:normal;color:var(--mute);font-weight:600;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.row i.d,.k i{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+label{display:block;font-weight:600;font-size:14.5px;margin-top:10px}label.row{margin-top:0;font-size:inherit}input,select,textarea{width:100%;min-height:48px;margin-top:4px;border:0;border-radius:13px;padding:10px 12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--mute);font-size:16.5px;font-weight:500}textarea{resize:vertical;display:block;min-height:84px}.grp input,.grp select,.grp textarea{background:var(--sheet)}input[type=search]{-webkit-appearance:none}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.f2>*{min-width:0}.f3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tg input{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill)!important;position:relative;margin:0;flex:none;min-height:0;box-shadow:none;padding:0}.tg input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .15s}.tg input:checked{background:#2fae50!important}.tg input:checked::after{left:22px}
+.seg{display:flex;background:var(--fill);border-radius:13px;padding:3px;margin:8px 0}.seg button{flex:1;min-height:40px;border-radius:10px;font-weight:600;font-size:15px;color:var(--mute);padding:0 6px}.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:700}
+.tabs{position:sticky;top:-16px;z-index:5;background:var(--sheet);margin:-16px -14px 6px;padding:12px 14px 8px}.tabs .seg{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.chip{min-height:40px;padding:6px 14px;border-radius:20px;background:var(--fill);font-weight:600;font-size:15px}.chip[aria-pressed="true"]{background:var(--blue);color:#fff}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.opt{min-height:52px;border-radius:15px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:600;padding:8px 12px;font-size:15.5px;text-align:left;line-height:1.25}.opt small{display:block;font-size:13px;font-weight:500;color:var(--mute)}a.opt{text-decoration:none;color:inherit;display:block}a.opt::first-line{color:var(--blue)}.opt[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--blue)}
+.num{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}.num small{font-size:15px;font-weight:600;color:var(--mute);letter-spacing:0}
+.note{background:var(--warnbg);color:var(--warn);border-radius:15px;padding:11px 14px;font-weight:500;margin:8px 0;overflow-wrap:anywhere}.note.ok{background:var(--okbg);color:var(--ok)}.note.bad{background:var(--badbg);color:var(--bad)}.note.plain{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}.note b{display:block}
+.st{display:inline-block;border-radius:12px;padding:2px 10px;font-size:13.5px;font-weight:700;background:var(--fill)}.st.done{background:var(--okbg);color:var(--ok)}.st.due{background:var(--badbg);color:var(--bad)}.st.today{background:var(--blue);color:#fff}.st.draft{background:var(--warnbg);color:var(--warn)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:0;padding:12px 14px}dt{color:var(--mute)}dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}.cal .h{text-align:center;font-size:13px;font-weight:600;color:var(--mute);padding:4px 0}.day{min-height:52px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 2px;font-weight:600;font-size:15px;gap:4px;overflow:hidden}.day.out{opacity:.38}.day.now{color:var(--blue);font-weight:800}.day.sel{box-shadow:inset 0 0 0 2.5px var(--blue)}.dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%}
+.k{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;font-weight:600;color:var(--mute);margin:8px 4px}.k span{display:inline-flex;align-items:center;gap:6px}.k i{width:9px;height:9px}
+.c-draft{background:#ff9f0a}.c-planned{background:#0a84ff}.c-today{background:#0a66d8}.c-due{background:#ff3b30}.c-done{background:#34c759}.c-old{background:#a2a2a8}.c-void{background:#6b6b70}
+.pc{padding:12px 14px;border-top:1px solid var(--line)}.pc:first-child{border-top:0}.pc h4{margin:0;font-size:17px;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}.pc h4 span{flex:1;min-width:0}.am{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:9px;font-size:15px}.am b{font-variant-numeric:tabular-nums}
+.scrim{position:fixed;inset:0;z-index:1090;background:rgba(0,0,0,.35)}.sheet{position:fixed;z-index:1100;left:0;right:0;bottom:0;max-height:90%;overflow:auto;background:var(--sheet);border-radius:26px 26px 0 0;padding:18px 14px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.sheet .x{position:sticky;float:right;top:0;width:38px;height:38px;background:var(--card);z-index:2;margin:-4px 0 0 10px;border-radius:50%;display:grid;place-items:center}
+#toast{position:fixed;z-index:1200;left:50%;transform:translate(-50%,-14px);top:calc(78px + env(safe-area-inset-top));max-width:min(92vw,460px);width:max-content;border-radius:20px;padding:12px 18px;background:rgba(28,28,30,.95);color:#fff;font-weight:600;font-size:15.5px;overflow-wrap:anywhere;opacity:0;pointer-events:none;transition:.2s}#toast.on{opacity:1;transform:translate(-50%,0)}
+.lbl{background:rgba(0,0,0,.66);border:0;box-shadow:none;color:#fff;font:600 12px/1.2 var(--f);padding:3px 7px;border-radius:7px;white-space:nowrap}.lbl::before{display:none}
+.bar2{position:sticky;bottom:calc(-30px - env(safe-area-inset-bottom));background:var(--sheet);margin:16px -14px calc(-30px - env(safe-area-inset-bottom));padding:10px 14px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:8px;z-index:4}.bar2 .btn{flex:1}
+@media (max-width:899px){body.pick #panel{display:none}.fabs{display:none}}
+@media (min-width:900px){.top{right:auto;width:500px;padding:18px 0 0 18px}#panel{left:18px;right:auto;width:482px;top:84px;bottom:18px;border-radius:26px}#dock{left:530px;right:auto;width:min(620px,calc(100vw - 560px));bottom:18px}.fabs{position:fixed;z-index:900;right:18px;bottom:28px;display:grid;gap:8px}.sheet{left:18px;right:auto;bottom:18px;width:482px;max-height:calc(100% - 36px);border-radius:26px}.day{min-height:58px}.bar2{bottom:-30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Course map"></div>
+<header class="top"><button id="ttl" class="glass" data-a="home"><b id="tT">Spray sheets</b><span id="tD">Loading</span></button><button class="ib glass" data-a="more" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></button></header>
+<div class="fabs"><button class="ib glass" data-a="fit" aria-label="Whole course"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<main id="panel"></main>
+<div id="dock"></div>
+<div id="toast" role="status"></div>
+<div id="layer"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>/* Spray sheet sums, checks and the recipe builder. No screen code in here, so the page, the mixing guide and the tests all use the same sums.
+   Notes: Turf Data tasks/spray-sheets.md */
+const SS=(function(){
+"use strict";
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dObj=iso=>{const p=String(iso).split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]))};
+const dShort=iso=>{const d=dObj(iso);return DOW[d.getUTCDay()]+" "+d.getUTCDate()+" "+MON[d.getUTCMonth()]};
+const dLong=iso=>dShort(iso)+" "+dObj(iso).getUTCFullYear();
+const days=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
+const rnd=(v,n)=>{const k=Math.pow(10,n==null?0:n);return Math.round((v+Number.EPSILON)*k)/k};
+const trim=(v,n)=>String(rnd(v,n));
+const base=u=>u==="mL"||u==="L"?"L":"kg";
+/* an amount in L or kg, written the way the crew measure it */
+function amt(v,u){const b=base(u);if(!(v>0))return "0 "+b;if(v<1)return b==="L"?rnd(v*1000)+" mL":rnd(v*1000)+" g";if(v<10)return trim(v,2)+" "+b;return trim(v,v<100?1:0)+" "+b}
+const rateText=(r,u)=>{const b=base(u);return r<1&&r>0?trim(r*1000,1)+(b==="L"?" mL/ha":" g/ha"):trim(r,2)+" "+b+"/ha"};
+const list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+
+/* ---------- areas ---------- */
+const areaOf=(ids,A)=>ids.reduce((t,i)=>t+(A[i]?A[i].a:0),0);
+function runs(h){h=[...new Set(h)].sort((a,b)=>a-b);const o=[];h.forEach(n=>{const l=o[o.length-1];if(l&&n===l[1]+1)l[1]=n;else o.push([n,n])});return o.map(r=>r[0]===r[1]?""+r[0]:r[1]===r[0]+1?r[0]+", "+r[1]:r[0]+" to "+r[1]).join(", ")}
+/* what was sprayed, in words: one line per surface */
+function where(ids,A,all){
+  const by={};ids.forEach(i=>{const a=A[i];if(a)(by[a.s]=by[a.s]||[]).push(a)});
+  return Object.keys(by).map(s=>{
+    const t=by[s],m=t.reduce((x,a)=>x+a.a,0),hs=t.filter(a=>a.h).map(a=>a.h),ot=t.filter(a=>!a.h).map(a=>a.n);
+    const full=all?Object.values(A).filter(a=>a.s===s&&a.h):[],every=full.length&&full.every(a=>ids.indexOf(a.id)>=0);
+    const w=[];if(hs.length)w.push(every?"all holes":(new Set(hs).size===1?"hole ":"holes ")+runs(hs));
+    if(ot.length)w.push(ot.length>4?ot.length+" other areas":list(ot));
+    return {s,m,t:w.join(", plus "),n:t.length,holes:[...new Set(hs)].sort((a,b)=>a-b)}});
+}
+const whereLine=w=>w.map(x=>x.s+": "+x.t).join(". ");
+
+/* ---------- tanks ---------- */
+/* total litres split into tanks. full = full tanks then what's left; even = the same in every tank */
+function tanks(ha,rig,split){
+  const tot=ha*rig.lha,cap=Math.min(rig.mix||rig.cap,rig.cap);if(!(tot>0)||!(cap>0))return [];
+  const n=Math.ceil(tot/cap-1e-6);
+  if(split==="even"||n===1)return [{l:tot/n,ha:ha/n,n}];
+  const f=Math.floor(tot/cap+1e-6),rest=tot-f*cap,o=[{l:cap,ha:cap/rig.lha,n:f}];
+  if(rest>.5)o.push({l:rest,ha:rest/rig.lha,n:1});return o;
+}
+const tankCount=t=>t.reduce((a,x)=>a+x.n,0);
+const perTank=(p,t)=>p.r*t.ha;
+
+/* ---------- watering in ---------- */
+/* what one product wants, given what it's being sprayed for */
+function need(p,q){
+  const L=p.lab,o={n:p.n};
+  if(L&&q&&q.tgt){
+    const r=L.rows.find(x=>x.k===q.tgt);
+    if(r){
+      if(r.w==="required"){const h=/within 1 h|commencing within 1/i.test(r.wq||""),im=/immediate/i.test(r.wq||"");return {...o,wet:r.mm||null,within:h?60:im?30:null,w:(L.via?"Same active as "+L.via+". ":"")+(r.wq||"Label: water in"),tgt:r.d}}
+      if(r.w==="leave_dry"||r.w==="do_not")return {...o,dry:1,w:r.wq||"Label: leave it on the leaf",tgt:r.d,leaf:1};
+      return {...o,none:1,w:"The label doesn't say for "+r.d.toLowerCase(),tgt:r.d};
+    }
+  }
+  if(p.water){const w=p.water;if(w.wet)return {...o,wet:[w.wet[0],w.wet[1]],within:w.wet[2],w:w.w};if(w.dry)return {...o,dry:w.dry,w:w.w};if(w.soil)return {...o,soil:1,w:w.w}}
+  if(L&&L.rows.length&&!(q&&q.tgt))return {...o,ask:1,w:"Pick what it's for first"};
+  return {...o,none:1,w:"Nothing on file about watering in"};
+}
+/* the whole tank: should it be watered in, how much, how soon, and does anything in it say no */
+function water(sheet,P){
+  const ns=sheet.prods.map(q=>P[q.id]?need(P[q.id],q):null).filter(Boolean);
+  const wet=ns.filter(n=>n.wet),wetNo=ns.filter(n=>("wet" in n)&&!n.wet),soil=ns.filter(n=>n.soil),dry=ns.filter(n=>n.dry),ask=ns.filter(n=>n.ask);
+  const want=wet.length>0||wetNo.length>0||soil.length>0,o={want,ns,ask,dry,clash:want&&(wet.length||wetNo.length)&&dry.length>0,why:[]};
+  if(!want)return o;
+  const lo=Math.max(0,...wet.map(n=>n.wet[0])),his=wet.map(n=>n.wet[1]).filter(Boolean),hi=his.length?Math.min(...his):null;
+  if(wet.length){
+    const lead=wet.filter(n=>n.wet[0]===lo)[0],h=lead.wet[1];
+    let mm=h&&h>lo?(lo+h)/2:lo;if(hi&&mm>hi)mm=hi;if(mm<lo)mm=lo;
+    o.mm=rnd(mm*2)/2;o.lo=lo;o.hi=hi;o.lead=lead.n;o.over=hi!=null&&lo>hi;
+  }else o.mm=null;
+  const t=wet.concat(wetNo).map(n=>n.within).filter(Boolean);o.within=t.length?Math.min(...t):null;
+  o.passes=o.mm?Math.max(1,Math.ceil(o.mm/2-1e-9)):null;
+  o.why=wet.concat(wetNo,soil).map(n=>n.n+": "+n.w);
+  return o;
+}
+const within=m=>!m?"":m<60?"straight away":m<120?"within 1 hour":m<1440?"within "+Math.round(m/60)+" hours":"within "+Math.round(m/1440)+" days";
+/* which Cirrus programs water which surface. Nothing else has a wash-in program */
+const PROG={"Greens":24,"Approaches and surrounds":24,"Fairways":46,"Tees":46};
+const PNAME={24:"#24 Spray App Grns/Srds",46:"#46 Spray App Tee/Fwy/Approach"};
+function programs(ids,A){
+  const on={},miss=[];ids.forEach(i=>{const a=A[i];if(!a)return;const p=PROG[a.s];
+    if(a.h===4&&a.s==="Greens"){miss.push("4th green (on Lynx)");return}
+    if(a.h===5&&a.s==="Tees"){miss.push("5th tee (on Lynx)");return}
+    if(p)on[p]=1;else miss.push(a.s)});
+  return {on:Object.keys(on).map(Number),miss:[...new Set(miss)]};
+}
+
+/* ---------- checks before it's issued ---------- */
+const PEST={Fungicide:1,Herbicide:1,Insecticide:1,PGR:1};
+function checks(s,x){
+  const o=[],P=x.P,A=x.A,add=(l,t,id)=>o.push({l,t,id}),ps=s.prods.map(q=>({q,p:P[q.id]})).filter(z=>z.p);
+  if(!s.areas.length)add("must","Tap the areas on the map first");
+  if(!(s.ha>0))add("must","Sprayed area is missing");
+  if(!s.rig||!(s.rig.lha>0))add("must","Pick the sprayer set-up");
+  if(!ps.length)add("must","Add at least one product");
+  if(!s.date)add("must","Pick the date");
+  if(!s.app||!s.app.n)add("must","Pick who's spraying");
+  ps.forEach(({q,p})=>{
+    if(!(q.r>0)){add("must",p.n+": put a rate in",p.id);return}
+    const rows=p.lab?p.lab.rows:[],row=rows.find(r=>r.k===q.tgt),b=base(p.u);
+    let lo=null,hi=null,src="label";
+    if(row){lo=row.lo;hi=row.hi}else if(p.rate){lo=p.rate.lo;hi=p.rate.hi}else if(rows.length){const h=rows.map(r=>r.hi).filter(Boolean),l=rows.map(r=>r.lo).filter(Boolean);hi=h.length?Math.max(...h):null;lo=l.length?Math.min(...l):null}
+    if(hi&&q.r>hi*1.005)add("stop",p.n+": "+rateText(q.r,b)+" is over the top label rate ("+rateText(hi,b)+(row?" for "+row.d.toLowerCase():"")+"). Off-label in Victoria only holds at or under it",p.id);
+    else if(lo&&q.r<lo*.995)add("check",p.n+": "+rateText(q.r,b)+" is under the label rate ("+rateText(lo,b)+(row?" for "+row.d.toLowerCase():"")+")",p.id);
+    if(rows.length&&!row)add("check",p.n+": pick what it's for, so the rate, interval and watering in can be checked",p.id);
+    if(!hi&&!lo&&PEST[p.t])add("check",p.n+": no label rate on file. Check "+rateText(q.r,b)+" against the drum",p.id);
+    if(PEST[p.t]&&!p.k)add("note",p.n+": no mixing notes on file, so it can't go in a mixing recipe yet",p.id);
+    const need=q.r*s.ha,have=x.stock?x.stock(p.id):null;
+    if(s.ha>0&&have!=null&&need>have+1e-6)add("check",p.n+": needs "+amt(need,b)+", "+(have>0?amt(have,b)+" on the shelf":"none on the shelf"),p.id);
+    /* same product again on the same ground */
+    const last=x.last?x.last(p.id,s):null;
+    if(last&&s.date){const d=days(last.d,s.date),iv=row&&row.iv?row.iv[0]:rows.length?Math.min(...rows.map(r=>r.iv&&r.iv[0]||999)):null;
+      if(d>=0&&iv&&iv<999&&d<iv)add("stop",p.n+": last went on "+dShort(last.d)+", "+d+" day"+(d===1?"":"s")+" before. The label wants at least "+iv,p.id)}
+    if(p.minw&&s.rig&&s.rig.lha<p.minw)add("check",p.n+": label wants at least "+p.minw+" L/ha of water, this set-up is "+s.rig.lha,p.id);
+    if(p.alone&&ps.length>1)add("check",p.alone,p.id);
+    if(p.k==="trikombi"&&s.rig&&/knapsack/i.test(s.rig.s))add("stop","Tri-Kombi's label says not from a knapsack",p.id);
+    if(p.k==="compass"&&s.rig&&(s.rig.method==="handgun"||/knapsack/i.test(s.rig.s)))add("stop","Compass's label says not from a handgun or knapsack",p.id);
+  });
+  const g=x.groups||{};
+  ps.filter(z=>z.p.t==="Fungicide"&&z.p.g).forEach(({p})=>{
+    const prev=x.lastFungicide?x.lastFungicide(s):null;if(!prev)return;
+    const a=String(p.g).split(/\D+/).filter(Boolean),hit=a.filter(n=>prev.g.indexOf(n)>=0);
+    if(hit.length)add("check",p.n+" is Group "+hit.join(" and ")+", the same as the last fungicide on this ground ("+prev.n+", "+dShort(prev.d)+")",p.id)});
+  const ks={};ps.forEach(z=>{if(z.p.k)ks[z.p.k]=z.p});
+  (x.clash||[]).forEach(c=>{if(ks[c.a]&&ks[c.b])add(c.l,c.w.replace("{a}",ks[c.a].n).replace("{b}",ks[c.b].n),ks[c.b].id)});
+  if(ks.magellan&&ps.filter(z=>PEST[z.p.t]).length>2)add("check","Magellan's label says no more than one other pesticide in the tank with it",ks.magellan.id);
+  const w=water(s,P);
+  if(w.clash)add("check","Watering in: "+list(w.ns.filter(n=>n.wet||("wet" in n)).map(n=>n.n))+" needs it, "+list(w.dry.map(n=>n.n))+" has to stay dry"+(w.dry.length===1&&w.dry[0].dry>1?" for "+w.dry[0].dry+" hours":" first")+". One of them won't do its job");
+  if(w.over)add("check","Watering in: the products want different amounts. The most one of them allows is "+w.hi+" mm, another needs at least "+w.lo+" mm");
+  if(w.want&&s.wat&&!s.wat.on&&(w.mm||w.ns.some(n=>("wet" in n)&&!n.wet)))add("check","The label wants this watered in, and watering in is switched off on the sheet");
+  if(s.wat&&s.wat.on){
+    if(!(s.wat.mm>0))add("must","Watering in is on: put the mm in");
+    if(w.dry.length&&!w.want)add("check","Watering in is on, but "+list(w.dry.map(n=>n.n))+" has to stay dry"+(w.dry[0].dry>1?" for "+w.dry[0].dry+" hours":""));
+    if(w.lo&&s.wat.mm<w.lo)add("check",s.wat.mm+" mm is under the "+w.lo+" mm "+w.lead+"'s label wants");
+    if(w.hi&&s.wat.mm>w.hi)add("check",s.wat.mm+" mm is over the "+w.hi+" mm the label allows");
+    const pr=programs(s.areas,A);if(pr.miss.length)add("note","No wash-in program covers: "+list(pr.miss)+". Water "+(pr.miss.length>1?"those":"that")+" in by hand or from Lynx");
+  }
+  if(s.ha>0&&s.rig&&s.rig.lha>0){const t=tanks(s.ha,s.rig,s.split);t.forEach(k=>{const v=ps.reduce((a,z)=>a+z.q.r*k.ha*(base(z.p.u)==="kg"?(z.p.lpk||.55):1),0);if(v>k.l*.5)add("check","The products alone are "+Math.round(v)+" L of a "+Math.round(k.l)+" L tank. Check the rates")})}
+  const rk={must:0,stop:1,check:2,note:3};return o.sort((a,b)=>rk[a.l]-rk[b.l]);
+}
+
+/* ---------- tank order and the mixing recipe ---------- */
+const order=(prods,P)=>{const o=q=>(P&&P[q.id]||{}).ord||q.o||60;return prods.slice().sort((a,b)=>o(a)-o(b))};
+const canMix=(s,P)=>s.prods.length>0&&s.prods.every(q=>P[q.id]&&P[q.id].k);
+const slugOf=(id,t)=>"sheet-"+String(id).toLowerCase()+(t?"-t"+t:"");
+/* sheet + the mixing library -> the recipe the mixing guide reads. Same maths as spray/_build/build.py */
+function recipe(s,ti,kit){
+  const tk=s.tk[ti],lib=kit.products,cfg=kit.config,ps=s.prods.slice().sort((a,b)=>(a.o||kit.ord[a.k]||60)-(b.o||kit.ord[b.k]||60)),big=tk.l>=200;
+  ps.forEach(p=>{if(!lib[p.k])throw new Error("No mixing notes for "+p.n)});
+  const step=big?50:tk.l>=60?5:1,dn=v=>Math.floor(v/step)*step,near=v=>Math.round(v/step)*step;
+  const vol=p=>p.r*tk.ha*(p.u==="kg"?(lib[p.k].l_per_kg||.55):1),tot=ps.reduce((a,p)=>a+vol(p),0);
+  /* how full before the first product: two thirds, unless a label wants it lower */
+  let f=.667;ps.forEach((p,i)=>{const w=kit.fill[p.k];if(w&&w[1]!=null){const b=ps.slice(0,i).reduce((a,q)=>a+vol(q),0)/tk.l;f=Math.min(f,w[1]-b-.03)}});
+  let fill=Math.max(step,near(f*tk.l));while(fill>step&&fill+tot>tk.l*.97)fill-=step;
+  let level=fill;const out=[];
+  ps.forEach((p,i)=>{
+    const L=lib[p.k],e=Object.assign({},L,{id:p.k,rate:rateText(p.r,p.u)}),m=p.r*tk.ha,v=vol(p),left=ps.slice(i).reduce((a,q)=>a+vol(q),0);
+    if(p.u==="kg"){if(m<1){e.show=String(Math.round(m*1000));e.u="g"}else{e.show=m.toFixed(m<10?2:1).replace(/\.?0+$/,"");e.u="kg"}}
+    else if(m<1){e.show=String(Math.round(m*1000));e.u="mL"}else{e.show=m<10?m.toFixed(2):trim(m,2);e.u="L"}
+    e.amt=rnd(v,4);
+    const w=kit.fill[p.k];
+    if(w&&w[0]){let to=dn(Math.min(w[0]*tk.l+step*.5,tk.l*.98-left));if(to-level>=step*.99&&to>w[0]*tk.l*.9){e.pre_l=rnd(to-level,4);level=to}}
+    level+=v;out.push(e);
+  });
+  const phs=ps.map(p=>kit.ph[p.k]).filter(Boolean),rig=s.rig,n=s.tk.reduce((a,t)=>a+t.n,0),same=tk.n;
+  const R={slug:slugOf(s.id,ti+1),title:s.n+(s.tk.length>1?(ti===0&&tk.n>1?", full tanks":ti===0?", full tank":", last tank"):""),sheet_name:s.n,sheet_id:s.id,sprayer:rig.s,applicator:[s.app.n,s.app.s||""],
+    date:dShort(s.date),date_long:dLong(s.date),date_iso:s.date,area_ha:rnd(tk.ha,4),rate_lha:rig.lha,mix_l:rnd(tk.l,tk.l<100?1:0),tank_cap_l:rig.cap,fill_l:fill,nozzles:rig.nz,speed:rig.sp,pressure:rig.pr,products:out};
+  R.facts=[rig.s+" · "+rig.nz+" · "+rig.sp+" · "+rig.pr,rig.lha+" L/ha",(same>1?same+" tanks of ":"")+R.mix_l+" L, "+trim(tk.ha,2)+" ha "+(same>1?"each":"")].map(t=>t.trim());
+  if(s.where)R.facts.push(s.where);
+  if(n>1)R.facts.push("Whole job: "+n+" tanks, "+trim(s.ha,2)+" ha");
+  if(s.lastload)R.last_load=s.lastload;
+  if(s.site)R.site_check=s.site;
+  if(phs.length)R.ph_max=Math.min(...phs);
+  const wt=s.wat&&s.wat.on;
+  if(wt)R.facts.push("Water in: "+s.wat.mm+" mm"+(s.wat.passes>1?" in "+s.wat.passes+" passes":"")+(s.wat.within?", "+within(s.wat.within):""));
+  const rules=(s.notes?s.notes.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(esc):[]);
+  if(wt)rules.unshift("Water in "+s.wat.mm+" mm"+(s.wat.passes>1?" ("+s.wat.passes+" passes)":"")+(s.wat.within?" "+within(s.wat.within):"")+(s.wat.prog&&s.wat.prog.length?": run "+s.wat.prog.map(x=>PNAME[x]||x).join(" and ")+" in Cirrus Pro":""));
+  (s.wat&&s.wat.miss||[]).forEach(m=>{if(wt)rules.push("Not on the wash-in program, water by hand or from Lynx: "+esc(m))});
+  if(!wt&&s.dryh)rules.unshift("Keep water off it for "+(s.dryh>1?s.dryh+" hours":"1 hour"));
+  rules.push("Wind over 20 km/h or gusts over 30: stop","Never spray near golfers: work in the gaps behind groups");
+  if(rig.method==="handgun"){R.method="handgun";R.check_title="Rig check";
+    R.checks=[["pre","Pre-start done in TurfDog",""],["rinse","Tank rinsed since last load",s.lastload?"Last load: "+s.lastload:""],["filters","Filters washed and refitted, lids tight",""],["leaks","No leaks at hoses, fittings or the "+(/knapsack/i.test(rig.s)?"wand":"gun"),""],
+      ["rate","Bucket test done: "+rig.sp,""],["kit","Spill kit, wash water and eyewash on board",""],["sds","Labels and SDSs for all "+ps.length+" products at the shed",""],["site",s.site||"Spray signs out",""],["wx","Weather in the window","Wind under 15 km/h, gusts under 30"]]}
+  const sc=(cfg.sprayer_checks||{})[rig.s]||null;
+  if(sc){R.check_replace=sc.check_replace||{};if(sc.fill_sub)R.fill_sub=sc.fill_sub}
+  R.spray_rules=(sc&&sc.spray_rules_first||[]).concat(rules);
+  const post=(cfg.post_checks||[]).concat(sc&&sc.post_checks||[]).filter((c,i,a)=>a.findIndex(z=>z[0]===c[0])===i).map(c=>c[0]==="gk"?["gk","Spray record finished","Start and finish, wind, area sprayed and batch numbers. <a href=\""+(s.close_url||"../../sheets/")+"\">Open the record</a>"]:c.slice());
+  R.post_checks=post;R.webhook=cfg.webhook||"";R.page_url=cfg.page_url;R.tanks_url=cfg.page_url+"tanks.json";R.data_url=cfg.data_url||"";R.sheets_api=cfg.sheets_api||"";R.crew=cfg.crew||[];
+  R.others=s.tk.map((t,i)=>({slug:slugOf(s.id,i+1),title:i===ti?"":(i===0?"Full tanks":"Last tank")+", "+rnd(t.l)+" L"})).filter(z=>z.title);
+  return R;
+}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+/* the mixing guide page from the recipe, the way build.py fills the template */
+function page(R,tpl){
+  const facts=R.facts.map(x=>'<span class="fact">'+esc(x)+"</span>").join(""),data=JSON.stringify(R).replace(/<\//g,"<\\/"),v={WHEN:esc(R.sprayer+" · "+R.date),TITLE:esc(R.title),FACTS:facts,DEMO:"",NSTEPS:String(3+R.products.length+2),CAP:R.tank_cap_l.toLocaleString("en-AU"),MIX:String(R.mix_l),RECIPE:data};
+  return tpl.replace(/\{\{([A-Z]+)\}\}/g,(m,k)=>k in v?v[k]:m);
+}
+/* the #spraying post */
+function post(s,url,sheetUrl){
+  const o=order(s.prods),t=s.tk,n=tankCount(t),L=[];
+  L.push(":droplet: *"+s.n+"*, "+dShort(s.date)+(s.start?", "+clock(s.start)+" start":""));
+  L.push((s.app.s?"<@"+s.app.s+">":s.app.n)+" you're on this one.");
+  L.push("*Where:* "+s.where+" ("+trim(s.ha,2)+" ha)");
+  L.push("*Setup:* "+[s.rig.s,s.rig.lha+" L/ha",s.rig.nz,s.rig.sp,s.rig.pr].filter(Boolean).join(" · ")+". "+t.map(k=>(k.n>1?k.n+" x ":"")+rnd(k.l)+" L").join(" + "));
+  L.push("*FILTER OUT? O-RING BACK IN.*");
+  if(/JD/.test(s.rig.s))L.push("*Before you spray:* round yellow agitator valve SHUT, red recirculation tap (back right) SHUT.");
+  L.push("*Tank order"+(n>1?" (first tank)":"")+":* "+o.map(p=>p.n+" "+amt(p.r*t[0].ha,p.u)).join(", "));
+  if(s.wat&&s.wat.on)L.push("*Water in:* "+s.wat.mm+" mm"+(s.wat.passes>1?" in "+s.wat.passes+" passes":"")+(s.wat.within?", "+within(s.wat.within):"")+".");
+  if(url)t.forEach((k,i)=>L.push((i?"":":test_tube: ")+"<"+url(i+1)+"|"+(t.length>1?(i?"Last tank":"Full tank"):"Mixing guide")+">"));
+  L.push("<"+sheetUrl+"|Finish the spray record here> once the tank's empty.");
+  return L.join("\n");
+}
+const clock=t=>{const p=String(t).split(":"),h=+p[0];return (h%12||12)+":"+p[1]+(h<12?" am":" pm")};
+
+/* ---------- the legal record ---------- */
+/* Victoria: Agricultural and Veterinary Chemicals (Control of Use) Regulations 2017, reg 6. Within 48 hours, kept 2 years */
+function recordGaps(s,c){
+  const o=[];if(!c)return ["Record not started"];
+  if(!c.date)o.push("Date sprayed");if(!c.start||!c.finish)o.push("Start and finish time");
+  if(!(c.ha>0))o.push("Area sprayed");if(!(c.areas||[]).length)o.push("Where it was sprayed");
+  if(!(+c.wind>=0)||c.wind===""||c.wind==null)o.push("Wind speed");if(!c.dir)o.push("Wind direction");
+  if(!c.app||!c.app.n)o.push("Who sprayed it");if(!c.app||String(c.app.ph||"").replace(/\D/g,"").length<8)o.push("Applicator's phone number");
+  if(c.sup&&c.sup.n&&String(c.sup.ph||"").replace(/\D/g,"").length<8)o.push("Supervisor's phone number");
+  if(!c.sign)o.push("Tick to say it's a true record");
+  return o;
+}
+const dueBy=(date,time)=>{const p=(time||"12:00").split(":"),d=dObj(date);return new Date(d.getTime()+(48+ +p[0])*36e5+ +p[1]*6e4)};
+function status(s,c,today){if(s.st==="void")return "void";if(s.st==="draft")return "draft";if(c&&!c.redo)return "done";return s.date<today?"due":s.date===today?"today":"planned"}
+return {MON,DOW,dObj,dShort,dLong,days,rnd,trim,base,amt,rateText,list,areaOf,where,whereLine,tanks,tankCount,perTank,need,water,within,programs,PNAME,checks,order,canMix,slugOf,recipe,page,post,clock,recordGaps,dueBy,status,esc,PEST,runs};
+})();
+if(typeof module!=="undefined")module.exports=SS;
+</script>
+<script>(function(){
+"use strict";
+const API=window.SS_API||"https://script.google.com/macros/s/AKfycbyAi1mi0iK0GI5Lt50wK9J5uZjjUcLjvuHWwxgv7f-oGz9ha4MlGtsX1bA4zkbpMC3z/exec",QS=new URLSearchParams(location.search),TEST=QS.get("test")==="1",TK=TEST?"-test":"";
+const $=i=>document.getElementById(i),esc=SS.esc,get=(k,d)=>{try{const v=localStorage.getItem("ss-"+k+TK);return v==null?d:JSON.parse(v)}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem("ss-"+k+TK,JSON.stringify(v))}catch(e){}};
+const melb=t=>{const o={};new Intl.DateTimeFormat("en-CA",{timeZone:"Australia/Melbourne",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(t||new Date()).forEach(p=>o[p.type]=p.value);return {d:o.year+"-"+o.month+"-"+o.day,t:o.hour+":"+o.minute}};
+const today=()=>melb().d,addDays=(iso,n)=>{const d=SS.dObj(iso);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const uid=p=>p+Math.floor(Date.now()/1000-1767225600).toString(36).toUpperCase()+Array.from(crypto.getRandomValues(new Uint8Array(3)),b=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b&31]).join("");
+const IC={x:'<path d="M6 6l12 12M18 6 6 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',map:'<path d="M9 4 3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',ok:'<path d="M5 12.500 10 17.500 19 7"/>',warn:'<path d="M12 3.500 2.500 20h19z"/><path d="M12 10v4M12 17v.3"/>'};
+const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>';
+/* the set-ups used on real sheets, October to December 2026. s sprayer, lha water, nz nozzles, sp speed, pr pressure, cap tank, mix a full mix */
+const RIGS=[["JD HD200",300,"Grey Wilger SR110-06","7.8 km/h","4.1 bar",757,750],["JD HD200",300,"Grey Wilger SR110-06","7.1 km/h","3.4 bar",757,750],["JD HD200",500,"White Wilger SR110-08","6 km/h","4.1 bar",757,750],["JD HD200",600,"White Wilger SR110-08","4.9 km/h","4.1 bar",757,750],["JD HD200",600,"Tan Wilger SR110-20","8.5 km/h","4.1 bar",757,750],["JD HD200",750,"White Wilger SR110-08","3.9 km/h","4.1 bar",757,750],["JD HD200",1000,"Tan Wilger SR110-20","5.1 km/h","4.1 bar",757,750],
+ ["Toro 5800",300,"Red AIC","6.9 km/h","4 bar",1200,1200],["Toro 5800",500,"Blue AIC","10 km/h","3.5 bar",1200,1200],["Toro 5800",600,"Blue AIC","7.8 km/h","3 bar",1200,1200],["Toro 5800",600,"Blue floodjets","8.5 km/h","3.5 bar",1200,1200],
+ ["Silvan 2000 L",1000,"Fishmouth","10 L per 100 m²","4 bar",2000,2000,"handgun"],["Silvan 1000 L",600,"Handgun","6 L per 100 m²","Gun",1000,1000,"handgun"],["Bertolini 75 L",400,"Yellow","4 to 4.5 km/h walking","1.4 bar",75,75],["Milwaukee 15 L knapsack",450,"Wand","4.5 L per 10 x 10 m","Setting 3",15,15,"handgun"]]
+ .map(r=>({s:r[0],lha:r[1],nz:r[2],sp:r[3],pr:r[4],cap:r[5],mix:r[6],method:r[7]||""}));
+const DIRS=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+const STN={draft:"Draft",planned:"Planned",today:"Today",due:"Record due",done:"On record",void:"Pulled"};
+
+const U=get("user",{token:"",role:"",me:""}),DB=Object.assign({items:{},rev:"",people:{},staff:[],issuers:[],slack:false,claude:false},get("db",{}));
+let P={},PL=[],CL=[],A={},AL=[],SURF=[],HIST=[],STOCK={},STB="",ONLINE=true;
+const V={v:"cal",month:today().slice(0,7),day:today(),id:null,s:null,c:null,pick:null,q:"",cat:"",half:"all",dirty:false};
+
+/* ---------- talking to the record ---------- */
+async function call(action,body){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);
+  try{const r=await fetch(API,{method:"POST",redirect:"follow",signal:c.signal,body:JSON.stringify({action,token:U.token,who:U.me,test:TEST,ua:navigator.userAgent,...body})}),j=await r.json();
+    if(j.locked){U.token="";put("user",U);login()}return j}finally{clearTimeout(t)}
+}
+const say=(t,ms)=>{const e=$("toast");e.textContent=t;e.className="on";clearTimeout(say.t);say.t=setTimeout(()=>e.className="",ms||3500)};
+let busy=false;
+async function send(btn,label,fn){if(busy)return;busy=true;const h=btn.innerHTML;btn.disabled=true;btn.textContent=label;try{await fn()}catch(e){say(e.name==="AbortError"||e instanceof TypeError?"No connection. Nothing was lost: try again when you have signal.":e.message,8000)}busy=false;if(btn.isConnected){btn.disabled=false;btn.innerHTML=h}}
+async function pull(quiet){
+  if(!U.token)return;
+  try{const r=await call("ssData",{rev:DB.rev});if(!r.ok){if(!r.locked)throw new Error(r.error);return}ONLINE=true;
+    if(!r.same){const m={};r.items.forEach(x=>m[x.id]=x);Object.assign(DB,{items:m,rev:r.rev,people:r.people||{},staff:r.staff||[],issuers:r.issuers||[],slack:r.slack,claude:r.claude,client:r.client});put("db",DB);if(V.v==="cal"||V.v==="sheet")render()}
+  }catch(e){ONLINE=false}head();
+}
+const keep=(id,kind,d)=>{DB.items[id]={id,kind,ts:Date.now(),who:U.me,d};DB.rev="";put("db",DB)};
+const rec=(p,id)=>{const r=DB.items[p+id];return r?r.d:null},closeOf=id=>rec("C",id),waterOf=id=>rec("W",id),pdfOf=id=>rec("P",id);
+const sheets=()=>Object.values(DB.items).filter(r=>r.kind==="sheet"&&r.d.st!=="gone").map(r=>({id:r.id,...r.d}));
+const stat=s=>SS.status(s,closeOf(s.id),today());
+const office=()=>U.role==="office";
+
+/* ---------- stock, history ---------- */
+function usedOf(s,pid){const q=s.prods.find(p=>p.id===pid);if(!q)return 0;const c=closeOf(s.id);return c?(+((c.amts||{})[pid])||q.r*c.ha):q.r*s.ha}
+function shelf(pid,not){   /* on the stock page, less sheets not taken off it yet, less sheets issued and still to go out */
+  const i=STOCK[pid];if(!i)return null;let v=+i.expected||0;const L=STOCK._loaded||[];
+  sheets().forEach(s=>{if(s.id===not||s.st!=="issued"||s.gk||L.indexOf(s.id)>=0||s.lite)return;v-=usedOf(s,pid)});return Math.max(0,v);
+}
+const surfOf=ids=>[...new Set(ids.map(i=>A[i]&&A[i].s).filter(Boolean))];
+function passes(){return HIST.map(h=>({d:h.d,s:h.s,a:h.a,ids:h.p.map(p=>p[1]).filter(Boolean),t:h.t})).concat(sheets().filter(s=>s.st==="issued").map(s=>({id:s.id,d:(closeOf(s.id)||s).date,s:s.surf||surfOf(s.areas||[]),a:s.areas,ids:s.prods.map(p=>p.id),t:s.n})))}
+const sameGround=(x,s)=>x.a?x.a.some(i=>s.areas.indexOf(i)>=0):x.s.some(q=>surfOf(s.areas).indexOf(q)>=0);
+function last(pid,s){let b=null;passes().forEach(x=>{if(x.id===s.id||x.ids.indexOf(pid)<0||x.d>s.date||!sameGround(x,s))return;if(!b||x.d>b.d)b=x});return b}
+function lastFungicide(s){let b=null;passes().forEach(x=>{if(x.id===s.id||!s.date||x.d>=s.date||!sameGround(x,s))return;const f=x.ids.map(i=>P[i]).filter(p=>p&&p.t==="Fungicide"&&p.g);if(f.length&&(!b||x.d>b.d))b={d:x.d,n:SS.list(f.map(p=>p.n)),g:[].concat(...f.map(p=>String(p.g).split(/\D+/).filter(Boolean)))}});return b}
+function rested(p){if(!p.g)return "";let d="";const g=String(p.g).split(/\D+/).filter(Boolean);passes().forEach(x=>{if(x.d>today()||x.s.indexOf("Greens")<0)return;x.ids.forEach(i=>{const q=P[i];if(q&&q.t==="Fungicide"&&q.g&&String(q.g).split(/\D+/).some(z=>g.indexOf(z)>=0)&&x.d>d)d=x.d})});return d?"Group "+p.g+", greens last had it "+SS.dShort(d):"Group "+p.g+", not on greens this year"}
+
+/* ---------- the map ---------- */
+const map=L.map("map",{zoomControl:false,attributionControl:true,maxZoom:22,minZoom:14,zoomSnap:.25,wheelPxPerZoomLevel:90,tap:false});
+map.setMaxBounds([[-38.2,145.156],[-38.0517,145.3445]]);map.createPane("photo").style.zIndex=200;
+const AIR="../moisture/tiles/{z}/{x}/{y}.jpg",AO={maxZoom:24,keepBuffer:3,pane:"photo",errorTileUrl:"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="};
+L.layerGroup([L.tileLayer(AIR,{...AO,minNativeZoom:14,maxNativeZoom:14,zIndex:1,bounds:[[-38.203655,145.151367],[-38.048091,145.349121]],attribution:"MetroMap Jan 2026 &middot; Sentinel-2, Digital Earth Australia"}),L.tileLayer(AIR,{...AO,minZoom:15,maxNativeZoom:17,zIndex:2,bounds:[[-38.126881,145.23077],[-38.105645,145.263289]]}),L.tileLayer(AIR,{...AO,minZoom:18,maxNativeZoom:19,zIndex:3,bounds:[[-38.124918,145.237944],[-38.116597,145.251105]]})]).addTo(map);
+const wide=()=>innerWidth>=900,COURSE=L.latLngBounds([-38.1238,145.2378],[-38.1171,145.2507]);
+const pad=()=>wide()?{paddingTopLeft:[520,20],paddingBottomRight:[30,V.pick?150:24]}:V.pick?{paddingTopLeft:[10,76],paddingBottomRight:[10,230]}:{paddingTopLeft:[10,60],paddingBottomRight:[10,Math.max(60,innerHeight-150)]};
+function fit(ids){const b=ids&&ids.length?L.latLngBounds([].concat(...ids.map(i=>A[i]?A[i].v[0]:[]))):COURSE;map.fitBounds(b.isValid()?b.pad(.06):COURSE,{...pad(),maxZoom:19,animate:false})}
+fit();
+const cv=L.canvas({padding:.4,tolerance:4}),SHP={},labels=L.layerGroup().addTo(map);
+function drawMap(){
+  AL.slice().sort((a,b)=>b.a-a.a).forEach(a=>{const m=L.polygon(a.v,{renderer:cv,weight:1.2,color:"#fff",opacity:.75,fillColor:"#fff",fillOpacity:.02});m.on("click",()=>tap(a.id));m.addTo(map);SHP[a.id]=m});paint();
+}
+function chosen(){if(V.pick)return new Set(V.pick.areas);if(V.v==="build")return new Set(V.s.areas);if(V.v==="close")return new Set(V.c.areas);if(V.v==="sheet"){const s=DB.items[V.id];const c=closeOf(V.id);return new Set((c&&c.areas)||(s&&s.d.areas)||[])}
+  return new Set([].concat(...sheets().filter(s=>s.st!=="void"&&((closeOf(s.id)||s).date)===V.day).map(s=>s.areas||[])))}
+function paint(){
+  const on=chosen();AL.forEach(a=>{const m=SHP[a.id];if(!m)return;const y=on.has(a.id),faint=(a.s==="Rough"||a.s==="Bunkers")&&!V.pick;
+    m.setStyle(y?{color:"#fff",weight:2.2,opacity:1,fillColor:"#0a84ff",fillOpacity:.62}:{color:"#fff",weight:a.src==="r"?1.8:1.1,opacity:faint?.22:.72,fillColor:"#fff",fillOpacity:V.pick?.07:.01})});
+  names();
+}
+function names(){labels.clearLayers();if(map.getZoom()<17.25)return;const b=map.getBounds();let n=0;AL.forEach(a=>{if(a.s==="Rough"||(a.s==="Bunkers"&&map.getZoom()<18.5)||n>90)return;const c=SHP[a.id]&&SHP[a.id].getBounds().getCenter();if(!c||!b.contains(c))return;n++;L.tooltip({permanent:true,direction:"center",className:"lbl",interactive:false}).setLatLng(c).setContent(esc(a.n)).addTo(labels)})}
+map.on("moveend",names);
+function tap(id){const a=A[id];if(!V.pick){say(a.n+", "+Math.round(a.a).toLocaleString("en-AU")+" m²");return}const i=V.pick.areas.indexOf(id);if(i<0)V.pick.areas.push(id);else V.pick.areas.splice(i,1);paint();dock()}
+/* the areas as a picture for the PDF copy */
+function picture(ids){
+  const on=new Set(ids),pts=[].concat(...(ids.length?ids:Object.keys(A)).map(i=>A[i].v[0])),la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),k=Math.cos(38.12*Math.PI/180);let x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la);
+  const px=Math.max((x1-x0)*.08,.0004),py=Math.max((y1-y0)*.08,.0003);x0-=px;x1+=px;y0-=py;y1+=py;let W=1100,sc=W/((x1-x0)*k),H=(y1-y0)*sc;if(H>820){sc*=820/H;H=820;W=(x1-x0)*k*sc}
+  const c=document.createElement("canvas");c.width=Math.round(W);c.height=Math.round(H);const g=c.getContext("2d"),X=p=>[(p[1]-x0)*k*sc,(y1-p[0])*sc];g.fillStyle="#fff";g.fillRect(0,0,W,H);
+  AL.slice().sort((a,b)=>b.a-a.a).forEach(a=>{if((a.s==="Rough"||a.s==="Bunkers")&&!on.has(a.id))return;g.beginPath();a.v.forEach(r=>{r.forEach((p,i)=>{const q=X(p);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.closePath()});g.fillStyle=on.has(a.id)?"#2f7fd6":"#eef1ec";g.fill("evenodd");g.lineWidth=on.has(a.id)?1.6:1;g.strokeStyle=on.has(a.id)?"#123f73":"#a9b2a6";g.stroke()});
+  g.font="600 15px Arial";g.textAlign="center";AL.forEach(a=>{if(!a.h||(a.s!=="Greens"&&!on.has(a.id))||a.s==="Bunkers")return;const r=a.v[0],q=X([r.reduce((t,p)=>t+p[0],0)/r.length,r.reduce((t,p)=>t+p[1],0)/r.length]);if(a.s!=="Greens"&&ids.length>12)return;g.lineWidth=3.5;g.strokeStyle="#fff";g.strokeText(a.h,q[0],q[1]+5);g.fillStyle="#111";g.fillText(a.h,q[0],q[1]+5)});
+  return c.toDataURL("image/jpeg",.82);
+}
+
+/* ---------- picking areas ---------- */
+function startPick(areas,done){V.pick={areas:areas.slice(),done};document.body.classList.add("pick");dock();paint();fit(areas.length?areas:null)}
+function endPick(ok){const p=V.pick;V.pick=null;document.body.classList.remove("pick");$("dock").innerHTML="";if(ok)p.done(p.areas);paint()}
+const inHalf=a=>V.half==="all"||(a.h&&(V.half==="f"?a.h<=9:a.h>9));
+function dock(){
+  if(!V.pick)return;const sel=V.pick.areas,m=SS.areaOf(sel,A);
+  const chip=s=>{const g=AL.filter(a=>a.s===s&&inHalf(a)&&(V.half!=="all"||s!=="Greens"||a.h)),all=g.length&&g.every(a=>sel.indexOf(a.id)>=0);return g.length?'<button class="chip" data-a="surf" data-s="'+esc(s)+'" aria-pressed="'+all+'">'+esc({"Approaches and surrounds":"Surrounds","Range and practice":"Range","Nurseries and other":"Nurseries","Amstel lawns":"Amstel"}[s]||s)+'</button>':""};
+  $("dock").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="num">'+(m/1e4).toFixed(2)+' ha</div><div class="small">'+(sel.length?sel.length+" area"+(sel.length>1?"s":"")+", "+Math.round(m).toLocaleString("en-AU")+" m²":"Tap areas on the map, or use the buttons")+'</div></div><div style="display:flex;gap:8px"><button class="btn soft" data-a="pickclear">Clear</button><button class="btn go" data-a="pickdone">Done</button></div></div>'+
+    '<div class="seg">'+[["all","All holes"],["f","Front 9"],["b","Back 9"]].map(x=>'<button data-a="half" data-h="'+x[0]+'" aria-pressed="'+(V.half===x[0])+'">'+x[1]+'</button>').join("")+'</div><div class="chips" style="margin-bottom:0">'+SURF.map(chip).join("")+'</div>';
+}
+
+/* ---------- the draft ---------- */
+const blank=()=>({id:uid("S"),st:"draft",n:"",auto:1,date:V.day>=today()?V.day:today(),start:"06:00",areas:[],ha:0,haSet:0,rig:null,split:"full",prods:[],wat:{on:0,auto:1,mm:0,passes:1},app:{n:"",s:""},sup:{n:""},notes:"",ree:"the spray has dried",lastload:"",site:"Spray signs out",gk:0});
+const allow=()=>{const r=DB.items["X.allow"];return r?r.d.v||{}:{}};
+function mapHa(ids){const al=allow();return ids.reduce((t,i)=>t+(A[i]?A[i].a*(1+(+al[A[i].s]||0)/100):0),0)/1e4}
+function sync(){   /* works out everything that follows from what's been typed */
+  const s=V.s;s.hamap=SS.rnd(mapHa(s.areas),4);if(!s.haSet)s.ha=SS.rnd(s.hamap,2);
+  const w=SS.water(s,P);if(s.wat.auto){s.wat.on=w.want&&(w.mm||w.ns.some(n=>n.soil||("wet" in n)))&&!(w.clash&&!w.mm)?1:0;s.wat.mm=w.mm||(w.want?3:0);s.wat.passes=Math.max(1,Math.ceil(s.wat.mm/2))}
+  s.wat.within=w.within||null;const pr=SS.programs(s.areas,A);s.wat.prog=pr.on;s.wat.miss=pr.miss;
+  s.dryh=w.dry.filter(n=>!n.leaf).length?Math.max(...w.dry.filter(n=>!n.leaf).map(n=>n.dry)):0;
+  s.tk=s.rig&&s.ha>0?SS.tanks(s.ha,s.rig,s.split):[];
+  s.surf=surfOf(s.areas);s.where=SS.whereLine(SS.where(s.areas,A,1));
+  if(s.auto)s.n=autoName(s);
+  put("draft",s);return w;
+}
+function autoName(s){const sh={"Approaches and surrounds":"surrounds","Range and practice":"range","Nurseries and other":"nursery","Amstel lawns":"Amstel lawns"},w=s.surf.map(x=>sh[x]||x.toLowerCase());let a=w.length?SS.list(w):"";a=a?a[0].toUpperCase()+a.slice(1):"New sheet";
+  const hs=[...new Set(s.areas.map(i=>A[i]&&A[i].h).filter(Boolean))];if(hs.length===1&&s.areas.length<=3)a=A[s.areas[0]].n[0].toUpperCase()+A[s.areas[0]].n.slice(1);
+  const rk={Fungicide:0,Insecticide:0,Herbicide:0,PGR:1,"Wetting Agent":2,Other:2,Fertilizer:3},p=s.prods.map(q=>P[q.id]).filter(Boolean).sort((x,y)=>rk[x.t]-rk[y.t]).map(x=>x.n);return p.length?a+": "+p.slice(0,3).join(" + ")+(p.length>3?" + "+(p.length-3)+" more":""):a}
+const ctx=()=>({P,A,clash:CL,stock:id=>shelf(id,V.s.id),last,lastFungicide});
+
+/* ---------- screens ---------- */
+function head(){const t={cal:"Spray sheets",build:"New spray sheet",sheet:"Spray sheet",close:"Spray record",stock:"Spray sheets",find:"Spray sheets"};$("tT").textContent=(TEST?"PRACTICE: ":"")+(t[V.v]||"Spray sheets");
+  const due=sheets().filter(s=>stat(s)==="due").length;$("tD").textContent=!U.token?"Passcode needed":!ONLINE?"No connection, showing the last copy":due?due+" record"+(due>1?"s":"")+" to finish":U.me||"Ranfurlie Golf Club"}
+function go(v,o){Object.assign(V,{v},o||{});render();$("panel").scrollTop=0;if(v!=="cal")fit([...chosen()]);else fit()}
+function render(){head();const e=$("panel"),y=e.scrollTop;if(!U.token){login();return}e.innerHTML=({cal:vCal,build:vBuild,sheet:vSheet,close:vClose,find:vFind}[V.v]||vCal)();if(V.v==="build")blocks();if(V.v==="close")closeOut();e.scrollTop=y;paint()}
+function login(){$("panel").innerHTML='<h1>Spray sheets</h1><p class="mute">Build a sheet, issue it, and keep the record. Put the passcode in once on this phone.</p><form data-form="login"><label>Passcode<input id="code" autocapitalize="none" autocomplete="off" spellcheck="false"></label><button class="btn go w">Open</button></form>';head()}
+const tabs=()=>'<div class="tabs"><div class="seg">'+[["cal","Calendar"],["find","All sheets"]].map(t=>'<button data-a="tab" data-t="'+t[0]+'" aria-pressed="'+(V.v===t[0])+'">'+t[1]+'</button>').join("")+'</div></div>';
+function onDay(d){return sheets().filter(s=>((closeOf(s.id)||s).date)===d).map(s=>({s,st:stat(s)})).concat(HIST.filter(h=>h.d===d).map(h=>({h,st:"old"})))}
+const line=x=>x.h?'<div class="row"><i class="d c-old"></i><span>'+esc(x.h.t)+'<small>'+esc(x.h.p.map(p=>p[1]&&P[p[1]]?P[p[1]].n:p[0]).join(", "))+'. In GreenKeeper</small></span></div>':
+  '<button class="row" data-a="open" data-id="'+x.s.id+'"><i class="d c-'+x.st+'"></i><span>'+esc(x.s.n)+'<small>'+esc([x.s.start?SS.clock(x.s.start):"",x.s.app&&x.s.app.n,x.s.rig&&x.s.rig.s,x.s.ha?SS.trim(x.s.ha,2)+" ha":""].filter(Boolean).join(" · "))+'</small></span><b class="st '+x.st+'">'+STN[x.st]+'</b></button>';
+function vCal(){
+  const m=V.month,f=m+"-01",dow=(SS.dObj(f).getUTCDay()+6)%7,start=addDays(f,-dow),n=Math.ceil((dow+SS.days(f,addDays(f,32).slice(0,7)+"-01"))/7)*7,by={},T=today();
+  sheets().forEach(s=>{const d=(closeOf(s.id)||s).date;(by[d]=by[d]||[]).push(stat(s))});HIST.forEach(h=>(by[h.d]=by[h.d]||[]).push("old"));
+  let c="";for(let i=0;i<n;i++){const d=addDays(start,i),l=by[d]||[];c+='<button class="day'+(d.slice(0,7)!==m?" out":"")+(d===T?" now":"")+(d===V.day?" sel":"")+'" data-a="day" data-d="'+d+'" aria-label="'+SS.dShort(d)+(l.length?", "+l.length+" on":"")+'">'+(+d.slice(8))+'<span class="dots">'+l.slice(0,6).map(x=>'<i class="c-'+x+'"></i>').join("")+'</span></button>'}
+  const due=sheets().filter(s=>stat(s)==="due").sort((a,b)=>a.date<b.date?-1:1),l=onDay(V.day),dr=get("draft",null);
+  return tabs()+(office()?'<button class="btn go w" style="margin:4px 0 6px" data-a="new">'+ic("plus")+'New spray sheet</button>'+(dr&&(dr.areas.length||dr.prods.length)?'<button class="btn soft w" style="margin-top:4px" data-a="resume">Carry on with "'+esc((dr.n||"your draft").slice(0,46))+'"</button>':""):"")+
+   (due.length?'<h2>Records to finish</h2><div class="grp">'+due.map(s=>{const by=SS.dueBy(s.date,s.start),late=Date.now()>by.getTime()-36e5*11;return '<button class="row" data-a="open" data-id="'+s.id+'"><i class="d c-due"></i><span>'+esc(s.n)+'<small>'+SS.dShort(s.date)+", "+esc(s.app.n)+(late?". Past the 48 hours":". Due by "+SS.dShort(by.toISOString().slice(0,10))+", "+SS.clock(s.start||"12:00"))+'</small></span></button>'}).join("")+'</div>':"")+
+   '<div style="display:flex;align-items:center;margin-top:14px"><h2 style="flex:1;margin:0 4px">'+SS.MON[+m.slice(5)-1]+" "+m.slice(0,4)+'</h2><button class="ib" data-a="mon" data-n="-1" aria-label="Month before">'+ic("l")+'</button><button class="ib" data-a="mon" data-n="1" aria-label="Month after">'+ic("r")+'</button></div><div class="cal">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<div class="h">'+d+'</div>').join("")+c+'</div>'+
+   '<div class="k"><span><i class="c-planned"></i>Planned</span><span><i class="c-due"></i>Record due</span><span><i class="c-done"></i>On record</span><span><i class="c-draft"></i>Draft</span><span><i class="c-old"></i>GreenKeeper</span></div>'+
+   '<h2>'+(V.day===T?"Today, ":"")+SS.dShort(V.day)+'</h2>'+(l.length?'<div class="grp">'+l.map(line).join("")+'</div>':'<p class="mute">Nothing on.</p>');
+}
+function vFind(){
+  const q=V.q.toLowerCase(),all=sheets().map(s=>({s,st:stat(s),d:(closeOf(s.id)||s).date,t:(s.n+" "+(s.where||"")+" "+s.prods.map(p=>p.n).join(" ")+" "+(s.app&&s.app.n)).toLowerCase()})).concat(HIST.map(h=>({h,st:"old",d:h.d,t:(h.t+" "+h.p.map(p=>p[0]).join(" ")).toLowerCase()}))).filter(x=>!q||x.t.indexOf(q)>=0).sort((a,b)=>a.d<b.d?1:-1);
+  let o="",d="";all.slice(0,120).forEach(x=>{if(x.d!==d){o+=(d?"</div>":"")+"<h3>"+SS.dLong(x.d)+'</h3><div class="grp" style="margin-top:0">';d=x.d}o+=line(x)});if(d)o+="</div>";
+  return tabs()+'<input type="search" id="q" data-f="q" placeholder="Product, area or person" value="'+esc(V.q)+'" aria-label="Search"><div style="display:flex;justify-content:space-between;align-items:center"><span class="small" style="margin-left:4px">'+all.length+' found</span><button class="lk" data-a="csv">Export the records</button></div><div id="found">'+(o||'<p class="mute">Nothing matches.</p>')+'</div>';
+}
+/* ---- build ---- */
+function vBuild(){return '<h1 id="bn"></h1><div id="b1"></div><div id="b2"></div><div id="b3"></div><div id="b4"></div><div id="b5"></div><div id="b6"></div>'}
+function blocks(not){const w=sync();$("bn").textContent=V.s.n||"New spray sheet";const B={b1:bAreas,b2:bRig,b3:bProds,b4:()=>bWater(w),b5:bMore,b6:bChecks};Object.keys(B).forEach(k=>{if(not!==k)$(k).innerHTML=B[k]()});paint()}
+function light(){const w=sync();$("bn").textContent=V.s.n;$("b6").innerHTML=bChecks();document.querySelectorAll("[data-am]").forEach(e=>{e.innerHTML=amounts(e.dataset.am)});const t=$("tk");if(t)t.innerHTML=tankLine();const f=document.activeElement;if(!f||!$("b4").contains(f))$("b4").innerHTML=bWater(w)}
+function bAreas(){const s=V.s,w=SS.where(s.areas,A,1);
+  return '<h2>1. Where</h2><div class="grp">'+w.map(x=>'<div class="row"><span>'+esc(x.s)+'<small>'+esc(x.t)+'</small></span><em>'+(x.m/1e4).toFixed(2)+' ha</em></div>').join("")+'<div class="pad" style="border-top:'+(w.length?"1px solid var(--line)":"0")+'"><button class="btn '+(w.length?"soft":"go")+' w" style="margin-top:0" data-a="pick">'+ic("map")+(w.length?"Change the areas":"Pick areas on the map")+'</button>'+
+   (w.length?'<label>Area to spray, ha<input inputmode="decimal" data-f="ha" value="'+esc(s.ha||"")+'"></label><div class="small" style="margin-top:6px">The map says '+s.hamap.toFixed(2)+' ha.'+(s.haSet?' <button class="lk" style="min-height:0" data-a="hamap">Use that</button>':"")+'</div>':"")+'</div></div>'}
+const rigKey=r=>r?[r.s,r.lha,r.nz,r.sp].join("|"):"";
+function tankLine(){const s=V.s;if(!s.tk.length)return "";const n=SS.tankCount(s.tk);return "<b>"+n+" tank"+(n>1?"s":"")+": "+s.tk.map(t=>(t.n>1?t.n+" x ":"")+SS.rnd(t.l)+" L").join(" + ")+"</b> <span class=\"mute\">("+SS.rnd(s.ha*s.rig.lha).toLocaleString("en-AU")+" L all up)</span>"}
+function bRig(){const s=V.s,r=s.rig,names=[...new Set(RIGS.map(x=>x.s))],cur=r?r.s:"";
+  return '<h2>2. Sprayer</h2><div class="chips">'+names.map(n=>'<button class="chip" data-a="rigs" data-s="'+esc(n)+'" aria-pressed="'+(cur===n)+'">'+esc(n.replace("Milwaukee 15 L knapsack","Knapsack"))+'</button>').join("")+'</div>'+(cur?'<div class="opts">'+RIGS.map((x,i)=>x.s===cur?'<button class="opt" data-a="rig" data-i="'+i+'" aria-pressed="'+(rigKey(x)===rigKey(r))+'">'+x.lha+' L/ha<small>'+esc([x.nz,x.sp,x.pr].join(", "))+'</small></button>':"").join("")+'</div>'+
+   '<details style="margin-top:8px"><summary class="lk">Change the settings</summary><div class="grp pad"><div class="f2">'+[["lha","Water, L/ha",1],["mix","Full tank, L",1],["nz","Nozzles"],["sp","Speed"],["pr","Pressure"],["bh","Boom height"]].map(f=>'<label>'+f[1]+'<input data-f="rig.'+f[0]+'"'+(f[2]?' inputmode="decimal"':'')+' value="'+esc(r[f[0]]||"")+'"></label>').join("")+'</div></div></details>'+
+   '<div class="note plain" id="tk" style="margin-top:10px">'+tankLine()+'</div>'+(s.tk.length>1||s.split==="even"?'<div class="seg"><button data-a="split" data-v="full" aria-pressed="'+(s.split==="full")+'">Full tanks first</button><button data-a="split" data-v="even" aria-pressed="'+(s.split==="even")+'">Even tanks</button></div>':""):"")}
+function amounts(id){const s=V.s,q=s.prods.find(x=>x.id===id),p=P[id];if(!q||!p)return "";const h=shelf(id,s.id),n=(q.r||0)*s.ha;
+  return (q.r>0&&s.ha>0?'<span>All up <b>'+SS.amt(n,p.u)+'</b></span>'+(s.tk.length?'<span>'+(s.tk[0].n>1||s.tk.length>1?"Each full tank":"In the tank")+' <b>'+SS.amt(q.r*s.tk[0].ha,p.u)+'</b></span>'+(s.tk[1]?'<span>Last tank <b>'+SS.amt(q.r*s.tk[1].ha,p.u)+'</b></span>':""):""):"")+(h!=null?'<span'+(n>h+1e-6?' style="color:var(--bad)"':"")+'>On the shelf <b>'+SS.amt(h,p.u)+'</b></span>':"")}
+function bProds(){const s=V.s;
+  return '<h2>3. Products</h2>'+(s.prods.length?'<div class="grp">'+SS.order(s.prods,P).map(q=>{const p=P[q.id];if(!p)return "";const rows=p.lab?p.lab.rows:[],row=rows.find(r=>r.k===q.tgt),hint=row?(row.rt?"Label: "+row.rt:"No rate on the label for this one")+(row.iv&&row.iv[0]?", every "+row.iv[0]+(row.iv[1]&&row.iv[1]!==row.iv[0]?" to "+row.iv[1]:"")+" days":""):p.rate?p.rate.w:rows.length?"":p.t in SS.PEST?"No label rate on file":"";
+    return '<div class="pc"><h4><span>'+esc(p.n)+'</span><button class="lk red" data-a="drop" data-id="'+p.id+'">Remove</button></h4><div class="small">'+esc([p.ai,p.t==="Fungicide"?rested(p):""].filter(Boolean).join(". "))+'</div><div class="f2"><label>Rate, '+(q.per==="100"?(SS.base(p.u)==="L"?"mL":"g")+" per 100 m²":p.u+" per ha")+'<input inputmode="decimal" data-f="rate" data-id="'+p.id+'" value="'+(q.r?SS.trim(q.per==="100"?q.r*10:q.r,3):"")+'"></label>'+
+     (rows.length?'<label>For<select data-f="tgt" data-id="'+p.id+'"><option value="">Pick one</option>'+rows.map(r=>'<option value="'+esc(r.k)+'"'+(r.k===q.tgt?" selected":"")+'>'+esc(r.d)+'</option>').join("")+'</select></label>':'<label>For<input data-f="why" data-id="'+p.id+'" value="'+esc(q.why||"")+'" placeholder="Optional"></label>')+'</div>'+
+     '<div class="small" style="margin:6px 0 0;display:flex;justify-content:space-between;gap:8px"><span>'+esc(hint)+(p.last?(hint?". ":"")+"Last used at "+SS.rateText(p.last.r,p.last.u)+", "+SS.dShort(p.last.d):"")+'</span><button class="lk" style="min-height:0" data-a="per" data-id="'+p.id+'">'+(q.per==="100"?"Use per ha":"Use per 100 m²")+'</button></div><div class="am" data-am="'+p.id+'">'+amounts(p.id)+'</div></div>'}).join("")+'</div>':"")+'<button class="btn '+(s.prods.length?"soft":"go")+' w" data-a="add">'+ic("plus")+'Add a product</button>'}
+function bWater(w){const s=V.s,x=s.wat;if(!s.prods.length)return "";
+  return '<h2>Watering in</h2><div class="grp"><label class="row tg"><span>Water it in<small>'+(w.want?(w.lo?"The label"+(w.ns.filter(n=>n.wet).length>1?"s want ":" wants ")+w.lo+(w.hi&&w.hi!==w.lo?" to "+w.hi:"")+" mm"+(w.within?", "+SS.within(w.within):""):"Has to go into the soil"):w.dry.length?"Keep it dry":w.ask.length?"Pick what each product is for and this fills itself in":"Nothing in the tank asks for it")+'</small></span><input type="checkbox" data-f="wat.on"'+(x.on?" checked":"")+'></label>'+
+   (x.on?'<div class="pad" style="border-top:1px solid var(--line)"><div class="f2"><label>How much, mm<input inputmode="decimal" data-f="wat.mm" value="'+esc(x.mm||"")+'"></label><label>In how many goes<select data-f="wat.passes">'+[1,2,3,4,5,6,8,10,12].map(n=>'<option value="'+n+'"'+(n===+x.passes?" selected":"")+'>'+n+(x.mm>0?" x "+SS.trim(x.mm/n,2)+" mm":"")+'</option>').join("")+'</select></label></div><div class="small" style="margin-top:8px">'+esc((x.prog.length?x.prog.map(n=>SS.PNAME[n]).join(" and "):"No wash-in program covers these areas")+(x.miss.length?". Not covered: "+SS.list(x.miss):""))+'</div></div>':"")+
+   (w.why.length||w.dry.length?'<div class="pad small" style="border-top:1px solid var(--line)">'+w.why.concat(w.dry.map(n=>n.n+": "+n.w)).map(esc).join("<br>")+'</div>':"")+'</div>'}
+const people=()=>{const m=new Map();DB.staff.forEach(x=>m.set(x[0],x[1]));return [...m]};
+function bMore(){const s=V.s,crew=people();
+  return '<h2>4. Who and when</h2><div class="grp pad"><div class="f2"><label style="margin-top:0">Date<input type="date" data-f="date" value="'+s.date+'"></label><label style="margin-top:0">Start<input type="time" data-f="start" value="'+s.start+'"></label></div><label>Spraying<select data-f="app"><option value="">Pick a name</option>'+crew.map(c=>'<option'+(c[0]===s.app.n?" selected":"")+'>'+esc(c[0])+'</option>').join("")+'</select></label><label>Supervisor<select data-f="sup"><option value="">None</option>'+crew.map(c=>'<option'+(c[0]===s.sup.n?" selected":"")+'>'+esc(c[0])+'</option>').join("")+'</select></label>'+
+   '<label>Notes for the crew<textarea data-f="notes" placeholder="One line each. These show on the mixing guide">'+esc(s.notes)+'</textarea></label><label>Last thing in that tank<input data-f="lastload" value="'+esc(s.lastload)+'" placeholder="Optional"></label><label>Keep people off until<input data-f="ree" value="'+esc(s.ree)+'"></label><label>Name of the sheet<input data-f="n" value="'+esc(s.n)+'"></label></div><div class="grp"><label class="row tg"><span>This one is in GreenKeeper too<small>Stops the stock coming off twice</small></span><input type="checkbox" data-f="gk"'+(s.gk?" checked":"")+'></label></div>'}
+function flagList(){return SS.checks(V.s,ctx())}
+function bChecks(){const s=V.s,c=flagList(),must=c.filter(x=>x.l==="must"),stop=c.filter(x=>x.l==="stop"),chk=c.filter(x=>x.l==="check"),nt=c.filter(x=>x.l==="note"),box=(l,k)=>l.length?'<div class="note '+k+'">'+l.map(x=>esc(x.t)).join("<br>")+'</div>':"";
+  return '<h2>Checks</h2>'+box(must,"plain")+box(stop,"bad")+box(chk,"")+box(nt,"plain")+(c.length?"":'<div class="note ok">Nothing to fix.</div>')+(stop.length?'<label class="grp row tg" style="margin-top:8px"><span>I\'ve checked the red ones and want to go ahead<small>Your name and the reason go on the record</small></span><input type="checkbox" data-f="over"'+(s.over?" checked":"")+'></label>'+(s.over?'<label>Reason<input data-f="overwhy" value="'+esc(s.overwhy||"")+'"></label>':""):"")+
+   '<div class="bar2"><button class="btn soft" data-a="savedraft">Save draft</button><button class="btn go" data-a="issue"'+(must.length||(stop.length&&!(s.over&&(s.overwhy||"").trim().length>3))?" disabled":"")+'>Issue</button></div>'}
+
+/* ---- one sheet ---- */
+const mixUrl=(id,t)=>new URL("../spray/mix/?s="+SS.slugOf(id,t)+(TEST?"&test=1":""),location.href).href,sheetUrl=id=>location.origin+location.pathname+"?s="+id.toLowerCase()+(TEST?"&test=1":"");
+function vSheet(){
+  const r=DB.items[V.id];if(!r)return tabs()+'<p>That sheet isn\'t here.</p>';const s={id:V.id,...r.d};if(s.lite){full(V.id);return '<h1>'+esc(s.n)+'</h1><p class="mute">Opening…</p>'}
+  const c=closeOf(s.id),w=waterOf(s.id),pf=pdfOf(s.id)||{},st=stat(s),live=s.st==="issued";
+  let o='<button class="lk" data-a="home">Back to the calendar</button><h1>'+esc(s.n)+'</h1><p><b class="st '+st+'">'+STN[st]+'</b> <span class="mute">'+SS.dLong(s.date)+(s.start?", "+SS.clock(s.start):"")+(s.rev>1?", version "+s.rev:"")+'</span></p>';
+  if(s.st==="void")o+='<div class="note bad"><b>Pulled by '+esc(s.voidBy)+'</b>'+esc(s.why)+'</div>';
+  if(live&&!c)o+='<button class="btn go w" data-a="close">Finish the record</button>'+(st==="due"?'<p class="small" style="margin-top:8px">The record has to be in within 48 hours of spraying.</p>':"");
+  if(live&&s.mix&&SS.canMix(s,P))o+='<div class="opts">'+s.tk.map((t,i)=>'<a class="opt" target="_blank" rel="noopener" href="'+esc(mixUrl(s.id,i+1))+'">Mixing guide<small>'+(s.tk.length>1?(i?"Last tank, ":"Full tank, "):"")+SS.rnd(t.l)+' L'+(t.n>1?", "+t.n+" of them":"")+'</small></a>').join("")+'</div>';
+  if(c)o+='<h2>What was done</h2><div class="grp"><dl><dt>Sprayed</dt><dd>'+SS.dShort(c.date)+", "+SS.clock(c.start)+" to "+SS.clock(c.finish)+'</dd><dt>Area</dt><dd>'+c.ha+' ha</dd><dt>Where</dt><dd>'+esc(c.where)+'</dd><dt>Wind</dt><dd>'+esc(c.wind)+" km/h "+esc(c.dir)+(c.gust?", gusts "+esc(c.gust):"")+'</dd>'+(c.temp||c.rh?'<dt>Air</dt><dd>'+esc([c.temp?c.temp+" °C":"",c.rh?c.rh+" %":""].filter(Boolean).join(", "))+'</dd>':"")+'<dt>Read from</dt><dd>'+esc(c.src||"")+'</dd><dt>Applicator</dt><dd>'+esc(c.app.n)+", "+esc(c.app.ph)+'</dd>'+(c.sup&&c.sup.n?'<dt>Supervisor</dt><dd>'+esc(c.sup.n)+", "+esc(c.sup.ph)+'</dd>':"")+(c.notes?'<dt>Notes</dt><dd>'+esc(c.notes)+'</dd>':"")+'<dt>Entered</dt><dd>'+esc(c.by||"")+", "+esc(String(c.at||"").slice(0,16).replace("T"," "))+'</dd></dl></div>';
+  o+='<h2>Products</h2><div class="grp">'+SS.order(s.prods,P).map(p=>'<div class="row"><span>'+esc(p.n)+'<small>'+esc([SS.rateText(p.r,p.u),p.tn||p.why,p.ap?"APVMA "+p.ap:"",c&&c.batch&&c.batch[p.id]?"batch "+c.batch[p.id]:""].filter(Boolean).join(", "))+'</small></span><em>'+SS.amt(c?(+((c.amts||{})[p.id])||p.r*c.ha):p.r*s.ha,p.u)+'</em></div>').join("")+'</div>';
+  o+='<h2>The job</h2><div class="grp"><dl><dt>Where</dt><dd>'+esc(s.where)+'</dd><dt>Area</dt><dd>'+SS.trim(s.ha,2)+' ha</dd><dt>Sprayer</dt><dd>'+esc([s.rig.s,s.rig.lha+" L/ha",s.rig.nz,s.rig.sp,s.rig.pr].filter(Boolean).join(", "))+'</dd><dt>Tanks</dt><dd>'+s.tk.map(t=>(t.n>1?t.n+" x ":"")+SS.rnd(t.l)+" L").join(" + ")+'</dd><dt>Spraying</dt><dd>'+esc(s.app.n||"")+'</dd>'+(s.sup&&s.sup.n?'<dt>Supervisor</dt><dd>'+esc(s.sup.n)+'</dd>':"")+(s.ree?'<dt>Keep off until</dt><dd>'+esc(s.ree)+'</dd>':"")+(s.notes?'<dt>Notes</dt><dd>'+esc(s.notes).replace(/\n/g,"<br>")+'</dd>':"")+(s.overwhy?'<dt>Checks passed over</dt><dd>'+esc(s.overwhy)+'</dd>':"")+(s.by?'<dt>Issued</dt><dd>'+esc(s.by)+", "+esc(String(s.at||"").slice(0,16).replace("T"," "))+'</dd>':"")+'</dl></div>';
+  if(s.wat&&s.wat.on){const res=w&&w.res,k=!w?"":res?({ready:"ok",failed:"bad"}[res.st]||"plain"):"";
+    o+='<h2>Watering in</h2><div class="grp"><dl><dt>Amount</dt><dd>'+(w?w.mm:s.wat.mm)+' mm'+((w?w.passes:s.wat.passes)>1?", "+(w?w.passes:s.wat.passes)+" x "+SS.trim((w?w.mm/w.passes:s.wat.mm/s.wat.passes),2)+" mm":"")+'</dd>'+(s.wat.within?'<dt>Start</dt><dd>'+SS.within(s.wat.within)+'</dd>':"")+'<dt>Program</dt><dd>'+esc((s.wat.prog||[]).map(n=>SS.PNAME[n]).join(" and ")||"None")+'</dd>'+((s.wat.miss||[]).length?'<dt>By hand or Lynx</dt><dd>'+esc(SS.list(s.wat.miss))+'</dd>':"")+'</dl></div>'+
+     (w?'<div class="note '+k+'"><b>'+(res?({ready:"Ready to run",failed:"Not set",test:"Practice"}[res.st]||res.st):"Being set in Cirrus Pro")+'</b>'+esc(res?res.msg:"Asked "+String(w.at).slice(11,16)+". Don't run the program until this says Ready to run.")+'</div>':'<div class="note">Not set in Cirrus Pro yet.</div>')+(office()&&live&&!c&&(s.wat.prog||[]).length?'<button class="btn soft w" data-a="water">'+(w?"Change the watering":"Set the watering")+'</button>':"")}
+  o+='<div class="opts" style="margin-top:18px">'+(pf.sheet?'<a class="opt" target="_blank" rel="noopener" href="'+esc(pf.sheet.url)+'">Sheet PDF<small>In Andy\'s Drive</small></a>':"")+(pf.record?'<a class="opt" target="_blank" rel="noopener" href="'+esc(pf.record.url)+'">Record PDF<small>In Andy\'s Drive</small></a>':"")+(office()?'<button class="opt" data-a="copy">Copy to a new sheet<small>Same products and areas</small></button>':"")+(office()&&!c&&s.st!=="void"?'<button class="opt" data-a="edit">'+(live?"Edit and reissue":"Carry on with it")+'<small>'+(live?"Goes out as version "+((s.rev||1)+1):"It\'s still a draft")+'</small></button>':"")+(c?'<button class="opt" data-a="close">Fix the record<small>The first one is kept too</small></button>':"")+(office()&&!c&&s.st!=="void"?'<button class="opt" style="color:var(--bad)" data-a="void">'+(live?"Pull this sheet":"Delete the draft")+'<small>'+(live?"It never went out":"Can\'t be undone")+'</small></button>':"")+'</div>';
+  return o;
+}
+async function full(id){try{const r=await call("ssGet",{id});if(r.ok){DB.items[id]=r.item;if(V.id===id)render()}else say(r.error)}catch(e){say("No connection.")}}
+
+/* ---- the record ---- */
+function startClose(){const s=DB.items[V.id].d,c=closeOf(V.id),sv=get("close-"+V.id,null),ph=n=>(DB.people[n]||{}).ph||"",ac=n=>(DB.people[n]||{}).ac||"";
+  V.c=sv||(c?JSON.parse(JSON.stringify({...c,sign:0,cid:""})):{date:s.date<=today()?s.date:today(),start:s.start||"",finish:"",areas:s.areas.slice(),where:s.where,ha:s.ha,wind:"",dir:"",gust:"",temp:"",rh:"",src:"",app:{n:s.app.n,ph:ph(s.app.n),ac:ac(s.app.n)},sup:{n:(s.sup||{}).n||"",ph:ph((s.sup||{}).n)},amts:{},batch:{},notes:"",wmm:"",sign:0});if(!V.c.cid)V.c.cid=uid("C");go("close")}
+const fld=(l,f,v,x)=>'<label>'+l+'<input data-c="'+f+'" value="'+esc(v==null?"":v)+'" '+(x||"")+'></label>',DEC='inputmode="decimal"';
+function vClose(){const s=DB.items[V.id].d,c=V.c,crew=people(),sel=(l,f,v,o,b)=>'<label>'+l+'<select data-c="'+f+'"><option value="">'+(b||"Pick one")+'</option>'+o.map(x=>'<option'+(x===v?" selected":"")+'>'+esc(x)+'</option>').join("")+'</select></label>';
+  return '<button class="lk" data-a="backsheet">Back to the sheet</button><h1>'+esc(s.n)+'</h1><p class="mute">Put down what actually happened. This is the legal record.</p><h2>When and where</h2><div class="grp pad"><label style="margin-top:0">Date sprayed<input type="date" data-c="date" max="'+today()+'" value="'+esc(c.date)+'"></label><div class="f2">'+fld("Started","start",c.start,'type="time"')+fld("Finished","finish",c.finish,'type="time"')+'</div><h3 style="margin-left:0">Areas sprayed</h3><div id="cw">'+esc(c.where)+'</div><button class="btn soft w" data-a="cpick">'+ic("map")+'Not all of it? Change on the map</button>'+fld("Area sprayed, ha","ha",c.ha,DEC)+'</div>'+
+   '<h2>Weather while spraying</h2><div class="grp pad"><div class="f2">'+fld("Wind, km/h","wind",c.wind,DEC)+sel("From the","dir",c.dir,DIRS,"Direction")+fld("Gusts, km/h","gust",c.gust,DEC)+fld("Temperature, °C","temp",c.temp,DEC)+fld("Humidity, %","rh",c.rh,DEC)+sel("Read from","src",c.src,["Hand-held meter","6th hole weather station","Weather model, not a reading"])+'</div><button class="btn soft w" data-a="model">What did the weather model say?</button><div id="mdl"></div></div>'+
+   '<h2>Who</h2><div class="grp pad">'+sel("Sprayed by","app.n",c.app.n,crew.map(x=>x[0]),"Pick a name")+'<div class="f2">'+fld("Their phone number","app.ph",c.app.ph,'inputmode="tel"')+fld("ACUP number","app.ac",c.app.ac,'placeholder="If they hold one"')+'</div>'+sel("Supervisor","sup.n",c.sup.n,crew.map(x=>x[0]),"None")+fld("Supervisor\'s phone number","sup.ph",c.sup.ph,'inputmode="tel"')+'</div>'+
+   '<h2>Products</h2><div class="grp">'+SS.order(s.prods,P).map(p=>'<div class="pc"><h4><span>'+esc(p.n)+'</span></h4><div class="f2">'+fld("Used, "+p.u,"amts."+p.id,c.amts[p.id]||"",DEC+' placeholder="'+SS.trim(p.r*(+c.ha||s.ha),3)+'"')+fld("Batch no.","batch."+p.id,c.batch[p.id]||"","")+'</div></div>').join("")+'</div><p class="small" style="margin-top:8px">Leave Used blank if it went out at the sheet rate.</p>'+
+   (s.wat&&s.wat.on?'<h2>Watered in</h2><div class="grp pad">'+fld("Millimetres put on","wmm",c.wmm,DEC+' placeholder="'+s.wat.mm+'"')+'</div>':"")+'<h2>Anything else</h2><div class="grp pad"><label style="margin-top:0">Notes<textarea data-c="notes">'+esc(c.notes)+'</textarea></label></div><div id="cx"></div>'}
+function closeOut(){const g=SS.recordGaps(DB.items[V.id].d,{...V.c,sign:1}),e=$("cx");if(!e)return;e.innerHTML=(g.length?'<div class="note plain"><b>Still needed</b>'+g.map(esc).join("<br>")+'</div>':"")+'<label class="grp row tg"><span>This is a true record of what was sprayed<small>'+esc(U.me)+'</small></span><input type="checkbox" data-c="sign"'+(V.c.sign?" checked":"")+'></label><div class="bar2"><button class="btn go" data-a="closesend"'+(g.length||!V.c.sign?" disabled":"")+'>Save the record</button></div>'}
+async function model(){const c=V.c,e=$("mdl");if(!c.date||!c.start){e.innerHTML='<p class="small">Put the date and start time in first.</p>';return}e.innerHTML='<p class="small">Looking…</p>';
+  try{const old=SS.days(c.date,today()),u="https://api.open-meteo.com/v1/forecast?latitude=-38.13&longitude=145.28&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=Australia%2FMelbourne&start_date="+c.date+"&end_date="+c.date;if(old>80)throw 0;const h=(await(await fetch(u)).json()).hourly,a=+c.start.split(":")[0],b=Math.max(a,c.finish?+c.finish.split(":")[0]:a),ix=[];for(let i=a;i<=b;i++)ix.push(i);
+    const av=k=>ix.reduce((t,i)=>t+h[k][i],0)/ix.length,sx=ix.reduce((t,i)=>t+Math.sin(h.wind_direction_10m[i]*Math.PI/180),0),sy=ix.reduce((t,i)=>t+Math.cos(h.wind_direction_10m[i]*Math.PI/180),0),dg=(Math.atan2(sx,sy)*180/Math.PI+360)%360;
+    V.m={wind:Math.round(av("wind_speed_10m")),dir:DIRS[Math.round(dg/22.5)%16],gust:Math.round(Math.max(...ix.map(i=>h.wind_gusts_10m[i]))),temp:Math.round(av("temperature_2m")),rh:Math.round(av("relative_humidity_2m"))};if(!isFinite(V.m.wind))throw 0;
+    e.innerHTML='<div class="note" style="margin-bottom:0"><b>'+V.m.wind+" km/h from the "+V.m.dir+", gusts "+V.m.gust+". "+V.m.temp+" °C, "+V.m.rh+' %</b>This is a model for the area, not a reading at the sprayer. A meter or the 6th hole station is better.</div><button class="btn soft w" data-a="usemodel">Use these, marked as a model</button>'}catch(x){e.innerHTML='<p class="small">Couldn\'t get it for that day.</p>'}}
+
+/* ---------- pop-up sheets ---------- */
+function pop(h){$("layer").innerHTML='<div class="scrim" data-a="x"></div><section class="sheet" role="dialog"><button class="x" data-a="x" aria-label="Close">'+ic("x")+'</button>'+h+'</section>'}
+const shut=()=>{$("layer").innerHTML=""};
+const CATS=["Fungicide","Herbicide","PGR","Insecticide","Fertilizer","Other"];
+function picker(){pop('<h1>Add a product</h1><input type="search" id="pq" data-f="pq" placeholder="Name or active" aria-label="Search products" autocomplete="off"><div class="chips">'+CATS.map(c=>'<button class="chip" data-a="cat" data-c="'+c+'" aria-pressed="'+(V.cat===c)+'">'+(c==="Fertilizer"?"Fertiliser":c)+'</button>').join("")+'</div><div id="pl"></div>');plist()}
+function plist(){const q=(($("pq")||{}).value||"").toLowerCase(),s=V.s,l=PL.filter(p=>!s.prods.some(x=>x.id===p.id)&&(!V.cat||p.t===V.cat||(V.cat==="Other"&&p.t==="Wetting Agent"))&&(!q||(p.n+" "+p.sn+" "+(p.ai||"")+" "+(p.form||"")).toLowerCase().indexOf(q)>=0)).map(p=>({p,h:shelf(p.id,s.id)||0})).sort((a,b)=>(b.h>0)-(a.h>0)||(a.p.n<b.p.n?-1:1));
+  $("pl").innerHTML='<div class="grp">'+(l.slice(0,70).map(({p,h})=>'<button class="row" data-a="addp" data-id="'+p.id+'"><span>'+esc(p.n)+'<small>'+esc([p.ai,p.t==="Fungicide"&&p.g?rested(p):"",p.k?"":"no mixing notes yet"].filter(Boolean).join(". "))+'</small></span><em'+(h>0?"":' style="color:var(--bad)"')+'>'+(h>0?SS.amt(h,p.u):"None")+'</em></button>').join("")||'<p class="pad mute">Nothing matches.</p>')+'</div>'}
+function askIssue(){const s=V.s,mix=SS.canMix(s,P),w=s.wat.on&&s.wat.prog.length;
+  pop('<h1>Issue this sheet</h1><p>'+esc(s.n)+'<br><span class="mute">'+SS.dShort(s.date)+", "+SS.clock(s.start)+", "+esc(s.app.n)+'</span></p><div class="grp"><label class="row tg"><span>Make the mixing guide<small>'+(mix?"One for each tank size":"Can\'t: "+SS.list(s.prods.filter(q=>!P[q.id].k).map(q=>P[q.id].n))+" has no mixing notes yet")+'</small></span><input type="checkbox" id="iM"'+(mix?" checked":" disabled")+'></label><label class="row tg"><span>Post it in #spraying<small>'+(DB.slack?"Tags "+esc(s.app.n):"Not set up yet")+'</small></span><input type="checkbox" id="iP"'+(DB.slack?" checked":" disabled")+'></label>'+(w?'<label class="row tg"><span>Set the watering in Cirrus Pro<small>'+(DB.claude?s.wat.mm+" mm in "+s.wat.passes+(s.wat.passes>1?" goes":" go")+". It sets the program up, it doesn\'t run it":"The link to Claude isn\'t switched on yet")+'</small></span><input type="checkbox" id="iW"'+(DB.claude||TEST?" checked":" disabled")+'></label>':"")+'</div><label>Issued by<select id="iB">'+DB.issuers.map(n=>'<option'+(n===U.me?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label><button class="btn go w" data-a="issuego">Issue</button>')}
+const freeze=s=>{const d=JSON.parse(JSON.stringify(s));["id","auto","haSet"].forEach(k=>delete d[k]);d.situ="Golf course turf: "+d.surf.join(", ").toLowerCase();d.wat.holes={};d.areas.forEach(i=>{const a=A[i];if(a)(d.wat.holes[a.s]=d.wat.holes[a.s]||[]).push(a.h||a.n)});Object.keys(d.wat.holes).forEach(k=>d.wat.holes[k]=[...new Set(d.wat.holes[k])]);
+  d.prods=SS.order(s.prods,P).map(q=>{const p=P[q.id],r=p.lab&&p.lab.rows.find(x=>x.k===q.tgt),o={id:p.id,k:p.k,o:p.ord,n:p.n,sn:p.lab&&!p.lab.via?p.lab.n:p.n,t:p.t,u:p.u,r:q.r,ai:p.ai,g:p.g,ap:p.ap,tgt:q.tgt,tn:r?r.d:"",why:q.why};Object.keys(o).forEach(k=>{if(o[k]==null||o[k]==="")delete o[k]});return o});return d};
+function more(){const al=allow();pop('<h1>More</h1><div class="grp"><button class="row" data-a="who"><span>'+esc(U.me||"Pick your name")+'<small>'+(office()?"Can build and issue sheets":"Can look and finish records")+'</small></span></button><button class="row" data-a="refresh"><span>Refresh</span></button><button class="row" data-a="csv"><span>Export the records<small>Every finished record as a spreadsheet file</small></span></button><button class="row" data-a="out"><span>Sign out on this phone</span></button></div>'+
+  (office()?'<h2>Overspray allowance</h2><p class="small">Added to the map area for each surface, in per cent.</p><div class="grp pad"><div class="f2">'+SURF.map(s=>'<label>'+esc(s)+'<input inputmode="decimal" data-al="'+esc(s)+'" value="'+esc(al[s]||"")+'" placeholder="0"></label>').join("")+'</div><button class="btn soft w" data-a="alsave">Save</button></div>':"")+'<p class="small" style="margin-top:14px">Stock as at '+esc(STB)+'. '+AL.filter(a=>a.src==="r").length+' of '+AL.length+' areas are rover shapes, the rest are traced off the photo.</p>')}
+function who(){const l=office()&&DB.issuers.length?DB.issuers:people().map(x=>x[0]);pop('<h1>Who are you?</h1><div class="opts">'+l.map(n=>'<button class="opt" data-a="me" data-n="'+esc(n)+'" aria-pressed="'+(n===U.me)+'">'+esc(n)+'</button>').join("")+'</div>')}
+function csv(){const H=["Sheet","Product trade name","APVMA no.","Date","Start","Finish","Rate","Rate unit","Amount used","Unit","Area ha","Situation","Location","Wind km/h","Wind direction","Gusts km/h","Temp C","Humidity %","Read from","Applicator","Applicator phone","Supervisor","Supervisor phone","Done for","Sprayer","Water L/ha","Sprayed for","Batch","Entered by","Entered at"],q=v=>{v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},R=[];
+  sheets().filter(s=>closeOf(s.id)).sort((a,b)=>a.date<b.date?-1:1).forEach(s=>{const c=closeOf(s.id);s.prods.forEach(p=>R.push([s.id,p.sn||p.n,p.ap,c.date,c.start,c.finish,p.r,p.u+"/ha",+((c.amts||{})[p.id])||SS.rnd(p.r*c.ha,3),p.u,c.ha,s.situ,c.where,c.wind,c.dir,c.gust,c.temp,c.rh,c.src,c.app.n,c.app.ph,c.sup&&c.sup.n,c.sup&&c.sup.ph,c.client||DB.client,s.rig.s,s.rig.lha,p.tn||p.why,(c.batch||{})[p.id],c.by,c.at]))});
+  if(!R.length)return say("No finished records yet.");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+[H,...R].map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"}));a.download="Ranfurlie spray records "+today()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+
+/* ---------- taps and typing ---------- */
+const N=v=>{const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:0};
+const ACT={
+  home(){go("cal")},more,x:shut,fit(){fit()},tab(e){go(e.dataset.t)},day(e){V.day=e.dataset.d;V.month=V.day.slice(0,7);render()},mon(e){const p=V.month.split("-"),d=new Date(Date.UTC(+p[0],+p[1]-1+ +e.dataset.n,1));V.month=d.toISOString().slice(0,7);render()},
+  open(e){V.id=e.dataset.id;go("sheet")},
+  new(){needMe(()=>{const dr=get("draft",null);if(dr&&(dr.areas.length||dr.prods.length)&&!DB.items[dr.id]&&!confirmed("Start a new sheet? The unfinished one on this phone goes."))return;V.s=blank();go("build")})},resume(){needMe(()=>{V.s=get("draft",null)||blank();go("build")})},
+  pick(){startPick(V.s.areas,a=>{V.s.areas=a;blocks()})},pickdone(){endPick(1)},pickclear(){V.pick.areas=[];paint();dock()},half(e){V.half=e.dataset.h;dock()},
+  surf(e){const s=e.dataset.s,g=AL.filter(a=>a.s===s&&inHalf(a)&&(V.half!=="all"||s!=="Greens"||a.h)).map(a=>a.id),all=g.every(i=>V.pick.areas.indexOf(i)>=0);V.pick.areas=V.pick.areas.filter(i=>g.indexOf(i)<0).concat(all?[]:g);paint();dock()},
+  hamap(){V.s.haSet=0;blocks()},rigs(e){V.s.rig={...RIGS.find(r=>r.s===e.dataset.s)};blocks()},rig(e){V.s.rig={...RIGS[+e.dataset.i]};blocks()},split(e){V.s.split=e.dataset.v;blocks()},
+  add(){V.cat="";picker()},cat(e){V.cat=V.cat===e.dataset.c?"":e.dataset.c;document.querySelectorAll('#layer [data-a="cat"]').forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===V.cat));plist()},
+  addp(e){const p=P[e.dataset.id],rows=p.lab?p.lab.rows:[];V.s.prods.push({id:p.id,r:p.last?p.last.r:rows.length===1?rows[0].lo:p.rate&&p.rate.lo||0,tgt:rows.length===1?rows[0].k:""});shut();blocks()},drop(e){V.s.prods=V.s.prods.filter(q=>q.id!==e.dataset.id);blocks()},per(e){const q=V.s.prods.find(x=>x.id===e.dataset.id);q.per=q.per==="100"?"":"100";blocks()},
+  savedraft(e){send(e,"Saving",async()=>{const s=JSON.parse(JSON.stringify(V.s)),id=s.id;delete s.id;s.st="draft";const r=await call("ssSave",{items:[{id,kind:"sheet",d:s,cid:uid("C")}]});if(!r.ok)throw new Error(r.error);keep(id,"sheet",s);put("draft",null);say("Saved. It's on the calendar as a draft.");V.day=s.date;V.month=s.date.slice(0,7);go("cal")})},
+  issue(){askIssue()},
+  issuego(e){const mix=$("iM").checked,post=$("iP").checked,wt=$("iW")&&$("iW").checked,by=$("iB").value;U.me=by||U.me;put("user",U);send(e,"Issuing. This takes a few seconds",async()=>{
+    const id=V.s.id,d=freeze(V.s),r=await call("ssIssue",{id,d,recipe:mix,post:post?SS.post({...d,id},mix?i=>mixUrl(id,i):null,sheetUrl(id)):"",water:!!wt,img:picture(d.areas),cid:uid("C")});if(!r.ok)throw new Error(r.error);
+    keep(id,"sheet",r.d);if(r.pdf)keep("P"+id,"pdf",{sheet:r.pdf});if(r.water&&r.water.rq)keep("W"+id,"water",r.water);put("draft",null);shut();V.id=id;go("sheet");say(r.notes.length?r.notes.join(" "):"Issued."+(r.posted?" Posted in #spraying.":""),r.notes.length?9000:4000)})},
+  close(){needMe(startClose)},backsheet(){go("sheet")},cpick(){startPick(V.c.areas,a=>{V.c.areas=a;const w=SS.whereLine(SS.where(a,A,1)),s=DB.items[V.id].d,f=s.hamap>0?s.ha/s.hamap:1;V.c.where=w;V.c.ha=SS.rnd(mapHa(a)*f,2);put("close-"+V.id,V.c);render()})},model,usemodel(){Object.assign(V.c,V.m,{src:"Weather model, not a reading"});put("close-"+V.id,V.c);render()},
+  closesend(e){send(e,"Saving the record",async()=>{const c=JSON.parse(JSON.stringify(V.c));c.ha=N(c.ha);c.wind=N(c.wind);const r=await call("ssClose",{id:V.id,d:c,img:picture(c.areas),cid:c.cid});if(!r.ok)throw new Error(r.error);keep("C"+V.id,"close",r.d);if(r.pdf)keep("P"+V.id,"pdf",{...(pdfOf(V.id)||{}),record:r.pdf});[c.app,c.sup].forEach(q=>{if(q&&q.n)DB.people[q.n]={ph:q.ph,ac:q.ac||(DB.people[q.n]||{}).ac||""}});put("close-"+V.id,null);go("sheet");say(r.notes.length?r.notes.join(" "):"On record.",r.notes.length?9000:3000)})},
+  copy(){needMe(()=>{const s=DB.items[V.id].d;V.s={...blank(),areas:s.areas.slice(),rig:s.rig,split:s.split,prods:s.prods.filter(p=>P[p.id]).map(p=>({id:p.id,r:p.r,tgt:p.tgt||"",why:p.why||""})),app:s.app,sup:s.sup||{n:""},notes:s.notes||""};if(Math.abs(s.ha-s.hamap)>.011){V.s.ha=s.ha;V.s.haSet=1}go("build")})},
+  edit(){needMe(()=>{const s=JSON.parse(JSON.stringify(DB.items[V.id].d));V.s={...blank(),...s,id:V.id,st:"draft",auto:0,haSet:1,over:0,overwhy:""};V.s.wat={...s.wat,auto:0};go("build")})},
+  void(){const live=DB.items[V.id].d.st==="issued";pop(live?'<h1>Pull this sheet</h1><p>Use this when it never went out. It stays in the list marked as pulled. If the mixing guide was posted, tell the crew.</p><label>Why<input id="vw"></label><button class="btn bad w" data-a="voidgo">Pull it</button>':'<h1>Delete the draft</h1><p>It was never issued, so nothing is lost from the record.</p><button class="btn bad w" data-a="delgo">Delete</button>')},
+  voidgo(e){send(e,"Pulling it",async()=>{const r=await call("ssVoid",{id:V.id,why:$("vw").value});if(!r.ok)throw new Error(r.error);keep(V.id,"sheet",r.d);shut();render()})},delgo(e){send(e,"Deleting",async()=>{const d={...DB.items[V.id].d,st:"gone"},r=await call("ssSave",{items:[{id:V.id,kind:"sheet",d,cid:uid("C")}]});if(!r.ok)throw new Error(r.error);keep(V.id,"sheet",d);shut();go("cal")})},
+  water(){const s=DB.items[V.id].d,w=waterOf(V.id)||s.wat;pop('<h1>Set the watering</h1><p>This sets the run times in Cirrus Pro. Nothing runs until someone presses run.</p><div class="f2"><label>How much, mm<input id="wm" inputmode="decimal" value="'+esc(w.mm)+'"></label><label>In how many goes<input id="wp" inputmode="numeric" value="'+esc(w.passes)+'"></label></div><button class="btn go w" data-a="watergo">Set it</button>')},
+  watergo(e){send(e,"Asking",async()=>{const r=await call("ssWater",{id:V.id,mm:N($("wm").value),passes:N($("wp").value)});if(!r.ok)throw new Error(r.error);if(r.water.rq)keep("W"+V.id,"water",r.water);shut();render();if(r.notes.length)say(r.notes.join(" "),9000)})},
+  who,me(e){U.me=e.dataset.n;put("user",U);shut();head();if(needMe.then){const f=needMe.then;needMe.then=null;f()}},refresh(){shut();DB.rev="";pull();load(1);say("Refreshing")},out(){U.token=U.role="";put("user",U);put("db",null);DB.items={};DB.rev="";shut();V.v="cal";render()},csv(){shut();csv()},
+  alsave(e){const v={};document.querySelectorAll("[data-al]").forEach(i=>{const n=N(i.value);if(n)v[i.dataset.al]=Math.max(-50,Math.min(100,n))});send(e,"Saving",async()=>{const r=await call("ssSave",{items:[{id:"X.allow",kind:"set",d:{v},cid:uid("C")}]});if(!r.ok)throw new Error(r.error);keep("X.allow","set",{v});shut();say("Saved. New sheets use it.");if(V.v==="build")blocks()})}
+};
+const confirmed=t=>window.confirm(t);
+function needMe(f){if(U.me)return f();needMe.then=f;who()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f)f(b)});
+const setp=(o,p,v)=>{const k=p.split("."),l=k.pop();let q=o;k.forEach(x=>q=q[x]=q[x]||{});q[l]=v};
+function typed(e){
+  const t=e.target,ch=e.type==="change",big=t.tagName==="SELECT"||t.type==="checkbox"||t.type==="date"||t.type==="time";if(ch!==big)return;
+  if(t.id==="pq")return plist();
+  if(t.dataset.f==="q"){V.q=t.value;const y=vFind();$("found").innerHTML=y.slice(y.indexOf('<div id="found">')+16,-6);return}
+  if(t.dataset.c!=null){const f=t.dataset.c;setp(V.c,f,t.type==="checkbox"?(t.checked?1:0):t.value);if(f==="app.n"||f==="sup.n"){const k=f.slice(0,3),p=DB.people[t.value]||{};V.c[k].ph=p.ph||"";if(k==="app")V.c.app.ac=p.ac||"";["ph","ac"].forEach(z=>{const i=document.querySelector('[data-c="'+k+"."+z+'"]');if(i)i.value=V.c[k][z]||""})}put("close-"+V.id,V.c);closeOut();return}
+  const f=t.dataset.f,s=V.s;if(!f||!s)return;const q=t.dataset.id?s.prods.find(x=>x.id===t.dataset.id):null;
+  if(f==="rate"){q.r=q.per==="100"?N(t.value)/10:N(t.value);light();return}
+  if(f==="tgt"){q.tgt=t.value;const r=P[q.id].lab.rows.find(x=>x.k===q.tgt);if(r&&r.lo&&!(q.r>=r.lo*.995&&q.r<=(r.hi||r.lo)*1.005))q.r=r.lo;blocks();return}
+  if(f==="why"){q.why=t.value;sync();return}
+  if(f==="ha"){s.ha=N(t.value);s.haSet=1;light();return}
+  if(f==="wat.on"){s.wat.on=t.checked?1:0;s.wat.auto=0;if(s.wat.on&&!s.wat.mm)s.wat.mm=3;blocks();return}
+  if(f==="wat.mm"){s.wat.mm=N(t.value);s.wat.auto=0;light();return}if(f==="wat.passes"){s.wat.passes=+t.value;s.wat.auto=0;blocks("b4");return}
+  if(f==="app"){s.app={n:t.value,s:(people().find(x=>x[0]===t.value)||[])[1]||""};blocks("b5");return}if(f==="sup"){s.sup={n:t.value};sync();return}
+  if(f==="n"){s.n=t.value;s.auto=0;sync();$("bn").textContent=s.n;return}if(f==="gk"||f==="over"){s[f]=t.checked?1:0;$("b6").innerHTML=bChecks();sync();return}
+  if(f==="overwhy"){s.overwhy=t.value;sync();const b=document.querySelector('[data-a="issue"]');if(b)b.disabled=flagList().some(x=>x.l==="must")||t.value.trim().length<4;return}
+  if(f.indexOf("rig.")===0){const k=f.slice(4);s.rig[k]=k==="lha"||k==="mix"?N(t.value):t.value;if(k==="mix"&&s.rig.mix>s.rig.cap)s.rig.cap=s.rig.mix;light();return}
+  setp(s,f,t.value);if(f==="date")blocks("b5");else sync();
+}
+document.addEventListener("input",typed);document.addEventListener("change",typed);
+document.addEventListener("submit",e=>{e.preventDefault();if(e.target.dataset.form==="login")send(e.target.querySelector("button"),"Checking",async()=>{const r=await call("ssLogin",{code:$("code").value});if(!r.ok)throw new Error(r.error);U.token=r.token;U.role=r.role;put("user",U);DB.rev="";await pull();start()})});
+
+/* ---------- start ---------- */
+const J=async u=>{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw new Error(u);return r.json()};
+async function load(again){
+  const [pr,ar,hi,st]=await Promise.all([J("products.json"),J("areas.json"),J("history.json").catch(()=>({items:[]})),J("../stock.json").catch(()=>({items:[],built:"unknown"}))]);
+  PL=pr.items;CL=pr.clash;P={};PL.forEach(p=>P[p.id]=p);AL=ar.areas;SURF=ar.surfaces;A={};AL.forEach(a=>A[a.id]=a);HIST=hi.items;STOCK={_loaded:st.sheets_loaded||[]};st.items.forEach(i=>STOCK[i.id]=i);STB=st.built||"";
+  if(!again)drawMap();
+}
+let first=true;
+function start(){if(first){first=false;const id=(QS.get("s")||"").toUpperCase();if(id&&DB.items[id]){V.id=id;V.v="sheet"}else if(id)say("That sheet isn't in the record.");}render();if(V.v==="sheet")fit([...chosen()]);else fit()}
+window.__ss={V,DB,U,ACT,SS,picture:i=>picture(i),stat};
+(async()=>{try{await load()}catch(e){$("panel").innerHTML='<h1>Spray sheets</h1><p>Couldn\'t load the products and areas. Check the signal and try again.</p>';return}
+  if(!U.token){login();return}render();await pull();if(U.token)start();setInterval(()=>{if(document.visibilityState==="visible")pull()},45000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")pull()})})();
+})();
+</script>
+</body>
+</html>
