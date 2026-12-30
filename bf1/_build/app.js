@@ -66,8 +66,14 @@ async function weather(p){if(WX[p.n])return WX[p.n];let file;
   if(!tail)try{tail=await soon(p.la,p.lo,Math.min(92,gap+1));if(gap>91){const a=await om("archive",p.la,p.lo,"&models=era5_seamless&start_date="+ds(dn(file.to)+1)+"&end_date="+ds(dn(today())-7)),k=a.time.length,cut=tail.time.findIndex(t=>t>a.time[k-1]);["time",...WK].forEach(q=>tail[q]=a[q].concat(tail[q].slice(cut)))}put(ck,{at:Date.now(),day:today(),t:tail})}catch(e){tail=c?c.t:null;wxBad=!tail}
   return WX[p.n]=joinWx(file,tail)}
 async function allWeather(){for(const p of places())if(p.n===HOME.n||p.k)try{await weather(p)}catch(e){wxBad=true}}
-let RES=null,resKey="";
-function patterns(){const c=recs("check"),key=JSON.stringify([c.map(x=>[x.p,x.d,x.st]),Object.keys(WX)]);if(key!==resKey){RES=findPatterns(toDays(c),WX,{last:Math.min(...Object.values(LAST))});resKey=key}return RES}
+let RES=null,TRES=null,resKey="";
+function patterns(){const c=recs("check"),t=recs("treat"),key=JSON.stringify([c.map(x=>[x.p,x.d,x.st,x.area]),t.map(x=>[x.d,x.type,x.prod,x.cov]),Object.keys(WX)]);
+  if(key!==resKey){const D=toDays(c);RES=findPatterns(D,WX,{last:Math.min(...Object.values(LAST))});TRES=findTreatPatterns(D,t);resKey=key}return RES}
+/* how long since the last fungicide reached this spot, and what was in it */
+function sinceSpray(){const T=tidyTreats(recs("treat")).filter(x=>x.type==="Fungicide"),T0=dn(today());if(!T.length)return null;
+  const last=T[T.length-1],gap=T0-last.D,r=recs("treat").find(x=>dn(x.d)===last.D);
+  const act={};T.forEach(x=>x.act.forEach(a=>{if(!act[a]||x.D>act[a])act[a]=x.D}));
+  return {gap,area:r?r.area:"",prod:r?r.prod:"",n:T.length,act:Object.keys(act).sort((a,b)=>act[b]-act[a]).map(a=>({a,g:T0-act[a]}))}}
 
 /* ---- pages ---- */
 let V="",ARG=null,TAB=get("bf.tab","spots"),F=null;
@@ -111,10 +117,29 @@ function drawPat(){const W=WX[HOME.n],el=$("#panel"),T0=dn(today());if(!W){el.in
   let h='<div class="grp pad"><h2>Flare watch</h2>'+(w?'<p>'+(w.days[0].on.length?w.days[0].on.length+" of "+w.leads.length+(w.leads.length===1?" lead is":" leads are")+" on today.":"No leads are on today.")+'</p><div class="fw">'+w.days.map((d,i)=>{const v=d.on.length/w.leads.length;return '<div class="'+(v>=.6?"hi":"")+'" style="--v:'+v+'"><b>'+d.on.length+'</b>'+(i?wd(d.d):"Today")+'</div>'}).join("")+'</div><p class="mute sm">How many of the leads below the weather has switched on, using the forecast from tomorrow.</p>':'<p class="mute">Turns on once a pattern holds up. For that it needs around 10 days with BF1 active and 10 days with nothing showing.</p>'+need(r.nA,"Active days")+need(r.nQ,"Nothing showing"))+'</div>';
   if(now.length)h+='<div class="grp"><div class="pad" style="padding-bottom:5px"><h2>Ranfurlie right now</h2><p class="mute sm">Against the same dates since '+file0+'. The line is a usual year.</p></div>'+now.map(q=>{const k=Math.round(q.p*q.n),hi=q.p>=.5;return '<div class="usual"><div class="t"><h3>'+NOW[q.id]+'</h3><b>'+val(q.v,q)+'</b></div><div class="trk" aria-hidden="true"><u></u><i style="left:'+(4+q.p*92)+'%"></i></div><p class="mute sm">'+(Math.abs(q.p-.5)<.15?"About usual":(hi?q.up:q.down)+" than "+(hi?k:q.n-k)+" of "+q.n+" years")+". Usually "+val(q.avg,q)+'.</p></div>'}).join("")+'</div>';
   h+='<div class="grp"><div class="pad"'+(rows.length?' style="padding-bottom:4px"':"")+'><h2>What lines up</h2>'+(r.mode==="wait"?'<p class="mute">Needs 3 active days before there’s anything to show. '+(r.nA?"You’ve got "+r.nA+".":"")+'</p>':r.years<8?'<p class="mute">There isn’t enough weather history for those dates yet.</p>':'<p class="mute sm">'+(r.mode==="compare"?r.nA+" active days against "+r.nQ+" with nothing showing.":r.nA+" active days against the same dates in other years. Log clean days too for a proper comparison.")+'</p>')+'</div>'+rows.map(x=>'<div class="lead"><div class="t"><h3>'+esc(winOf(x))+'</h3><span class="chip '+x.grade+'">'+GR[x.grade]+'</span></div><p class="mute">'+(x.co?"Happened before "+x.onA+" of "+r.nA+" active days"+(r.nQ?" and "+x.onQ+" of "+r.nQ+" clean ones":"")+".":cap(FE.find(q=>q.id===x.id).name.split(",")[0])+": "+val(x.mA,x)+" before active days"+(r.mode==="compare"?", "+val(x.mQ,x)+" before clean ones":"")+". Usual for those dates: "+val(x.mN,x)+".")+'</p><p class="mute sm">'+(x.grade==="season"?"Those dates look like this most years, so it could just be the time of year.":"Lines up better than "+(x.beats===r.years?"all "+r.years:x.beats+" of "+r.years)+" other years.")+'</p></div>').join("")+(rows.length?'<div class="pad" style="padding-top:8px"><p class="mute sm">'+r.tried+' things get compared, so a few will always line up by luck. “Strong lead” means it also beat the best fluke in nearly every other year. None of it proves a cause.</p></div>':"")+'</div>';
+  h+=spraySection();
   const mz=paired();if(mz)h+='<div class="grp pad"><h2>Moisture at the spots</h2><p>'+mz+'</p></div>';
   h+='<div class="grp pad"><h2>Last 90 days</h2><p class="mute" id="ctip">Rain each day, with the checks above it.</p><div id="cw"></div><div class="key"><span><i></i>Rain</span><span>'+glyph("active",16)+'Active</span><span>'+glyph("fading",16)+'Fading</span><span>'+glyph("quiet",16)+'Not active</span></div><details><summary>Show it as a table</summary><div id="ctab"></div></details></div>';
   if(wxBad)h+='<p class="mute sm">Some of the latest weather didn’t load, so today and the forecast may be missing.</p>';
   h+='<p class="mute sm">Weather: ERA5 and forecast through Open-Meteo, for the area and not one gauge.</p>';el.innerHTML=h;chart(W,T0);stick()}
+const CAP=s=>s.length>1?s[0].toUpperCase()+s.slice(1):s;
+function spraySection(){const sp=sinceSpray(),r=TRES;if(!sp&&(!r||!r.nT))return "";
+  let h='<div class="grp"><div class="pad"><h2>After a spray</h2>';
+  if(sp){const w=sp.gap>=TREACH?"over "+TREACH+" days":sp.gap+(sp.gap===1?" day":" days");
+    h+='<p>Last fungicide on the fairways was <b>'+w+'</b> ago'+(sp.area?", "+esc(sp.area.toLowerCase()):"")+'.</p>'
+     +(sp.act.length?'<p class="mute sm">Longest since: '+sp.act.map(x=>CAP(x.a)+" "+(x.g>=TREACH?TREACH+"+":x.g)+" d").join(" · ")+'.</p>':"")}
+  if(!r||r.mode!=="compare"){h+='<p class="mute">'+(r&&r.nT?r.nT+(r.nT===1?" treatment":" treatments")+" logged. ":"")
+     +'Testing whether flare-ups follow or avoid a spray needs about 4 active days and 4 with nothing showing, at the same place.</p></div></div>';return h}
+  h+='<p class="mute sm">'+r.nA+" active days against "+r.nQ+" clean ones, over "+r.nT+" treatments. "+r.tried+' things tried.</p></div>';
+  const rows=[],seen={};r.rows.slice().sort((a,b)=>RANK[a.grade]-RANK[b.grade]||a.p-b.p||Math.abs(b.s)-Math.abs(a.s)).forEach(x=>{if(x.grade!=="none"&&!seen[x.fam]){seen[x.fam]=1;rows.push(x)}});
+  h+=rows.slice(0,6).map(x=>'<div class="lead"><div class="t"><h3>'+esc(x.say)+'</h3><span class="chip '+x.grade+'">'+GR[x.grade]+'</span></div><p class="mute">'
+    +(x.bin?"Before "+Math.round(x.mA*r.nA)+" of "+r.nA+" active days and "+Math.round(x.mQ*r.nQ)+" of "+r.nQ+" clean ones."
+      :"Averaged "+Math.round(x.mA)+" days before active days and "+Math.round(x.mQ)+" before clean ones.")
+    +'</p><p class="mute sm">Beat '+x.beats+" of "+r.shifts+" shifted spray calendars"+(x.skipped?", "+x.skipped+" day"+(x.skipped===1?"":"s")+" left out (only part of the holes sprayed)":"")+'.</p></div>').join("")
+    ||'<div class="pad" style="padding-top:0"><p class="mute">Nothing lines up with the spray record yet.</p></div>';
+  h+='<div class="pad" style="padding-top:8px"><p class="mute sm">Tested by sliding the whole spray calendar backwards and forwards '+r.shifts+' ways and counting how often it lined up this well by accident. '
+    +'<b>Read it carefully:</b> sprays go out on days the weather allows and often when pressure is already up, so anything here could be the weather or the reason for spraying rather than the spray itself.</p></div>';
+  return h+'</div>'}
 const file0=1994,NOW={rain14:"Rain, last 14 days",dry30:"ET minus rain, last 30 days",max7:"Day temperature, last 7 days",min7:"Night temperature, last 7 days",rh14:"Humidity, last 14 days",soil7:"Root-zone soil temperature"};
 /* active and clean spots on the same day had the same weather, so the difference is the ground */
 function paired(){const m={};recs("check").forEach(c=>{const v=c.vmc!=null?c.vmc:c.env&&c.env.m;if(v==null||c.st==="fading")return;const k=c.p+c.d;(m[k]=m[k]||{active:[],quiet:[]})[c.st].push(v)});const a=Object.values(m).filter(x=>x.active.length&&x.quiet.length),av=l=>l.reduce((s,x)=>s+x,0)/l.length;if(a.length<4)return "";const x=av(a.map(q=>av(q.active))),y=av(a.map(q=>av(q.quiet))),dr=a.filter(q=>av(q.active)<av(q.quiet)).length;return "Active spots averaged "+x.toFixed(1)+"%, clean ones "+y.toFixed(1)+"%, checked on the same day. The active one was drier on "+dr+" of "+a.length+" days."}

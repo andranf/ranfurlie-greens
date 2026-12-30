@@ -19,6 +19,37 @@ t("isn't fooled by the season: BF1 on every January to March whatever the weathe
 t("isn't fooled by luck: random flare-ups lasting 2 to 5 weeks",()=>{let strong=0,watch=0,n=60;for(let i=0;i<n;i++){let on=false,until=0;const r=run(1998+i%26,1+i%2,D=>{if(D>until){on=!on;until=D+14+rnd()*21}return on});if(r.rows.some(x=>x.grade==="strong"))strong++;watch+=C.topRows(r,30).filter(x=>x.grade==="watch").length}console.log("    strong lead in "+strong+" of "+n+" runs of pure luck, "+(watch/n).toFixed(1)+" worth-watching rows a run");assert(strong<=7)});
 t("flare watch needs a lead, then counts days ahead",()=>{const q=C.FE.find(f=>f.id==="dry14"),r=run(2018,2,D=>q.f(W,D)>35);const w=C.watchAhead(r,W,C.dn("2026-12-10"),7);assert(w&&w.days.length===8);assert.equal(C.watchAhead({rows:[]},W,C.dn("2026-12-10")),null)});
 t("this time last week against other years",()=>{const v=C.versusUsual(W,C.dn("2026-12-22"),["rain14","soil7"]);assert(v[0].n>=30&&v[0].p>=0&&v[0].p<=1);console.log("    ",v.map(x=>x.name+" "+x.v.toFixed(1)+" (usual "+x.avg.toFixed(1)+", higher than "+Math.round(x.p*x.n)+" of "+x.n+")").join("; "))});
+/* ---- treatments ---- */
+t("reads the actives and the holes out of a treatment",()=>{const T=C.tidyTreats([{d:"2026-09-03",p:"R",type:"Fungicide",prod:"SureFire Stellar (azoxystrobin) + SureFire Tusk (tebuconazole)",note:"also Propaz 500 SC (propyzamide, a herbicide)",cov:[2,4]}]);
+  assert.deepEqual(T[0].act,["azoxystrobin","tebuconazole"]);assert.deepEqual(T[0].cov,[2,4]);assert.equal(C.holeOf("12th fairway"),12);assert.equal(C.holeOf("Near the 7th"),7);assert.equal(C.holeOf("nursery"),null)});
+t("a spot spray is not credited to a fairway it never reached",()=>{const T=C.tidyTreats([{d:"2026-04-15",p:"R",type:"Fungicide",prod:"Bumper (propiconazole)",cov:[2,10]}]),q=C.treatFE(T.concat(T))[0];
+  const day=h=>({p:"R",D:C.dn("2026-04-29"),h:h});
+  assert.equal(C.treatVal(q,T,day([2]),0),14);               // sprayed hole: 14 days
+  assert.equal(C.treatVal(q,T,day([12]),0),C.TREACH);        // unsprayed hole: as if never
+  assert.equal(C.treatVal(q,T,day([2,12]),0),null);          // half and half: can't say, so it sits out
+  assert.equal(C.treatVal(q,T,day([]),0),14)});              // no hole recorded: take it as covered
+/* a spray calendar like Andy's: a round every few months through the warm half */
+const sprays=(y,n)=>{const out=[];for(let s=0;s<n;s++)[ "-03-17","-06-03","-09-03","-12-11" ].forEach(m=>out.push({d:(y+s)+m,p:"R",type:"Fungicide",prod:"SureFire Stellar (azoxystrobin)"}));return out};
+const runT=(y,n,f)=>{const tr=sprays(y,n),byD=tr.map(x=>C.dn(x.d));
+  const ds=dates(y,n).map(D=>{let g=1e9;byD.forEach(b=>{if(b<D)g=Math.min(g,D-b)});return {p:"R",d:C.ds(D),area:"7th fairway",st:f(D,g)?"active":"quiet"}});
+  return C.findTreatPatterns(C.toDays(ds),tr)};
+t("finds a planted spray effect (flares once cover is over 70 days old)",()=>{let hit=0;for(const y of [2008,2012,2015,2018,2021,2023]){
+    const r=runT(y,2,(D,g)=>(g>70)!==(rnd()<.12)),top=r.rows.slice().sort((a,b)=>a.p-b.p)[0];
+    if(top&&/^sinceFungicide|^onFungicide/.test(top.id)&&top.grade!=="luck")hit++}
+  console.log("    found in "+hit+" of 6 two-season runs");assert(hit>=4)});
+t("isn't fooled by luck: flare-ups unrelated to any spray",()=>{let strong=0,watch=0,n=40;for(let i=0;i<n;i++){let on=false,until=0;
+    const r=runT(1998+i%26,1+i%2,D=>{if(D>until){on=!on;until=D+14+rnd()*21}return on});
+    if(r.rows.some(x=>x.grade==="strong"))strong++;watch+=r.rows.filter(x=>x.grade==="watch").length}
+  console.log("    strong in "+strong+" of "+n+" runs of pure luck, "+(watch/n).toFixed(1)+" worth-watching rows a run");assert(strong<=5)});
+t("says nothing until there are enough checks either way",()=>{const tr=sprays(2024,2);
+  const few=C.findTreatPatterns(C.toDays([{p:"R",d:"2026-09-14",area:"12th fairway",st:"fading"},{p:"R",d:"2026-10-01",area:"12th fairway",st:"active"}]),tr);
+  assert.equal(few.mode,"wait");assert.equal(few.rows.length,0);
+  assert.equal(C.findTreatPatterns(C.toDays([]),[]).mode,"wait")});
+t("the real fairway log loads and names its factors",()=>{const real=JSON.parse(fs.readFileSync(path.join(__dirname,"cache/treats.json"),"utf8"));
+  const T=C.tidyTreats(real),F=C.treatFE(T);console.log("    "+T.length+" treatments -> "+F.length+" factors: "+[...new Set(F.map(q=>q.fam))].join(", "));
+  assert(T.length===7&&F.length>=12);
+  const r=C.findTreatPatterns(C.toDays([{p:"Ranfurlie",d:"2026-09-14",area:"12th fairway",st:"fading"}]),real);assert.equal(r.mode,"wait")});
+
 /* photos: made by test_photos.py */
 const ph=path.join(__dirname,"cache/ph");if(fs.existsSync(ph)){const rd=f=>{const b=fs.readFileSync(path.join(ph,f));return C.readExif(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};
  t("photo with GPS: south and east the right way round, own date kept",()=>{const e=rd("gps.jpg");assert(Math.abs(e.la+38.120312)<2e-5&&Math.abs(e.lo-145.244111)<2e-5);assert.equal(e.date+" "+e.time,"2026-02-14 15:42")});

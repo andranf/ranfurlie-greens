@@ -96,8 +96,8 @@ function bfWriteTest() {
  * NOTE: nothing exists for Jun 2024 to May 2025 - paper sheets stopped, GreenKeeper had not started.
  */
 function bfLoadFairwayFungicides() {
-  const T = (k, d, area, prod, rate, note) => ({ cid: 'H' + k, id: 'T' + k, kind: 'treat', who: 'Imported from spray records', ts: Date.parse(d + 'T12:00:00+11:00'),
-    d: { d: d, t: '', p: 'Ranfurlie', area: area, type: 'Fungicide', prod: prod, rate: rate, note: note } });
+  const T = (k, d, area, prod, rate, note, cov) => ({ cid: 'H' + k, id: 'T' + k.replace(/v\d+$/, ''), kind: 'treat', who: 'Imported from spray records', ts: Date.parse(d + 'T12:00:00+11:00'),
+    d: { d: d, t: '', p: 'Ranfurlie', area: area, type: 'Fungicide', prod: prod, rate: rate, note: note, cov: cov || null } });
   const rows = [
     T('20240514', '2024-05-14', 'All fairways up to surrounds',
       'Orius 430 SC (tebuconazole) + Bumper 625 EC (propiconazole)', '2 + 2.4 L/ha',
@@ -108,9 +108,9 @@ function bfLoadFairwayFungicides() {
     T('20260317', '2026-03-17', 'All couch fairways (17 and 18 Mar)',
       'SureFire Stellar (azoxystrobin) + Bumper 625 EC (propiconazole)', '2.3 + 2.4 L/ha',
       'Full-course round, three sheets over two days. 300 L/ha, Red AIC 11004, 8 km/h, 5 bar. 575 g azoxystrobin and 1500 g propiconazole per ha - the heaviest azoxystrobin rate on fairways in this record.\n17 Mar JD HD200 (Brodie Macdonald). 18 Mar Toro 5800 (Nathan Ferguson) and JD HD200 (Brodie Macdonald). Stopped at the transition into the approach, sheet says irrigate as much as possible behind.\nAlso in the tank: Esplanade (indaziflam) 0.15 L/ha, Pervade 7 L/ha, LuxiMax 1.2 L/ha.'),
-    T('20260415', '2026-04-15', '2nd fairway and top of 10th only',
+    T('20260415v2', '2026-04-15', '2nd fairway and top of 10th only',
       'Bumper 625 EC (propiconazole)', '2.4 L/ha',
-      'Spot round, not the whole course. 500 L/ha, Grey AIC 11006, 7.2 km/h, 5 bar, JD HD200 (Neil Harper). 1500 g propiconazole per ha. Watered in 8 min after application.\nAll of the 2nd sprayed; 10th sprayed from the top to just before the RHS fairway bunker down the hill.\nAlso in the tank: Pervade 7 L/ha, Tetrino 2.35 L/ha, Venom Professional (bifenthrin) 1.5 L/ha.'),
+      'Spot round, not the whole course. 500 L/ha, Grey AIC 11006, 7.2 km/h, 5 bar, JD HD200 (Neil Harper). 1500 g propiconazole per ha. Watered in 8 min after application.\nAll of the 2nd sprayed; 10th sprayed from the top to just before the RHS fairway bunker down the hill.\nAlso in the tank: Pervade 7 L/ha, Tetrino 2.35 L/ha, Venom Professional (bifenthrin) 1.5 L/ha.', [2, 10]),
     T('20260603', '2026-06-03', 'All fairways, chipping fairway, approaches, Himalayan',
       'SureFire Tusk (tebuconazole) + SureFire Stellar (azoxystrobin) + Bumper 625 EC (propiconazole)', '2.5 + 2.3 + 2.4 L/ha',
       'All three fungicides in one tank - the only time in this record. 500 L/ha, blue floodjets, 9 km/h, 4 bar, JD HD200 (Neil Harper), 17:30 to 20:30, four tanks. 1075 g tebuconazole, 575 g azoxystrobin and 1500 g propiconazole per ha.\nSprayed all fairways up to just in front of the greens, so this one carried onto approaches and the Himalayan, unlike the rest.\nAlso in the tank: Venom Professional (bifenthrin) 1.5 L/ha, Imiguard 350 (imidacloprid) 1.5 L/ha, Alpha-Scud 300 SC 0.2 L/ha, Broadwet 40 L/ha.'),
