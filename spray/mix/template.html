@@ -411,8 +411,6 @@ body.gate #mixView .side, body.gate #mixView .tankread, body.gate #mixView .top 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="/ranfurlie-greens/look/house.css?v=24dec"><script src="/ranfurlie-greens/look/house.js?v=24dec"></script>
-
-
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <div id="mixView">
@@ -576,11 +574,12 @@ function saveMe(w){try{localStorage.setItem(MEKEY,JSON.stringify(w))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function hm(t){if(!t)return"";return new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
-function litres(){if(st.topAt)return SHEET.total;if(!st.fillAt)return 0;var v=SHEET.startFill;P.forEach(function(p){if(st.added[p.id])v+=p.amt});return v}
-function beforeAdd(p){var v=SHEET.startFill;for(var j=0;j<P.length;j++){if(P[j]===p)break;v+=P[j].amt}return v}
+function litres(){if(st.topAt)return SHEET.total;if(!st.fillAt)return 0;var v=SHEET.startFill;P.forEach(function(p){if(st.added[p.id])v+=(p.pre_l||0)+p.amt});return v}
+/* pre_l = water that goes in first when a product wants the tank fuller. 31 Dec 2026: the recipe always worked it out, the guide never showed it */
+function beforeAdd(p){var v=SHEET.startFill;for(var j=0;j<P.length;j++){v+=P[j].pre_l||0;if(P[j]===p)break;v+=P[j].amt}return v}
 function afterAdd(p){return beforeAdd(p)+p.amt}
 var ALL=afterAdd(P[P.length-1]);
-var PROD_L=ALL-SHEET.startFill;
+var PROD_L=P.reduce(function(a,p){return a+p.amt},0);
 function fmt(v,d){d=d==null?1:d;return (Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:d})}
 function pct(v){return Math.min(100,v/SHEET.cap*100)}
 function amtText(p){return p.show+" "+p.u}
@@ -690,6 +689,7 @@ function render(){
     var p=s.p, done=st.added[p.id];
     h='<div class="kicker"><span class="ordn">'+(s.i+1)+' of '+N+'</span><span class="chip '+p.sigc+'">'+p.sig+'</span></div>'+
       '<h2 class="pname">'+p.name+'</h2>'+(R.alt&&R.alt.product===p.id?altBtn():'')+
+      (p.pre_l?'<div class="note"><b>Water first</b><span>Top up with water to '+fmt(beforeAdd(p),0)+' L on the gauge, then add this.</span></div>':'')+
       '<div class="amount">'+big(p.show,p.u)+tank(beforeAdd(p),afterAdd(p),!!done)+'<div class="sub"><span>'+p.rate+' × '+AREA+'</span><span>tank after <b>'+fmt(afterAdd(p))+' L</b></span></div></div>'+
       (p.note?'<div class="note"><b>Order</b><span>'+p.note+'</span></div>':'')+
       (p.haz?'<div class="haz'+(p.soft?' soft':' hot')+'">'+WARN+'<span>'+p.haz+'</span></div>':'')+
@@ -753,10 +753,12 @@ function renderRecipe(){
   var h='<li class="'+(st.fillAt?"done":(cur.k==="fill"?"now":""))+'"><span class="o">'+(st.fillAt?"✓":"W")+'</span><span class="nm">Water</span><span class="q">'+SHEET.startFill+'<u>L</u></span></li>';
   P.forEach(function(p,i){
     var cls=st.added[p.id]?"done":(cur.p===p?"now":"");
+    if(p.pre_l)h+='<li class="'+cls+'"><span class="o">'+(st.added[p.id]?"✓":"W")+'</span><span class="nm">Water to '+fmt(beforeAdd(p),0)+' L</span><span class="q">'+fmt(p.pre_l)+'<u>L</u></span></li>';
     h+='<li class="'+cls+'"><span class="o">'+(st.added[p.id]?"✓":(i+1))+'</span><span class="nm">'+p.name+'<small>'+p.rate+(p.sheet&&p.sheet!==i+1?' · sheet order '+p.sheet:'')+'</small></span><span class="q">'+p.show+'<u>'+p.u+'</u></span></li>';
   });
   h+='<li class="'+(st.topAt?"done":(cur.k==="topup"?"now":""))+'"><span class="o">'+(st.topAt?"✓":"W")+'</span><span class="nm">Top up to '+SHEET.total+' L</span><span class="q">'+fmt(SHEET.total-ALL)+'<u>L</u></span></li>';
   $("recipe").innerHTML=h;
+  if(R.print_url&&!$("printIt")){var a=document.createElement("a");a.id="printIt";a.className="btn soft md wide";a.target="_blank";a.rel="noopener";a.href=R.print_url;a.textContent="Print or save as a PDF";a.style.marginTop="12px";$("recipe").parentNode.appendChild(a)}
 }
 function renderFlags(){
   $("flags").innerHTML=FLAGS.map(function(f){return '<details class="flag '+(f.c||"")+'"><summary>'+f.t+'</summary><p>'+f.d+'</p><span class="s">'+f.s+'</span></details>'}).join("");
