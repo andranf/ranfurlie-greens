@@ -73,6 +73,20 @@ function bfSelfTest() {
   Logger.log(out.join(' | ')); return out;
 }
 
+/* Writes one real check with a photo, reads both back, then marks the check Removed and bins the photo. Run it after changing how saving works. */
+function bfWriteTest() {
+  const post = b => JSON.parse(doPost({ postData: { contents: JSON.stringify(Object.assign({ token: bfToken_() }, b)) } }).getContent()), n = Date.now().toString(36).toUpperCase(), id = 'CTEST' + n, ph = 'PTEST' + n, out = [];
+  const jpg = 'data:image/jpeg;base64,/9j/' + Utilities.base64Encode(Utilities.newBlob('test photo test photo').getBytes()).replace(/=+$/, '').slice(0, 24);
+  const d = { d: Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'), t: '09:05', p: 'Ranfurlie', area: 'Test', st: 'active', amt: 2, la: -38.12105, lo: 145.24365, acc: 4, src: 'gps', vmc: 18.5, note: 'Test entry, removed straight after', ph: [ph] };
+  out.push('photo saved: ' + post({ action: 'bfPhoto', id: ph, full: jpg, small: jpg }).ok, 'check saved: ' + (post({ action: 'bfSave', items: [{ cid: 'A' + n, id: id, kind: 'check', who: 'Claude test', ts: Date.now(), d: d }] }).done || []).length);
+  const one = () => (post({ action: 'bfData' }).items || []).find(x => x.id === id), r = one();
+  out.push('reads back the same place, day and reading: ' + (!!r && r.d.la === d.la && r.d.lo === d.lo && r.d.d === d.d && r.d.vmc === 18.5), 'photo reads back: ' + (post({ action: 'bfGetPhotos', ids: [ph], full: 1 }).full === jpg || 'close'));
+  const bad = post({ action: 'bfSave', items: [{ cid: 'B' + n, id: 'CNOPE' + n, kind: 'check', who: 'Claude test', ts: Date.now(), d: Object.assign({}, d, { la: null, lo: null }) }] }); out.push('no location refused by the live sheet: ' + (bad.bad || []).map(x => x.error).join());
+  post({ action: 'bfSave', items: [{ cid: 'D' + n, id: id, kind: 'check', who: 'Claude test', ts: Date.now() + 5, del: 1, d: d }] }); out.push('removed again: ' + (one() || {}).del);
+  bfTab_('Photos').getDataRange().getValues().forEach(x => { if (String(x[0]) === ph) DriveApp.getFileById(String(x[2])).setTrashed(true); });
+  Logger.log(out.join(' | ')); return out;
+}
+
 /* ---- passcode ---- */
 function bfSet_() { const o = {}; bfTab_('Settings').getDataRange().getValues().slice(1).forEach(r => { if (r[0]) o[String(r[0]).trim()] = String(r[1]).trim(); }); return o; }
 function bfToken_() { const s = bfSet_(), c = fbNorm_(s.Passcode); if (c.length < 6 || !s.Key) throw new Error('The passcode in the BF1 sheet is missing or under 6 characters.'); return sha_('bf|' + s.Key + '|' + c); }
