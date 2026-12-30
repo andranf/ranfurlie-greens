@@ -70,6 +70,8 @@ function bfSelfTest() {
   const good = { id: 'CTEST0001', kind: 'check', who: 'Test', ts: now, d: { d: '2026-12-30', t: '10:00', p: 'Ranfurlie', st: 'active', la: -38.12, lo: 145.244, src: 'gps', acc: 4 } };
   const tryIt = f => { const x = JSON.parse(JSON.stringify(good)); f(x.d); try { bfClean_(x, now); return true; } catch (e) { return false; } };
   out.push('a proper check passes: ' + tryIt(() => {}), 'no location is refused: ' + !tryIt(x => { delete x.la; }), '0,0 is refused: ' + !tryIt(x => { x.la = 0; x.lo = 0; }), 'no source is refused: ' + !tryIt(x => { delete x.src; }));
+  const tr = { id: 'TTEST0001', kind: 'treat', who: 'Test', ts: now, d: { d: '2026-04-15', p: 'Ranfurlie', area: 'Test', type: 'Fungicide', prod: 'Bumper', rate: '2.4 L/ha', cov: [2, 10] } };
+  out.push('hole coverage survives the save: ' + JSON.stringify(bfClean_(tr, now).d.cov));
   Logger.log(out.join(' | ')); return out;
 }
 
@@ -108,7 +110,7 @@ function bfLoadFairwayFungicides() {
     T('20260317', '2026-03-17', 'All couch fairways (17 and 18 Mar)',
       'SureFire Stellar (azoxystrobin) + Bumper 625 EC (propiconazole)', '2.3 + 2.4 L/ha',
       'Full-course round, three sheets over two days. 300 L/ha, Red AIC 11004, 8 km/h, 5 bar. 575 g azoxystrobin and 1500 g propiconazole per ha - the heaviest azoxystrobin rate on fairways in this record.\n17 Mar JD HD200 (Brodie Macdonald). 18 Mar Toro 5800 (Nathan Ferguson) and JD HD200 (Brodie Macdonald). Stopped at the transition into the approach, sheet says irrigate as much as possible behind.\nAlso in the tank: Esplanade (indaziflam) 0.15 L/ha, Pervade 7 L/ha, LuxiMax 1.2 L/ha.'),
-    T('20260415v2', '2026-04-15', '2nd fairway and top of 10th only',
+    T('20260415v3', '2026-04-15', '2nd fairway and top of 10th only',
       'Bumper 625 EC (propiconazole)', '2.4 L/ha',
       'Spot round, not the whole course. 500 L/ha, Grey AIC 11006, 7.2 km/h, 5 bar, JD HD200 (Neil Harper). 1500 g propiconazole per ha. Watered in 8 min after application.\nAll of the 2nd sprayed; 10th sprayed from the top to just before the RHS fairway bunker down the hill.\nAlso in the tank: Pervade 7 L/ha, Tetrino 2.35 L/ha, Venom Professional (bifenthrin) 1.5 L/ha.', [2, 10]),
     T('20260603', '2026-06-03', 'All fairways, chipping fairway, approaches, Himalayan',
@@ -176,6 +178,10 @@ function bfClean_(it, now) {
   } else {
     if (BF_TREAT.indexOf(String(d.type)) < 0) throw new Error('Pick what was done.');
     o.type = String(d.type); o.prod = fbText_(d.prod, 200); o.rate = fbText_(d.rate, 80);
+    if (Array.isArray(d.cov) && d.cov.length) {   // hole numbers the job actually reached; absent means it reached the lot
+      o.cov = d.cov.map(Number).filter(function (v) { return v === Math.round(v) && v >= 1 && v <= 18; }).slice(0, 18);
+      if (!o.cov.length) throw new Error('Check the holes.');
+    }
   }
   let ts = Math.round(Number(it.ts)) || now; if (ts > now + 60000) ts = now;
   return { id: id, kind: kind, d: o, who: who, ts: ts, del: it.del ? 'Yes' : '', cid: String(it.cid || '').replace(/[^A-Z0-9]/gi, '').slice(0, 60) };
