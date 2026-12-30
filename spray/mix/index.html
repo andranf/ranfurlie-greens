@@ -180,6 +180,7 @@ function recipe(s,ti,kit){
   R.facts=[rig.s+" · "+rig.nz+" · "+rig.sp+" · "+rig.pr,rig.lha+" L/ha",(same>1?same+" tanks of ":"")+R.mix_l+" L, "+trim(tk.ha,2)+" ha "+(same>1?"each":"")].map(t=>t.trim());
   if(s.where)R.facts.push(s.where);
   if(n>1)R.facts.push("Whole job: "+n+" tanks, "+trim(s.ha,2)+" ha");
+  if(s.print_url)R.print_url=s.print_url;
   if(s.lastload)R.last_load=s.lastload;
   if(s.site)R.site_check=s.site;
   if(why&&f<.6)R.fill_why=esc(lib[why.k].name)+"'s label wants it in with the tank no more than "+(kit.fill[why.k][1]===.25?"a quarter":kit.fill[why.k][1]===.5?"half":Math.round(kit.fill[why.k][1]*100)+"%")+" full, so it starts lower than usual.";
@@ -244,6 +245,107 @@ return {MON,DOW,dObj,dShort,dLong,days,rnd,trim,base,amt,rateText,list,areaOf,wh
 })();
 if(typeof module!=="undefined")module.exports=SS;
 </script>
+<script>/* The mixing recipe on paper (Andy, 31 Dec 2026: print it, or save it as a PDF, to check against the sheet). Opened by mix.html with &print=1.
+   paper() works out what goes on the page once, off the same recipe the mixing guide uses. html() draws it for the screen and the printer, pdf() draws the same thing as a file. */
+const PAPER=(function(){
+"use strict";
+const PPE={overalls:"Cotton overalls, buttoned neck and wrist",suit:"Chemical-resistant spray suit, buttoned neck and wrist",hat:"Washable hat",gloves:"Elbow-length PVC gloves",goggles:"Goggles",shield:"Face shield",mask:"Disposable mist mask",resp:"Half-face respirator with organic vapour cartridges",apron:"Chemical apron",boots:"Impervious safety boots"},
+  PPO=["suit","overalls","hat","gloves","goggles","shield","resp","mask","apron","boots"];
+const txt=h=>String(h==null?"":h).replace(/<[^>]*>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
+const fmt=(v,d)=>{const k=Math.pow(10,d==null?1:d);return (Math.round(v*k)/k).toLocaleString("en-AU",{maximumFractionDigits:d==null?1:d})};
+const dot=t=>/[.!?:]$/.test(t)?t:t+".";
+function paper(s,kit,o){
+  o=o||{};const n=SS.tankCount(s.tk),many=s.tk.length>1;
+  const pages=s.tk.map((t,i)=>{
+    const R=SS.recipe(s,i,kit),ps=R.products,rows=[],how=[];let lv=R.fill_l;
+    rows.push({k:"W",n:"Water to "+fmt(lv,0)+" L",sub:txt(R.fill_sub||"agitator on").replace(/^./,c=>c.toUpperCase()),amt:fmt(lv)+" L",at:fmt(lv)+" L",job:""});
+    ps.forEach((p,j)=>{
+      if(p.pre_l){lv+=p.pre_l;rows.push({k:"W",n:"Top up with water to "+fmt(lv,0)+" L",sub:"Before the "+txt(p.name)+" goes in",amt:fmt(p.pre_l)+" L",at:fmt(lv)+" L",job:""})}
+      const q=s.prods.find(x=>x.k===p.id),was=lv;lv+=p.amt;
+      rows.push({k:String(j+1),p:1,n:txt(p.name),sub:p.rate,amt:p.show+" "+p.u,at:fmt(lv)+" L",job:SS.amt(q.r*s.ha,q.u)});
+      const fill=x=>txt(x).replace(/\{amt\}/g,p.show+" "+p.u).replace(/\{before\}/g,fmt(was,0));
+      how.push({n:j+1,name:txt(p.name),t:p.how.map(x=>dot(fill(x))).join(" "),haz:p.haz?dot(txt(p.haz)):"",note:p.note?dot(txt(p.note)):""});
+    });
+    rows.push({k:"W",n:"Top up with water to "+fmt(R.mix_l)+" L",sub:"",amt:fmt(R.mix_l-lv)+" L",at:fmt(R.mix_l)+" L",job:""});
+    let ppe=PPO.filter(k=>ps.some(p=>(p.ppe||[]).indexOf(k)>=0));if(ppe.indexOf("suit")>=0)ppe=ppe.filter(k=>k!=="overalls");
+    const ha=SS.trim(t.ha,2),rig=s.rig,jd=/JD/.test(rig.s);
+    return {tank:(many?(i?"Last tank: ":t.n>1?"Full tanks: ":"Full tank: "):t.n>1?"Each tank: ":"One tank: ")+fmt(R.mix_l)+" L, covers "+ha+" ha"+(t.n>1?". "+t.n+" of these":""),
+      kv:[["When",SS.dLong(s.date)+(s.start?", "+SS.clock(s.start)+" start":"")],["Spraying",s.app.n||""],["Where",s.where||""],["Sprayer",[rig.s,rig.lha+" L/ha",rig.nz,rig.sp,rig.pr].filter(Boolean).join(", ")],
+        ["Whole job",n+" tank"+(n>1?"s":"")+" ("+s.tk.map(x=>(x.n>1?x.n+" x ":"")+fmt(x.l,x.l<100?1:0)+" L").join(" + ")+"), "+SS.trim(s.ha,2)+" ha"]].filter(x=>x[1]),
+      jd:jd?"Round yellow agitator valve: OPEN to mix, SHUT before you spray. Red recirculation tap (back right): SHUT. Either one open and it won't get up to pressure.":"",
+      rows,ph:R.ph_max?"Tank pH has to be under "+R.ph_max+". It read:":"",sum:"Each amount is the rate times "+ha+" ha. That's "+fmt(R.mix_l)+" L at "+rig.lha+" L/ha.",
+      how,ppe:ppe.map(k=>PPE[k]).join("; ")+".",rules:R.spray_rules.map(txt).filter(x=>!(jd&&/^Before you spray:/.test(x))).map(dot)};
+  });
+  return {title:s.n,id:"Sheet "+s.id+", version "+(s.rev||1),test:!!o.test,foot:"Printed "+(o.at||"")+" from sheet "+s.id+", version "+(s.rev||1)+". If the sheet is changed or reissued, print it again. Sign-offs and the spray record are still done on the phone.",
+    file:(s.date+" "+String(s.n).replace(/[^\w \-().]+/g," ").replace(/\s+/g," ").trim().slice(0,80)+" mixing recipe"+(s.rev>1?" v"+s.rev:"")+(o.test?" PRACTICE":"")+".pdf"),pages};
+}
+const OR=["Filter out? O-ring back in.","Every filter you pull: check its O-ring is there before it goes back in. No O-ring and it leaks like crazy. Missing or damaged? Don't refit it without one."];
+const PR="PRACTICE ONLY. Don't mix from this.",SOS="Splash: flush for 15 minutes. Poisons 13 11 26. Emergency 000.",SIGN=["Mixed by","Checked by","Date and time"];
+/* ---- on the screen and out of the printer ---- */
+const CSS="@page{size:A4;margin:11mm}*{box-sizing:border-box}body{margin:0;background:#e9e9ee;color:#111;font:14.5px/1.4 -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,'Segoe UI',Roboto,Arial,sans-serif}"+
+"#bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#f2f2f6;border-bottom:1px solid #d0d0d6}#bar button{font:inherit;font-weight:700;font-size:16.5px;min-height:50px;padding:10px 22px;border:0;border-radius:16px;background:#0a66d8;color:#fff;cursor:pointer}#bar button.s{background:#dcdce3;color:#111}#bar button:disabled{opacity:.5}#msg{flex-basis:100%;text-align:center;font-size:14px;color:#444}#msg:empty{display:none}"+
+".pg{background:#fff;max-width:820px;margin:16px auto;padding:26px 28px;border-radius:14px}h1{font-size:25px;line-height:1.15;letter-spacing:-.02em;margin:2px 0 2px}.id{color:#555;font-size:13px}.tk{font-size:19px;font-weight:700;margin:10px 0 8px}.pr{background:#c1271d;color:#fff;font-weight:700;padding:7px 12px;border-radius:8px;margin-bottom:10px}"+
+".kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 14px;margin:0 0 12px}.kv dt{color:#555}.kv dd{margin:0;font-weight:600}.or{background:#ffe14d;border:2.5px solid #111;border-radius:10px;padding:9px 13px;margin:0 0 9px}.or b{display:block;font-size:19px;text-transform:uppercase;letter-spacing:.01em}.jd{border:2px solid #111;border-radius:10px;padding:8px 13px;margin:0 0 9px;font-weight:700}"+
+"table{width:100%;border-collapse:collapse;margin:10px 0 4px}th{font-size:12px;font-weight:600;color:#555;text-align:right;padding:4px 7px;border-bottom:2px solid #111}th:nth-child(3){text-align:left}td{padding:7px;border-bottom:1px solid #bbb;text-align:right;vertical-align:middle;font-variant-numeric:tabular-nums}td:nth-child(3){text-align:left;font-weight:700;font-size:15.5px}td:nth-child(3) small{display:block;font-weight:500;color:#555;font-size:13px}td:nth-child(n+4){white-space:nowrap}td.a{font-weight:800;font-size:18px}td.k{color:#555;text-align:center;width:26px}td.b{width:26px}td.b i{display:block;width:17px;height:17px;border:1.8px solid #111;border-radius:4px}tr.w td{background:#eef4fb}tr.w td:nth-child(3){font-weight:600;font-size:14.5px}tr.w td.a{font-weight:600;font-size:15px}"+
+".sm{color:#444;font-size:13px;margin:0 0 10px}h2{font-size:16px;margin:14px 0 4px}p{margin:0 0 5px}.hw{break-inside:avoid}.hw em{font-style:normal;font-weight:700}ul{margin:0;padding-left:19px}.ph{font-weight:700;margin:8px 0}.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:30px;break-inside:avoid}.sg span{border-top:1.5px solid #111;padding-top:4px;font-size:13px;color:#444}.ft{color:#555;font-size:12px;margin-top:12px}"+
+"@media screen and (max-width:560px){.pg{margin:10px 8px;padding:18px 14px}td,th{padding:7px 3px}td{font-size:13.5px}td.a{font-size:16px}td:nth-child(3){font-size:14.5px}td.b,th:first-child{display:none}td.k{width:20px}}"+
+"@media print{body{background:#fff;font-size:10.4pt}#bar{display:none}.pg{max-width:none;margin:0;padding:0;border-radius:0;break-after:page}.pg:last-of-type{break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}}";
+function html(D){
+  const e=SS.esc;
+  return D.pages.map(g=>'<section class="pg">'+(D.test?'<div class="pr">'+e(PR)+'</div>':"")+'<div class="id">Mixing recipe. '+e(D.id)+'</div><h1>'+e(D.title)+'</h1><div class="tk">'+e(g.tank)+'</div><dl class="kv">'+g.kv.map(x=>'<dt>'+e(x[0])+'</dt><dd>'+e(x[1])+'</dd>').join("")+'</dl><div class="or"><b>'+e(OR[0])+'</b>'+e(OR[1])+'</div>'+(g.jd?'<div class="jd">'+e(g.jd)+'</div>':"")+
+    '<table><thead><tr><th></th><th></th><th>In this order</th><th>This tank</th><th>Gauge reads</th><th>Whole job</th></tr></thead><tbody>'+g.rows.map(r=>'<tr'+(r.p?"":' class="w"')+'><td class="b"><i></i></td><td class="k">'+e(r.p?r.k:"")+'</td><td>'+e(r.n).replace(/(\d)-(?=\d)/g,"$1\u2011")+(r.sub?'<small>'+e(r.sub)+'</small>':"")+'</td><td class="a">'+e(r.amt)+'</td><td>'+e(r.at)+'</td><td>'+e(r.job)+'</td></tr>').join("")+'</tbody></table><p class="sm">'+e(g.sum)+'</p>'+(g.ph?'<p class="ph">'+e(g.ph)+' ________</p>':"")+
+    '<h2>How each one goes in</h2>'+g.how.map(h=>'<p class="hw"><em>'+h.n+". "+e(h.name)+'.</em> '+e([h.note,h.t].filter(Boolean).join(" "))+(h.haz?' <em>'+e(h.haz)+'</em>':"")+'</p>').join("")+'<h2>PPE</h2><p>'+e(g.ppe)+' <b>'+e(SOS)+'</b></p><h2>Before you spray</h2><ul>'+g.rules.map(r=>'<li>'+e(r)+'</li>').join("")+'</ul>'+
+    '<div class="sg">'+SIGN.map(x=>'<span>'+e(x)+'</span>').join("")+'</div><p class="ft">'+e(D.foot)+'</p></section>').join("");
+}
+/* ---- the same page as a PDF file ---- */
+function pdf(D,JS){
+  const d=new JS({unit:"mm",format:"a4",compress:true}),L=12,W=186,B=285;let y=0;
+  const an=t=>String(t).replace(/≥ ?/g,"at least ").replace(/≤ ?/g,"up to ").replace(/→/g,"to").replace(/[\u2010\u2011\u2212]/g,"-").replace(/[\u202f\u2009]/g," ").replace(/[^\x20-\x7e\u00a0-\u00ff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u2122]/g,"");
+  const ft=(z,b,c)=>{d.setFont("helvetica",b?"bold":"normal");d.setFontSize(z);const k=c==null?17:c;d.setTextColor(k,k,k)},lh=z=>z*.3528*1.22;
+  const room=h=>{if(y+h>B){d.addPage();y=14;return true}return false};
+  /* runs of plain and bold words wrapped together: [[text, bold], ...] */
+  const flow=(rs,z,x,w,c)=>{const h=lh(z);let cx=x;room(h);rs.forEach(r=>an(r[0]).split(/(\s+)/).forEach(t=>{if(!t)return;ft(z,r[1],c);const tw=d.getTextWidth(t);if(/^\s+$/.test(t)){if(cx>x)cx+=d.getTextWidth(" ");return}if(cx+tw>x+w&&cx>x){y+=h;cx=x;if(room(h))ft(z,r[1],c)}d.text(t,cx,y+z*.3528*.86);cx+=tw}));y+=h};
+  const lines=(t,z,b,w)=>{ft(z,b);return d.splitTextToSize(an(t),w)};
+  const box=(head,body,fill)=>{const a=head?lines(head.toUpperCase(),14,1,W-8):[],c=lines(body,10,!head,W-8),h=5+a.length*lh(14)+c.length*lh(10);room(h);d.setDrawColor(17);d.setLineWidth(.7);if(fill){d.setFillColor(255,225,77);d.roundedRect(L,y,W,h,2,2,"FD")}else d.roundedRect(L,y,W,h,2,2,"S");let q=y+2.5;ft(14,1);a.forEach(t=>{d.text(t,L+4,q+14*.3528*.86);q+=lh(14)});ft(10,!head);c.forEach(t=>{d.text(t,L+4,q+10*.3528*.86);q+=lh(10)});y+=h+2.2};
+  const h2=t=>{room(14);y+=2.6;flow([[t,1]],11.5,L,W);y+=.4};
+  const X={box:L+1,k:L+10.5,n:L+15,a:L+122,g:L+154,j:L+184};
+  const thead=()=>{ft(8.5,0,85);const b=y+3.2;d.text("In this order",X.n,b);d.text("This tank",X.a,b,{align:"right"});d.text("Gauge reads",X.g,b,{align:"right"});d.text("Whole job",X.j,b,{align:"right"});y+=4.8;d.setDrawColor(17);d.setLineWidth(.5);d.line(L,y,L+W,y)};
+  D.pages.forEach((g,i)=>{
+    if(i)d.addPage();y=12;
+    if(D.test){d.setFillColor(193,39,29);d.rect(L,y,W,7.5,"F");d.setFont("helvetica","bold");d.setFontSize(11);d.setTextColor(255,255,255);d.text(PR,L+3,y+5.2);y+=10}
+    flow([["Mixing recipe. "+D.id,0]],9,L,W,85);flow([[D.title,1]],18,L,W);y+=1.2;flow([[g.tank,1]],13.5,L,W);y+=1;
+    g.kv.forEach(x=>{const t=lines(x[1],10,1,W-26);room(t.length*lh(10));ft(10,0,85);d.text(x[0],L,y+3.1);ft(10,1);t.forEach(q=>{d.text(q,L+26,y+3.1);y+=lh(10)})});y+=2;
+    box(OR[0],OR[1],1);if(g.jd)box("",g.jd);y+=.6;thead();
+    g.rows.forEach(r=>{const z=r.p?12:10.5,t=lines(r.n,z,1,84),u=r.sub?lines(r.sub,9,0,84):[],h=Math.max(8.2,2.6+t.length*lh(z)+u.length*lh(9));if(room(h))thead();
+      if(!r.p){d.setFillColor(238,244,251);d.rect(L,y,W,h,"F")}d.setDrawColor(17);d.setLineWidth(.4);d.roundedRect(X.box,y+h/2-2.1,4.2,4.2,.8,.8,"S");const m=y+h/2+1.5;if(r.p){ft(10,0,85);d.text(r.k,X.k,m,{align:"center"})}
+      let q=y+1.3;ft(z,1);t.forEach(v=>{d.text(v,X.n,q+z*.3528*.86);q+=lh(z)});ft(9,0,85);u.forEach(v=>{d.text(v,X.n,q+9*.3528*.86);q+=lh(9)});
+      ft(r.p?14:11,1);d.text(an(r.amt),X.a,m+(r.p?.3:0),{align:"right"});ft(10.5,0);d.text(an(r.at),X.g,m,{align:"right"});if(r.job)d.text(an(r.job),X.j,m,{align:"right"});y+=h;d.setDrawColor(187);d.setLineWidth(.2);d.line(L,y,L+W,y)});
+    y+=1.2;flow([[g.sum,0]],9,L,W,68);if(g.ph){y+=1;flow([[g.ph+" ________",1]],10.5,L,W)}
+    h2("How each one goes in");g.how.forEach(h=>{ft(9.5,0);const est=d.splitTextToSize(an([h.name,h.note,h.t,h.haz].join(" ")),W-4).length*lh(9.5);room(Math.min(est,60));flow([[h.n+". "+h.name+". ",1],[[h.note,h.t].filter(Boolean).join(" ")+" ",0],[h.haz,1]].filter(x=>x[0].trim()),9.5,L,W);y+=.9});
+    h2("PPE");flow([[g.ppe+" ",0],[SOS,1]],9.5,L,W);h2("Before you spray");g.rules.forEach(r=>{room(lh(9.5));ft(9.5,0);d.text("\u2022",L+1,y+2.9);flow([[r,0]],9.5,L+5,W-5)});
+    room(22);y+=11;d.setDrawColor(17);d.setLineWidth(.4);SIGN.forEach((t,j)=>{const x=L+j*63;d.line(x,y,x+58,y);ft(8.5,0,68);d.text(t,x,y+3.8)});y+=7;flow([[D.foot,0]],8,L,W,85);
+  });
+  d.setProperties({title:D.file.replace(/\.pdf$/,""),author:"Ranfurlie Golf Club"});return d;
+}
+/* the page itself */
+function show(s,kit,test,doc,win){
+  const at=new Date().toLocaleString("en-AU",{timeZone:"Australia/Melbourne",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).replace(/,/g,""),D=paper(s,kit,{test,at});
+  doc.title=D.file.replace(/\.pdf$/,"");doc.head.querySelectorAll("style").forEach(x=>x.remove());const st=doc.createElement("style");st.textContent=CSS;doc.head.appendChild(st);
+  doc.body.innerHTML='<div id="bar"><button id="dl">Download PDF</button><button id="pt" class="s">Print</button><div id="msg" role="status"></div></div>'+html(D);
+  const $=i=>doc.getElementById(i),say=t=>{$("msg").textContent=t};let lib=null;
+  const load=()=>lib||(lib=new Promise((ok,no)=>{const c=doc.createElement("script");c.src="jspdf.umd.min.js";c.onload=()=>ok(win.jspdf.jsPDF);c.onerror=()=>{lib=null;c.remove();no(new Error("x"))};doc.head.appendChild(c)}));
+  load().catch(()=>{});
+  $("pt").onclick=()=>win.print();
+  $("dl").onclick=async()=>{const b=$("dl");b.disabled=true;say("");try{
+    const blob=pdf(D,await load()).output("blob"),ios=/iP(hone|ad|od)/.test(win.navigator.userAgent)||(/Mac/.test(win.navigator.userAgent)&&win.navigator.maxTouchPoints>1),f=new win.File([blob],D.file,{type:"application/pdf"});
+    if(ios&&win.navigator.canShare&&win.navigator.canShare({files:[f]})){try{await win.navigator.share({files:[f]});b.disabled=false;return}catch(x){if(x&&x.name==="AbortError"){b.disabled=false;return}}}
+    const a=doc.createElement("a");a.href=win.URL.createObjectURL(blob);a.download=D.file;doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>win.URL.revokeObjectURL(a.href),60000);say("Saved to your downloads.");
+  }catch(x){say("Couldn't make the PDF. Check the signal and try again, or press Print and save it from there.")}b.disabled=false};
+}
+return {paper,html,pdf,show};
+})();
+if(typeof module!=="undefined")module.exports=PAPER;
+</script>
 <script>
 /* Mixing guide made straight from an issued spray sheet (29 Dec 2026). The page itself is spray/_build/template.html, the same one build.py fills:
    this fetches the sheet, works the tank out with the shared sums and fills it in. Nothing is typed twice. Notes: Turf Data tasks/spray-sheets.md */
@@ -253,12 +355,13 @@ if(typeof module!=="undefined")module.exports=SS;
   if(!m)return stop("Which tank?","Open the mixing guide from the spray sheet or the #spraying post.");
   try{
     var get=function(u){return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("x");return r})},sheet=null,others=[],old=null;
-    var kit=await(await get("kit.json")).json(),tpl=await(await get("template.html")).text();
+    var kit=await(await get("kit.json")).json(),tpl=q.get("print")==="1"?"":await(await get("template.html")).text();
     try{old=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
     try{var j=await(await fetch(API+"?action=ssMix&id="+m[1]+(test?"&test=1":"")+"&t="+Date.now(),{redirect:"follow"})).json();if(!j.ok){try{localStorage.removeItem(K)}catch(e){}return stop("Don't mix this one",j.error)}sheet=j.sheet;others=j.others||[];try{localStorage.setItem(K,JSON.stringify(j))}catch(e){}}
     catch(e){if(!old)throw e;sheet=old.sheet;others=old.others||[]}   /* no signal at the filling bay: the copy this phone already opened */
+    if(q.get("print")==="1")return PAPER.show(sheet,kit,test,document,window);   /* the recipe on paper: every tank size, a page each */
     var i=+m[2]-1;if(!sheet.tk[i])return stop("No such tank","Open the mixing guide from the spray sheet again.");
-    sheet.close_url="../../sheets/?s="+m[1]+(test?"&test=1":"");
+    sheet.close_url="../../sheets/?s="+m[1]+(test?"&test=1":"");sheet.print_url="?s="+q.get("s").toLowerCase()+"&print=1"+(test?"&test=1":"");
     var R=SS.recipe(sheet,i,kit);R.more_tanks=R.others.map(function(o){return {slug:o.slug,title:o.title,sprayer:R.sprayer,applicator:R.applicator[0],date_iso:R.date_iso}}).concat(others);delete R.others;
     var h='<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<title>'+SS.esc(R.title)+'</title>\n'+SS.page(R,tpl)+'\n</html>';
     document.open();document.write(h);document.close();
