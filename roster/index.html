@@ -81,6 +81,7 @@ button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border:0
 .names li.me{margin:0 3px;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 .row .names{margin:5px 0 3px}.row .names li{font-size:13.5px;padding:3px 8px;border-radius:12px}
 .d.mine{box-shadow:inset 5px 0 0 var(--mine)}
+.names li.ask-spot{padding:0;background:none;box-shadow:none}.ask-spot button{min-height:30px;padding:4px 13px;margin:-1px 0;border-radius:15px;background:var(--blue-soft);color:var(--blue-ink);box-shadow:inset 0 0 0 1px var(--blue-ink);font-weight:650;font-size:14.5px}
 .names li.open{background:none;font-weight:550;box-shadow:inset 0 0 0 1px var(--line2);color:var(--mut)}
 .d .note{margin-top:9px;font-size:14.5px;color:var(--org-ink);font-weight:550;line-height:1.35}
 
@@ -95,7 +96,18 @@ button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border:0
 .pick button{min-height:54px;border-radius:17px;background:var(--c,var(--card));color:var(--i,var(--ink));box-shadow:inset 0 0 0 1px var(--edge);font-weight:650;font-size:16.5px}
 .pick button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--plane),0 0 0 6px var(--ink)}
 
-/* swaps */
+/* swaps and edits */
+.row.one{grid-template-columns:1fr;padding:12px 16px}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pad{padding:14px 16px 15px}.pad strong{font-size:17px;font-weight:650;letter-spacing:-.015em}.pad p{color:var(--mut);font-size:15px;margin-top:3px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.plain{min-height:44px;padding:0 12px;color:var(--mut);font-weight:600;font-size:15px}
+.code{display:grid;grid-template-columns:1fr auto;gap:6px 8px;margin-top:13px}.code label{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mut)}
+.code input{min-width:0;min-height:44px;border:0;border-radius:13px;background:var(--fill);color:var(--ink);font:600 16px var(--font);padding:0 12px;letter-spacing:.02em}
+.ed{display:flex;flex-wrap:wrap;gap:9px}
+.chip{min-height:44px;padding:0 15px;border-radius:22px;background:var(--c,transparent);color:var(--i,var(--mut));box-shadow:inset 0 0 0 1px var(--edge);font-weight:650;font-size:15.5px}
+.chip.open{box-shadow:inset 0 0 0 1.5px var(--line2)}.chip[aria-pressed="true"]{box-shadow:0 0 0 2px var(--plane),0 0 0 5px var(--ink)}
+.btns+.pick{margin-top:12px}.btns .swap[aria-pressed="true"]{background:var(--blue);color:#fff}
 .swap{min-height:44px;padding:0 14px;border-radius:22px;background:var(--blue-soft);color:var(--blue-ink);font-weight:600;font-size:15px}
 .ask{color:var(--org-ink)!important;font-weight:600}
 .foot{margin:14px 4px 0;color:var(--mut);font-size:14.5px}
@@ -142,10 +154,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 </div>
 <dialog id="sw" aria-labelledby="sw-t"></dialog>
 <script>
-let DATA={"updated": "2026-12-31", "colours": {"Ben": "#1b5fd9", "Brodie": "#f58a1f", "Drewy": "#1a7f35", "Flynn": "#d42a2a", "Jimmy": "#7b35c9", "Michael": "#7a4a21", "Mitch": "#14b8a6", "Nath": "#f6cf26", "Neil": "#22304f", "Nick": "#f582bd", "Sam": "#a3d52c", "Tremayne": "#7d8791", "Andrew": "#b9a3f5", "Dale": "#8c1d4f", "Simon": "#7cc8fa", "Steve": "#c9b79c"}, "rules": [["Shift times", "Morning shift is 5 to 9am, every weekend and public holiday. Be on site ready to start at 5. The hand-water shift is 3 to 7pm at the latest. If the job's done early, that's fine."], ["Swaps", "Tap Swap on your shift and pick who with. It goes to #course-team: they tick it, then Andy or Neil ticks it to lock it in. Swap only with someone who can fill your role, at least 7 days before the shift."], ["Public holidays", "Mandatory 4-hour minimum, 5 to 9am."], ["On the day", "No noise before 9am. Lock the shed once you're out on course. Radios are mandatory. Report to the shift supervisor when your job's done, and check with them before you leave."], ["Usual jobs", "Cut or roll greens, course set-up, rake bunkers, and hand water as directed. Lunchroom and washdown bay kept tidy."], ["Hot weekends", "Andrew, Ben and Neil back up the afternoon shift where they can, plus anyone who's put their hand up."], ["TIL", "Always needs approval. One person a day at most until 1 April 2027, unless arranged otherwise."], ["Crew size", "Four on each morning up to Labour Day, Monday 8 March. Three from Saturday 13 March."], ["Still to be confirmed", "Club Championship and Men's Pennant dates in February. The last Club Championship round and the Pennant day we host are all staff, with an afternoon shift the day before."]], "days": [{"date": "2026-12-31", "work": true, "event": "", "am": {"names": ["Andrew", "Ben", "Brodie", "Dale", "Drewy", "Jimmy", "Nath", "Nick", "Simon", "Steve", "Tremayne"], "from": "05:00", "to": "14:00"}}, {"date": "2027-01-01", "ph": "New Year's Day", "event": "New Year's Day Medley", "am": {"names": ["Brodie", "Jimmy", "Nath", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-02", "ph": "", "event": "", "am": {"names": ["Ben", "Jimmy", "Drewy", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-03", "ph": "", "event": "", "am": {"names": ["Ben", "Brodie", "Drewy", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-09", "ph": "", "event": "4BBB Stableford", "am": {"names": ["Neil", "Jimmy", "Nick", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-10", "ph": "", "event": "", "am": {"names": ["Mitch", "Michael", "Sam", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-16", "ph": "", "event": "", "am": {"names": ["Brodie", "Nath", "Mitch", "Michael"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-17", "ph": "", "event": "", "am": {"names": ["Ben", "Neil", "Flynn", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-23", "ph": "", "event": "", "am": {"names": ["Mitch", "Flynn", "Drewy", "Neil"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-24", "ph": "", "event": "", "am": {"names": ["Ben", "Brodie", "Nick", "Jimmy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-26", "ph": "Australia Day", "event": "", "am": {"names": ["Brodie", "Ben", "Michael", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-30", "ph": "", "event": "", "am": {"names": ["Brodie", "Michael", "Drewy", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-31", "ph": "", "event": "", "am": {"names": ["Ben", "Jimmy", "Sam", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-06", "ph": "", "event": "Club Championship R1 (TBC)", "am": {"names": ["Neil", "Jimmy", "Nick", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-07", "ph": "", "event": "", "am": {"names": ["Mitch", "Flynn", "Drewy", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-13", "ph": "", "event": "Club Championship R2 (TBC)", "am": {"names": ["Ben", "Brodie", "Michael", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-14", "ph": "", "event": "", "am": {"names": ["Mitch", "Neil", "Nath", "Flynn"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-20", "ph": "", "event": "Club Championship R3 (TBC)", "am": {"names": ["Mitch", "Flynn", "Jimmy", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-21", "ph": "", "event": "", "am": {"names": ["Brodie", "Ben", "Michael", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-27", "ph": "", "event": "Club Championship final round (TBC)", "am": {"names": ["Ben", "Brodie", "Drewy", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}, "note": "If this is confirmed as the last round, it's all staff, plus an afternoon shift on Fri 26 Feb"}, {"date": "2027-02-28", "ph": "", "event": "", "am": {"names": ["Neil", "Nath", "Nick", "Jimmy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-03-06", "ph": "", "event": "", "am": {"names": ["Neil", "Nick", "Flynn", "Sam"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-07", "ph": "", "event": "", "am": {"names": ["Mitch", "Jimmy", "Michael", "Nath"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-08", "ph": "Labour Day", "event": "", "am": {"names": ["Neil", "Sam", "Flynn", "Nick"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-13", "ph": "", "event": "", "am": {"names": ["Mitch", "Flynn", "Michael"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-14", "ph": "", "event": "", "am": {"names": ["Brodie", "Ben", "Drewy"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-20", "ph": "", "event": "", "am": {"names": ["Brodie", "Jimmy", "Nick"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-21", "ph": "", "event": "", "am": {"names": ["Neil", "Nath", "Sam"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-26", "ph": "Good Friday", "event": "", "am": {"names": ["Mitch", "Sam", "Michael"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-27", "ph": "Easter Saturday", "event": "", "am": {"names": ["Ben", "Drewy", "Nick"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-28", "ph": "Easter Sunday", "event": "", "am": {"names": ["Mitch", "Jimmy", "Nath"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-29", "ph": "Easter Monday", "event": "", "am": {"names": ["Neil", "Flynn", "Michael"], "from": "05:00", "to": "09:00"}}]};
+let DATA={"updated": "2026-12-31", "folded": "", "people": ["Andrew", "Ben", "Brodie", "Dale", "Drewy", "Flynn", "Jimmy", "Michael", "Mitch", "Nath", "Neil", "Nick", "Sam", "Simon", "Tremayne"], "managers": ["Andrew", "Neil"], "colours": {"Ben": "#1b5fd9", "Brodie": "#f58a1f", "Drewy": "#1a7f35", "Flynn": "#d42a2a", "Jimmy": "#7b35c9", "Michael": "#7a4a21", "Mitch": "#14b8a6", "Nath": "#f6cf26", "Neil": "#22304f", "Nick": "#f582bd", "Sam": "#a3d52c", "Tremayne": "#7d8791", "Andrew": "#b9a3f5", "Dale": "#8c1d4f", "Simon": "#7cc8fa", "Steve": "#c9b79c"}, "rules": [["Shift times", "Morning shift is 5 to 9am, every weekend and public holiday. Be on site ready to start at 5. The hand-water shift is 3 to 7pm at the latest. If the job's done early, that's fine."], ["Swaps", "Tap Swap on your shift and pick who with. It goes to #course-team: they tick it, then Andy or Neil ticks it to lock it in. Swap only with someone who can fill your role, at least 7 days before the shift."], ["Inside 7 days", "Only Andy or Neil can change it. Ring one of them."], ["Open spots", "Tap Open on a day to put your hand up. It's yours once Andy or Neil ticks it in #course-team."], ["Public holidays", "Mandatory 4-hour minimum, 5 to 9am."], ["On the day", "No noise before 9am. Lock the shed once you're out on course. Radios are mandatory. Report to the shift supervisor when your job's done, and check with them before you leave."], ["Usual jobs", "Cut or roll greens, course set-up, rake bunkers, and hand water as directed. Lunchroom and washdown bay kept tidy."], ["Hot weekends", "Andrew, Ben and Neil back up the afternoon shift where they can, plus anyone who's put their hand up."], ["TIL", "Always needs approval. One person a day at most until 1 April 2027, unless arranged otherwise."], ["Crew size", "Four on each morning up to Labour Day, Monday 8 March. Three from Saturday 13 March."], ["Still to be confirmed", "Club Championship and Men's Pennant dates in February. The last Club Championship round and the Pennant day we host are all staff, with an afternoon shift the day before."]], "days": [{"date": "2026-12-31", "work": true, "event": "", "am": {"names": ["Andrew", "Ben", "Brodie", "Dale", "Drewy", "Jimmy", "Nath", "Nick", "Simon", "Steve", "Tremayne"], "from": "05:00", "to": "14:00"}}, {"date": "2027-01-01", "ph": "New Year's Day", "event": "New Year's Day Medley", "am": {"names": ["Brodie", "Jimmy", "Nath", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-02", "ph": "", "event": "", "am": {"names": ["Ben", "Jimmy", "Drewy", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-03", "ph": "", "event": "", "am": {"names": ["Ben", "Brodie", "Drewy", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-09", "ph": "", "event": "4BBB Stableford", "am": {"names": ["Neil", "Jimmy", "Nick", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-10", "ph": "", "event": "", "am": {"names": ["Mitch", "Michael", "Sam", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-16", "ph": "", "event": "", "am": {"names": ["Brodie", "Nath", "Mitch", "Michael"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-17", "ph": "", "event": "", "am": {"names": ["Ben", "Simon", "Flynn", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}, "change": {"on": "2026-12-31", "add": ["Simon"], "off": ["Neil"]}}, {"date": "2027-01-23", "ph": "", "event": "", "am": {"names": ["Neil", "Simon", "Flynn", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}, "change": {"on": "2026-12-31", "add": ["Simon"], "off": ["Mitch"]}}, {"date": "2027-01-24", "ph": "", "event": "", "am": {"names": ["Ben", "Brodie", "Nick", "Jimmy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-26", "ph": "Australia Day", "event": "", "am": {"names": ["Brodie", "Simon", "Michael", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}, "change": {"on": "2026-12-31", "add": ["Simon"], "off": ["Ben"]}}, {"date": "2027-01-30", "ph": "", "event": "", "am": {"names": ["Brodie", "Michael", "Drewy", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-31", "ph": "", "event": "", "am": {"names": ["Ben", "Jimmy", "Sam", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-06", "ph": "", "event": "Club Championship R1 (TBC)", "am": {"names": ["Neil", "Jimmy", "Nick", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-07", "ph": "", "event": "", "am": {"names": ["Mitch", "Simon", "Drewy", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}, "change": {"on": "2026-12-31", "add": ["Simon"], "off": ["Flynn"]}}, {"date": "2027-02-13", "ph": "", "event": "Club Championship R2 (TBC)", "am": {"names": ["Ben", "Brodie", "Michael", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-14", "ph": "", "event": "", "am": {"names": ["Mitch", "Neil", "Simon", "Flynn"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}, "change": {"on": "2026-12-31", "add": ["Simon"], "off": ["Nath"]}}, {"date": "2027-02-20", "ph": "", "event": "Club Championship R3 (TBC)", "am": {"names": ["Mitch", "Flynn", "Jimmy", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-21", "ph": "", "event": "", "am": {"names": ["Brodie", "Ben", "Michael", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-27", "ph": "", "event": "Club Championship final round (TBC)", "am": {"names": ["Ben", "Simon", "Drewy", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}, "note": "If this is confirmed as the last round, it's all staff, plus an afternoon shift on Fri 26 Feb", "change": {"on": "2026-12-31", "add": ["Simon"], "off": ["Brodie"]}}, {"date": "2027-02-28", "ph": "", "event": "", "am": {"names": ["Neil", "Nath", "Nick", "Jimmy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-03-06", "ph": "", "event": "", "am": {"names": ["Neil", "Nick", "Flynn", "Sam"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-07", "ph": "", "event": "", "am": {"names": ["Mitch", "Jimmy", "Michael", "Nath"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-08", "ph": "Labour Day", "event": "", "am": {"names": ["Neil", "Simon", "Flynn", "Nick"], "from": "05:00", "to": "09:00"}, "change": {"on": "2026-12-31", "add": ["Simon"], "off": ["Sam"]}}, {"date": "2027-03-13", "ph": "", "event": "", "am": {"names": ["Mitch", "Flynn", "Michael"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-14", "ph": "", "event": "", "am": {"names": ["Brodie", "Ben", "Drewy"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-20", "ph": "", "event": "", "am": {"names": ["Brodie", "Jimmy", "Simon"], "from": "05:00", "to": "09:00"}, "change": {"on": "2026-12-31", "add": ["Simon"], "off": ["Nick"]}}, {"date": "2027-03-21", "ph": "", "event": "", "am": {"names": ["Neil", "Nath", "Sam"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-26", "ph": "Good Friday", "event": "", "am": {"names": ["Mitch", "Sam", "Simon"], "from": "05:00", "to": "09:00"}, "change": {"on": "2026-12-31", "add": ["Simon"], "off": ["Michael"]}}, {"date": "2027-03-27", "ph": "Easter Saturday", "event": "", "am": {"names": ["Ben", "Drewy", "Nick"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-28", "ph": "Easter Sunday", "event": "", "am": {"names": ["Mitch", "Jimmy", "Nath"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-29", "ph": "Easter Monday", "event": "", "am": {"names": ["Neil", "Flynn", "Michael"], "from": "05:00", "to": "09:00"}}]};
 const HOOK="https://hooks.zapier.com/hooks/catch/18429017/ClUSRap0NaGeZVfI5/";
 (() => {
-const $=id=>document.getElementById(id), KEY='ranfurlie-roster-me';
+const $=id=>document.getElementById(id), KEY='ranfurlie-roster-me', SENT='ranfurlie-roster-sent', MKEY='ranfurlie-roster-key';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -157,132 +169,231 @@ const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const clock=(t,ap)=>{const[h,m]=t.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(ap?(h<12?'am':'pm'):'')};
 const hrs=s=>clock(s.from,(mins(s.from)<720)!==(mins(s.to)<720))+' to '+clock(s.to,1);
+const PM={from:'15:00',to:'19:00'};
 
 /* Melbourne time, whatever the phone is set to */
 function now(){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{day:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}}
-let N=now(), me=null, tab='my', picking=false, LIVE={swaps:[]};
+const day10=iso=>{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(iso)).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}`};
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let N=now(), me=null, tab='my', picking=false, LIVE={}, DAYS=[], mgr=null, W=null;
 const TEST=/[?&]test=1/.test(location.search);
-const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+try{me=localStorage.getItem(KEY)}catch(e){}
+const setMe=n=>{me=n;try{localStorage.setItem(KEY,n)}catch(e){}};
 const ink=h=>{const f=i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};return 1.05/(.2126*f(1)+.7152*f(3)+.0722*f(5)+.05)>=4.5?'#fff':'#111'};
 const col=n=>{const c=DATA.colours[n];return c?`--c:${c};--i:${ink(c)}`:''};
-try{me=localStorage.getItem(KEY)}catch(e){}
 
-/* the roster with every locked-in swap laid over it (same rules as the Slack side) */
-let DAYS=[];
-const swaps=st=>(LIVE.swaps||[]).filter(s=>s.state===st&&!!s.test===TEST);
-function lay(){DAYS=DATA.days.map(d=>({...d,am:{...d.am,names:[...d.am.names]},swapped:[]}));
-  const by=new Map(DAYS.filter(d=>!d.work).map(d=>[d.date,d]));
-  const put=(date,out,into,s)=>{const d=by.get(date);if(!d)return;const l=d.am.names,i=l.indexOf(out);if(!l.includes(into)&&i>=0)l[i]=into;if(l.includes(into)&&!l.includes(out))d.swapped.push({on:day10(s.done_at||s.at),text:`${into} in for ${out}`})};
-  for(const s of swaps('done').sort((x,y)=>String(x.done_at).localeCompare(String(y.done_at)))){put(s.a.d,s.a.n,s.b.n,s);put(s.b.d,s.b.n,s.a.n,s)}}
-const day10=iso=>{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(iso)).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}`};
-const notes=d=>[...(d.change?[d.change]:[]),...(d.swapped||[])];
-/* swaps asked for: what Slack has, plus what this phone has just sent */
-const SENT='ranfurlie-roster-sent';
-function asked(){const live=LIVE.swaps||[],mine=store.get(SENT,[]).filter(s=>!live.some(x=>x.id===s.id)&&Date.now()-s.sent<864e5);store.set(SENT,mine);
-  return [...swaps('asked'),...mine.map(s=>({...s,ok:[],state:Date.now()-s.sent>6e5?'lost':'sent'}))].filter(s=>s.a.d>=N.day&&s.b.d>=N.day)}
-const inSwap=(n,date)=>asked().find(s=>s.state!=='lost'&&[s.a,s.b].some(x=>x.n===n&&x.d===date));
+/* ---- the roster with everything since laid over it: locked-in swaps, spots filled, changes by a manager.
+   Same rules as overlay() on the Slack side (zapier/roster.ts): change one, change both. */
+function overlay(base,live,folded,test){
+  const days=base.map(d=>({...d,am:{open:0,...d.am,names:[...d.am.names]},pm:d.pm?{open:d.pm.names.length?0:1,...d.pm,names:[...d.pm.names]}:null,log:d.change?[{part:'am',...d.change}]:[]}));
+  const by=new Map(days.filter(d=>!d.work).map(d=>[d.date,d])), when=e=>e.done_at||e.at;
+  const alter=(d,part,c,e)=>{const s=d[part]=d[part]||{names:[],open:0,...PM};const plus=(c.add||[]).filter(n=>!s.names.includes(n)),adds=[...plus],off=(c.off||[]).filter(n=>s.names.includes(n));
+    for(const o of off){const i=s.names.indexOf(o);adds.length?s.names[i]=adds.shift():s.names.splice(i,1)}
+    s.names.push(...adds);s.open=Math.max(0,s.open+(c.open||0));
+    if((plus.length||off.length)&&!(e.by&&[...plus,...off].every(n=>n===e.by)))d.log.push({part,on:e,add:plus,off})};
+  const ev=[...(live.swaps||[]).filter(s=>s.state==='done').map(s=>({...s,t:'sw'})),...(live.spots||[]).filter(s=>s.state==='done').map(s=>({...s,t:'sp'})),...(live.edits||[]).map(s=>({...s,t:'ed'}))]
+    .filter(e=>!!e.test===test&&when(e)>(folded||'')).sort((a,b)=>when(a)<when(b)?-1:when(a)>when(b)?1:a.id<b.id?-1:1);
+  for(const e of ev){
+    if(e.t==='sw')for(const [x,y] of [[e.a,e.b],[e.b,e.a]]){const d=by.get(x.d);if(d&&d.am.names.includes(x.n)&&!d.am.names.includes(y.n))alter(d,'am',{add:[y.n],off:[x.n]},{at:when(e)})}
+    else{const d=by.get(e.d);if(!d)continue;if(e.t==='sp')alter(d,e.part,{add:[e.n],open:-1},{at:when(e)});else for(const p of ['am','pm'])if(e[p])alter(d,p,e[p],e)}}
+  for(const d of days){d.log=d.log.map(c=>typeof c.on==='string'?c:{...c,on:day10(when(c.on))});if(d.pm&&!d.pm.names.length&&!d.pm.open)d.pm=null}
+  return days}
+window.rosterOverlay=overlay;
+const said=c=>(c.add.length===c.off.length?c.add.map((n,i)=>`${n} in for ${c.off[i]}`).join(', '):[c.add.length&&`${list(c.add)} on`,c.off.length&&`${list(c.off)} off`].filter(Boolean).join(', '))+(c.part==='pm'?' (afternoon)':'');
+
+/* what this phone has just sent, until it shows up in live.json */
+const sent=t=>store.get(SENT,[]).filter(s=>s.t===t&&![...(LIVE.swaps||[]),...(LIVE.spots||[]),...(LIVE.edits||[])].some(x=>x.id===s.id)&&Date.now()-s.sent<864e5).map(s=>({...s,test:TEST,lost:Date.now()-s.sent>6e5}));
+const tidy=()=>store.set(SENT,['swap','spot','edit','boss'].flatMap(sent).map(({lost,test,...s})=>s));
+const swaps=()=>[...(LIVE.swaps||[]).filter(s=>s.state==='asked'&&!!s.test===TEST),...sent('swap').map(s=>({...s,ok:[],state:s.lost?'lost':'sent'}))].filter(s=>s.a.d>=N.day&&s.b.d>=N.day);
+const spots=()=>[...(LIVE.spots||[]).filter(s=>s.state==='asked'&&!!s.test===TEST),...sent('spot').map(s=>({...s,state:s.lost?'lost':'sent'}))].filter(s=>s.d>=N.day);
+const inSwap=(n,date)=>swaps().find(s=>s.state!=='lost'&&[s.a,s.b].some(x=>x.n===n&&x.d===date));
+function lay(){tidy();DAYS=overlay(DATA.days,{swaps:[...(LIVE.swaps||[]),...sent('boss').filter(s=>!s.lost).map(s=>({...s,state:'done'}))],spots:LIVE.spots,edits:[...(LIVE.edits||[]),...sent('edit').filter(s=>!s.lost)]},DATA.folded,TEST)}
+
 const ahead=()=>DAYS.filter(d=>d.date>=N.day);
-/* who can take this shift, and which of theirs I could take back: nobody on twice in a day or two days running */
-function options(date){const from=add(N.day,7),on=(n,x)=>DAYS.some(d=>!d.work&&d.date===x&&[d.am,d.pm].some(s=>s&&s.names.includes(n))),out={};
-  if(date<from)return out;
-  for(const d of DAYS){if(d.work||d.date<from||d.date===date||on(me,d.date))continue;
-    if([-1,1].some(k=>add(d.date,k)!==date&&on(me,add(d.date,k))))continue;
-    for(const n of d.am.names){if(n===me||on(n,date)||inSwap(n,d.date))continue;
-      if([-1,1].some(k=>add(date,k)!==d.date&&on(n,add(date,k))))continue;
-      (out[n]=out[n]||[]).push(d)}}
-  return out}
 /* Sat and Sun go together, with any holiday Friday or Monday beside them */
 const anchor=iso=>{const w=dow(iso);return w===6?iso:w===0?add(iso,-1):w===1?add(iso,-2):w===5?add(iso,1):iso};
 function weeks(){const out=[];for(const d of ahead()){const k=d.work?'work'+anchor(add(d.date,-((dow(d.date)+6)%7))):anchor(d.date);const g=out[out.length-1];if(g&&g.k===k)g.days.push(d);else out.push({k,days:[d],work:!!d.work})}return out}
-const names=()=>[...new Set(ahead().filter(d=>!d.work).flatMap(d=>[...d.am.names,...(d.pm?d.pm.names:[])]))].sort();
-const parts=(d,who)=>[d.am,d.pm].filter(s=>s&&s.names.includes(who));
+const both=d=>[d.am,d.pm].filter(Boolean);
+const parts=(d,who)=>both(d).filter(s=>s.names.includes(who));
 const done=(d,s)=>d.date<N.day||(d.date===N.day&&N.min>=mins(s.to));
 const evt=d=>(d.ph&&d.event.startsWith(d.ph.replace(/ \(.*/,''))?[d.event]:[d.ph,d.event]).filter(Boolean).join(' · ');
 const when=iso=>{const g=gap(N.day,iso);return g===0?'today':g===1?'tomorrow':g<7?`this ${FULL[dow(iso)]}`:`on ${short(iso)}`};
+const bosses=(...n)=>n.includes('Neil')?'Andy':n.includes('Andrew')?'Neil':'Andy or Neil';
+const onDay=(n,x)=>DAYS.some(d=>!d.work&&d.date===x&&parts(d,n).length);
+const twoRun=(n,date,except)=>[-1,1].some(k=>add(date,k)!==except&&onDay(n,add(date,k)));
+/* who can take this shift, and which of theirs come back. Crew: 7 days out, nobody on two days running. Managers: any day still to come. */
+function options(date,who,boss){const from=boss?N.day:add(N.day,7),out={};if(date<from)return out;
+  for(const d of DAYS){if(d.work||d.date<from||d.date===date||done(d,d.am)||onDay(who,d.date))continue;
+    for(const n of d.am.names){if(n===who||onDay(n,date))continue;const tight=twoRun(who,d.date,date)||twoRun(n,date,d.date);
+      if(!boss&&(tight||inSwap(n,d.date)))continue;(out[n]=out[n]||[]).push({d,tight})}}
+  return out}
 
+const chips=(s,d,part)=>'<ul class="names">'+s.names.map(n=>`<li${n===me?' class="me"':''} style="${col(n)}">${esc(n)}</li>`).join('')+(part?Array.from({length:s.open},()=>!HOOK||mgr||done(d,s)?'<li class="open">Open</li>':`<li class="ask-spot"><button type="button" data-spot="${d.date}|${part}" aria-label="Ask for the open spot, ${short(d.date)}, ${hrs(s)}">Open</button></li>`).join(''):'')+'</ul>';
+
+/* ---- my shifts */
 function my(){
   const next=ahead().filter(d=>!d.work).flatMap(d=>parts(d,me).filter(s=>!done(d,s)).map(s=>({d,s})))[0];
   let h='<div class="say">';
   if(next){const {d,s}=next,g=gap(N.day,d.date),mates=s.names.filter(n=>n!==me),on=g===0&&N.min>=mins(s.from);
-    h+=`<h2>${esc(me)}, you’re ${on?'on now, until '+clock(s.to,1):(g>6?'next ':'on ')+when(d.date)+', '+hrs(s)}.</h2><p>`+[g>6?`${g} days away.`:'',s===d.pm?'Hand watering.':'',mates.length?`With ${esc(list(mates))}.`:'',evt(d)?esc(evt(d))+'.':''].filter(Boolean).join(' ')+'</p>';
-  }else h+=`<h2>${esc(me)}, you’ve got nothing coming up on the weekend roster.</h2>`;
-  h+='</div>';
-  const chg=ahead().filter(d=>![d.am,d.pm].filter(Boolean).every(s=>done(d,s))).flatMap(d=>notes(d).filter(c=>gap(c.on,N.day)<=14).map(c=>({d,c}))).sort((x,y)=>y.c.on.localeCompare(x.c.on)).slice(0,6);
-  if(chg.length)h+='<div class="grp" style="margin-top:0"><h3>Latest changes</h3><ul class="box">'+chg.map(({d,c})=>`<li class="row" style="grid-template-columns:1fr"><div><strong>${short(d.date)}</strong><p>${esc(c.text)}</p></div></li>`).join('')+'</ul></div>';
-  const tome=asked().filter(s=>s.state==='asked'&&s.b.n===me&&!s.ok.includes('them'));
-  if(tome.length)h+='<div class="grp"><h3>Asked of you</h3><ul class="box">'+tome.map(s=>`<li class="row" style="grid-template-columns:1fr"><div><strong>${esc(s.a.n)} wants to swap</strong><p>You’d work ${short(s.a.d)}. ${esc(s.a.n)} would work ${short(s.b.d)}.</p><p class="ask">Tick or cross it in #course-team.</p></div></li>`).join('')+'</ul></div>';
+    h+=`<h2>${esc(me)}, you’re ${on?'on now, until '+clock(s.to,1):(g>6?'next ':'on ')+when(d.date)+', '+hrs(s)}.</h2><p>`+[g>6?`${g} days away.`:'',s===d.pm?'Hand watering.':'',mates.length?`With ${esc(list(mates))}.`:'',evt(d)?esc(evt(d))+'.':''].filter(Boolean).join(' ')+'</p>'}
+  else h+=`<h2>${esc(me)}, you’ve got nothing coming up on the weekend roster.</h2>`;
+  h+='</div>'+manage();
+  const box=(t,rows)=>rows.length?`<div class="grp"><h3>${t}</h3><ul class="box">${rows.map(([a,b,c])=>`<li class="row one"><div><strong>${a}</strong><p>${b}</p>${c?`<p class="ask">${c}</p>`:''}</div></li>`).join('')}</ul></div>`:'';
+  h+=box('Asked of you',swaps().filter(s=>s.state==='asked'&&s.b.n===me&&!s.ok.includes('them')).map(s=>[`${esc(s.a.n)} wants to swap`,`You’d work ${short(s.a.d)}. ${esc(s.a.n)} would work ${short(s.b.d)}.`,'Tick or cross it in #course-team.']));
+  h+=box('Spots you’ve asked for',spots().filter(s=>s.n===me).map(s=>{const d=DAYS.find(x=>x.date===s.d),p=d&&d[s.part]||PM;return [`${short(s.d)}, ${hrs(p)}`,s.state==='lost'?'That didn’t get through. Ask again.':`Waiting on ${bosses(me)} to tick it in #course-team.`]}));
+  const chg=ahead().filter(d=>!both(d).every(s=>done(d,s))).flatMap(d=>d.log.filter(c=>gap(c.on,N.day)<=14&&(c.add.includes(me)||c.off.includes(me))).map(c=>{const pair=c.add.length===c.off.length,i=(c.add.includes(me)?c.add:c.off).indexOf(me),t=c.part==='pm'?' for the afternoon':'';
+    return [short(d.date),c.add.includes(me)?`You’re on${t}${pair?`, in for ${esc(c.off[i])}`:''}.`:`You’re off${t}${pair?`. ${esc(c.add[i])} is in for you`:''}.`]}));
+  /* someone new to the roster doesn't need every shift listed twice */
+  if(chg.length<=4)h+=box('Changes to your shifts',chg);
   let m=-1;
   for(const g of weeks()){
     const a=g.days[0].date,b=g.days[g.days.length-1].date;let rows='';
     if(g.work){if(g.days.some(d=>d.am.names.includes(me)))rows=`<li class="row"><div class="day" style="${col(me)}"><span>${DAY[dow(a)]}</span><b>${dn(a)}</b></div><div><strong>Normal weekday hours</strong>${a===b?'':`<p>${short(a)} to ${short(b)}</p>`}</div></li>`}
     else{for(const d of g.days){const p=parts(d,me).filter(s=>!done(d,s));if(!p.length)continue;
-        const q=asked().find(s=>[s.a,s.b].some(x=>x.n===me&&x.d===d.date)),can=HOOK&&p.includes(d.am)&&gap(N.day,d.date)>=7&&(!q||q.state==='lost');
+        const q=swaps().find(s=>[s.a,s.b].some(x=>x.n===me&&x.d===d.date)),can=HOOK&&p.includes(d.am)&&gap(N.day,d.date)>=7&&(!q||q.state==='lost');
         rows+=`<li class="row"><div class="day" style="${col(me)}"><span>${DAY[dow(d.date)]}</span><b>${dn(d.date)}</b></div><div>`+p.map(s=>`<strong>${hrs(s)}</strong>`+(d.ph&&s===p[0]?'<span class="tag">Public holiday</span>':'')+(s===d.pm?'<p>Hand watering</p>':'')+(s.names.length>1?chips({names:s.names.filter(n=>n!==me)}):'')).join('')+(evt(d)?`<p>${esc(evt(d))}</p>`:'')+(d.note?`<p class="chg">${esc(d.note)}</p>`:'')+(q?`<p class="ask">${status(q)}</p>`:'')+`</div>${can?`<button type="button" class="swap" data-swap="${d.date}" aria-label="Swap ${short(d.date)}">Swap</button>`:''}</li>`}
-      const left=g.days.filter(d=>[d.am,d.pm].some(s=>s&&!done(d,s)));
-      if(!rows&&left.length&&!g.days.some(d=>parts(d,me).length)){const f=left[0].date;rows=`<li class="row off"><div class="day"><b>${f===b?dn(f):dn(f)+'–'+dn(b)}</b></div><p>${left.length===1&&![0,6].includes(dow(f))?esc(left[0].ph||short(f))+' off':left.some(d=>dow(d.date)===6)?(left.length>2?'Long weekend off':'Weekend off'):'Off'}</p></li>`}}
+      const left=g.days.filter(d=>both(d).some(s=>!done(d,s)));
+      if(!rows&&left.length&&ROTA.has(me)&&!g.days.some(d=>parts(d,me).length)){const f=left[0].date;rows=`<li class="row off"><div class="day"><b>${f===b?dn(f):dn(f)+'–'+dn(b)}</b></div><p>${left.length===1&&![0,6].includes(dow(f))?esc(left[0].ph||short(f))+' off':left.some(d=>dow(d.date)===6)?(left.length>2?'Long weekend off':'Weekend off'):'Off'}</p></li>`}}
     if(!rows)continue;
     const mm=mo(a);if(mm!==m){if(m>=0)h+='</ul></div>';h+=`<div class="grp"><h3>${MONTH[mm]}</h3><ul class="box">`;m=mm}
     h+=rows}
   if(m>=0)h+='</ul></div>';
-  if(HOOK&&me)h+='<p class="foot">Swaps close 7 days before a shift. Inside that, ring Andy or Neil.</p>';
+  if(HOOK&&ROTA.has(me))h+='<p class="foot">Swaps close 7 days before a shift. Inside that, ring Andy or Neil.</p>';
   $('my').innerHTML=h}
-function status(q){const other=q.a.n===me?q.b:q.a,theirs=[q.a.n,q.b.n].includes('Neil')?'Andy':'Andy or Neil';
+let ROTA=new Set();
+function status(q){const other=q.a.n===me?q.b:q.a;
   if(q.state==='lost')return `Your swap with ${esc(other.n)} didn’t get through. Try it again.`;
   if(q.state==='sent')return `Swap sent to Slack: ${esc(other.n)}, ${short(other.d)}.`;
-  const w=[!q.ok.includes('them')&&q.b.n,!q.ok.includes('boss')&&theirs].filter(Boolean);
+  const w=[!q.ok.includes('them')&&q.b.n,!q.ok.includes('boss')&&bosses(q.a.n,q.b.n)].filter(Boolean);
   return `Swap asked: ${esc(other.n)}, ${short(other.d)}. Waiting on ${esc(w.join(', then '))}.`}
+/* the box only Andy and Neil see under their own name */
+let asked=0;
+function manage(){if(!HOOK||!DATA.managers.includes(me))return '';
+  const lost=[...sent('edit'),...sent('boss')].filter(s=>s.lost).map(s=>`<p class="ask">Your change to ${short(s.d||s.a.d)} didn’t save. Do it again.</p>`).join('');
+  if(mgr)return `<div class="box pad"><strong>You can change the roster on this phone</strong><p>Under Everyone, tap Edit on any day: put yourself down, add or take off people, add an open spot, or swap inside 7 days.</p>${lost}<div class="btns"><button type="button" class="swap" data-m="go">Go to Everyone</button><button type="button" class="plain" data-m="off">Turn off on this phone</button></div></div>`;
+  if(store.get(MKEY,null))return `<div class="box pad"><strong>Turning on editing</strong><p>This can take a couple of minutes after the link is sent. Leave the page open.</p><div class="btns"><button type="button" class="plain" data-m="off">Start again</button></div></div>`;
+  return `<div class="box pad"><strong>Change the roster</strong><p>${asked?'Sent. Open the link in your Slack messages from Weekend roster, or paste the code here.':'Add people, open spots and swaps inside 7 days. We’ll send a private link to your Slack.'}</p><div class="btns"><button type="button" class="swap" data-m="ask"${Date.now()-asked<6e4?' disabled':''}>Send my link</button></div><form class="code" data-code><label for="mk">Got a code?</label><input id="mk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="swap">Use it</button></form></div>`}
 
-const chips=s=>'<ul class="names">'+(s.names.length?s.names.map(n=>`<li${n===me?' class="me"':''} style="${col(n)}">${esc(n)}</li>`).join(''):'<li class="open">Open</li>')+'</ul>';
-function all(){
-  const ws=weeks();let k=0;
-  $('all').innerHTML='<div class="weeks">'+ws.map(g=>{
+/* ---- everyone */
+function all(){let k=0;
+  $('all').innerHTML='<div class="weeks">'+weeks().map(g=>{
     const a=g.days[0].date,b=g.days[g.days.length-1].date;
     if(g.work){const ev=g.days.filter(d=>d.event);return `<div class="wk"><h3>${a===b?short(a):`${DAY[dow(a)]} ${dn(a)} to ${short(b)}`}</h3><div class="box"><div class="d"><h4>Normal weekday hours</h4>${ev.map(d=>`<p class="ev">${short(d.date)}: ${esc(d.event)}</p>`).join('')}<div class="sh"><span>In</span>${chips(g.days[0].am)}</div></div></div></div>`}
     const wkend=g.days.some(d=>[0,6].includes(dow(d.date))),lab=wkend?['This weekend','Next weekend'][k++]||'':'';
-    return `<div class="wk"><h3>${span(a,b)}${lab?`<span>${lab}</span>`:''}</h3><div class="box">`+g.days.map(d=>`<div class="d${me&&parts(d,me).length?' mine':''}"><h4>${FULL[dow(d.date)]} ${dn(d.date)}${d.ph?'<span class="tag">Public holiday</span>':''}</h4>${evt(d)?`<p class="ev">${esc(evt(d))}</p>`:''}<div class="sh"><span>${hrs(d.am)}</span>${chips(d.am)}</div>${d.pm?`<div class="sh"><span>${hrs(d.pm)}<small>Hand water</small></span>${chips(d.pm)}</div>`:''}${notes(d).map(c=>`<p class="note">Changed ${short(c.on).slice(4)}: ${esc(c.text)}</p>`).join('')}${d.note?`<p class="note">${esc(d.note)}</p>`:''}</div>`).join('')+'</div></div>'}).join('')+'</div>'}
+    return `<div class="wk"><h3>${span(a,b)}${lab?`<span>${lab}</span>`:''}</h3><div class="box">`+g.days.map(d=>{const ask=spots().filter(s=>s.d===d.date&&s.state!=='lost');return `<div class="d${me&&parts(d,me).length?' mine':''}"><div class="dh"><h4>${FULL[dow(d.date)]} ${dn(d.date)}${d.ph?'<span class="tag">Public holiday</span>':''}</h4>${mgr&&!done(d,d.pm||PM)?`<button type="button" class="swap" data-edit="${d.date}" aria-label="Edit ${short(d.date)}">Edit</button>`:''}</div>${evt(d)?`<p class="ev">${esc(evt(d))}</p>`:''}<div class="sh"><span>${hrs(d.am)}</span>${chips(d.am,d,'am')}</div>${d.pm?`<div class="sh"><span>${hrs(d.pm)}<small>Hand water</small></span>${chips(d.pm,d,'pm')}</div>`:''}${ask.map(s=>`<p class="note">${esc(s.n)} has asked for the ${s.part==='pm'?'afternoon':'morning'} spot</p>`).join('')}${d.log.filter(c=>gap(c.on,N.day)<=21).map(c=>`<p class="note">Changed ${short(c.on).slice(4)}: ${esc(said(c))}</p>`).join('')}${d.note?`<p class="note">${esc(d.note)}</p>`:''}</div>`}).join('')+'</div></div>'}).join('')+'</div>'}
 
-function picker(){$('picker').innerHTML=`<div class="say"><h2>Who are you?</h2><p>Pick your name once and this phone remembers it.</p></div><div class="pick">${names().map(n=>`<button type="button" data-n="${esc(n)}" aria-pressed="${n===me}" style="${col(n)}">${esc(n)}</button>`).join('')}</div>`}
+const people=(on,skip,attr)=>`<div class="pick">${DATA.people.filter(n=>!skip.includes(n)).map(n=>`<button type="button" ${attr}="${esc(n)}" aria-pressed="${n===on}" style="${col(n)}">${esc(n)}</button>`).join('')}</div>`;
+function picker(){$('picker').innerHTML=`<div class="say"><h2>Who are you?</h2><p>Pick your name once and this phone remembers it.</p></div>${people(me,[],'data-n')}`}
 const rules=()=>$('rules').innerHTML='<div class="rules">'+DATA.rules.map(r=>`<div class="box"><h3>${esc(r[0])}</h3><p>${esc(r[1])}</p></div>`).join('')+'</div>';
 
 function draw(){
-  N=now();lay();rules();const last=swaps('done').map(s=>day10(s.done_at)).concat(DATA.updated).sort().pop();$('asat').textContent='Updated '+short(last);
+  N=now();lay();rules();ROTA=new Set(DATA.days.filter(d=>!d.work).flatMap(d=>d.am.names));
+  const last=[...(LIVE.swaps||[]).filter(s=>s.state==='done'&&!!s.test===TEST).map(s=>s.done_at),...(LIVE.spots||[]).filter(s=>s.state==='done'&&!!s.test===TEST).map(s=>s.done_at),...(LIVE.edits||[]).filter(s=>!!s.test===TEST).map(s=>s.at)].map(day10).concat(DATA.updated).sort().pop();
+  $('asat').textContent='Updated '+short(last);
   document.documentElement.style.setProperty('--mine',DATA.colours[me]||'transparent');$('who').style.cssText=me?col(me).replace(/;--i.*/,''):'';
-  if(me&&!DATA.days.some(d=>!d.work&&[d.am,d.pm].some(s=>s&&s.names.includes(me))))me=null;
+  if(me&&!DATA.people.includes(me))me=null;
   const pk=tab==='my'&&(picking||!me);
   $('who').textContent=me||'Pick name';$('who').hidden=pk&&!me;
-  picker();if(me)my();all();
+  picker();const typing=document.activeElement&&document.activeElement.id==='mk';if(me&&!typing)my();all();
   $('picker').hidden=!pk;$('my').hidden=tab!=='my'||pk;$('all').hidden=tab!=='all';$('rules').hidden=tab!=='rules';
   for(const t of['my','all','rules'])$('t-'+t).setAttribute('aria-selected',t===tab)}
 const toTop=()=>{const y=$('bar').parentElement.offsetTop;if(scrollY>y)scrollTo(0,y)};
-for(const t of['my','all','rules'])$('t-'+t).onclick=()=>{tab=t;picking=false;draw();toTop()};
+const go=t=>{tab=t;picking=false;draw();toTop()};
+for(const t of['my','all','rules'])$('t-'+t).onclick=()=>go(t);
 $('who').onclick=()=>{tab='my';picking=!picking||!me;draw()};
-$('picker').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;me=b.dataset.n;try{localStorage.setItem(KEY,me)}catch(_){ }picking=false;draw()};
+$('picker').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;setMe(b.dataset.n);picking=false;draw()};
 const stick=()=>$('bar').classList.toggle('stuck',scrollY>$('bar').parentElement.offsetTop);
 addEventListener('scroll',stick,{passive:true});addEventListener('resize',stick);
-/* swap sheet */
-let W=null;const sw=$('sw');
-function sheet(){const {date,who,take}=W,o=options(date),ns=Object.keys(o).sort(),d=DAYS.find(x=>x.date===date);
-  sw.innerHTML=`<div class="dlg"><header><h2 id="sw-t">Swap ${short(date)}</h2><button type="button" class="x" data-x>Close</button></header>`+
-  (W.sent?`<div class="sum"><p><b>Sent to #course-team.</b></p><p>${esc(who)} has to tick it, then ${who==='Neil'||me==='Neil'?'Andy':'Andy or Neil'} ticks it to lock it in. Until then you’re still on ${short(date)}.</p></div><button type="button" class="go" data-x>Done</button>`:
-  !ns.length?`<p class="small">Nobody has a shift that works for both of you. Talk to Andy or Neil.</p>`:
-  `<h3>Who with?</h3><div class="pick">${ns.map(n=>`<button type="button" data-w="${esc(n)}" aria-pressed="${n===who}" style="${col(n)}">${esc(n)}</button>`).join('')}</div>`+
-  (who?`<h3>Which of ${esc(who)}’s shifts will you take?</h3><div class="take">${o[who].map(x=>`<button type="button" data-t="${x.date}" aria-pressed="${x.date===take}">${short(x.date)}${x.ph?'<small>Public holiday</small>':''}</button>`).join('')}</div>`:'')+
-  (take?`<div class="sum"><p><b>${short(date)}:</b> ${esc(who)} works it for you${d.ph?' (public holiday)':''}</p><p><b>${short(take)}:</b> you work it for ${esc(who)}</p></div><button type="button" class="go" data-go>Send to Slack</button><p class="small" id="sw-e" role="status">Talk to ${esc(who)} first if you can. It only changes once ${esc(who)} and ${who==='Neil'||me==='Neil'?'Andy':'Andy or Neil'} have ticked it.</p>`:''))+'</div>'}
-function send(btn){btn.disabled=true;btn.textContent='Sending';
-  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',id='SW-'+[...crypto.getRandomValues(new Uint8Array(5))].map(x=>A[x%32]).join(''),a={n:me,d:W.date},b={n:W.who,d:W.take};
-  const f=new URLSearchParams({kind:'swap',id,a:a.n,ad:a.d,b:b.n,bd:b.d});if(TEST)f.set('__test','1');
-  fetch(HOOK,{method:'POST',mode:'no-cors',body:f}).then(()=>{store.set(SENT,[...store.get(SENT,[]),{id,a,b,sent:Date.now(),at:new Date().toISOString()}]);W.sent=true;sheet();draw();[15,30,60,90,150].forEach(s=>setTimeout(load,s*1000))},
-    ()=>{btn.disabled=false;btn.textContent='Send to Slack';$('sw-e').textContent='That didn’t send. Check your signal and try again.'})}
-$('my').onclick=e=>{const b=e.target.closest('[data-swap]');if(!b)return;W={date:b.dataset.swap,who:null,take:null};sheet();sw.showModal()};
+
+/* ---- sending: every form goes to the one hook */
+const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', newId=p=>p+'-'+[...crypto.getRandomValues(new Uint8Array(5))].map(x=>A[x%32]).join('');
+function post(f){const b=new URLSearchParams(f);if(TEST)b.set('__test','1');return fetch(HOOK,{method:'POST',mode:'no-cors',body:b})}
+function send(btn,form,keep,ok){const t=btn.textContent;btn.disabled=true;btn.textContent='Sending';
+  post(form).then(()=>{store.set(SENT,[...store.get(SENT,[]),{...keep,sent:Date.now(),at:new Date().toISOString()}]);W.sent=ok;sheet();draw();[15,30,60,90,150].forEach(s=>setTimeout(load,s*1000))},
+    ()=>{btn.disabled=false;btn.textContent=t;const e=$('sw-e');if(e)e.textContent='That didn’t send. Check your signal and try again.'})}
+
+/* ---- the sheet: swap, open spot, or a manager's edit */
+const sw=$('sw');
+const head=t=>`<header><h2 id="sw-t">${t}</h2><button type="button" class="x" data-x>Close</button></header>`;
+const err='<p class="small" id="sw-e" role="status"></p>';
+function sheet(){let h;
+  if(W.sent)h=head(W.title)+`<div class="sum"><p><b>${W.sent[0]}</b></p><p>${W.sent[1]}</p></div><button type="button" class="go" data-x>Done</button>`;
+  else if(W.kind==='swap')h=swapSheet();else if(W.kind==='spot')h=spotSheet();else h=editSheet();
+  sw.innerHTML=`<div class="dlg">${h}</div>`}
+function swapSheet(){const {date,from,who,take,boss}=W,o=options(date,from,boss),ns=Object.keys(o).sort(),mine=from===me&&!boss,you=mine?'you':esc(from);W.title=`Swap ${short(date)}`;
+  if(!ns.length)return head(W.title)+`<p class="small">Nobody has a shift that works for both.${mine?' Talk to Andy or Neil.':''}</p>`;
+  return head(W.title)+(mine?'':`<p class="small">${esc(from)}’s shift</p>`)+`<h3>Who with?</h3><div class="pick">${ns.map(n=>`<button type="button" data-w="${esc(n)}" aria-pressed="${n===who}" style="${col(n)}">${esc(n)}</button>`).join('')}</div>`+
+  (who?`<h3>Which of ${esc(who)}’s shifts will ${you} take?</h3><div class="take">${o[who].map(({d:x,tight})=>`<button type="button" data-t="${x.date}" aria-pressed="${x.date===take}">${short(x.date)}${x.ph?'<small>Public holiday</small>':''}${tight?'<small>Two days running</small>':''}</button>`).join('')}</div>`:'')+
+  (take?`<div class="sum"><p><b>${short(date)}:</b> ${esc(who)} works it for ${you}</p><p><b>${short(take)}:</b> ${you} ${mine?'work':'works'} it for ${esc(who)}</p></div><button type="button" class="go" data-go>${boss?'Lock it in':'Send to Slack'}</button><p class="small" id="sw-e" role="status">${boss?'It changes straight away and #course-team is told.':`Talk to ${esc(who)} first if you can. It only changes once ${esc(who)} and ${bosses(who,from)} have ticked it.`}</p>`:'')}
+function spotSheet(){const {date,part}=W,d=DAYS.find(x=>x.date===date),s=d[part];W.title='Open spot';
+  const why=!me?'':s.names.includes(me)?'You’re already on this shift.':spots().some(x=>x.n===me&&x.d===date&&x.part===part&&x.state!=='lost')?'You’ve already asked for this one.':'';
+  return head(W.title)+`<div class="sum"><p><b>${short(date)}, ${hrs(s)}</b></p><p>${part==='pm'?'Hand watering. Afternoons run when it’s hot.':esc(evt(d)||'Morning shift')}</p></div>`+(!me?`<h3>Who are you?</h3>${people(null,[],'data-n')}`:why?`<p class="small">${why}</p>`:`<button type="button" class="go" data-go>Put ${esc(me)} down for it</button><p class="small" id="sw-e" role="status">It goes to #course-team. It’s yours once ${bosses(me)} ticks it.</p>`)}
+
+/* a manager's edit: work on a copy of the day, then send the difference */
+const copy=s=>({names:[...(s?s.names:[])],open:s?s.open:0});
+function diff(){const d=DAYS.find(x=>x.date===W.date),o={};for(const p of ['am','pm']){const a=copy(d[p]),b=W.st[p],c={add:b.names.filter(n=>!a.names.includes(n)),off:a.names.filter(n=>!b.names.includes(n)),open:b.open-a.open};if(c.add.length||c.off.length||c.open)o[p]=c}return o}
+function editSheet(){const d=DAYS.find(x=>x.date===W.date),df=diff(),dirty=Object.keys(df).length;W.title=`${FULL[dow(d.date)]} ${dn(d.date)} ${MON[mo(d.date)]}`;
+  const part=p=>{const s=W.st[p],sel=W.sel&&W.sel.p===p?W.sel:null,t=d[p]||(p==='am'?d.am:PM);if(done(d,t))return '';
+    return `<h3>${p==='am'?'Morning':'Afternoon hand water'}, ${hrs(t)}</h3><div class="ed">${s.names.map(n=>`<button type="button" class="chip" data-sel="${p}|${esc(n)}" aria-pressed="${!!sel&&sel.n===n}" style="${col(n)}">${esc(n)}</button>`).join('')}${Array.from({length:s.open},(_,i)=>`<button type="button" class="chip open" data-sel="${p}|" aria-pressed="${!!sel&&sel.n===''&&!i&&sel.act!=='add'}">Open</button>`).join('')}</div>`+
+    (sel&&sel.act!=='add'?`<div class="btns">${sel.n?`<button type="button" class="swap" data-act="rep">Put someone else on</button>${p==='am'&&!dirty?'<button type="button" class="swap" data-act="days">Swap days</button>':''}<button type="button" class="swap" data-act="off">Take ${esc(sel.n)} off</button>`:'<button type="button" class="swap" data-act="rep">Put someone on</button><button type="button" class="swap" data-act="off">Take the spot away</button>'}</div>`
+      :`<div class="btns"><button type="button" class="swap" data-act="add" data-p="${p}" aria-pressed="${!!sel}">Add someone</button><button type="button" class="swap" data-act="spot" data-p="${p}">Add an open spot</button></div>`)+
+    (sel&&(sel.act==='add'||sel.act==='rep')?people(null,s.names,'data-put'):'')};
+  const self=p=>`<button type="button" data-self="${p}" aria-pressed="${W.st[p].names.includes(mgr)}">${p==='am'?'Morning':'Afternoon'}</button>`;
+  const warn=[...new Set(['am','pm'].flatMap(p=>(df[p]?df[p].add:[]).filter(n=>twoRun(n,d.date))))];
+  const lines=['am','pm'].filter(p=>df[p]).map(p=>{const c=df[p];return `<p><b>${p==='am'?'Morning':'Afternoon'}:</b> ${esc([c.add.length&&list(c.add)+' on',c.off.length&&list(c.off)+' off',c.open>0&&(c.open>1?c.open+' open spots':'an open spot')+' added',c.open<0&&!c.add.length&&'open spot taken away'].filter(Boolean).join(', ')||'open spot filled')}</p>`});
+  const quiet=!Object.values(df).some(c=>[...c.add,...c.off].some(n=>n!==mgr)||c.open>0);
+  return head(W.title)+`<h3>Put yourself down</h3><div class="take">${done(d,d.am)?'':self('am')}${self('pm')}</div>`+part('am')+part('pm')+
+  (dirty?`<div class="sum">${lines.join('')}${warn.length?`<p class="ask">${esc(list(warn))} would be on two days running.</p>`:''}</div><button type="button" class="go" data-go>Save</button><p class="small" id="sw-e" role="status">${quiet?'Only the roster page changes. Nothing goes to Slack.':'The page changes and #course-team is told.'}</p>`:'')}
+const openSheet=w=>{W=w;sheet();if(!sw.open)sw.showModal();sw.scrollTo(0,0)};
+$('my').onclick=e=>{const b=e.target.closest('[data-swap]'),m=e.target.closest('[data-m]');
+  if(b)return openSheet({kind:'swap',date:b.dataset.swap,from:me,who:null,take:null});
+  if(!m)return;const k=m.dataset.m;
+  if(k==='go')go('all');
+  if(k==='off'){store.set(MKEY,null);mgr=null;asked=0;draw()}
+  if(k==='ask'){m.disabled=true;post({kind:'access',who:me}).then(()=>{asked=Date.now();draw()},()=>{m.disabled=false;m.textContent='Didn’t send. Try again'})}};
+$('my').onsubmit=e=>{e.preventDefault();const v=$('mk').value;$('mk').blur();useKey(v)};
+$('all').onclick=e=>{const ed=e.target.closest('[data-edit]'),sp=e.target.closest('[data-spot]');
+  if(ed){const d=DAYS.find(x=>x.date===ed.dataset.edit);openSheet({kind:'edit',date:d.date,st:{am:copy(d.am),pm:copy(d.pm)},sel:null})}
+  if(sp){const [date,part]=sp.dataset.spot.split('|');openSheet({kind:'spot',date,part})}};
 sw.onclick=e=>{if(e.target===sw||e.target.closest('[data-x]'))return sw.close();
-  const w=e.target.closest('[data-w]'),t=e.target.closest('[data-t]'),g=e.target.closest('[data-go]');
-  if(g)return send(g);if(w){W.who=w.dataset.w;W.take=null}else if(t)W.take=t.dataset.t;else return;
-  sheet();const f=sw.querySelector(w?`[data-w="${CSS.escape(W.who)}"]`:`[data-t="${W.take}"]`);f.focus({preventScroll:true});sw.scrollTo({top:sw.scrollHeight})};
-/* fresh roster and swaps */
+  const q=a=>e.target.closest(`[data-${a}]`),v=a=>q(a)&&q(a).dataset[a],stay=()=>{const y=sw.scrollTop;sheet();sw.scrollTop=y};
+  if(q('n')){setMe(v('n'));draw();return sheet()}
+  if(W.kind==='swap'){
+    if(q('go')){const a={n:W.from,d:W.date},b={n:W.who,d:W.take},id=newId('SW'),f={kind:'swap',id,a:a.n,ad:a.d,b:b.n,bd:b.d};
+      return W.boss?send(q('go'),{...f,k:store.get(MKEY,'')},{t:'boss',id,a,b,by:mgr},['Locked in.',`${esc(b.n)} is on ${short(a.d)} and ${esc(a.n)} is on ${short(b.d)}. #course-team has been told. Change it in Tanda too.`])
+        :send(q('go'),f,{t:'swap',id,a,b},['Sent to #course-team.',`${esc(b.n)} has to tick it, then ${bosses(a.n,b.n)} ticks it to lock it in. Until then you’re still on ${short(a.d)}.`])}
+    if(q('w')){W.who=v('w');W.take=null}else if(q('t'))W.take=v('t');else return;
+    sheet();const f=sw.querySelector(q('w')?`[data-w="${CSS.escape(W.who)}"]`:`[data-t="${W.take}"]`);f.focus({preventScroll:true});return sw.scrollTo({top:sw.scrollHeight})}
+  if(W.kind==='spot'){if(q('go')){const id=newId('SP');send(q('go'),{kind:'spot',id,n:me,d:W.date,part:W.part},{t:'spot',id,n:me,d:W.date,part:W.part},['Sent to #course-team.',`It’s yours once ${bosses(me)} ticks it.`])}return}
+  /* edit */
+  const st=W.st,put=(p,n,fill)=>{const s=st[p],base=copy(DAYS.find(x=>x.date===W.date)[p]);if(s.names.includes(n))return;s.names.push(n);if(s.open>0&&!base.names.includes(n)&&(fill||s.open<=base.open))s.open--},drop=(p,n)=>{st[p].names=st[p].names.filter(x=>x!==n)};
+  if(q('go')){const id=newId('ED'),df=diff(),f={kind:'edit',id,k:store.get(MKEY,''),d:W.date};for(const p of ['am','pm'])if(df[p]){f[p+'_add']=df[p].add.join(',');f[p+'_off']=df[p].off.join(',');f[p+'_open']=df[p].open}
+    return send(q('go'),f,{t:'edit',id,d:W.date,by:mgr,...df},['Saved.','It’s on this phone now and on everyone’s in a minute or two. Change it in Tanda too.'])}
+  if(q('self')){const p=v('self'),b=copy(DAYS.find(x=>x.date===W.date)[p]);if(st[p].names.includes(mgr)){drop(p,mgr);if(!b.names.includes(mgr)&&b.open>st[p].open)st[p].open++}else put(p,mgr);W.sel=null}
+  else if(q('sel')){const [p,n]=v('sel').split('|');W.sel=W.sel&&W.sel.p===p&&W.sel.n===n&&!W.sel.act?null:{p,n}}
+  else if(q('act')){const a=v('act'),p=v('p')||W.sel.p;
+    if(a==='add')W.sel=W.sel&&W.sel.act==='add'&&W.sel.p===p?null:{p,n:null,act:'add'};
+    if(a==='spot'){st[p].open++;W.sel=null}
+    if(a==='rep')W.sel={...W.sel,act:'rep'};
+    if(a==='off'){W.sel.n?drop(p,W.sel.n):st[p].open--;W.sel=null}
+    if(a==='days')return openSheet({kind:'swap',boss:true,date:W.date,from:W.sel.n,who:null,take:null})}
+  else if(q('put')){const n=v('put'),{p,act,n:o}=W.sel;if(act==='rep'&&o){const i=st[p].names.indexOf(o);st[p].names[i]=n}else put(p,n,act==='rep');W.sel=null}
+  else return;
+  stay()};
+
+/* ---- manager key: the link or code from Slack. Only its fingerprint is ever public. */
+const norm=k=>(String(k).match(/[A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4}-?[A-Z0-9]{4}/i)||[''])[0].replace(/-/g,'').toUpperCase();
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function who(){const k=store.get(MKEY,null);if(!k||!crypto.subtle){mgr=null;return}const h=await sha(k),m=(LIVE.managers||[]).find(x=>x.h===h);mgr=m?m.w:null}
+function useKey(v){const k=norm(v);if(!k)return draw();store.set(MKEY,k);if(!DATA.managers.includes(me))setMe(DATA.managers[0]);who().then(()=>{if(mgr)setMe(mgr);draw()});[5,20,40,60,90,150].forEach(s=>setTimeout(load,s*1000))}
+
+/* fresh roster and changes */
 const pull=f=>fetch(f+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-function load(){if(!/^http/.test(location.protocol))return;Promise.all([pull('data.json'),pull('live.json')]).then(([d,l])=>{if(d&&d.days)DATA=d;if(l&&l.swaps)LIVE=l;draw()})}
+function load(){if(!/^http/.test(location.protocol))return;return Promise.all([pull('data.json'),pull('live.json')]).then(async([d,l])=>{if(d&&d.days&&d.people)DATA=d;if(l&&l.swaps)LIVE=l;const was=mgr;await who();if(mgr&&!was)setMe(mgr);draw()})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();load()}});setInterval(()=>{if(!document.hidden)load()},60000);
-draw();stick();load();
+draw();stick();
+const fromLink=/^#m=/.test(location.hash)?location.hash:'';if(fromLink){history.replaceState(null,'',location.pathname+location.search);useKey(fromLink)}
+load();
 })();
 </script>
 </body>
