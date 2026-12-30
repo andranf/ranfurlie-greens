@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Weekend roster</title>
+<meta name="apple-mobile-web-app-title" content="Roster">
+<meta name="theme-color" content="#3c4a35">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<style>
+:root{--land:#3c4a35;--plane:#f2f2f6;--card:#fff;--ink:#1d1d1f;--mut:#5d5d64;--faint:#6f6f77;--line:rgba(60,60,67,.15);--line2:rgba(60,60,67,.34);--fill:rgba(120,120,128,.13);--mat:rgba(250,250,252,.97);
+--blue:#0071eb;--blue-ink:#0062cc;--blue-soft:rgba(0,113,235,.1);--org-ink:#8a4b00;--org-bg:#fff0d9;--grn:#34c759;
+--float:0 10px 40px -12px rgba(0,0,0,.35),0 2px 8px -2px rgba(0,0,0,.14);--group:inset 0 0 0 1px var(--line);
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,system-ui,sans-serif;--edge:transparent;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--plane:#1c1c1e;--card:#2a2a2d;--ink:#f5f5f7;--mut:#b2b2ba;--faint:#9a9aa3;--line:rgba(130,130,138,.34);--line2:rgba(150,150,158,.55);--fill:rgba(120,120,128,.28);--mat:rgba(28,28,30,.97);
+--blue:#0a74e6;--blue-ink:#64aaff;--blue-soft:rgba(10,132,255,.2);--org-ink:#ffb84d;--org-bg:#432f10;--edge:rgba(255,255,255,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--plane:#1c1c1e;--card:#2a2a2d;--ink:#f5f5f7;--mut:#b2b2ba;--faint:#9a9aa3;--line:rgba(130,130,138,.34);--line2:rgba(150,150,158,.55);--fill:rgba(120,120,128,.28);--mat:rgba(28,28,30,.97);
+--blue:#0a74e6;--blue-ink:#64aaff;--blue-soft:rgba(10,132,255,.2);--org-ink:#ffb84d;--org-bg:#432f10;--edge:rgba(255,255,255,.3);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--land);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;font:16px/1.4 var(--font);letter-spacing:-.01em;color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--land) url(course.webp) 42% 0/max(860px,100vw) auto no-repeat}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+
+.wrap{max-width:1180px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 14px}
+.title{background:var(--mat);border-radius:20px;padding:9px 18px 11px;box-shadow:var(--float);min-width:0}
+.title h1{font-size:25px;font-weight:700;line-height:1.12;letter-spacing:-.025em}
+.title p{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.title i{width:8px;height:8px;border-radius:50%;background:var(--grn);flex:none}
+.who{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:46px;padding:0 16px;border-radius:23px;background:var(--mat);box-shadow:var(--float);font-weight:600;font-size:15px}
+
+.who::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c,var(--mut));box-shadow:0 0 0 1px var(--edge)}
+.sheet{flex:1;background:var(--plane);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px -12px rgba(0,0,0,.45);padding:0 16px calc(36px + env(safe-area-inset-bottom))}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -16px;padding:12px 16px 10px;border-radius:26px 26px 0 0;background:var(--plane)}
+.bar.stuck{border-radius:0;background:color-mix(in srgb,var(--plane) 90%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 -40px 0 var(--plane),0 -80px 0 var(--plane),0 1px 0 var(--line)}
+.pills{display:flex;gap:8px}
+.pills button{min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);box-shadow:var(--group);font-weight:600;font-size:15.5px;white-space:nowrap}
+.pills button[aria-selected="true"]{background:var(--blue);color:#fff;box-shadow:none}
+
+.say{padding:14px 2px 18px;max-width:34em}
+.say h2{font-size:23px;line-height:1.24;font-weight:650;letter-spacing:-.022em;text-wrap:balance}
+.say p{margin-top:6px;color:var(--mut)}
+.grp{margin-top:20px}
+.grp>h3{font-size:14px;font-weight:600;color:var(--mut);padding:0 4px 7px}
+.box{background:var(--card);border-radius:20px;box-shadow:var(--group);overflow:hidden}
+
+/* my shifts */
+.row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;padding:12px;align-items:center}
+.row+.row{border-top:1px solid var(--line)}
+.day{border-radius:13px;background:var(--c,var(--blue-soft));color:var(--i,var(--blue-ink));box-shadow:inset 0 0 0 1px var(--edge);text-align:center;padding:6px 0 7px;line-height:1.05;align-self:start}
+.day span{display:block;font-size:12.5px;font-weight:600}
+.day b{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.row strong{font-size:17px;font-weight:650;letter-spacing:-.015em}
+.row p{color:var(--mut);font-size:15px;line-height:1.36;margin-top:1px}
+.row.off{padding-top:9px;padding-bottom:9px}
+.row.off .day{background:none;box-shadow:none;color:var(--faint);padding:0;align-self:center}
+.row.off .day b{font-size:14.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.row.off p{margin:0;color:var(--faint)}
+.tag{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:9px;background:var(--org-bg);color:var(--org-ink);font-size:12.5px;font-weight:600;letter-spacing:0;vertical-align:2px;white-space:nowrap}
+.chg{color:var(--org-ink)!important;font-weight:600}
+
+/* everyone */
+.weeks{display:grid;gap:20px;padding-top:8px;align-items:start}
+.wk>h3{display:flex;justify-content:space-between;gap:10px;font-size:17px;font-weight:650;letter-spacing:-.018em;padding:0 4px 8px}
+.wk>h3 span{font-size:14px;font-weight:600;color:var(--mut);letter-spacing:-.01em;align-self:center}
+.d{padding:13px 14px 14px}
+.d+.d{border-top:1px solid var(--line)}
+.d h4{margin:0;font-size:16px;font-weight:650}
+.d .ev{color:var(--mut);font-size:14.5px;line-height:1.35}
+.sh{display:grid;grid-template-columns:67px 1fr;gap:6px;margin-top:10px;align-items:start}
+.sh>span{font-size:14px;font-weight:600;color:var(--mut);padding-top:5px;line-height:1.3;letter-spacing:-.02em}
+.sh small{display:block;font-size:12px;font-weight:500;white-space:nowrap;letter-spacing:-.015em}
+.names{display:flex;flex-wrap:wrap;gap:5px}
+.names li{padding:5px 9px;border-radius:14px;background:var(--c,var(--fill));color:var(--i,var(--ink));box-shadow:inset 0 0 0 1px var(--edge);font-size:14.5px;font-weight:600;line-height:1.35}
+.names li.me{margin:0 3px;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.row .names{margin:5px 0 3px}.row .names li{font-size:13.5px;padding:3px 8px;border-radius:12px}
+.d.mine{box-shadow:inset 5px 0 0 var(--mine)}
+.names li.open{background:none;font-weight:550;box-shadow:inset 0 0 0 1px var(--line2);color:var(--mut)}
+.d .note{margin-top:9px;font-size:14.5px;color:var(--org-ink);font-weight:550;line-height:1.35}
+
+/* rules */
+.rules{padding-top:8px;display:grid;gap:12px}
+.rules .box{padding:14px 16px 15px}
+.rules h3{font-size:16.5px;font-weight:650;letter-spacing:-.015em}
+.rules p{color:var(--mut);margin-top:3px;max-width:62ch}
+
+/* pick a name */
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.pick button{min-height:54px;border-radius:17px;background:var(--c,var(--card));color:var(--i,var(--ink));box-shadow:inset 0 0 0 1px var(--edge);font-weight:650;font-size:16.5px}
+.pick button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--plane),0 0 0 6px var(--ink)}
+
+/* swaps */
+.swap{min-height:44px;padding:0 14px;border-radius:22px;background:var(--blue-soft);color:var(--blue-ink);font-weight:600;font-size:15px}
+.ask{color:var(--org-ink)!important;font-weight:600}
+.foot{margin:14px 4px 0;color:var(--mut);font-size:14.5px}
+dialog{border:0;padding:0;color:var(--ink);background:var(--plane);width:100%;max-width:520px;max-height:88dvh;overflow:auto;border-radius:26px;box-shadow:var(--float)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+@media (max-width:600px){dialog{margin:auto 0 0;max-width:none;border-radius:26px 26px 0 0}}
+.dlg{padding:18px 18px calc(22px + env(safe-area-inset-bottom))}
+.dlg header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dlg h2{font-size:22px;font-weight:650;letter-spacing:-.02em}
+.dlg h3{font-size:15px;font-weight:600;color:var(--mut);margin:18px 0 9px}
+.dlg .x{min-width:44px;min-height:44px;border-radius:22px;background:var(--fill);font-weight:600;padding:0 16px;font-size:15px}
+.dlg .pick{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.dlg .pick button{min-height:46px;border-radius:15px;font-size:15.5px}
+.take{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.take button{min-height:46px;border-radius:15px;background:var(--card);box-shadow:var(--group);font-weight:600;font-size:15.5px;padding:7px 10px;line-height:1.25}
+.take button small{display:block;font-weight:500;font-size:12.5px;color:var(--org-ink)}
+.take button[aria-pressed="true"]{background:var(--blue);color:#fff;box-shadow:none}.take button[aria-pressed="true"] small{color:#fff}
+.sum{margin-top:18px;background:var(--card);border-radius:18px;box-shadow:var(--group);padding:13px 15px}
+.sum p+p{margin-top:4px}.sum b{font-weight:650}
+.go{display:block;width:100%;min-height:52px;margin-top:14px;border-radius:26px;background:var(--blue);color:#fff;font-weight:650;font-size:17px}
+.go:disabled{opacity:.55}
+.dlg .small{color:var(--mut);font-size:14.5px;margin-top:10px}
+
+@media (min-width:760px){.weeks{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr 1fr}.sheet{padding-left:26px;padding-right:26px}.bar{margin:0 -26px;padding-left:26px;padding-right:26px}.top{padding-left:26px;padding-right:26px}#my .grp,#my .say,#picker .pick{max-width:640px}}
+@media (min-width:1100px){.weeks{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title"><h1>Weekend roster</h1><p><i></i><span id="asat"></span></p></div>
+    <button class="who" id="who" type="button"></button>
+  </header>
+  <main class="sheet">
+    <div class="bar" id="bar"><div class="pills" role="tablist" aria-label="Roster views">
+      <button type="button" role="tab" id="t-my" aria-controls="my">My shifts</button>
+      <button type="button" role="tab" id="t-all" aria-controls="all">Everyone</button>
+      <button type="button" role="tab" id="t-rules" aria-controls="rules">Rules</button>
+    </div></div>
+    <section id="picker" hidden></section>
+    <section id="my" role="tabpanel" aria-labelledby="t-my" hidden></section>
+    <section id="all" role="tabpanel" aria-labelledby="t-all" hidden></section>
+    <section id="rules" role="tabpanel" aria-labelledby="t-rules" hidden></section>
+  </main>
+</div>
+<dialog id="sw" aria-labelledby="sw-t"></dialog>
+<script>
+let DATA={"updated": "2026-12-31", "colours": {"Ben": "#1b5fd9", "Brodie": "#f58a1f", "Drewy": "#1a7f35", "Flynn": "#d42a2a", "Jimmy": "#7b35c9", "Michael": "#7a4a21", "Mitch": "#14b8a6", "Nath": "#f6cf26", "Neil": "#22304f", "Nick": "#f582bd", "Sam": "#a3d52c", "Tremayne": "#7d8791", "Andrew": "#b9a3f5", "Dale": "#8c1d4f", "Simon": "#7cc8fa", "Steve": "#c9b79c"}, "rules": [["Shift times", "Morning shift is 5 to 9am, every weekend and public holiday. Be on site ready to start at 5. The hand-water shift is 3 to 7pm at the latest. If the job's done early, that's fine."], ["Swaps", "Tap Swap on your shift and pick who with. It goes to #course-team: they tick it, then Andy or Neil ticks it to lock it in. Swap only with someone who can fill your role, at least 7 days before the shift."], ["Public holidays", "Mandatory 4-hour minimum, 5 to 9am."], ["On the day", "No noise before 9am. Lock the shed once you're out on course. Radios are mandatory. Report to the shift supervisor when your job's done, and check with them before you leave."], ["Usual jobs", "Cut or roll greens, course set-up, rake bunkers, and hand water as directed. Lunchroom and washdown bay kept tidy."], ["Hot weekends", "Andrew, Ben and Neil back up the afternoon shift where they can, plus anyone who's put their hand up."], ["TIL", "Always needs approval. One person a day at most until 1 April 2027, unless arranged otherwise."], ["Crew size", "Four on each morning up to Labour Day, Monday 8 March. Three from Saturday 13 March."], ["Still to be confirmed", "Club Championship and Men's Pennant dates in February. The last Club Championship round and the Pennant day we host are all staff, with an afternoon shift the day before."]], "days": [{"date": "2026-12-31", "work": true, "event": "", "am": {"names": ["Andrew", "Ben", "Brodie", "Dale", "Drewy", "Jimmy", "Nath", "Nick", "Simon", "Steve", "Tremayne"], "from": "05:00", "to": "14:00"}}, {"date": "2027-01-01", "ph": "New Year's Day", "event": "New Year's Day Medley", "am": {"names": ["Brodie", "Jimmy", "Nath", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-02", "ph": "", "event": "", "am": {"names": ["Ben", "Jimmy", "Drewy", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-03", "ph": "", "event": "", "am": {"names": ["Ben", "Brodie", "Drewy", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-09", "ph": "", "event": "4BBB Stableford", "am": {"names": ["Neil", "Jimmy", "Nick", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-10", "ph": "", "event": "", "am": {"names": ["Mitch", "Michael", "Sam", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-16", "ph": "", "event": "", "am": {"names": ["Brodie", "Nath", "Mitch", "Michael"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-17", "ph": "", "event": "", "am": {"names": ["Ben", "Neil", "Flynn", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-23", "ph": "", "event": "", "am": {"names": ["Mitch", "Flynn", "Drewy", "Neil"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-24", "ph": "", "event": "", "am": {"names": ["Ben", "Brodie", "Nick", "Jimmy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-26", "ph": "Australia Day", "event": "", "am": {"names": ["Brodie", "Ben", "Michael", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-30", "ph": "", "event": "", "am": {"names": ["Brodie", "Michael", "Drewy", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-01-31", "ph": "", "event": "", "am": {"names": ["Ben", "Jimmy", "Sam", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-06", "ph": "", "event": "Club Championship R1 (TBC)", "am": {"names": ["Neil", "Jimmy", "Nick", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-07", "ph": "", "event": "", "am": {"names": ["Mitch", "Flynn", "Drewy", "Nath"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-13", "ph": "", "event": "Club Championship R2 (TBC)", "am": {"names": ["Ben", "Brodie", "Michael", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-14", "ph": "", "event": "", "am": {"names": ["Mitch", "Neil", "Nath", "Flynn"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-20", "ph": "", "event": "Club Championship R3 (TBC)", "am": {"names": ["Mitch", "Flynn", "Jimmy", "Nick"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-21", "ph": "", "event": "", "am": {"names": ["Brodie", "Ben", "Michael", "Drewy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-02-27", "ph": "", "event": "Club Championship final round (TBC)", "am": {"names": ["Ben", "Brodie", "Drewy", "Sam"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}, "note": "If this is confirmed as the last round, it's all staff, plus an afternoon shift on Fri 26 Feb"}, {"date": "2027-02-28", "ph": "", "event": "", "am": {"names": ["Neil", "Nath", "Nick", "Jimmy"], "from": "05:00", "to": "09:00"}, "pm": {"names": [], "from": "15:00", "to": "19:00"}}, {"date": "2027-03-06", "ph": "", "event": "", "am": {"names": ["Neil", "Nick", "Flynn", "Sam"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-07", "ph": "", "event": "", "am": {"names": ["Mitch", "Jimmy", "Michael", "Nath"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-08", "ph": "Labour Day", "event": "", "am": {"names": ["Neil", "Sam", "Flynn", "Nick"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-13", "ph": "", "event": "", "am": {"names": ["Mitch", "Flynn", "Michael"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-14", "ph": "", "event": "", "am": {"names": ["Brodie", "Ben", "Drewy"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-20", "ph": "", "event": "", "am": {"names": ["Brodie", "Jimmy", "Nick"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-21", "ph": "", "event": "", "am": {"names": ["Neil", "Nath", "Sam"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-26", "ph": "Good Friday", "event": "", "am": {"names": ["Mitch", "Sam", "Michael"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-27", "ph": "Easter Saturday", "event": "", "am": {"names": ["Ben", "Drewy", "Nick"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-28", "ph": "Easter Sunday", "event": "", "am": {"names": ["Mitch", "Jimmy", "Nath"], "from": "05:00", "to": "09:00"}}, {"date": "2027-03-29", "ph": "Easter Monday", "event": "", "am": {"names": ["Neil", "Flynn", "Michael"], "from": "05:00", "to": "09:00"}}]};
+const HOOK="";
+(() => {
+const $=id=>document.getElementById(id), KEY='ranfurlie-roster-me';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const U=iso=>new Date(iso+'T00:00:00Z'), isoOf=d=>d.toISOString().slice(0,10), add=(iso,n)=>{const d=U(iso);d.setUTCDate(d.getUTCDate()+n);return isoOf(d)};
+const dow=iso=>U(iso).getUTCDay(), dn=iso=>U(iso).getUTCDate(), mo=iso=>U(iso).getUTCMonth(), gap=(a,b)=>Math.round((U(b)-U(a))/864e5);
+const short=iso=>`${DAY[dow(iso)]} ${dn(iso)} ${MON[mo(iso)]}`;
+const span=(a,b)=>a===b?`${dn(a)} ${MON[mo(a)]}`:mo(a)===mo(b)?`${dn(a)} to ${dn(b)} ${MON[mo(a)]}`:`${dn(a)} ${MON[mo(a)]} to ${dn(b)} ${MON[mo(b)]}`;
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const clock=(t,ap)=>{const[h,m]=t.split(':').map(Number);return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(ap?(h<12?'am':'pm'):'')};
+const hrs=s=>clock(s.from,(mins(s.from)<720)!==(mins(s.to)<720))+' to '+clock(s.to,1);
+
+/* Melbourne time, whatever the phone is set to */
+function now(){const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{day:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}}
+let N=now(), me=null, tab='my', picking=false, LIVE={swaps:[]};
+const TEST=/[?&]test=1/.test(location.search);
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ink=h=>{const f=i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};return 1.05/(.2126*f(1)+.7152*f(3)+.0722*f(5)+.05)>=4.5?'#fff':'#111'};
+const col=n=>{const c=DATA.colours[n];return c?`--c:${c};--i:${ink(c)}`:''};
+try{me=localStorage.getItem(KEY)}catch(e){}
+
+/* the roster with every locked-in swap laid over it (same rules as the Slack side) */
+let DAYS=[];
+const swaps=st=>(LIVE.swaps||[]).filter(s=>s.state===st&&!!s.test===TEST);
+function lay(){DAYS=DATA.days.map(d=>({...d,am:{...d.am,names:[...d.am.names]},swapped:[]}));
+  const by=new Map(DAYS.filter(d=>!d.work).map(d=>[d.date,d]));
+  const put=(date,out,into,s)=>{const d=by.get(date);if(!d)return;const l=d.am.names,i=l.indexOf(out);if(!l.includes(into)&&i>=0)l[i]=into;if(l.includes(into)&&!l.includes(out))d.swapped.push({on:day10(s.done_at||s.at),text:`${into} in for ${out}`})};
+  for(const s of swaps('done').sort((x,y)=>String(x.done_at).localeCompare(String(y.done_at)))){put(s.a.d,s.a.n,s.b.n,s);put(s.b.d,s.b.n,s.a.n,s)}}
+const day10=iso=>{const p={};new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(iso)).forEach(x=>p[x.type]=x.value);return `${p.year}-${p.month}-${p.day}`};
+const notes=d=>[...(d.change?[d.change]:[]),...(d.swapped||[])];
+/* swaps asked for: what Slack has, plus what this phone has just sent */
+const SENT='ranfurlie-roster-sent';
+function asked(){const live=LIVE.swaps||[],mine=store.get(SENT,[]).filter(s=>!live.some(x=>x.id===s.id)&&Date.now()-s.sent<864e5);store.set(SENT,mine);
+  return [...swaps('asked'),...mine.map(s=>({...s,ok:[],state:Date.now()-s.sent>6e5?'lost':'sent'}))].filter(s=>s.a.d>=N.day&&s.b.d>=N.day)}
+const inSwap=(n,date)=>asked().find(s=>s.state!=='lost'&&[s.a,s.b].some(x=>x.n===n&&x.d===date));
+const ahead=()=>DAYS.filter(d=>d.date>=N.day);
+/* who can take this shift, and which of theirs I could take back: nobody on twice in a day or two days running */
+function options(date){const from=add(N.day,7),on=(n,x)=>DAYS.some(d=>!d.work&&d.date===x&&[d.am,d.pm].some(s=>s&&s.names.includes(n))),out={};
+  if(date<from)return out;
+  for(const d of DAYS){if(d.work||d.date<from||d.date===date||on(me,d.date))continue;
+    if([-1,1].some(k=>add(d.date,k)!==date&&on(me,add(d.date,k))))continue;
+    for(const n of d.am.names){if(n===me||on(n,date)||inSwap(n,d.date))continue;
+      if([-1,1].some(k=>add(date,k)!==d.date&&on(n,add(date,k))))continue;
+      (out[n]=out[n]||[]).push(d)}}
+  return out}
+/* Sat and Sun go together, with any holiday Friday or Monday beside them */
+const anchor=iso=>{const w=dow(iso);return w===6?iso:w===0?add(iso,-1):w===1?add(iso,-2):w===5?add(iso,1):iso};
+function weeks(){const out=[];for(const d of ahead()){const k=d.work?'work'+anchor(add(d.date,-((dow(d.date)+6)%7))):anchor(d.date);const g=out[out.length-1];if(g&&g.k===k)g.days.push(d);else out.push({k,days:[d],work:!!d.work})}return out}
+const names=()=>[...new Set(ahead().filter(d=>!d.work).flatMap(d=>[...d.am.names,...(d.pm?d.pm.names:[])]))].sort();
+const parts=(d,who)=>[d.am,d.pm].filter(s=>s&&s.names.includes(who));
+const done=(d,s)=>d.date<N.day||(d.date===N.day&&N.min>=mins(s.to));
+const evt=d=>(d.ph&&d.event.startsWith(d.ph.replace(/ \(.*/,''))?[d.event]:[d.ph,d.event]).filter(Boolean).join(' · ');
+const when=iso=>{const g=gap(N.day,iso);return g===0?'today':g===1?'tomorrow':g<7?`this ${FULL[dow(iso)]}`:`on ${short(iso)}`};
+
+function my(){
+  const next=ahead().filter(d=>!d.work).flatMap(d=>parts(d,me).filter(s=>!done(d,s)).map(s=>({d,s})))[0];
+  let h='<div class="say">';
+  if(next){const {d,s}=next,g=gap(N.day,d.date),mates=s.names.filter(n=>n!==me),on=g===0&&N.min>=mins(s.from);
+    h+=`<h2>${esc(me)}, you’re ${on?'on now, until '+clock(s.to,1):(g>6?'next ':'on ')+when(d.date)+', '+hrs(s)}.</h2><p>`+[g>6?`${g} days away.`:'',s===d.pm?'Hand watering.':'',mates.length?`With ${esc(list(mates))}.`:'',evt(d)?esc(evt(d))+'.':''].filter(Boolean).join(' ')+'</p>';
+  }else h+=`<h2>${esc(me)}, you’ve got nothing coming up on the weekend roster.</h2>`;
+  h+='</div>';
+  const chg=ahead().filter(d=>![d.am,d.pm].filter(Boolean).every(s=>done(d,s))).flatMap(d=>notes(d).filter(c=>gap(c.on,N.day)<=14).map(c=>({d,c}))).sort((x,y)=>y.c.on.localeCompare(x.c.on)).slice(0,6);
+  if(chg.length)h+='<div class="grp" style="margin-top:0"><h3>Latest changes</h3><ul class="box">'+chg.map(({d,c})=>`<li class="row" style="grid-template-columns:1fr"><div><strong>${short(d.date)}</strong><p>${esc(c.text)}</p></div></li>`).join('')+'</ul></div>';
+  const tome=asked().filter(s=>s.state==='asked'&&s.b.n===me&&!s.ok.includes('them'));
+  if(tome.length)h+='<div class="grp"><h3>Asked of you</h3><ul class="box">'+tome.map(s=>`<li class="row" style="grid-template-columns:1fr"><div><strong>${esc(s.a.n)} wants to swap</strong><p>You’d work ${short(s.a.d)}. ${esc(s.a.n)} would work ${short(s.b.d)}.</p><p class="ask">Tick or cross it in #course-team.</p></div></li>`).join('')+'</ul></div>';
+  let m=-1;
+  for(const g of weeks()){
+    const a=g.days[0].date,b=g.days[g.days.length-1].date;let rows='';
+    if(g.work){if(g.days.some(d=>d.am.names.includes(me)))rows=`<li class="row"><div class="day" style="${col(me)}"><span>${DAY[dow(a)]}</span><b>${dn(a)}</b></div><div><strong>Normal weekday hours</strong>${a===b?'':`<p>${short(a)} to ${short(b)}</p>`}</div></li>`}
+    else{for(const d of g.days){const p=parts(d,me).filter(s=>!done(d,s));if(!p.length)continue;
+        const q=asked().find(s=>[s.a,s.b].some(x=>x.n===me&&x.d===d.date)),can=HOOK&&p.includes(d.am)&&gap(N.day,d.date)>=7&&(!q||q.state==='lost');
+        rows+=`<li class="row"><div class="day" style="${col(me)}"><span>${DAY[dow(d.date)]}</span><b>${dn(d.date)}</b></div><div>`+p.map(s=>`<strong>${hrs(s)}</strong>`+(d.ph&&s===p[0]?'<span class="tag">Public holiday</span>':'')+(s===d.pm?'<p>Hand watering</p>':'')+(s.names.length>1?chips({names:s.names.filter(n=>n!==me)}):'')).join('')+(evt(d)?`<p>${esc(evt(d))}</p>`:'')+(d.note?`<p class="chg">${esc(d.note)}</p>`:'')+(q?`<p class="ask">${status(q)}</p>`:'')+`</div>${can?`<button type="button" class="swap" data-swap="${d.date}" aria-label="Swap ${short(d.date)}">Swap</button>`:''}</li>`}
+      const left=g.days.filter(d=>[d.am,d.pm].some(s=>s&&!done(d,s)));
+      if(!rows&&left.length&&!g.days.some(d=>parts(d,me).length)){const f=left[0].date;rows=`<li class="row off"><div class="day"><b>${f===b?dn(f):dn(f)+'–'+dn(b)}</b></div><p>${left.length===1&&![0,6].includes(dow(f))?esc(left[0].ph||short(f))+' off':left.some(d=>dow(d.date)===6)?(left.length>2?'Long weekend off':'Weekend off'):'Off'}</p></li>`}}
+    if(!rows)continue;
+    const mm=mo(a);if(mm!==m){if(m>=0)h+='</ul></div>';h+=`<div class="grp"><h3>${MONTH[mm]}</h3><ul class="box">`;m=mm}
+    h+=rows}
+  if(m>=0)h+='</ul></div>';
+  if(HOOK&&me)h+='<p class="foot">Swaps close 7 days before a shift. Inside that, ring Andy or Neil.</p>';
+  $('my').innerHTML=h}
+function status(q){const other=q.a.n===me?q.b:q.a,theirs=[q.a.n,q.b.n].includes('Neil')?'Andy':'Andy or Neil';
+  if(q.state==='lost')return `Your swap with ${esc(other.n)} didn’t get through. Try it again.`;
+  if(q.state==='sent')return `Swap sent to Slack: ${esc(other.n)}, ${short(other.d)}.`;
+  const w=[!q.ok.includes('them')&&q.b.n,!q.ok.includes('boss')&&theirs].filter(Boolean);
+  return `Swap asked: ${esc(other.n)}, ${short(other.d)}. Waiting on ${esc(w.join(', then '))}.`}
+
+const chips=s=>'<ul class="names">'+(s.names.length?s.names.map(n=>`<li${n===me?' class="me"':''} style="${col(n)}">${esc(n)}</li>`).join(''):'<li class="open">Open</li>')+'</ul>';
+function all(){
+  const ws=weeks();let k=0;
+  $('all').innerHTML='<div class="weeks">'+ws.map(g=>{
+    const a=g.days[0].date,b=g.days[g.days.length-1].date;
+    if(g.work){const ev=g.days.filter(d=>d.event);return `<div class="wk"><h3>${a===b?short(a):`${DAY[dow(a)]} ${dn(a)} to ${short(b)}`}</h3><div class="box"><div class="d"><h4>Normal weekday hours</h4>${ev.map(d=>`<p class="ev">${short(d.date)}: ${esc(d.event)}</p>`).join('')}<div class="sh"><span>In</span>${chips(g.days[0].am)}</div></div></div></div>`}
+    const wkend=g.days.some(d=>[0,6].includes(dow(d.date))),lab=wkend?['This weekend','Next weekend'][k++]||'':'';
+    return `<div class="wk"><h3>${span(a,b)}${lab?`<span>${lab}</span>`:''}</h3><div class="box">`+g.days.map(d=>`<div class="d${me&&parts(d,me).length?' mine':''}"><h4>${FULL[dow(d.date)]} ${dn(d.date)}${d.ph?'<span class="tag">Public holiday</span>':''}</h4>${evt(d)?`<p class="ev">${esc(evt(d))}</p>`:''}<div class="sh"><span>${hrs(d.am)}</span>${chips(d.am)}</div>${d.pm?`<div class="sh"><span>${hrs(d.pm)}<small>Hand water</small></span>${chips(d.pm)}</div>`:''}${notes(d).map(c=>`<p class="note">Changed ${short(c.on).slice(4)}: ${esc(c.text)}</p>`).join('')}${d.note?`<p class="note">${esc(d.note)}</p>`:''}</div>`).join('')+'</div></div>'}).join('')+'</div>'}
+
+function picker(){$('picker').innerHTML=`<div class="say"><h2>Who are you?</h2><p>Pick your name once and this phone remembers it.</p></div><div class="pick">${names().map(n=>`<button type="button" data-n="${esc(n)}" aria-pressed="${n===me}" style="${col(n)}">${esc(n)}</button>`).join('')}</div>`}
+const rules=()=>$('rules').innerHTML='<div class="rules">'+DATA.rules.map(r=>`<div class="box"><h3>${esc(r[0])}</h3><p>${esc(r[1])}</p></div>`).join('')+'</div>';
+
+function draw(){
+  N=now();lay();rules();const last=swaps('done').map(s=>day10(s.done_at)).concat(DATA.updated).sort().pop();$('asat').textContent='Updated '+short(last);
+  document.documentElement.style.setProperty('--mine',DATA.colours[me]||'transparent');$('who').style.cssText=me?col(me).replace(/;--i.*/,''):'';
+  if(me&&!DATA.days.some(d=>!d.work&&[d.am,d.pm].some(s=>s&&s.names.includes(me))))me=null;
+  const pk=tab==='my'&&(picking||!me);
+  $('who').textContent=me||'Pick name';$('who').hidden=pk&&!me;
+  picker();if(me)my();all();
+  $('picker').hidden=!pk;$('my').hidden=tab!=='my'||pk;$('all').hidden=tab!=='all';$('rules').hidden=tab!=='rules';
+  for(const t of['my','all','rules'])$('t-'+t).setAttribute('aria-selected',t===tab)}
+const toTop=()=>{const y=$('bar').parentElement.offsetTop;if(scrollY>y)scrollTo(0,y)};
+for(const t of['my','all','rules'])$('t-'+t).onclick=()=>{tab=t;picking=false;draw();toTop()};
+$('who').onclick=()=>{tab='my';picking=!picking||!me;draw()};
+$('picker').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;me=b.dataset.n;try{localStorage.setItem(KEY,me)}catch(_){ }picking=false;draw()};
+const stick=()=>$('bar').classList.toggle('stuck',scrollY>$('bar').parentElement.offsetTop);
+addEventListener('scroll',stick,{passive:true});addEventListener('resize',stick);
+/* swap sheet */
+let W=null;const sw=$('sw');
+function sheet(){const {date,who,take}=W,o=options(date),ns=Object.keys(o).sort(),d=DAYS.find(x=>x.date===date);
+  sw.innerHTML=`<div class="dlg"><header><h2 id="sw-t">Swap ${short(date)}</h2><button type="button" class="x" data-x>Close</button></header>`+
+  (W.sent?`<div class="sum"><p><b>Sent to #course-team.</b></p><p>${esc(who)} has to tick it, then ${who==='Neil'||me==='Neil'?'Andy':'Andy or Neil'} ticks it to lock it in. Until then you’re still on ${short(date)}.</p></div><button type="button" class="go" data-x>Done</button>`:
+  !ns.length?`<p class="small">Nobody has a shift that works for both of you. Talk to Andy or Neil.</p>`:
+  `<h3>Who with?</h3><div class="pick">${ns.map(n=>`<button type="button" data-w="${esc(n)}" aria-pressed="${n===who}" style="${col(n)}">${esc(n)}</button>`).join('')}</div>`+
+  (who?`<h3>Which of ${esc(who)}’s shifts will you take?</h3><div class="take">${o[who].map(x=>`<button type="button" data-t="${x.date}" aria-pressed="${x.date===take}">${short(x.date)}${x.ph?'<small>Public holiday</small>':''}</button>`).join('')}</div>`:'')+
+  (take?`<div class="sum"><p><b>${short(date)}:</b> ${esc(who)} works it for you${d.ph?' (public holiday)':''}</p><p><b>${short(take)}:</b> you work it for ${esc(who)}</p></div><button type="button" class="go" data-go>Send to Slack</button><p class="small" id="sw-e" role="status">Talk to ${esc(who)} first if you can. It only changes once ${esc(who)} and ${who==='Neil'||me==='Neil'?'Andy':'Andy or Neil'} have ticked it.</p>`:''))+'</div>'}
+function send(btn){btn.disabled=true;btn.textContent='Sending';
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',id='SW-'+[...crypto.getRandomValues(new Uint8Array(5))].map(x=>A[x%32]).join(''),a={n:me,d:W.date},b={n:W.who,d:W.take};
+  const f=new URLSearchParams({kind:'swap',id,a:a.n,ad:a.d,b:b.n,bd:b.d});if(TEST)f.set('__test','1');
+  fetch(HOOK,{method:'POST',mode:'no-cors',body:f}).then(()=>{store.set(SENT,[...store.get(SENT,[]),{id,a,b,sent:Date.now(),at:new Date().toISOString()}]);W.sent=true;sheet();draw();[15,30,60,90,150].forEach(s=>setTimeout(load,s*1000))},
+    ()=>{btn.disabled=false;btn.textContent='Send to Slack';$('sw-e').textContent='That didn’t send. Check your signal and try again.'})}
+$('my').onclick=e=>{const b=e.target.closest('[data-swap]');if(!b)return;W={date:b.dataset.swap,who:null,take:null};sheet();sw.showModal()};
+sw.onclick=e=>{if(e.target===sw||e.target.closest('[data-x]'))return sw.close();
+  const w=e.target.closest('[data-w]'),t=e.target.closest('[data-t]'),g=e.target.closest('[data-go]');
+  if(g)return send(g);if(w){W.who=w.dataset.w;W.take=null}else if(t)W.take=t.dataset.t;else return;
+  sheet();const f=sw.querySelector(w?`[data-w="${CSS.escape(W.who)}"]`:`[data-t="${W.take}"]`);f.focus({preventScroll:true});sw.scrollTo({top:sw.scrollHeight})};
+/* fresh roster and swaps */
+const pull=f=>fetch(f+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+function load(){if(!/^http/.test(location.protocol))return;Promise.all([pull('data.json'),pull('live.json')]).then(([d,l])=>{if(d&&d.days)DATA=d;if(l&&l.swaps)LIVE=l;draw()})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();load()}});setInterval(()=>{if(!document.hidden)load()},60000);
+draw();stick();load();
+})();
+</script>
+</body>
+</html>
