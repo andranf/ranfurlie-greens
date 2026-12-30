@@ -241,7 +241,10 @@ function recordGaps(s,c){
 }
 const dueBy=(date,time)=>{const p=(time||"12:00").split(":"),d=dObj(date);return new Date(d.getTime()+(48+ +p[0])*36e5+ +p[1]*6e4)};
 function status(s,c,today){if(s.st==="void")return "void";if(s.st==="draft")return "draft";if(c&&!c.redo)return "done";return s.date<today?"due":s.date===today?"today":"planned"}
-return {MON,DOW,dObj,dShort,dLong,days,rnd,trim,base,amt,rateText,list,areaOf,where,whereLine,tanks,tankCount,perTank,need,water,within,programs,PNAME,checks,order,canMix,slugOf,recipe,page,post,clock,recordGaps,dueBy,status,esc,PEST,runs};
+/* 31 Dec 2026: when a watering request will be set. The hourly run on the shed PC goes at 40 past, 5:40 am to 9:40 pm, and is done by about quarter to. Asked after 35 past = the next one.
+   at = Melbourne time, YYYY-MM-DDTHH:MM. late = from then on, no answer means something went wrong. */
+const readyBy=at=>{const s=String(at),p=s.slice(11,16).split(":"),z=n=>(n<10?"0":"")+n;let h=Math.max(5,Math.ceil((+p[0]*60+ +p[1]-35)/60)),d=s.slice(0,10);if(h>21){h=5;const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}return {d,t:z(h)+":45",late:d+"T"+z(h+1)+":00"}};
+return {readyBy,MON,DOW,dObj,dShort,dLong,days,rnd,trim,base,amt,rateText,list,areaOf,where,whereLine,tanks,tankCount,perTank,need,water,within,programs,PNAME,checks,order,canMix,slugOf,recipe,page,post,clock,recordGaps,dueBy,status,esc,PEST,runs};
 })();
 if(typeof module!=="undefined")module.exports=SS;
 </script>
