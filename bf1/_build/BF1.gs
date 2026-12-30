@@ -87,6 +87,45 @@ function bfWriteTest() {
   Logger.log(out.join(' | ')); return out;
 }
 
+/**
+ * One-off: the fairway fungicide history, so flare-ups can be read against what was put out.
+ * Idempotent (fixed client IDs), so running it twice changes nothing. Added 30 Dec 2026.
+ * Sources: GreenKeeper program calendar (May 2025 on) and the scanned paper sheets in Slack #spraysheets (2024).
+ * Only fungicides are logged. Everything else in the tank is named in the note, because a herbicide or
+ * insecticide on the same day is still a disturbance worth seeing next to a flare-up.
+ * NOTE: nothing exists for Jun 2024 to May 2025 - paper sheets stopped, GreenKeeper had not started.
+ */
+function bfLoadFairwayFungicides() {
+  const T = (k, d, area, prod, rate, note) => ({ cid: 'H' + k, id: 'T' + k, kind: 'treat', who: 'Imported from spray records', ts: Date.parse(d + 'T12:00:00+11:00'),
+    d: { d: d, t: '', p: 'Ranfurlie', area: area, type: 'Fungicide', prod: prod, rate: rate, note: note } });
+  const rows = [
+    T('20240514', '2024-05-14', 'All fairways up to surrounds',
+      'Orius 430 SC (tebuconazole) + Bumper 625 EC (propiconazole)', '2 + 2.4 L/ha',
+      'Full-course round over two days, four paper sheets. 600 L/ha, blue flood nozzles, 3 bar, 8 km/h. Gator 2030A and Toro 5800-D. 860 g tebuconazole and 1500 g propiconazole per ha. Watered in 5 min.\n14 May: Gator 10, 11, 12, 13, 17, RHS 18 / 5800-D 16, 14, 15, 18, LHS 13. 15 May: 5800-D 1 and practice fairway, 3, 5, 6, 8, 9 / Gator 2, 4, 5, 6.\nReason written on the sheet: preventative for spring dead spot and control of overwintering African black beetle.\nAlso in the tank: Venom Professional (bifenthrin) 500 mL/ha, Spectrum 200 SC (imidacloprid) 2.5 L/ha.\nSource: scanned sheets in Slack #spraysheets.'),
+    T('20251211', '2025-12-11', 'All fairways (11 and 12 Dec)',
+      'SureFire Stellar (azoxystrobin) + SureFire Tusk (tebuconazole)', '0.75 + 2 L/ha',
+      'Full-course round over two days. 500 L/ha, Grey AIC 11006, 7.2 km/h, 5 bar. 187 g azoxystrobin and 860 g tebuconazole per ha. Stopped at the transition into the approach.\n11 Dec JD HD200 (Nathan Ferguson): 1, 16, 17, 6, 18. 12 Dec Toro 5800 (Brodie Macdonald): 2, 4, 5, 8, 10, 12, 13, 14.\nAlso in the tank: Broadwet 30 L/ha, Pervade 5 L/ha, Tetrino (tetraniliprole) 1.15 L/ha.\nGreenKeeper holds a second 12 Dec record for the same machine, products and holes under a different applicator - almost certainly a double entry, logged here once.'),
+    T('20260317', '2026-03-17', 'All couch fairways (17 and 18 Mar)',
+      'SureFire Stellar (azoxystrobin) + Bumper 625 EC (propiconazole)', '2.3 + 2.4 L/ha',
+      'Full-course round, three sheets over two days. 300 L/ha, Red AIC 11004, 8 km/h, 5 bar. 575 g azoxystrobin and 1500 g propiconazole per ha - the heaviest azoxystrobin rate on fairways in this record.\n17 Mar JD HD200 (Brodie Macdonald). 18 Mar Toro 5800 (Nathan Ferguson) and JD HD200 (Brodie Macdonald). Stopped at the transition into the approach, sheet says irrigate as much as possible behind.\nAlso in the tank: Esplanade (indaziflam) 0.15 L/ha, Pervade 7 L/ha, LuxiMax 1.2 L/ha.'),
+    T('20260415', '2026-04-15', '2nd fairway and top of 10th only',
+      'Bumper 625 EC (propiconazole)', '2.4 L/ha',
+      'Spot round, not the whole course. 500 L/ha, Grey AIC 11006, 7.2 km/h, 5 bar, JD HD200 (Neil Harper). 1500 g propiconazole per ha. Watered in 8 min after application.\nAll of the 2nd sprayed; 10th sprayed from the top to just before the RHS fairway bunker down the hill.\nAlso in the tank: Pervade 7 L/ha, Tetrino 2.35 L/ha, Venom Professional (bifenthrin) 1.5 L/ha.'),
+    T('20260603', '2026-06-03', 'All fairways, chipping fairway, approaches, Himalayan',
+      'SureFire Tusk (tebuconazole) + SureFire Stellar (azoxystrobin) + Bumper 625 EC (propiconazole)', '2.5 + 2.3 + 2.4 L/ha',
+      'All three fungicides in one tank - the only time in this record. 500 L/ha, blue floodjets, 9 km/h, 4 bar, JD HD200 (Neil Harper), 17:30 to 20:30, four tanks. 1075 g tebuconazole, 575 g azoxystrobin and 1500 g propiconazole per ha.\nSprayed all fairways up to just in front of the greens, so this one carried onto approaches and the Himalayan, unlike the rest.\nAlso in the tank: Venom Professional (bifenthrin) 1.5 L/ha, Imiguard 350 (imidacloprid) 1.5 L/ha, Alpha-Scud 300 SC 0.2 L/ha, Broadwet 40 L/ha.'),
+    T('20260903', '2026-09-03', 'Couch fairways - Toro 5800 half',
+      'SureFire Stellar (azoxystrobin) + SureFire Tusk (tebuconazole)', '2.3 + 2.5 L/ha',
+      'First half of a two-day round. 300 L/ha, Red AIC 11004, 8 km/h, 5 bar, Toro 5800 (Brodie Macdonald). 575 g azoxystrobin and 1075 g tebuconazole per ha. Stopped at the transition into the approach, irrigate as much as possible behind.\nThe JD half the next day went out WITHOUT the Tusk - see the 4 Sep record. The two halves of the course got different chemistry.\nAlso in the tank: Propaz 500 SC (propyzamide, a herbicide) 2.5 L/ha, Esplanade 0.15, LuxiMax 1, Pervade 3, Companion 0.6, Contrado (chlorantraniliprole) 1.5 L/ha.'),
+    T('20260904', '2026-09-04', 'Couch fairways - JD HD200 half',
+      'SureFire Stellar (azoxystrobin)', '2.3 L/ha',
+      'Second half of the round, azoxystrobin alone - no tebuconazole on this half. 300 L/ha, Red AIC 11004, 8 km/h, 5 bar, JD HD200 (Nathan Ferguson). 575 g azoxystrobin per ha.\nAlso in the tank: Propaz 500 SC (propyzamide, a herbicide) 2.5 L/ha, Esplanade 0.15, LuxiMax 1, Pervade 3, Companion 0.6, Contrado 1.5 L/ha.\nLast fungicide on the fairways in this record.')
+  ];
+  const r = bfSave_({ items: rows, ua: 'bfLoadFairwayFungicides' });
+  Logger.log('saved ' + r.done.length + ', refused ' + JSON.stringify(r.bad));
+  return r;
+}
+
 /* ---- passcode ---- */
 function bfSet_() { const o = {}; bfTab_('Settings').getDataRange().getValues().slice(1).forEach(r => { if (r[0]) o[String(r[0]).trim()] = String(r[1]).trim(); }); return o; }
 function bfToken_() { const s = bfSet_(), c = fbNorm_(s.Passcode); if (c.length < 6 || !s.Key) throw new Error('The passcode in the BF1 sheet is missing or under 6 characters.'); return sha_('bf|' + s.Key + '|' + c); }
