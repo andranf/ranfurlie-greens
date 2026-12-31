@@ -198,7 +198,7 @@ function jbFlat_() {   /* the Board tab: what is out to the crew, one row per pe
   const from = jbDay_(-1), to = jbDay_(8), o = jbRead_(from, to, false), L = jbLists_(), k = n => { const m = L.machines.filter(x => x.n === n)[0]; return m ? m.k : n; }, rows = [];
   const out = {}; Object.keys(o).forEach(i => { const x = o[i]; if (x.kind === 'day' && x.d.st === 'out') out[x.d.date] = x.d.outAt || 'Yes'; });
   Object.keys(o).map(i => o[i]).filter(x => x.kind === 'card' && x.d.st === 'on' && out[x.d.date]).sort((a, b) => a.d.date < b.d.date ? -1 : a.d.date > b.d.date ? 1 : a.d.slot - b.d.slot || (a.d.ord || 0) - (b.d.ord || 0)).forEach(x => {
-    (x.d.who.length ? x.d.who : [{ n: '', m: [] }]).forEach(w => { const t = (o['T' + x.id + '|' + w.n] || {}).d || {}; rows.push([x.d.date, ['', '1st job', '2nd job', 'Afternoon'][x.d.slot] || '', jbText_(x.d.job, 120), jbText_(x.d.area, 60), w.n, (w.m || []).map(k).join(', '), x.d.dir || '', jbText_(x.d.note, 3000), t.s || '', t.f || '', out[x.d.date], x.id]); });
+    (x.d.who.length ? x.d.who : [{ n: '', m: [] }]).forEach(w => { const t = (o['T' + x.id + '|' + w.n] || {}).d || {}; rows.push([x.d.date, ['', '1st job', '2nd job', 'Afternoon'][x.d.slot] || '', jbText_(x.d.job, 120), jbText_(x.d.area, 60), w.n, (w.m || []).map(k).join(', '), x.d.dir || '', jbText_([w.t, x.d.note].filter(Boolean).join(' / '), 3000), t.s || '', t.f || '', out[x.d.date], x.id]); });
   });
   const sh = jbTab_('Board'), last = sh.getLastRow(), w = JB_HEAD.Board.length;
   if (rows.length) sh.getRange(2, 1, rows.length, w).setNumberFormat('@').setValues(rows);
