@@ -1,6 +1,6 @@
 {
- "build_label": "week of 31 December 2026",
- "built": "2026-12-31T12:16+1100",
+ "build_label": "week of 1 January 2027",
+ "built": "2027-01-01T05:41+1100",
  "asof": "2026-12-30",
  "asof_label": "Wed 30 Dec",
  "asof_long": "Wednesday 30 December 2026",
@@ -239,107 +239,107 @@
  },
  "headline_hist": "Heat has <em>eased</em> greens GP",
  "forecast": {
-  "source": "Open-Meteo",
+  "source": "MET Norway",
   "days": [
-   {
-    "d": "2026-12-31",
-    "dow": "Thu",
-    "lab": "31 Dec",
-    "tmax": 17.7,
-    "tmin": 10.6,
-    "t": 14.1,
-    "c": 0.568,
-    "w": 0.0552,
-    "hot": false
-   },
-   {
-    "d": "2027-01-01",
-    "dow": "Fri",
-    "lab": "1 Jan",
-    "tmax": 21.4,
-    "tmin": 11.8,
-    "t": 16.6,
-    "c": 0.8261,
-    "w": 0.1205,
-    "hot": false
-   },
    {
     "d": "2027-01-02",
     "dow": "Sat",
     "lab": "2 Jan",
-    "tmax": 23.9,
-    "tmin": 10.3,
-    "t": 17.1,
-    "c": 0.8702,
-    "w": 0.1392,
+    "tmax": 23.8,
+    "tmin": 11.4,
+    "t": 17.6,
+    "c": 0.9092,
+    "w": 0.1601,
     "hot": false
    },
    {
     "d": "2027-01-03",
     "dow": "Sun",
     "lab": "3 Jan",
-    "tmax": 23.5,
-    "tmin": 12.3,
-    "t": 17.9,
-    "c": 0.9297,
-    "w": 0.1736,
+    "tmax": 23.2,
+    "tmin": 11.6,
+    "t": 17.4,
+    "c": 0.8943,
+    "w": 0.1515,
     "hot": false
    },
    {
     "d": "2027-01-04",
     "dow": "Mon",
     "lab": "4 Jan",
-    "tmax": 21.1,
-    "tmin": 12.6,
-    "t": 16.9,
-    "c": 0.8487,
-    "w": 0.1296,
+    "tmax": 24.3,
+    "tmin": 11.0,
+    "t": 17.6,
+    "c": 0.9128,
+    "w": 0.1623,
     "hot": false
    },
    {
     "d": "2027-01-05",
     "dow": "Tue",
     "lab": "5 Jan",
-    "tmax": 29.0,
-    "tmin": 11.4,
-    "t": 20.2,
-    "c": 0.9993,
-    "w": 0.3042,
+    "tmax": 29.6,
+    "tmin": 11.6,
+    "t": 20.6,
+    "c": 0.9941,
+    "w": 0.3317,
     "hot": false
    },
    {
     "d": "2027-01-06",
     "dow": "Wed",
     "lab": "6 Jan",
-    "tmax": 37.8,
-    "tmin": 14.9,
-    "t": 26.3,
-    "c": 0.5135,
-    "w": 0.802,
-    "hot": true
+    "tmax": 31.7,
+    "tmin": 13.1,
+    "t": 22.4,
+    "c": 0.9092,
+    "w": 0.4702,
+    "hot": false
+   },
+   {
+    "d": "2027-01-07",
+    "dow": "Thu",
+    "lab": "7 Jan",
+    "tmax": 24.1,
+    "tmin": 12.6,
+    "t": 18.4,
+    "c": 0.956,
+    "w": 0.1954,
+    "hot": false
+   },
+   {
+    "d": "2027-01-08",
+    "dow": "Fri",
+    "lab": "8 Jan",
+    "tmax": 28.6,
+    "tmin": 12.8,
+    "t": 20.7,
+    "c": 0.9919,
+    "w": 0.3387,
+    "hot": false
    }
   ]
  },
  "fc_band": [
-  14.1,
-  26.3
+  17.4,
+  22.4
  ],
- "headline_fc": "Heat on <em>Wed</em> pulls greens growth back",
+ "headline_fc": "Close to <em>ideal</em> growing weather for the greens",
  "takeaways": [
   {
-   "tone": "hot",
-   "head": "Greens: heat on Wed",
-   "detail": "Bent and Poa GP drops to 51% on Wed (26.3 °C mean). The week averages 79%."
+   "tone": "cool",
+   "head": "Greens: near peak growth",
+   "detail": "Bent and Poa GP averages 94% this week. Expect strong clip yields and quick recovery."
   },
   {
    "tone": "warm",
-   "head": "Couch: still slow",
-   "detail": "Warm-season GP averages 25%, best on Wed at 80%. Couch recovers best once GP holds above 50%."
+   "head": "Couch: waking up",
+   "detail": "Warm-season GP averages 26%, best on Wed at 47%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
-   "head": "Couch overtakes the greens on Wed",
-   "detail": "Above a 24.8 °C mean, warm-season GP passes cool-season GP. Wed is forecast at 26.3 °C."
+   "head": "Couch only overtakes the greens above 24.8 °C",
+   "detail": "That is where warm-season GP passes cool-season GP. No day this week gets there."
   }
  ]
 }
