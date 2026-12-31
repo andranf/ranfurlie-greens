@@ -3,7 +3,29 @@
    It SETS ONLY: it never switches a program on, never starts one, never touches a start time or any other program. Notes: Turf Data tasks/spray-sheets.md */
 (()=>{
 const API=window.SS_API||"https://script.google.com/macros/s/AKfycbyAi1mi0iK0GI5Lt50wK9J5uZjjUcLjvuHWwxgv7f-oGz9ha4MlGtsX1bA4zkbpMC3z/exec",BASE=window.SS_BASE||"https://andranf.github.io/ranfurlie-greens/sheets/",TEST=/[?&]test=1/.test((document.currentScript||{}).src||""),KEY="rg-washin-pass";
+/* Shared by the Wash-in button (cirrus.js) and the Google script (Cirrus.src.gs): put in by build.py. The rules in build() are automation/washin.py's: change one, change both */
 const NAMES={24:"#24 Spray App Grns/Srds",46:"#46 Spray App Tee/Fwy/Approach"};
+const hm=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":""),list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+/* the request -> what the setter wants. Same rules as automation/washin.py: change one, change both */
+const build=(q,M,dry)=>{
+  const mm=+q.mm,passes=parseInt(q.passes,10)||1,prog=(q.prog||[]).map(x=>+String(x).replace(/\D/g,"")),holes={};
+  if(!/^W[A-Z0-9]{4,20}$/.test(q.rq)||!(mm>0&&mm<=15)||passes<1||passes>12||!prog.length||prog.some(p=>p!==24&&p!==46))throw new Error("The amount on that sheet doesn't add up. Check it on the spray sheet.");
+  ["Greens","Approaches and surrounds","Fairways","Tees"].forEach(k=>{if((q.holes||{})[k])holes[k]=q.holes[k].map(h=>/^\d+$/.test(String(h))?+h:h)});
+  const p46=prog.includes(46),edge=p46||!!holes["Approaches and surrounds"],hs=new Set([19]),moist={};Object.values(holes).forEach(v=>v.forEach(h=>{if(typeof h==="number")hs.add(h)}));
+  const want=n=>edge?/^\d+(G|O|N|HPPG|D6[0-8]|P|F|T)/.test(n)&&(p46||!/^\d+T/.test(n)):/^\d+(G|O|N|HPPG|D6[0-8])/.test(n);
+  Object.keys(M).forEach(n=>{if(want(n)&&hs.has(parseInt(n,10)))moist[n]=M[n]});
+  return {rq:q.rq,mm,passes,prog,holes,moist,...(dry?{dry:1}:{})}};
+/* what the setter says -> plain words for the sheet */
+const words=(q,out)=>{
+  const L=out.split("\n"),P=L.map(l=>/^#(24|46) \d+ heads, .*?, (\d+) kL, at least (\d+) min/.exec(l)).filter(Boolean),get=k=>{const l=L.find(x=>x.startsWith(k+" "));const v=l?l.slice(k.length+1).trim():"none";return v==="none"?[]:v.split(/ (?!\()/)};
+  const no=get("SUSPENDED").map(n=>n+" (suspended)").concat(get("CANNOT").map(n=>/\(/.test(n)?n:n+" (no rate in Cirrus)"));
+  return q.mm+" mm in "+q.passes+(q.passes>1?" passes":" pass")+". "+q.where+". In Cirrus Pro go to Programs, tick "+list(P.map(p=>NAMES[p[1]]))+" and press Start. "+P.reduce((a,p)=>a+ +p[2],0)+" kL, at least "+hm(P.reduce((a,p)=>a+ +p[3],0))+"."+
+    (no.length?" Not watering: "+no.join(", ")+".":"")+((q.miss||[]).length?" By hand or Lynx: "+q.miss.join(", ")+".":"")+(P.some(p=>p[1]==="46")?" Dam water only: check town supply is off first.":"")};
+/* what a STOP means to the person */
+const stopped=out=>{const p=(/#\d+( and #\d+)?/.exec(out)||["The program"])[0];return /watering now/.test(out)?p+" is watering right now. Let it finish, or stop it, then set it again. Nothing was changed.":/switched on/.test(out)?p+" is switched on in Cirrus Pro. Switch it off, then set it again. Nothing was changed.":/over 4 hours/.test(out)?"That amount would run for more than 4 hours. Set it by hand or lower the amount on the sheet. Nothing was changed.":/no heads/.test(out)?"No sprinklers on those programs cover that sheet. Water it by hand. Nothing was changed.":"Couldn't see what is running in Cirrus Pro, so nothing was changed. Try again."};
+/* it stopped part way or read back wrong, and the old run times went back in (clean) or didn't */
+const failed=(q,clean)=>"Not set. "+(clean?"The old run times are still in. ":"Some run times may have changed. ")+"Set "+list(q.prog.map(p=>"#"+String(p).replace(/\D/g,"")))+" by hand"+(clean?", or try again.":" and check every head before you run it.");
+
 const SET=async W=>{
 const key=Object.keys(sessionStorage).find(k=>k.startsWith('oidc.user')); if(!key) return 'SIGNED OUT';
 const H={Authorization:'Bearer '+JSON.parse(sessionStorage.getItem(key)).access_token,'Content-Type':'application/json'};
@@ -68,23 +90,7 @@ const pass=v=>{try{if(v===undefined)return localStorage.getItem(KEY)||"";v?local
 const user=()=>{try{const k=Object.keys(sessionStorage).find(k=>k.startsWith("oidc.user")),u=k&&JSON.parse(sessionStorage.getItem(k));return u&&(!u.expires_at||u.expires_at*1000>Date.now())?u:null}catch(e){return null}};
 let tok=pass();
 const call=async(action,b)=>{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action,token:tok,test:TEST,...b})});return r.json()};
-const hm=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+m%60+" min":""),list=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 
-/* the request -> what the setter wants. Same rules as automation/washin.py: change one, change both */
-const build=(q,M)=>{
-  const mm=+q.mm,passes=parseInt(q.passes,10)||1,prog=(q.prog||[]).map(x=>+String(x).replace(/\D/g,"")),holes={};
-  if(!/^W[A-Z0-9]{4,20}$/.test(q.rq)||!(mm>0&&mm<=15)||passes<1||passes>12||!prog.length||prog.some(p=>p!==24&&p!==46))throw new Error("The amount on that sheet doesn't add up. Check it on the spray sheet.");
-  ["Greens","Approaches and surrounds","Fairways","Tees"].forEach(k=>{if((q.holes||{})[k])holes[k]=q.holes[k].map(h=>/^\d+$/.test(String(h))?+h:h)});
-  const p46=prog.includes(46),edge=p46||!!holes["Approaches and surrounds"],hs=new Set([19]),moist={};Object.values(holes).forEach(v=>v.forEach(h=>{if(typeof h==="number")hs.add(h)}));
-  const want=n=>edge?/^\d+(G|O|N|HPPG|D6[0-8]|P|F|T)/.test(n)&&(p46||!/^\d+T/.test(n)):/^\d+(G|O|N|HPPG|D6[0-8])/.test(n);
-  Object.keys(M).forEach(n=>{if(want(n)&&hs.has(parseInt(n,10)))moist[n]=M[n]});
-  return {rq:q.rq,mm,passes,prog,holes,moist,...(TEST?{dry:1}:{})}};
-/* what the setter says -> plain words for the sheet */
-const words=(q,out)=>{
-  const L=out.split("\n"),P=L.map(l=>/^#(24|46) \d+ heads, .*?, (\d+) kL, at least (\d+) min/.exec(l)).filter(Boolean),get=k=>{const l=L.find(x=>x.startsWith(k+" "));const v=l?l.slice(k.length+1).trim():"none";return v==="none"?[]:v.split(/ (?!\()/)};
-  const no=get("SUSPENDED").map(n=>n+" (suspended)").concat(get("CANNOT").map(n=>/\(/.test(n)?n:n+" (no rate in Cirrus)"));
-  return q.mm+" mm in "+q.passes+(q.passes>1?" passes":" pass")+". "+q.where+". In Cirrus Pro go to Programs, tick "+list(P.map(p=>NAMES[p[1]]))+" and press Start. "+P.reduce((a,p)=>a+ +p[2],0)+" kL, at least "+hm(P.reduce((a,p)=>a+ +p[3],0))+"."+
-    (no.length?" Not watering: "+no.join(", ")+".":"")+((q.miss||[]).length?" By hand or Lynx: "+q.miss.join(", ")+".":"")+(P.some(p=>p[1]==="46")?" Dam water only: check town supply is off first.":"")};
 const who=()=>{const p=(user()||{}).profile||{};return String(p.name||p.preferred_username||p.sub||"").slice(0,40)||"the Wash-in button"};
 const tell=async(q,st,msg)=>{for(let i=0;i<2;i++)try{const r=await call("ssWashed",{rq:q.rq,st,msg,who:"Wash-in button: "+who()});if(r.ok)return true}catch(e){}return false};
 
@@ -92,17 +98,16 @@ async function set(q){
   show('<p>'+esc(q.n)+'</p><div class="g">Working out every head and setting it. About 20 seconds, leave this page open.</div>');
   let W,out="",wrote=()=>{try{return !TEST&&!!localStorage.getItem("washin_"+q.rq)}catch(e){return false}};
   try{
-    const m=await(await fetch(BASE+"moist.json?t="+Date.now())).json();W=build(q,m.m||{});try{if(!TEST)localStorage.removeItem("washin_"+q.rq)}catch(e){}
+    const m=await(await fetch(BASE+"moist.json?t="+Date.now())).json();W=build(q,m.m||{},TEST);try{if(!TEST)localStorage.removeItem("washin_"+q.rq)}catch(e){}
     out=await SET(W);
   }catch(e){out="ERROR "+(e&&e.message||e)}
   if(/^SIGNED OUT/.test(out)||(/^ERROR .* 401/.test(out)&&!wrote()))return signin();
-  if(/^STOP/.test(out)){const p=(/#\d+( and #\d+)?/.exec(out)||["The program"])[0];
-    return show(note("warn",/watering now/.test(out)?p+" is watering right now. Let it finish, or stop it, then set it again. Nothing was changed.":/switched on/.test(out)?p+" is switched on in Cirrus Pro. Switch it off, then set it again. Nothing was changed.":/over 4 hours/.test(out)?"That amount would run for more than 4 hours. Set it by hand or lower the amount on the sheet. Nothing was changed.":/no heads/.test(out)?"No sprinklers on those programs cover that sheet. Water it by hand. Nothing was changed.":"Couldn't see what is running in Cirrus Pro, so nothing was changed. Try again.","Not set")+'<button id="a">Try again</button>'),on("a",()=>set(q))}
+  if(/^STOP/.test(out)){show(note("warn",stopped(out),"Not set")+'<button id="a">Try again</button>');return on("a",()=>set(q))}
   if(/^(READY|DRY RUN)/.test(out)){const msg=words(q,out),st=TEST?"Test":"Ready";const ok=await tell(q,st,(TEST?"Practice, nothing set. A real one: ":"")+msg);
     window.__washin=out;return show(note("ok",msg,TEST?"Practice worked":"Ready to run")+(ok?'<p class="m">The spray sheet says so too.</p>':'<p class="m">The spray sheet couldn\'t be told, but the run times are in.</p>')+'<button id="a">Go to Programs</button>'),on("a",()=>{location.hash="#/programs/programgroups"})}
   /* it stopped part way, or didn't read back right: put the old run times back */
   let back="";if(wrote())try{back=await SET({undo:q.rq})}catch(e){back="ERROR"}
-  const clean=!wrote()||/ 0 wrong$/.test(back),msg="Not set. "+(clean?"The old run times are still in. ":"Some run times may have changed. ")+"Set "+list(q.prog.map(p=>"#"+String(p).replace(/\D/g,"")))+" by hand"+(clean?", or try again.":" and check every head before you run it.");
+  const msg=failed(q,!wrote()||/ 0 wrong$/.test(back));
   if(wrote())await tell(q,"Failed",msg);window.__washin=out+"\n"+back;
   show(note("bad",msg,"Something went wrong")+'<p class="m">'+esc(out.slice(0,140))+'</p><button id="a">Try again</button>');on("a",()=>set(q))}
 
