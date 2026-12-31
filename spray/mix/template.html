@@ -273,6 +273,14 @@ body.gate #mixView .side, body.gate #mixView .tankread, body.gate #mixView .top 
 .mode[aria-pressed="true"][data-m="pause"]{background:var(--caution-bg);box-shadow:inset 0 0 0 2px var(--caution)}
 .mode[aria-pressed="true"][data-m="pause"] svg{color:var(--caution)}
 #openStrip{grid-column:1/-1;display:grid;gap:8px}#openStrip:empty{display:none}
+#tankNav{width:100%;justify-self:stretch}
+.tnav{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:2px 0}
+.tnav>*{display:grid;gap:1px;padding:9px 14px;border-radius:16px;min-height:56px;align-content:center;font-family:var(--display);font-weight:700;font-size:18px;line-height:1.2;text-decoration:none;color:var(--fg);background:var(--glass-lo);box-shadow:inset 0 0 0 1px var(--rim2)}
+.tnav small{font-weight:600;font-size:14.5px;color:var(--muted)}
+.tnav a{color:var(--tank-deep)}
+.dcard.today{grid-template-columns:minmax(0,1fr);min-width:0}
+.dcard.today .fact{white-space:normal;border-radius:16px}
+.tnav [aria-current]{background:var(--tank-soft);box-shadow:inset 0 0 0 2px var(--tank)}
 .openstrip svg{width:22px;height:22px;fill:none;stroke:var(--caution);stroke-width:2.6;stroke-linecap:round}
 .openstrip{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:0;padding:10px 14px;border-radius:var(--r2);background:var(--caution-bg);box-shadow:inset 0 1px 0 var(--rim),inset 0 0 0 1px var(--rim2);font-size:15px}
 .openstrip b{font-family:var(--display);font-size:17px}
@@ -418,6 +426,7 @@ body.gate #mixView .side, body.gate #mixView .tankread, body.gate #mixView .top 
   <div class="wrap gut">
     <div class="when">{{WHEN}}</div>
     <h1>{{TITLE}}</h1>
+    <div id="tankNav" hidden></div>
     <div class="facts" aria-label="Sprayer setup">{{FACTS}}</div>
   </div>
 </header>
@@ -565,7 +574,7 @@ var TK=TESTMODE?"-test":"";
 var KEY="ranfurlie-tankmix-"+R.slug+TK, MEKEY="ranfurlie-spray-me"+TK, OUTKEY="ranfurlie-spray-outbox"+TK;
 var st=load()||fresh();
 function rid(){var a="abcdefghjkmnpqrstuvwxyz23456789",o="";for(var i=0;i<5;i++)o+=a[Math.floor(Math.random()*a.length)];return o}
-function fresh(){return {i:0,checks:{},ppe:{},post:{},added:{},batch:{},fillAt:null,topAt:null,ph:"",mixSig:null,postSig:null,postDue:false,pd:{},run:rid(),pz:{},paused:null,tank:1}}
+function fresh(){return {i:0,checks:{},ppe:{},post:{},added:{},batch:{},fillAt:null,topAt:null,ph:"",mixSig:null,postSig:null,postDue:false,pd:{},run:rid(),pz:{},paused:null,moved:null,tank:R.tank_from||1}}
 function load(){try{var s=localStorage.getItem(KEY);if(!s)return null;var o=JSON.parse(s);var legacy=!("run" in o)&&!!o.mixSig;var f=fresh();for(var k in f)if(!(k in o))o[k]=f[k];if(legacy)o.run="";if(o.i>=S.length)o.i=S.length-1;return o}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function getMe(){try{return JSON.parse(localStorage.getItem(MEKEY)||"null")}catch(e){return null}}
@@ -730,6 +739,7 @@ function render(){
   var isNew=lastI!==st.i; lastI=st.i;
   if(isNew&&!RM){var c=stage.querySelector(".cnt");if(c)countUp(c,0,parseFloat(c.getAttribute("data-to")),+c.getAttribute("data-dec"),520)}
   if(s.k==="sign"){initPad("mix",refreshSignMix);refreshSignMix()}
+  if(R.tank_of){var h1=document.querySelector("#mixView h1");if(h1)h1.textContent=titleNow()}
   $("stepNo").textContent=(st.i+1)+" of "+S.length;
   $("stepName").textContent=s.n;
   $("prog").style.width=(st.i/(S.length-1)*100)+"%";
@@ -764,7 +774,7 @@ function renderFlags(){
   $("flags").innerHTML=FLAGS.map(function(f){return '<details class="flag '+(f.c||"")+'"><summary>'+f.t+'</summary><p>'+f.d+'</p><span class="s">'+f.s+'</span></details>'}).join("");
 }
 function recordText(signer){
-  var out=["Tank mix record · "+R.sprayer+" · "+R.title+" · "+R.date_long,"Tank: "+tankText(),"Mixed by: "+(signer||"-"),"Water "+SHEET.startFill+" L: "+(hm(st.fillAt)||"-")];
+  var out=["Tank mix record · "+R.sprayer+" · "+titleNow()+" · "+R.date_long,"Tank: "+tankText(),"Mixed by: "+(signer||"-"),"Water "+SHEET.startFill+" L: "+(hm(st.fillAt)||"-")];
   P.forEach(function(p){out.push(p.name+" "+amtText(p)+": "+(hm(st.added[p.id])||"-")+(st.batch[p.id]?" · batch "+st.batch[p.id]:""))});
   out.push("Topped up to "+SHEET.total+" L: "+(hm(st.topAt)||"-")+(st.ph?" · pH "+st.ph:""));
   return out.join("\n");
@@ -782,28 +792,43 @@ function loadData(){
   if(!R.data_url){DATAERR=true;renderDash();return}
   fetch(R.data_url+(R.data_url.indexOf("?")<0?"?v=":"&v=")+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){DATA=d;DATAERR=false;renderDash()},function(){DATAERR=true;renderDash()});
 }
+/* several tanks off one spray sheet (31 Dec 2026): every tank numbered, a way across to the other guides, and the next tank opens its own guide,
+   not "same recipe" when the amounts are different. Only sheet tanks have R.tank_of; every other page works as before */
+/* the tank being mixed right now, for the heading, the sign-offs and the record */
+function titleNow(){var n=st.tank||1;return R.tank_of?R.sheet_name+", tank "+n+(n<=R.tank_of?" of "+R.tank_of:""):R.title}
+function tankNav(){return !R.tank_nav?'':'<nav class="tnav" aria-label="Tanks on this job">'+R.tank_nav.map(function(t){return t.here?'<span aria-current="page">'+esc(t.name)+'<small>'+esc(t.l)+', this guide</small></span>':'<a href="'+esc(turl(t.slug))+'">'+esc(t.name)+'<small>'+esc(t.l)+', open guide</small></a>'}).join("")+'</nav>'}
+function moreTanks(){return !!R.tank_of&&R.date_iso===TODAY&&(st.tank||1)<R.tank_of}
+function nextTank(){
+  if(!st.mixSig||st.postSig||st.moved||R.date_iso!==TODAY)return '';
+  var n=st.tank||1,of=R.tank_of;
+  if(!of)return '<button class="btn go md wide" type="button" data-act="next-tank">Same recipe: mix another tank</button><p class="small" style="margin:6px 0 10px">Tank sprayed out and refilling? Start the next tank here. Do the post-application checklist after the last tank.</p>';
+  if(n<R.tank_to)return '<button class="btn go md wide" type="button" data-act="next-tank">Tank '+n+' is out: mix tank '+(n+1)+' of '+of+'</button><p class="small" style="margin:6px 0 10px">Same amounts as tank '+n+'. Do the post-application checklist after the last tank.</p>';
+  if(R.next_tank&&n<of)return '<button class="btn go md wide" type="button" data-act="next-guide">Tank '+n+' is out: mix tank '+(n+1)+' of '+of+'</button><p class="small" style="margin:6px 0 10px"><b>Tank '+(n+1)+' is '+esc(R.next_tank.l)+' L, so the amounts are different.</b> This opens its own guide. Do the post-application checklist after the last tank.</p>';
+  return '<button class="btn soft md wide" type="button" data-act="next-tank">Need an extra tank? Mix this one again</button>';
+}
 function statusChips(){
+  if(st.moved)return '<span class="chip ok">Sprayed out '+hm(st.moved.at)+'</span><span class="chip">On to tank '+st.moved.to+'</span>';
   if(st.postSig)return '<span class="chip ok">Post-app done · '+esc(st.postSig.name)+' '+hm(st.postSig.at)+'</span>';
   if(st.mixSig&&st.paused)return '<span class="chip ok">Mixed · '+esc(st.mixSig.name)+' '+hm(st.mixSig.at)+'</span><span class="chip warn">Not finished · '+esc(st.paused.left)+'\u00a0L left · '+whenAt(st.paused.at)+'</span>';
-  if(st.mixSig)return '<span class="chip ok">Mixed · '+esc(st.mixSig.name)+' '+hm(st.mixSig.at)+'</span><span class="chip warn">Post-app checklist due</span>';
+  if(st.mixSig)return '<span class="chip ok">Mixed · '+esc(st.mixSig.name)+' '+hm(st.mixSig.at)+'</span><span class="chip warn">'+(moreTanks()?'Tank '+((st.tank||1)+1)+' of '+R.tank_of+' still to mix':'Post-app checklist due')+'</span>';
   var started=st.fillAt||Object.keys(st.checks).length;
   return started?'<span class="chip warn">Mixing · step '+(st.i+1)+' of '+S.length+'</span>':'<span class="chip">Not mixed on this phone</span>';
 }
 function todayCard(){
   var rel=R.date_iso===TODAY?"Today":(R.date_iso<TODAY?"Last tank · "+dLabel(R.date_iso):"Next tank · "+dLabel(R.date_iso));
   var pend=pendingCount();
-  var showRules=st.mixSig&&!st.postSig;
-  var postBtn=!st.postSig&&(st.mixSig||st.postDue||R.date_iso===TODAY);
+  var showRules=st.mixSig&&!st.postSig&&!st.moved;
+  var postBtn=!st.postSig&&!st.moved&&(st.mixSig||st.postDue||R.date_iso===TODAY);
   return '<section class="card dcard today span2">'+
     '<div class="dhead"><span class="small">'+rel+' · '+esc(R.sprayer)+'</span>'+(pend?'<span class="chip warn">'+pend+' sign-off waiting for signal</span>':'')+'</div>'+
-    '<h2>'+esc(R.title)+'</h2>'+
-    '<div class="statusline">'+((st.tank||1)>1?'<span class="chip">Tank '+st.tank+'</span>':'')+statusChips()+'</div>'+
+    '<h2>'+esc(titleNow())+'</h2>'+tankNav()+
+    '<div class="statusline">'+((st.tank||1)>1&&!R.tank_of?'<span class="chip">Tank '+st.tank+'</span>':'')+statusChips()+'</div>'+
     '<div class="facts">'+FACTS.map(function(x){return '<span class="fact">'+esc(x)+'</span>'}).join("")+'</div>'+
     (R.alt?'<a class="btn '+(R.alt.go?'go':'soft')+' md wide" href="'+esc(turl(R.alt.slug))+'">'+esc(R.alt.label)+'</a>'+(R.alt.note?'<p class="small" style="margin:6px 0 10px">'+esc(R.alt.note)+'</p>':''):'')+
-    (st.postSig&&R.date_iso>=TODAY?'<button class="btn go md wide" type="button" data-act="another">Mix another tank</button>':'')+
-    (st.mixSig&&!st.postSig&&R.date_iso===TODAY?'<button class="btn go md wide" type="button" data-act="next-tank">Same recipe: mix another tank</button><p class="small" style="margin:6px 0 10px">Tank sprayed out and refilling? Start the next tank here. Do the post-application checklist after the last tank.</p>':'')+
+    (st.postSig&&R.date_iso>=TODAY?'<button class="btn '+(R.tank_of?'soft':'go')+' md wide" type="button" data-act="another">Mix another tank</button>':'')+
+    nextTank()+
     (showRules?'<ul class="rules">'+(R.spray_rules||[]).map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>':'')+
-    (postBtn&&(st.mixSig||st.postDue)?'<button class="btn go md wide" type="button" data-act="open-post">Post-application checklist</button>':
+    (postBtn&&(st.mixSig||st.postDue)?'<button class="btn '+(moreTanks()?'soft':'go')+' md wide" type="button" data-act="open-post">Post-application checklist</button>':
       (R.date_iso===TODAY&&!st.mixSig?'<button class="btn go md wide" type="button" data-act="to-mix">Open mixing guide</button>':''))+
     (st.mixSig||(postBtn&&!st.postDue)?'<div class="btnrow">'+
       (postBtn&&!st.mixSig&&!st.postDue?'<button class="btn soft sm" type="button" data-act="open-post">Post-application checklist</button>':'')+
@@ -819,7 +844,7 @@ function openTanks(){
   try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k.indexOf(pre)!==0)continue;var slug=k.slice(pre.length);
     if(TK){if(slug.slice(-TK.length)!==TK)continue;slug=slug.slice(0,-TK.length)}else if(/-test$/.test(slug))continue;
     if(slug===R.slug)continue;var o=JSON.parse(localStorage.getItem(k)||"null");
-    if(o&&o.mixSig&&!o.postSig)out.push({slug:slug,paused:o.paused,mixSig:o.mixSig})}}catch(e){}
+    if(o&&o.mixSig&&!o.postSig&&!o.moved)out.push({slug:slug,paused:o.paused,mixSig:o.mixSig})}}catch(e){}
   return out;
 }
 function tankTitle(slug){var t=(TANKS||[]).concat(R.more_tanks||[]).filter(function(x){return x.slug===slug})[0];return t?t.title:slug.replace(/^\d{4}-\d{2}-\d{2}-/,"").replace(/-/g," ")}
@@ -947,7 +972,7 @@ function renderDash(){
 
 /* ---------- post-application checklist ---------- */
 function renderPostbar(){
-  var due=VIEW==="dash"&&(st.mixSig||st.postDue)&&!st.postSig&&$("sheet").hidden;
+  var due=VIEW==="dash"&&(st.mixSig||st.postDue)&&!st.postSig&&!st.moved&&$("sheet").hidden&&(!moreTanks()||!!st.paused);
   var b=$("postbar");
   if(due&&st.paused){b.innerHTML='<div class="pt"><b>Tank not finished</b><span>'+esc(st.paused.left)+'\u00a0L left · saved '+whenAt(st.paused.at)+'</span></div><button class="btn go" type="button" data-act="open-post">Update</button>';b.hidden=false;document.body.classList.add("has-postbar")}
   else if(due){b.innerHTML='<div class="pt"><b>Post-app checklist due</b><span>'+(st.mixSig?'Mixed by '+esc(st.mixSig.name)+' · '+hm(st.mixSig.at):esc(R.title))+'</span></div><button class="btn go" type="button" data-act="open-post">Complete</button>';b.hidden=false;document.body.classList.add("has-postbar")}
@@ -960,7 +985,7 @@ function openPost(){
   var preset=st.mixSig?{name:st.mixSig.name,slack:st.mixSig.slack}:null;
   var dirs=["","N","NE","E","SE","S","SW","W","NW"];
   var m=pd.mode||"";
-  var head='<div class="sheet-head"><div><div class="small">'+esc(R.title)+'</div><h2 id="sheetTitle">'+(m==="pause"?'Tank not finished':'Post-application checklist')+'</h2></div><button class="btn soft sm" type="button" data-act="sheet-close">Close</button></div>'+
+  var head='<div class="sheet-head"><div><div class="small">'+esc(titleNow())+'</div><h2 id="sheetTitle">'+(m==="pause"?'Tank not finished':'Post-application checklist')+'</h2></div><button class="btn soft sm" type="button" data-act="sheet-close">Close</button></div>'+
     (st.paused?'<div class="haz soft">'+WARN+'<span>Saved as not finished '+whenAt(st.paused.at)+' by '+esc(st.paused.name)+': '+esc(st.paused.left)+'\u00a0L left'+(st.paused.when?' · '+esc(st.paused.when):'')+'.</span></div>':'')+
     '<div class="field"><label>Is the tank sprayed out?</label><div class="modes">'+
       '<button class="mode" type="button" data-act="pmode" data-m="done" aria-pressed="'+(m==="done")+'">'+TICK+'<b>Finished</b><span>Tank sprayed out</span></button>'+
@@ -1025,7 +1050,7 @@ function renderFab(){
   f.innerHTML=VIEW==="mix"?UI.dash+'<span>Dashboard</span>':UI.mix+'<span>Mixing guide</span>';
 }
 function defaultView(){if(location.hash==="#mix")return "mix";if(location.hash==="#dash"||location.hash==="#post")return "dash";return (R.date_iso===TODAY&&!st.mixSig)?"mix":"dash"}
-function fromSlack(){if(location.hash!=="#post")return;if(!st.postSig){st.postDue=true;save();openPost()}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+function fromSlack(){if(location.hash!=="#post")return;if(!st.postSig&&!st.moved){st.postDue=true;save();openPost()}try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 
 function go(n){st.i=Math.max(0,Math.min(S.length-1,n));save();render();try{window.scrollTo({top:0,behavior:RM?"auto":"smooth"})}catch(e){window.scrollTo(0,0)}}
 function toast(t){var el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("on")},2200)}
@@ -1050,7 +1075,7 @@ function signMix(){
   var who=readWho("mix");if(!who.name||!padHas("mix")||!mixReady())return;
   saveMe(who);var sig=padPath("mix");
   st.mixSig={at:Date.now(),name:who.name,slack:who.slack,sig:sig,sent:false};save();
-  send({kind:"mix",slug:R.slug,run:st.run||"",title:R.title,date:R.date_iso,sprayer:R.sprayer,tank:tankText(),name:who.name,slack:who.slack,ph:st.ph||"",n:st.tank||1,record:recordText(who.name),sig:sig});
+  send({kind:"mix",slug:R.slug,run:st.run||"",title:titleNow(),date:R.date_iso,sprayer:R.sprayer,tank:tankText(),name:who.name,slack:who.slack,ph:st.ph||"",n:R.tank_of?"":st.tank||1,record:recordText(who.name),sig:sig});
   buzz();toast(PREVIEW?"Signed (preview copy, not sent)":"Mix signed. Sent to #spraying");
   setTimeout(function(){setView("dash",true)},350);
 }
@@ -1061,7 +1086,7 @@ function signPause(){
   st.paused={at:Date.now(),name:who.name,slack:who.slack,left:left,when:pd.x_when||"",areas:pd.x_areas||"",sent:false};
   var checks="Not finished. Left safe:\n"+PAUSEC.map(function(r){return "✓ "+r[1]}).join("\n");
   var extra=(pd.x_areas?"Areas done so far: "+pd.x_areas:"");
-  send({kind:"pause",slug:R.slug,run:st.run||"",title:R.title,date:R.date_iso,sprayer:R.sprayer,tank:tankText(),name:who.name,slack:who.slack,left:left,when:pd.x_when||"",checks:checks,extra:extra,issues:pd.issues||"",sig:sig});
+  send({kind:"pause",slug:R.slug,run:st.run||"",title:titleNow(),date:R.date_iso,sprayer:R.sprayer,tank:tankText(),name:who.name,slack:who.slack,left:left,when:pd.x_when||"",checks:checks,extra:extra,issues:pd.issues||"",sig:sig});
   st.pz={};pd.mode="";pd.issues="";st.postDue=true;PADS.post={strokes:[]};save();
   buzz();closePost();renderDash();toast(PREVIEW?"Saved as not finished (preview copy, not sent)":"Saved as not finished. Come back here to finish the tank");
 }
@@ -1072,7 +1097,7 @@ function signPost(){
   saveMe(who);var sig=padPath("post");
   st.postSig={at:Date.now(),name:who.name,slack:who.slack,sig:sig,sent:false};save();
   var checks=POSTC.map(function(r){return "✓ "+r[1]}).join("\n");
-  send({kind:"post",slug:R.slug,run:st.run||"",title:R.title,date:R.date_iso,sprayer:R.sprayer,tank:tankText(),name:who.name,slack:who.slack,checks:checks,finish:finishText(),issues:(st.pd&&st.pd.issues)||"",extra:extraText(),n:st.tank||1,sig:sig});
+  send({kind:"post",slug:R.slug,run:st.run||"",title:titleNow(),date:R.date_iso,sprayer:R.sprayer,tank:tankText(),name:who.name,slack:who.slack,checks:checks,finish:finishText(),issues:(st.pd&&st.pd.issues)||"",extra:extraText(),n:R.tank_of?"":st.tank||1,sig:sig});
   buzz();closePost();renderDash();toast(PREVIEW?"Checklist done (preview copy, not sent)":"Checklist done. Sent to #spraying");
 }
 
@@ -1119,8 +1144,17 @@ document.addEventListener("click",function(e){
     if(!window.__nextArm){window.__nextArm=true;b.textContent="Tap again to start tank "+((st.tank||1)+1);setTimeout(function(){window.__nextArm=false;if(VIEW==="dash")renderDash()},5000);return}
     window.__nextArm=false;
     var pm=st.mixSig||{};var n=(st.tank||1)+1;
-    send({kind:"next",slug:R.slug,run:st.run||"",title:R.title,date:R.date_iso,sprayer:R.sprayer,tank:tankText(),name:pm.name||"",slack:pm.slack||"",n:st.tank||1});
+    send({kind:"next",slug:R.slug,run:st.run||"",title:titleNow(),date:R.date_iso,sprayer:R.sprayer,tank:tankText(),name:pm.name||"",slack:pm.slack||"",n:st.tank||1});
     st=fresh();st.tank=n;save();PADS={};renderReset();setView("mix",true);toast("Tank "+n+" started: same recipe");
+  }
+  else if(a==="next-guide"){
+    // 31 Dec 2026: the next tank is a different size. This tank closes the same way as next-tank, then its own guide opens.
+    if(!window.__nextArm){window.__nextArm=true;b.textContent="Tap again to open tank "+((st.tank||1)+1);setTimeout(function(){window.__nextArm=false;if(VIEW==="dash"&&!st.moved)renderDash()},5000);return}
+    window.__nextArm=false;
+    var gm=st.mixSig||{},gn=st.tank||1;st.moved={at:Date.now(),to:gn+1};st.postDue=false;save();
+    send({kind:"next",slug:R.slug,run:st.run||"",title:titleNow(),date:R.date_iso,sprayer:R.sprayer,tank:tankText(),name:gm.name||"",slack:gm.slack||"",n:gn});
+    renderDash();toast("Opening tank "+(gn+1));
+    var gt=Date.now(),gw=setInterval(function(){if(outbox().length&&Date.now()-gt<4000)return;clearInterval(gw);location.href=turl(R.next_tank.slug)},250);
   }
   else if(a==="keep"){renderReset()}
 });
@@ -1150,6 +1184,7 @@ wake();
 shownL=litres();
 if(openTanks().length){TANKS=[];loadTanks()}
 renderFlags();renderReset();
+if(R.tank_nav){$("tankNav").innerHTML=tankNav();$("tankNav").hidden=false}
 setView(defaultView(),false);
 fromSlack();
 flush();
