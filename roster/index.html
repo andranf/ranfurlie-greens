@@ -284,8 +284,8 @@ let asked=0;
 function manage(){if(!HOOK||!DATA.managers.includes(me))return '';
   const lost=[...sent('edit'),...sent('boss')].filter(s=>s.lost).map(s=>`<p class="ask">Your change to ${short(s.d||s.a.d)} didn’t save. Do it again.</p>`).join('');
   if(mgr)return `<div class="box pad"><strong>You can change the roster on this phone</strong><p>Under Everyone, tap Edit on any day: put yourself down, add or take off people, add an open spot, or swap inside 7 days. If hand watering isn’t needed, tap Close shift.</p>${lost}<div class="btns"><button type="button" class="swap" data-m="go">Go to Everyone</button><button type="button" class="plain" data-m="off">Turn off on this phone</button></div></div>`;
-  if(store.get(MKEY,null))return `<div class="box pad"><strong>Turning on editing</strong><p>This can take a couple of minutes after the link is sent. Leave the page open.</p><div class="btns"><button type="button" class="plain" data-m="off">Start again</button></div></div>`;
-  return `<div class="box pad"><strong>Change the roster</strong><p>${asked?'Sent. Open the link in your Slack messages from Weekend roster, or paste the code here.':'Add people, open spots and swaps inside 7 days. We’ll send a private link to your Slack.'}</p><div class="btns"><button type="button" class="swap" data-m="ask"${Date.now()-asked<6e4?' disabled':''}>Send my link</button></div><form class="code" data-code><label for="mk">Got a code?</label><input id="mk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="swap">Use it</button></form></div>`}
+  if(store.get(MKEY,null))return `<div class="box pad"><strong>Turning on editing</strong><p>This can take a couple of minutes after the code is sent. Leave the page open.</p><div class="btns"><button type="button" class="plain" data-m="off">Start again</button></div></div>`;
+  return `<div class="box pad"><strong>${asked?'Code sent to your Slack':'Change the roster'}</strong><p>${asked?'In Slack, look under Apps for a message from Zapier. It takes a few seconds. Copy the code and paste it in below.':'Add people, open spots, close shifts and swap inside 7 days. We’ll send a private code to your Slack.'}</p>${Date.now()-asked<6e4?'':`<div class="btns"><button type="button" class="swap" data-m="ask">${asked?'Send it again':'Send my code'}</button></div>`}<form class="code" data-code><label for="mk">${asked?'Paste your code':'Got a code?'}</label><input id="mk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="swap">Use it</button></form></div>`}
 
 /* ---- everyone */
 function all(){let k=0;
@@ -374,7 +374,7 @@ $('my').onclick=e=>{const b=e.target.closest('[data-swap]'),m=e.target.closest('
   if(!m)return;const k=m.dataset.m;
   if(k==='go')go('all');
   if(k==='off'){store.set(MKEY,null);mgr=null;asked=0;draw()}
-  if(k==='ask'){m.disabled=true;post({kind:'access',who:me}).then(()=>{asked=Date.now();draw()},()=>{m.disabled=false;m.textContent='Didn’t send. Try again'})}};
+  if(k==='ask'){m.disabled=true;m.textContent='Sending';post({kind:'access',who:me}).then(()=>{asked=Date.now();draw();setTimeout(()=>{if(!$('mk')||!$('mk').value)draw()},61e3)},()=>{m.disabled=false;m.textContent='Didn’t send. Try again'})}};
 $('my').onsubmit=e=>{e.preventDefault();const v=$('mk').value;$('mk').blur();useKey(v)};
 $('all').onclick=e=>{const ed=e.target.closest('[data-edit]'),sp=e.target.closest('[data-spot]'),sh=e.target.closest('[data-shut]');
   if(sh){const [date,part,to]=sh.dataset.shut.split('|');return openSheet({kind:'shut',date,part,to:!!to,days:[date]})}
