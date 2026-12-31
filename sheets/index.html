@@ -108,6 +108,9 @@ function tanks(ha,rig,split){
 }
 const tankCount=t=>t.reduce((a,x)=>a+x.n,0);
 const perTank=(p,t)=>p.r*t.ha;
+/* every tank has a number, the same one in the #spraying post, the guide, the sheet and on paper (Andy, 31 Dec 2026: "Full tank" and "Last tank" read as one job with one guide) */
+const tankNo=(tk,i)=>{const from=1+tk.slice(0,i).reduce((a,t)=>a+t.n,0);return {from,to:from+tk[i].n-1,of:tankCount(tk)}};
+const tankName=(tk,i,short)=>{const n=tankNo(tk,i),of=short?"":" of "+n.of;return n.of<2?"":n.from===n.to?"Tank "+n.from+of:"Tanks "+n.from+(n.to===n.from+1?" and ":" to ")+n.to+of};
 
 /* ---------- watering in ---------- */
 /* what one product wants, given what it's being sprayed for */
@@ -234,7 +237,7 @@ function recipe(s,ti,kit){
     level+=v;out.push(e);
   });
   const phs=ps.map(p=>kit.ph[p.k]).filter(Boolean),rig=s.rig,n=s.tk.reduce((a,t)=>a+t.n,0),same=tk.n;
-  const R={slug:slugOf(s.id,ti+1),title:s.n+(s.tk.length>1?(ti===0&&tk.n>1?", full tanks":ti===0?", full tank":", last tank"):""),sheet_name:s.n,sheet_id:s.id,sprayer:rig.s,applicator:[s.app.n,s.app.s||""],
+  const R={slug:slugOf(s.id,ti+1),title:s.n+(n>1?", "+tankName(s.tk,ti).toLowerCase():""),sheet_name:s.n,sheet_id:s.id,sprayer:rig.s,applicator:[s.app.n,s.app.s||""],
     date:dShort(s.date),date_long:dLong(s.date),date_iso:s.date,area_ha:rnd(tk.ha,4),rate_lha:rig.lha,mix_l:rnd(tk.l,tk.l<100?1:0),tank_cap_l:rig.cap,fill_l:fill,nozzles:rig.nz,speed:rig.sp,pressure:rig.pr,products:out};
   R.facts=[rig.s+" · "+rig.nz+" · "+rig.sp+" · "+rig.pr,rig.lha+" L/ha",(same>1?same+" tanks of ":"")+R.mix_l+" L, "+trim(tk.ha,2)+" ha "+(same>1?"each":"")].map(t=>t.trim());
   if(s.where)R.facts.push(s.where);
@@ -260,7 +263,11 @@ function recipe(s,ti,kit){
   R.spray_rules=(sc&&sc.spray_rules_first||[]).concat(rules);
   const post=(cfg.post_checks||[]).concat(sc&&sc.post_checks||[]).filter((c,i,a)=>a.findIndex(z=>z[0]===c[0])===i).map(c=>c[0]==="gk"?["gk","Spray record finished","Start and finish, wind, area sprayed and batch numbers. <a href=\""+(s.close_url||"../../sheets/")+"\">Open the record</a>"]:c.slice());
   R.post_checks=post;R.webhook=cfg.webhook||"";R.page_url=cfg.page_url;R.tanks_url=cfg.page_url+"tanks.json";R.data_url=cfg.data_url||"";R.sheets_api=cfg.sheets_api||"";R.crew=cfg.crew||[];
-  R.others=s.tk.map((t,i)=>({slug:slugOf(s.id,i+1),title:i===ti?"":(i===0?"Full tanks":"Last tank")+", "+rnd(t.l)+" L"})).filter(z=>z.title);
+  const each=t=>rnd(t.l)+" L"+(t.n>1?" each":"");
+  R.others=s.tk.map((t,i)=>({slug:slugOf(s.id,i+1),title:i===ti?"":s.n+", "+tankName(s.tk,i).toLowerCase()+", "+each(t)})).filter(z=>z.title);
+  if(n>1){const k=tankNo(s.tk,ti);R.tank_from=k.from;R.tank_to=k.to;R.tank_of=k.of;
+    R.tank_nav=s.tk.map((t,i)=>({slug:slugOf(s.id,i+1),name:tankName(s.tk,i,1),l:each(t),here:i===ti}));
+    const x=s.tk[ti+1];if(x)R.next_tank={slug:slugOf(s.id,ti+2),l:rnd(x.l)}}
   return R;
 }
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -273,15 +280,25 @@ function page(R,tpl){
 function post(s,url,sheetUrl){
   const o=order(s.prods),t=s.tk,n=tankCount(t),L=[];
   L.push(":droplet: *"+s.n+"*, "+dShort(s.date)+(s.start?", "+clock(s.start)+" start":""));
-  L.push((s.app.s?"<@"+s.app.s+">":s.app.n)+" you're on this one.");
+  L.push((s.app.s?"<@"+s.app.s+">":s.app.n)+" you're on this one."+(n>1?" *"+n+" tanks to mix.*":""));
   L.push("*Where:* "+s.where+" ("+trim(s.ha,2)+" ha)");
-  L.push("*Setup:* "+[s.rig.s,s.rig.lha+" L/ha",s.rig.nz,s.rig.sp,s.rig.pr].filter(Boolean).join(" · ")+". "+t.map(k=>(k.n>1?k.n+" x ":"")+rnd(k.l)+" L").join(" + "));
+  L.push("*Setup:* "+[s.rig.s,s.rig.lha+" L/ha",s.rig.nz,s.rig.sp,s.rig.pr].filter(Boolean).join(" · ")+(n>1?"":". "+rnd(t[0].l)+" L"));
   L.push("*FILTER OUT? O-RING BACK IN.*");
   if(/JD/.test(s.rig.s))L.push("*Before you spray:* round yellow agitator valve SHUT, red recirculation tap (back right) SHUT.");
-  L.push("*Tank order"+(n>1?" (first tank)":"")+":* "+o.map(p=>p.n+" "+amt(p.r*t[0].ha,p.u)).join(", "));
+  const mix=k=>o.map(p=>p.n+" "+amt(p.r*k.ha,p.u)).join(", ");
+  if(n<2)L.push("*Tank order:* "+mix(t[0]));
   if(s.wat&&s.wat.on)L.push("*Water in:* "+s.wat.mm+" mm"+(s.wat.passes>1?" in "+s.wat.passes+" passes":"")+(s.wat.within?", "+within(s.wat.within):"")+".");
-  if(url)t.forEach((k,i)=>L.push((i?"":":test_tube: ")+"<"+url(i+1)+"|"+(t.length>1?(i?"Last tank":"Full tank"):"Mixing guide")+">"));
-  L.push("<"+sheetUrl+"|Finish the spray record here> once the tank's empty.");
+  if(n<2){if(url)L.push(":test_tube: <"+url(1)+"|Mixing guide>")}
+  /* several tanks: each one on its own, with its own amounts and its own guide */
+  else t.forEach((k,i)=>{
+    const c=tankNo(t,i),has=", covers "+trim(k.ha,2)+" ha",top=j=>"*TANK "+j+" OF "+n+": "+rnd(k.l)+" L*";
+    L.push("",top(c.from)+has,(o.length>1?"In this order: ":"")+mix(k));
+    if(url)L.push(":test_tube: <"+url(i+1)+"|Open the guide for "+tankName(t,i,1).toLowerCase()+">");
+    if(k.n>6)L.push("*TANKS "+(c.from+1)+" TO "+c.to+" OF "+n+": "+rnd(k.l)+" L each*, same amounts and same guide as tank "+c.from);
+    else for(let j=c.from+1;j<=c.to;j++)L.push(top(j)+", same amounts and same guide as tank "+c.from);
+    if(i===t.length-1)L.push("");
+  });
+  L.push("<"+sheetUrl+"|Finish the spray record here> once "+(n<2?"the tank's empty":n===2?"both tanks are out":"all "+n+" tanks are out")+".");
   return L.join("\n");
 }
 const clock=t=>{const p=String(t).split(":"),h=+p[0];return (h%12||12)+":"+p[1]+(h<12?" am":" pm")};
@@ -303,7 +320,7 @@ function status(s,c,today){if(s.st==="void")return "void";if(s.st==="draft")retu
 /* 31 Dec 2026: when a watering request will be set. The hourly run on the shed PC goes at 40 past, 5:40 am to 9:40 pm, and is done by about quarter to. Asked after 35 past = the next one.
    at = Melbourne time, YYYY-MM-DDTHH:MM. late = from then on, no answer means something went wrong. */
 const readyBy=at=>{const s=String(at),p=s.slice(11,16).split(":"),z=n=>(n<10?"0":"")+n;let h=Math.max(5,Math.ceil((+p[0]*60+ +p[1]-35)/60)),d=s.slice(0,10);if(h>21){h=5;const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}return {d,t:z(h)+":45",late:d+"T"+z(h+1)+":00"}};
-return {readyBy,MON,DOW,dObj,dShort,dLong,days,rnd,trim,base,amt,rateText,list,areaOf,where,whereLine,tanks,tankCount,perTank,need,water,within,programs,PNAME,checks,order,canMix,slugOf,recipe,page,post,clock,recordGaps,dueBy,status,esc,PEST,runs};
+return {readyBy,MON,DOW,dObj,dShort,dLong,days,rnd,trim,base,amt,rateText,list,areaOf,where,whereLine,tanks,tankCount,tankNo,tankName,perTank,need,water,within,programs,PNAME,checks,order,canMix,slugOf,recipe,page,post,clock,recordGaps,dueBy,status,esc,PEST,runs};
 })();
 if(typeof module!=="undefined")module.exports=SS;
 </script>
@@ -507,11 +524,11 @@ function vSheet(){
   let o='<button class="lk" data-a="home">Back to the calendar</button><h1>'+esc(s.n)+'</h1><p><b class="st '+st+'">'+STN[st]+'</b> <span class="mute">'+SS.dLong(s.date)+(s.start?", "+SS.clock(s.start):"")+(s.rev>1?", version "+s.rev:"")+'</span></p>';
   if(s.st==="void")o+='<div class="note bad"><b>Pulled by '+esc(s.voidBy)+'</b>'+esc(s.why)+'</div>';
   if(live&&!c)o+='<button class="btn go w" data-a="close">Finish the record</button>'+(st==="due"?'<p class="small" style="margin-top:8px">The record has to be in within 48 hours of spraying.</p>':"");
-  if(live&&s.mix&&SS.canMix(s,P))o+='<div class="opts">'+s.tk.map((t,i)=>'<a class="opt" target="_blank" rel="noopener" href="'+esc(mixUrl(s.id,i+1))+'">Mixing guide<small>'+(s.tk.length>1?(i?"Last tank, ":"Full tank, "):"")+SS.rnd(t.l)+' L'+(t.n>1?", "+t.n+" of them":"")+'</small></a>').join("")+'<a class="opt" target="_blank" rel="noopener" href="'+esc(mixUrl(s.id,1)+"&print=1")+'">Print the recipe<small>Or save it as a PDF</small></a></div>';
+  if(live&&s.mix&&SS.canMix(s,P))o+='<div class="opts">'+s.tk.map((t,i)=>'<a class="opt" target="_blank" rel="noopener" href="'+esc(mixUrl(s.id,i+1))+'">'+(SS.tankName(s.tk,i)||"Mixing guide")+'<small>'+(SS.tankCount(s.tk)>1?"Mixing guide, ":"")+SS.rnd(t.l)+' L'+(t.n>1?" each":"")+'</small></a>').join("")+'<a class="opt" target="_blank" rel="noopener" href="'+esc(mixUrl(s.id,1)+"&print=1")+'">Print the recipe<small>Or save it as a PDF</small></a></div>';
   if(live&&!c&&office()&&!pf.posted)o+='<div class="note"><b>Not in #spraying yet</b>Copy the post, paste it in #spraying and tag '+esc(s.app.n||"the applicator")+'.<button class="btn soft w" style="margin-top:10px" data-a="copypost">Copy the post</button></div>';
   if(c)o+='<h2>What was done</h2><div class="grp"><dl><dt>Sprayed</dt><dd>'+SS.dShort(c.date)+", "+SS.clock(c.start)+" to "+SS.clock(c.finish)+'</dd><dt>Area</dt><dd>'+c.ha+' ha</dd><dt>Where</dt><dd>'+esc(c.where)+'</dd><dt>Wind</dt><dd>'+esc(c.wind)+" km/h "+esc(c.dir)+(c.gust?", gusts "+esc(c.gust):"")+'</dd>'+(c.temp||c.rh?'<dt>Air</dt><dd>'+esc([c.temp?c.temp+" °C":"",c.rh?c.rh+" %":""].filter(Boolean).join(", "))+'</dd>':"")+'<dt>Read from</dt><dd>'+esc(c.src||"")+'</dd><dt>Applicator</dt><dd>'+esc(c.app.n)+", "+esc(c.app.ph)+'</dd>'+(c.sup&&c.sup.n?'<dt>Supervisor</dt><dd>'+esc(c.sup.n)+", "+esc(c.sup.ph)+'</dd>':"")+(c.notes?'<dt>Notes</dt><dd>'+esc(c.notes)+'</dd>':"")+'<dt>Entered</dt><dd>'+esc(c.by||"")+", "+esc(String(c.at||"").slice(0,16).replace("T"," "))+'</dd></dl></div>';
   o+='<h2>Products</h2><div class="grp">'+SS.order(s.prods,P).map(p=>'<div class="row"><span>'+esc(p.n)+'<small>'+esc([SS.rateText(p.r,p.u),p.tn||p.why,p.ap?"APVMA "+p.ap:"",c&&c.batch&&c.batch[p.id]?"batch "+c.batch[p.id]:""].filter(Boolean).join(", "))+'</small></span><em>'+SS.amt(c?(+((c.amts||{})[p.id])||p.r*c.ha):p.r*s.ha,p.u)+'</em></div>').join("")+'</div>';
-  o+='<h2>The job</h2><div class="grp"><dl><dt>Where</dt><dd>'+esc(s.where)+'</dd><dt>Area</dt><dd>'+SS.trim(s.ha,2)+' ha</dd><dt>Sprayer</dt><dd>'+esc([s.rig.s,s.rig.lha+" L/ha",s.rig.nz,s.rig.sp,s.rig.pr].filter(Boolean).join(", "))+'</dd><dt>Tanks</dt><dd>'+s.tk.map(t=>(t.n>1?t.n+" x ":"")+SS.rnd(t.l)+" L").join(" + ")+'</dd><dt>Spraying</dt><dd>'+esc(s.app.n||"")+'</dd>'+(s.sup&&s.sup.n?'<dt>Supervisor</dt><dd>'+esc(s.sup.n)+'</dd>':"")+(s.ree?'<dt>Keep off until</dt><dd>'+esc(s.ree)+'</dd>':"")+(s.notes?'<dt>Notes</dt><dd>'+esc(s.notes).replace(/\n/g,"<br>")+'</dd>':"")+(s.overwhy?'<dt>Checks passed over</dt><dd>'+esc(s.overwhy)+'</dd>':"")+(s.by?'<dt>Issued</dt><dd>'+esc(s.by)+", "+esc(String(s.at||"").slice(0,16).replace("T"," "))+'</dd>':"")+'</dl></div>';
+  o+='<h2>The job</h2><div class="grp"><dl><dt>Where</dt><dd>'+esc(s.where)+'</dd><dt>Area</dt><dd>'+SS.trim(s.ha,2)+' ha</dd><dt>Sprayer</dt><dd>'+esc([s.rig.s,s.rig.lha+" L/ha",s.rig.nz,s.rig.sp,s.rig.pr].filter(Boolean).join(", "))+'</dd><dt>Tanks</dt><dd>'+s.tk.map((t,i)=>{const k=SS.tankName(s.tk,i);return (k?k+": ":"")+SS.rnd(t.l)+" L"+(t.n>1?" each":"")}).join("<br>")+'</dd><dt>Spraying</dt><dd>'+esc(s.app.n||"")+'</dd>'+(s.sup&&s.sup.n?'<dt>Supervisor</dt><dd>'+esc(s.sup.n)+'</dd>':"")+(s.ree?'<dt>Keep off until</dt><dd>'+esc(s.ree)+'</dd>':"")+(s.notes?'<dt>Notes</dt><dd>'+esc(s.notes).replace(/\n/g,"<br>")+'</dd>':"")+(s.overwhy?'<dt>Checks passed over</dt><dd>'+esc(s.overwhy)+'</dd>':"")+(s.by?'<dt>Issued</dt><dd>'+esc(s.by)+", "+esc(String(s.at||"").slice(0,16).replace("T"," "))+'</dd>':"")+'</dl></div>';
   if(s.wat&&s.wat.on){const res=w&&w.res,fresh=w&&!res&&(SETTING[s.id]||(DB.cirrus&&!SETMSG[s.id]&&Date.now()-new Date(w.at)<18e4)),late=w&&!res&&nowM()>=SS.readyBy(w.at).late,k=!w?"":res?({ready:"ok",failed:"bad"}[res.st]||"plain"):fresh?"":SETMSG[s.id]?"":late?"bad":"";
     o+='<h2>Watering in</h2><div class="grp"><dl><dt>Amount</dt><dd>'+(w?w.mm:s.wat.mm)+' mm'+((w?w.passes:s.wat.passes)>1?", "+(w?w.passes:s.wat.passes)+" x "+SS.trim((w?w.mm/w.passes:s.wat.mm/s.wat.passes),2)+" mm":"")+'</dd>'+(s.wat.within?'<dt>Start</dt><dd>'+SS.within(s.wat.within)+'</dd>':"")+'<dt>Program</dt><dd>'+esc((s.wat.prog||[]).map(n=>SS.PNAME[n]).join(" and ")||"None")+'</dd>'+((s.wat.miss||[]).length?'<dt>By hand or Lynx</dt><dd>'+esc(SS.list(s.wat.miss))+'</dd>':"")+'</dl></div>'+
      (w?'<div class="note '+k+'"><b>'+(res?({ready:"Ready to run",failed:"Not set",test:"Practice"}[res.st]||res.st):fresh?"Being set in Cirrus Pro now":SETMSG[s.id]?"Not set yet":late?"Not back yet":DB.claude?"Being set in Cirrus Pro":"Ready by "+esc(readyT(w.at)))+'</b>'+esc(res?res.msg:fresh?"About 30 seconds. Don't run the program until this says Ready to run.":SETMSG[s.id]?SETMSG[s.id]+(late?"":" It tries again by itself, ready by "+readyT(w.at)+"."):late?"It was due by "+readyT(w.at)+". Don't run the program: use Set it now, or set it by hand in Cirrus Pro.":"Asked at "+SS.clock(String(w.at).slice(11,16))+". Don't run the program until this says Ready to run.")+'</div>'+(live&&w&&!fresh&&(!res||res.st==="failed")&&!TEST?'<div class="opts">'+(DB.cirrus?'<button class="opt" data-a="setnow">Set it now<small>About 30 seconds</small></button>':"")+'<a class="opt" target="_blank" rel="noopener" href="cirrus.html">'+(DB.cirrus?"Wash-in button":"Set it now")+'<small>With the Wash-in button in Cirrus Pro. About 20 seconds</small></a></div>':""):'<div class="note">Not set in Cirrus Pro yet.</div>')+(office()&&live&&!c&&(s.wat.prog||[]).length?'<button class="btn soft w" data-a="water">'+(w?"Change the watering":"Set the watering")+'</button>':"")}
