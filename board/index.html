@@ -240,7 +240,7 @@ function checks(L,date,x){   /* x: cards (that day), all, roster, away, blacks, 
   if(C.length&&x.blacks.k==="out"&&!C.some(c=>has(jobOf(L,c.job),"S")))o.push({k:"medal",tone:"bad",t:"It's a medal and there is no set-up or markers job to put the blacks on"});
   if(x.blacks.k==="check")o.push({k:"blacks",tone:"warn",t:x.blacks.t});
   (x.sheets||[]).forEach(s=>{if(s.date===date&&!s.done&&!C.some(c=>c.sheet===s.id||(jobOf(L,c.job).g==="Spraying"&&c.who.some(q=>q.n===s.app))))o.push({k:"sheet",tone:"warn",t:"Spray sheet with no job: "+s.t+(s.app?" ("+K(s.app)+")":""),sheet:s.id})});
-  if(x.tdb&&C.length&&!sameAs(C,x.tdb.cards||[]))o.push({k:"tdb",tone:"warn",t:"TurfDog has a different board for this day"+(x.day&&x.day.st==="out"?"":". Putting this one out changes TurfDog to match it")});
+  if(x.tdb&&C.length&&!sameAs(C,x.tdb.cards||[]))o.push({k:"tdb",tone:"warn",t:"TurfDog has a different board for this day"+(x.day&&x.day.st==="out"?"":". TurfDog stays as it is if you put this one out")});
   if(L.gate==="block"){const g={};C.forEach(c=>c.who.forEach(q=>(q.m||[]).forEach(m=>{const s=machOf(L,m).swp;if(s&&!(x.okd||{})[q.n+"|"+s])(g[s]=g[s]||{m,n:[]}).n.indexOf(K(q.n))<0&&g[s].n.push(K(q.n))})));Object.keys(g).sort().forEach(s=>o.push({k:"okd",tone:"warn",t:"Not signed off on the "+(machOf(L,g[s].m).type||M(g[s].m))+": "+list(g[s].n)}))}
   const S={};C.forEach(c=>c.who.forEach(q=>(q.m||[]).forEach(m=>{const v=swpOf(L,q.n,m);if(v&&v.k!=="due"){const k=v.code+" "+v.m.g;(S[k]=S[k]||{code:v.code,m:v.m,n:[]}).n.indexOf(K(q.n))<0&&S[k].n.push(K(q.n))}})));
   const sk=Object.keys(S);if(sk.length)o.push({k:"swp",tone:"swp",t:sk.length===1?"SWP not signed":sk.length+" SWPs not signed",sub:sk.sort().map(k=>({t:S[k].code+", "+(S[k].m.type||S[k].m.k),n:S[k].n}))});
@@ -391,9 +391,10 @@ function vBoard(){const d=V.date,x=ctx(d),e=builder();let h="";
 /* TurfDog is still the crew's board: this says whether the day has got there */
 const stampOf=ts=>{const q=melb(new Date(ts));return q.d+" "+q.t},COPY=["17:22","20:22","04:22"];
 function tdLine(d,x){if(d<today())return"";const c=(DB.copies||{})[d];if(!isOut(d))return"";const last=Math.max(0,...items().filter(q=>q.kind==="card"&&q.d.date===d).map(q=>q.ts||0)),when=a=>(a.slice(0,10)===today()?"":JB.dShort(a.slice(0,10))+" ")+JB.clock(a.slice(11,16)),done=c&&/^done/i.test(c.res),chg=done&&last&&stampOf(last)>c.at;
-  const late=d===today()&&now().t>"04:22";if(late&&!c)return"";   /* today is only copied before the crew start */
-  const nx=COPY.map(t=>t).sort().find(t=>t>now().t)||COPY.slice().sort()[0];
-  return '<p class="td'+(c&&!done?" o":"")+'">'+(done&&!chg?ic("ok"):"")+esc(done&&!chg?"On TurfDog since "+when(c.at)+(c.note?". "+c.note.replace(/\.$/,""):""):done?"Changed since it went to TurfDog. "+(late?"Today isn't copied again, so change it there too":"The change goes over at "+JB.clock(nx)):c?"Not on TurfDog yet: "+(c.note||c.res):"Goes to TurfDog at "+JB.clock(nx))+".</p>"}
+  /* a TurfDog board that is already set is never edited (Andy, 1 Jan 2027), so each day goes over once, and only onto an empty day */
+  const late=d===today()&&now().t>"04:22",left=(c&&/^left/i.test(c.res))||(!c&&x&&x.tdb&&(x.tdb.cards||[]).length),nx=COPY.slice().sort().find(t=>t>now().t)||COPY.slice().sort()[0];if(late&&!c)return"";
+  const t=left?"TurfDog already has a board for this day, so that one stays as it is":done?(chg?"Changed since it went to TurfDog. TurfDog isn't changed again, so make the change there too":"On TurfDog since "+when(c.at)+(c.note?". "+c.note.replace(/\.$/,""):"")):c?"Not on TurfDog: "+(c.note||c.res).replace(/\.$/,""):"Goes to TurfDog at "+JB.clock(nx)+", if there's no board there yet";
+  return '<p class="td'+(left||(done&&!chg)||!c?"":" o")+'">'+(done&&!chg?ic("ok"):"")+esc(t)+".</p>"}
 function todayLine(d){if(d!==today())return"";const q=dryNow(),w=waterNow(),z=sandNow(),o=[];if(q)o.push("Driest greens: "+q.g.slice(0,3).map(g=>g[0]+" ("+Math.round(g[1])+"%)").join(", "));if(z)o.push(sandT(z));if(w)o.push("Heads that failed last night: "+some(w.bad,8));return o.length?'<p class="td">'+esc(o.join(". "))+".</p>":""}
 /* the bunker, irrigation, drainage and grounds lists. A job already on a board from here on doesn't show twice */
 const SRC={bunkers:["Bunkers","Bunker repairs","Bunkers"],irrigation:["Irrigation","Irrigation repairs","Irrigation"],drainage:["Drainage","Drainage Works","Course"],grounds:["Grounds","Grounds jobs","Grounds"]};
