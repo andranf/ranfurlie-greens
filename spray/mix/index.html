@@ -17,6 +17,8 @@ const dLong=iso=>dShort(iso)+" "+dObj(iso).getUTCFullYear();
 const days=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
 const rnd=(v,n)=>{const k=Math.pow(10,n==null?0:n);return Math.round((v+Number.EPSILON)*k)/k};
 const trim=(v,n)=>String(rnd(v,n));
+/* hectares: two places is fine for a fairway, but 420 m2 of rough is 0.042 ha and rounding it to 0.04 is 5 % of the product */
+const haD=v=>v<.1?4:v<1?3:2,haR=v=>rnd(v,haD(v)),haT=v=>String(haR(v));
 const base=u=>u==="mL"||u==="L"?"L":"kg";
 /* an amount in L or kg, written the way the crew measure it */
 function amt(v,u){const b=base(u);if(!(v>0))return "0 "+b;if(v<1)return b==="L"?rnd(v*1000)+" mL":rnd(v*1000)+" g";if(v<10)return trim(v,2)+" "+b;return trim(v,v<100?1:0)+" "+b}
@@ -30,11 +32,13 @@ function runs(h){h=[...new Set(h)].sort((a,b)=>a-b);const o=[];h.forEach(n=>{con
 function where(ids,A,all){
   const by={};ids.forEach(i=>{const a=A[i];if(a)(by[a.s]=by[a.s]||[]).push(a)});
   return Object.keys(by).map(s=>{
-    const t=by[s],m=t.reduce((x,a)=>x+a.a,0),hs=t.filter(a=>a.h).map(a=>a.h),ot=t.filter(a=>!a.h).map(a=>a.n);
-    const full=all?Object.values(A).filter(a=>a.s===s&&a.h):[],every=full.length&&full.every(a=>ids.indexOf(a.id)>=0);
+    const m=by[s].reduce((x,a)=>x+a.a,0),dr=by[s].filter(a=>a.d),t=by[s].filter(a=>!a.d),hs=t.filter(a=>a.h).map(a=>a.h),ot=t.filter(a=>!a.h).map(a=>a.n);
+    const full=all?Object.values(A).filter(a=>a.s===s&&a.h&&!a.d&&!a.dup):[],every=full.length&&full.every(a=>ids.indexOf(a.id)>=0);
     const w=[];if(hs.length)w.push(every?"all holes":(new Set(hs).size===1?"hole ":"holes ")+runs(hs));
     if(ot.length)w.push(ot.length>4?ot.length+" other areas":list(ot));
-    return {s,m,t:w.join(", plus "),n:t.length,holes:[...new Set(hs)].sort((a,b)=>a-b)}});
+    /* patches drawn round on the map (draw.js) */
+    const dh=[...new Set([].concat(...dr.map(a=>a.hs&&a.hs.length?a.hs:a.h?[a.h]:[])))];if(dr.length)w.push((dh.length?"part of "+(dh.length===1?"hole ":"holes ")+runs(dh):dr.length>1?dr.length+" patches":"one patch")+", drawn on the map");
+    return {s,m,t:w.join(", plus "),n:by[s].length,holes:[...new Set(hs.concat(dh))].sort((a,b)=>a-b)}});
 }
 const whereLine=w=>w.map(x=>x.s+": "+x.t).join(". ");
 
@@ -180,9 +184,9 @@ function recipe(s,ti,kit){
   const phs=ps.map(p=>kit.ph[p.k]).filter(Boolean),rig=s.rig,n=s.tk.reduce((a,t)=>a+t.n,0),same=tk.n;
   const R={slug:slugOf(s.id,ti+1),title:s.n+(n>1?", "+tankName(s.tk,ti).toLowerCase():""),sheet_name:s.n,sheet_id:s.id,sprayer:rig.s,applicator:[s.app.n,s.app.s||""],
     date:dShort(s.date),date_long:dLong(s.date),date_iso:s.date,area_ha:rnd(tk.ha,4),rate_lha:rig.lha,mix_l:rnd(tk.l,tk.l<100?1:0),tank_cap_l:rig.cap,fill_l:fill,nozzles:rig.nz,speed:rig.sp,pressure:rig.pr,products:out};
-  R.facts=[rig.s+" · "+rig.nz+" · "+rig.sp+" · "+rig.pr,rig.lha+" L/ha",(same>1?same+" tanks of ":"")+R.mix_l+" L, "+trim(tk.ha,2)+" ha "+(same>1?"each":"")].map(t=>t.trim());
+  R.facts=[rig.s+" · "+rig.nz+" · "+rig.sp+" · "+rig.pr,rig.lha+" L/ha",(same>1?same+" tanks of ":"")+R.mix_l+" L, "+haT(tk.ha)+" ha "+(same>1?"each":"")].map(t=>t.trim());
   if(s.where)R.facts.push(s.where);
-  if(n>1)R.facts.push("Whole job: "+n+" tanks, "+trim(s.ha,2)+" ha");
+  if(n>1)R.facts.push("Whole job: "+n+" tanks, "+haT(s.ha)+" ha");
   if(s.print_url)R.print_url=s.print_url;
   if(s.lastload)R.last_load=s.lastload;
   if(s.site)R.site_check=s.site;
@@ -222,7 +226,7 @@ function post(s,url,sheetUrl){
   const o=order(s.prods),t=s.tk,n=tankCount(t),L=[];
   L.push(":droplet: *"+s.n+"*, "+dShort(s.date)+(s.start?", "+clock(s.start)+" start":""));
   L.push((s.app.s?"<@"+s.app.s+">":s.app.n)+" you're on this one."+(n>1?" *"+n+" tanks to mix.*":""));
-  L.push("*Where:* "+s.where+" ("+trim(s.ha,2)+" ha)");
+  L.push("*Where:* "+s.where+" ("+haT(s.ha)+" ha)"+((s.draw||[]).length?". <"+sheetUrl+"&map=1|See the patch on the map>":""));
   L.push("*Setup:* "+[s.rig.s,s.rig.lha+" L/ha",s.rig.nz,s.rig.sp,s.rig.pr].filter(Boolean).join(" · ")+(n>1?"":". "+rnd(t[0].l)+" L"));
   L.push("*FILTER OUT? O-RING BACK IN.*");
   if(/JD/.test(s.rig.s))L.push("*Before you spray:* round yellow agitator valve SHUT, red recirculation tap (back right) SHUT.");
@@ -232,7 +236,7 @@ function post(s,url,sheetUrl){
   if(n<2){if(url)L.push(":test_tube: <"+url(1)+"|Mixing guide>")}
   /* several tanks: each one on its own, with its own amounts and its own guide */
   else t.forEach((k,i)=>{
-    const c=tankNo(t,i),has=", covers "+trim(k.ha,2)+" ha",top=j=>"*TANK "+j+" OF "+n+": "+rnd(k.l)+" L*";
+    const c=tankNo(t,i),has=", covers "+haT(k.ha)+" ha",top=j=>"*TANK "+j+" OF "+n+": "+rnd(k.l)+" L*";
     L.push("",top(c.from)+has,(o.length>1?"In this order: ":"")+mix(k));
     if(url)L.push(":test_tube: <"+url(i+1)+"|Open the guide for "+tankName(t,i,1).toLowerCase()+">");
     if(k.n>6)L.push("*TANKS "+(c.from+1)+" TO "+c.to+" OF "+n+": "+rnd(k.l)+" L each*, same amounts and same guide as tank "+c.from);
@@ -261,7 +265,7 @@ function status(s,c,today){if(s.st==="void")return "void";if(s.st==="draft")retu
 /* 31 Dec 2026: when a watering request will be set. The hourly run on the shed PC goes at 40 past, 5:40 am to 9:40 pm, and is done by about quarter to. Asked after 35 past = the next one.
    at = Melbourne time, YYYY-MM-DDTHH:MM. late = from then on, no answer means something went wrong. */
 const readyBy=at=>{const s=String(at),p=s.slice(11,16).split(":"),z=n=>(n<10?"0":"")+n;let h=Math.max(5,Math.ceil((+p[0]*60+ +p[1]-35)/60)),d=s.slice(0,10);if(h>21){h=5;const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+1);d=x.toISOString().slice(0,10)}return {d,t:z(h)+":45",late:d+"T"+z(h+1)+":00"}};
-return {readyBy,MON,DOW,dObj,dShort,dLong,days,rnd,trim,base,amt,rateText,list,areaOf,where,whereLine,tanks,tankCount,tankNo,tankName,perTank,need,water,within,programs,PNAME,checks,order,canMix,slugOf,recipe,page,post,clock,recordGaps,dueBy,status,esc,PEST,runs};
+return {haR,haT,readyBy,MON,DOW,dObj,dShort,dLong,days,rnd,trim,base,amt,rateText,list,areaOf,where,whereLine,tanks,tankCount,tankNo,tankName,perTank,need,water,within,programs,PNAME,checks,order,canMix,slugOf,recipe,page,post,clock,recordGaps,dueBy,status,esc,PEST,runs};
 })();
 if(typeof module!=="undefined")module.exports=SS;
 </script>
@@ -288,10 +292,10 @@ function paper(s,kit,o){
     });
     rows.push({k:"W",n:"Top up with water to "+fmt(R.mix_l)+" L",sub:"",amt:fmt(R.mix_l-lv)+" L",at:fmt(R.mix_l)+" L",job:""});
     let ppe=PPO.filter(k=>ps.some(p=>(p.ppe||[]).indexOf(k)>=0));if(ppe.indexOf("suit")>=0)ppe=ppe.filter(k=>k!=="overalls");
-    const ha=SS.trim(t.ha,2),rig=s.rig,jd=/JD/.test(rig.s);
+    const ha=SS.haT(t.ha),rig=s.rig,jd=/JD/.test(rig.s);
     return {tank:(SS.tankName(s.tk,i)||"One tank")+": "+fmt(R.mix_l)+" L"+(t.n>1?" each":"")+", covers "+ha+" ha"+(t.n>1?" each":""),
       kv:[["When",SS.dLong(s.date)+(s.start?", "+SS.clock(s.start)+" start":"")],["Spraying",s.app.n||""],["Where",s.where||""],["Sprayer",[rig.s,rig.lha+" L/ha",rig.nz,rig.sp,rig.pr].filter(Boolean).join(", ")],
-        ["Whole job",n+" tank"+(n>1?"s":"")+" ("+s.tk.map(x=>(x.n>1?x.n+" x ":"")+fmt(x.l,x.l<100?1:0)+" L").join(" + ")+"), "+SS.trim(s.ha,2)+" ha"]].filter(x=>x[1]),
+        ["Whole job",n+" tank"+(n>1?"s":"")+" ("+s.tk.map(x=>(x.n>1?x.n+" x ":"")+fmt(x.l,x.l<100?1:0)+" L").join(" + ")+"), "+SS.haT(s.ha)+" ha"]].filter(x=>x[1]),
       jd:jd?"Round yellow agitator valve: OPEN to mix, SHUT before you spray. Red recirculation tap (back right): SHUT. Either one open and it won't get up to pressure.":"",
       rows,ph:R.ph_max?"Tank pH has to be under "+R.ph_max+". It read:":"",sum:"Each amount is the rate times "+ha+" ha. That's "+fmt(R.mix_l)+" L at "+rig.lha+" L/ha.",
       how,ppe:ppe.map(k=>PPE[k]).join("; ")+".",rules:R.spray_rules.map(txt).filter(x=>!(jd&&/^Before you spray:/.test(x))).map(dot)};
