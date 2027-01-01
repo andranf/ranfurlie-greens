@@ -18,7 +18,7 @@
  * Notes: Turf Data tasks/job-board.md
  */
 const JB_HEAD = {
-  Board: ['Date', 'Slot', 'Job', 'Area', 'Person', 'Machines', 'Direction', 'Instructions', 'Start', 'Finish', 'Out to crew', 'Card ID', 'Version', 'TurfDog machines'],
+  Board: ['Date', 'Slot', 'Job', 'Area', 'Person', 'Machines', 'Direction', 'Instructions', 'Start', 'Finish', 'Out to crew', 'Card ID', 'Version', 'TurfDog machines', 'Just for them'],
   Log: ['Changed at', 'Saved at', 'Kind', 'ID', 'Who', 'Date', 'Data', 'Client ID', 'Device', 'Test'],
   Standing: ['Changed at', 'Saved at', 'Kind', 'ID', 'Who', 'Date', 'Data', 'Client ID', 'Device', 'Test'],
   People: ['Name', 'Short name', 'Colour', 'Usual job', 'Usual machines', 'Days in (1 = Mon)', 'Standing job', 'Order'],
@@ -230,11 +230,13 @@ function jbSave_(b) {
 }
 function jbFlat_() {   /* the Board tab: what is out to the crew, one row per person per job */
   const from = jbDay_(-1), to = jbDay_(8), o = jbRead_(from, to, false), L = jbLists_(), k = n => { const m = L.machines.filter(x => x.n === n)[0]; return m ? m.k : n; }, rows = [];
-  const out = {}, td = n => { const m = L.machines.filter(x => x.n === n)[0]; return m && m.also.length ? m.also[m.also.length - 1] : n; }, sig = {}; Object.keys(o).forEach(i => { const x = o[i]; if (x.kind === 'day' && x.d.st === 'out') out[x.d.date] = x.d.outAt || 'Yes'; });
+  const out = {}, blk = {}, td = n => { const m = L.machines.filter(x => x.n === n)[0]; return m && m.also.length ? m.also[m.also.length - 1] : n; }, sig = {}; Object.keys(o).forEach(i => { const x = o[i]; if (x.kind === 'day' && x.d.st === 'out') { out[x.d.date] = x.d.outAt || 'Yes'; blk[x.d.date] = x.d.blk || ''; } });
+  const flag = {}; L.jobs.forEach(j => { flag[j.n] = j.f; });
+  const lines = x => { const f = flag[x.d.job] !== undefined ? flag[x.d.job] : /set-?up|trim holes|move markers|change holes/i.test(x.d.job) ? 'S' : '', b = blk[x.d.date], o = []; if (b && (f.indexOf('S') >= 0 || (f.indexOf('C') >= 0 && /FOR MEDAL/.test(b)))) o.push(b); if (f.indexOf('S') >= 0) o.push('4th and 8th tee markers: face them away from the fence'); return o; };   /* the lines the page writes by itself */
   Object.keys(o).map(i => o[i]).filter(x => x.kind === 'card' && x.d.st === 'on' && out[x.d.date]).sort((a, b) => a.d.date < b.d.date ? -1 : a.d.date > b.d.date ? 1 : a.d.slot - b.d.slot || (a.d.ord || 0) - (b.d.ord || 0)).forEach(x => {
-    (x.d.who.length ? x.d.who : [{ n: '', m: [] }]).forEach(w => { const t = (o['T' + x.id + '|' + w.n] || {}).d || {}; rows.push([x.d.date, ['', '1st job', '2nd job', 'Afternoon'][x.d.slot] || '', jbText_(x.d.job, 120), jbText_(x.d.area, 60), w.n, (w.m || []).map(k).join(', '), x.d.dir || '', jbText_([w.t, x.d.note].filter(Boolean).join(' / '), 3000), t.s || '', t.f || '', out[x.d.date], x.id, '', (w.m || []).map(td).join(', ')]); });
+    (x.d.who.length ? x.d.who : [{ n: '', m: [] }]).forEach(w => { const t = (o['T' + x.id + '|' + w.n] || {}).d || {}; rows.push([x.d.date, ['', '1st job', '2nd job', 'Afternoon'][x.d.slot] || '', jbText_(x.d.job, 120), jbText_(x.d.area, 60), w.n, (w.m || []).map(k).join(', '), x.d.dir || '', jbText_(lines(x).concat(x.d.note || []).filter(Boolean).join('\n'), 3000), t.s || '', t.f || '', out[x.d.date], x.id, '', (w.m || []).map(td).join(', '), jbText_(w.t, 400)]); });
   });
-  rows.forEach(r => { sig[r[0]] = (sig[r[0]] || '') + [r[1], r[2], r[4], r[6], r[7], r[13]].join('|') + '\n'; }); rows.forEach(r => { r[12] = jbHash_(sig[r[0]], 8); });   /* Version changes when the jobs do, not when somebody ticks one */
+  rows.forEach(r => { sig[r[0]] = (sig[r[0]] || '') + [r[1], r[2], r[4], r[6], r[7], r[13], r[14]].join('|') + '\n'; }); rows.forEach(r => { r[12] = jbHash_(sig[r[0]], 8); });   /* Version changes when the jobs do, not when somebody ticks one */
   const sh = jbTab_('Board'), last = sh.getLastRow(), w = JB_HEAD.Board.length;
   if (rows.length) sh.getRange(2, 1, rows.length, w).setNumberFormat('@').setValues(rows);
   if (last - 1 > rows.length) sh.getRange(2 + rows.length, 1, last - 1 - rows.length, w).clearContent();
