@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1b22"><meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Vegetation">
+<meta name="description" content="Tree records and planting plans for Ranfurlie course staff.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
+<title>Ranfurlie Vegetation</title>
+<link rel="stylesheet" href="leaflet.css">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div id="map" aria-label="Map of the trees"></div>
+<div class="top">
+  <div class="title glass"><div class="k"><span class="live" id="dot"></span><span id="upd">Loading</span></div><h1 class="t">Vegetation</h1></div>
+  <div class="sp"></div>
+  <button class="icbtn glass" id="fd" aria-label="Find a tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.500 4.500"/></svg></button>
+  <button class="icbtn glass" id="lyr" aria-label="Layers" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+</div>
+<div class="pop glass" id="pop"></div>
+<div class="legend glass" id="key" hidden></div>
+<button class="icbtn glass" id="loc" aria-label="Where am I"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 4.500 20.300l.7.7L12 18l6.800 3 .7-.7z"/></svg></button>
+<div class="toast glass" id="toast" role="status"></div>
+<div class="sheet glass" id="sheet"><div class="grab" id="grab"><i></i></div><div class="head" id="hd"></div><div class="scroll" id="sc"></div></div>
+<div class="tool glass" id="tool" hidden></div>
+<div id="lock"></div>
+<script src="leaflet.js"></script>
+<script>
+"use strict";
+{
+/*JS*/
+}
+</script>
+</body>
+</html>

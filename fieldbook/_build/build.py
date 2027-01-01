@@ -1,6 +1,6 @@
 """Field book. python3 fieldbook/_build/build.py <public_dash or repo folder> <members site folder>  ->  <first>/fieldbook/ (staff) and <second>/book/ (members)
 species.js = the species (names, facts, search words, local record counts), core.js = shared parts, staff.js / members.js = the two pages, look.css = the look.
-Trees: page_trees.html, trees.css, trees.js, lib/ (Leaflet) -> <first>/fieldbook/trees/. Code only: the tree records stay in the Google Sheet behind the passcode.
+Trees moved to their own staff page on 2 Jan 2027: vegetation/_build/. fieldbook/trees/ only forwards there, and vegetation/_build/build.py writes it. FieldBook.gs here is still the saving side for both.
 Members only: page_members.html, members.css, season.js (what to look for each month, also read by the front page), calls/ and calls.json (short recordings, and who made them) and snapshot.js (the one-page picture)."""
 import sys,os,re,json,shutil,glob
 H=os.path.dirname(os.path.abspath(__file__)); A=os.path.join(H,'art') if os.path.isdir(os.path.join(H,'art')) else os.path.join(H,'..','art'); K=H if os.path.exists(os.path.join(H,'course.webp')) else os.path.join(H,'..'); rd=lambda f:open(os.path.join(H,f),encoding='utf-8').read()
@@ -43,11 +43,6 @@ def cp(a,b):
 def w(p,t): os.makedirs(os.path.dirname(p),exist_ok=True); open(p,'w',encoding='utf-8',newline='\n').write(t)
 S=os.path.join(sys.argv[1],'fieldbook'); M=os.path.join(sys.argv[2],'book')
 w(S+'/index.html',page('staff.js',TITLE='Field book, staff',DESC='Log wildlife and plants at Ranfurlie.',HC='s',HEAD='<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">',PILL='<div class="pill" id="st" hidden></div>',FAB='<button class="fab" id="fab">Log a sighting</button>',LOCK='<div id="lock"></div>'))
-CACHE=re.search(r'const C="([^"]+)"',rd('sw.js')).group(1)
-tp=rd('page_trees.html').replace('/*CSS*/',rd('look.css')+rd('trees.css')).replace('/*JS*/',rd('trees.js')).replace('/*API*/',api).replace('/*CACHE*/',CACHE)
-assert not re.search(r'-38\.1[12]\d{3,}.{0,40}145\.24\d{3,}.{0,200}(High|Moderate)',tp),'tree records must never be in the page'
-w(S+'/trees/index.html',tp)
-for f in ('leaflet.js','leaflet.css'): cp(os.path.join(H,'lib',f),S+'/trees/'+f)
 w(M+'/index.html',page('members.js',html='page_members.html',css=rd('members.css'),only=members,TITLE='Ranfurlie field book',DESC='The birds, animals, insects and plants found on the course at Ranfurlie Golf Club.',HEAD='<meta property="og:title" content="Ranfurlie field book"><meta property="og:description" content="The birds, animals, insects and plants found on the course."><meta property="og:image" content="https://andranf.github.io/ranfurlie-today/book/og.jpg"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">',FAB='<button class="fab" id="fab" hidden>Log a find</button>'))
 sp=[s for s in SPS if s['id'] not in OFF]; calls={k:v for k,v in json.loads(rd('calls.json')).items() if k not in OFF}; cols=dict((a,c) for a,b,c in json.loads(re.search(r'const PG=(\[\[.*?\]\]);',rd('core.js')).group(1)))
 w(M+'/season.js',rd('season.js')+'/* added by build.py: names and page colours, flowering months and who recorded the calls */\nwindow.RF.sp='+json.dumps({s['id']:[s['n'],s['p']] for s in sp},ensure_ascii=False,separators=(',',':'))+';window.RF.bloom='+json.dumps({s['id']:s['f'] for s in sp if s.get('f')},separators=(',',':'))+';window.RF.call='+json.dumps(calls,ensure_ascii=False,separators=(',',':'))+';window.RF.col='+json.dumps(cols,separators=(',',':'))+';\n')
