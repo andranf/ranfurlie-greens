@@ -14,10 +14,13 @@
  *
  *   POST fbPending / fbDecide {review}  member finds waiting, and approve or deny (review passcode only)
  *
- * TREES (29 Dec 2026), page fieldbook/trees/. Staff use the staff passcode. Tree contractors have their own, which opens the trees and NOTHING else here.
+ * TREES (29 Dec 2026), page vegetation/ (fieldbook/trees/ until 2 Jan 2027, which now forwards there). Staff use the staff passcode. Tree contractors have their own, which opens the trees and NOTHING else here.
  *   POST fbtLogin {code}   POST fbtData {token, rev, chk, arev}   POST fbtSave {token, items}   POST fbtPhoto / fbtGetPhotos {token, id(s)}
  *   "Trees 2024" tab = the arborist's audit, never changed. "Tree log" tab = everything since, ADD ONLY. Risk ratings and work still to do are in there,
  *   so none of it ever goes in a public file.
+ *
+ * PLANTING PLANS (2 Jan 2027), same page, staff passcode ONLY: a contractor's passcode is refused and is never sent a plan.
+ *   POST fbpSave {token, items}   plans come back with fbtData when the page sends prev. "Planting plans" tab is ADD ONLY: every save is a new row, the last one counts.
  *
  * MEMBER FINDS come in through a SEPARATE web address, the deployment "Field book members inbox". It is made from a version saved with
  * FB_GATE = 'members', and that version answers fbmSend and fbmStatus and NOTHING ELSE in this project, so the address on the
@@ -35,7 +38,8 @@ const FB_HEAD = {
   'Member finds': ['Sent at', 'ID', 'Status', 'Member name', 'Says it is', 'Count', 'Seen at', 'Where', 'Latitude', 'Longitude', 'Location from', 'Note', 'Photo ID', 'Decided at', 'Decided as', 'Reason given', 'Data', 'Phone'],
   Settings: ['Setting', 'Value', 'What it does'],
   'Trees 2024': ['Tag', 'Area', 'Position', 'Botanical name', 'Common name', 'Origin', 'Height m', 'Canopy radius m', 'Trunk width cm', 'Age', 'Health', 'Structure', 'What was seen', 'Arborist comments', 'Priority', 'Recommended work', 'Work detail', 'Useful life', 'Audit map', 'Casey register no', 'Latitude', 'Longitude', 'Position from'],
-  'Tree log': ['Changed at', 'Saved at', 'ID', 'Tag', 'What', 'Date', 'Who', 'From', 'Species', 'Area', 'Work done', 'Priority now', 'Note', 'Photos', 'Latitude', 'Longitude', 'Removed', 'Data', 'Client ID', 'Device']
+  'Tree log': ['Changed at', 'Saved at', 'ID', 'Tag', 'What', 'Date', 'Who', 'From', 'Species', 'Area', 'Work done', 'Priority now', 'Note', 'Photos', 'Latitude', 'Longitude', 'Removed', 'Data', 'Client ID', 'Device'],
+  'Planting plans': ['Changed at', 'Saved at', 'ID', 'Plan', 'Status', 'Who', 'Where', 'Size m2', 'Plant in', 'Trees coming out', 'What goes in', 'Notes', 'Removed', 'Data', 'Client ID', 'Device']
 };
 const FB_HIDE = ['bandicoot', 'orchid'];   // where these are never leaves the staff side
 const FB_MAX = 60;
@@ -47,7 +51,7 @@ const FB_LIMIT = { day: 150, hour: 50, phone: 12, waiting: 300 };   // member fi
   const g = globalThis, prevGet = g.doGet, prevPost = g.doPost;
   if (typeof prevGet !== 'function' || typeof prevPost !== 'function') return;
   const act = { fbLogin: b => fbLogin_(b), fbData: b => fbData_(b), fbSave: b => fbSave_(b), fbPhoto: b => fbPhoto_(b), fbGetPhotos: b => fbGetPhotos_(b), fbPending: b => fbPending_(), fbDecide: b => fbDecide_(b) };
-  const tree = { fbtLogin: b => fbtLogin_(b), fbtData: fbtData_, fbtSave: fbtSave_, fbtPhoto: fbtPhoto_, fbtGetPhotos: fbtGetPhotos_ };
+  const tree = { fbtLogin: b => fbtLogin_(b), fbtData: fbtData_, fbtSave: fbtSave_, fbtPhoto: fbtPhoto_, fbtGetPhotos: fbtGetPhotos_, fbpSave: fbpSave_ };
   if (FB_GATE === 'members') { g.doGet = fbMemGet_; g.doPost = fbMemPost_; return; }
   g.doGet = function (e) {
     const p = (e && e.parameter) || {};
@@ -348,6 +352,7 @@ function fbtRows_() {
 function fbtData_(b, role) {
   const out = { ok: true, role: role };
   if (b.chk) { const a = fbtAudit_(), h = sha_(JSON.stringify(a)).slice(0, 16); out.arev = h; if (String(b.arev || '') !== h) { out.head = FB_HEAD['Trees 2024']; out.trees = a; } }
+  if (role === 'staff' && b.prev !== undefined) { const pl = fbTab_('Planting plans').getLastRow(); out.prev = pl; if (String(b.prev || '') !== String(pl)) { const q = fbpRows_().items; out.plans = Object.keys(q).map(k => q[k]); } }
   const last = fbTab_('Tree log').getLastRow();
   if (String(b.rev || '') === String(last)) { out.same = true; out.rev = last; return out; }
   const r = fbtRows_(); out.rev = r.rev;
@@ -400,6 +405,50 @@ function fbtSave_(b, role) {
 function fbtPhoto_(b) { if (!/^PTR-[A-Z0-9]{8,38}$/.test(String(b.id || ''))) throw new Error('Bad photo.'); return fbPhoto_(b); }
 function fbtGetPhotos_(b) { const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter(i => /^PTR-[A-Z0-9]{8,38}$/.test(i)); if (!ids.length) return { ok: true, photos: {} }; return fbGetPhotos_({ ids: ids, full: b.full }); }
 
+/* ---- planting plans, staff only ---- */
+const FBP_ST = { idea: 'Idea', plan: 'Planned', done: 'Planted' }, FB_TP = n => FB_HEAD['Planting plans'].indexOf(n);
+function fbpRows_() {
+  const sh = fbTab_('Planting plans'), l = sh.getLastRow(), o = {};
+  if (l > 1) sh.getRange(2, 1, l - 1, FB_HEAD['Planting plans'].length).getValues().forEach(r => {
+    const id = String(r[FB_TP('ID')] || ''), ts = Number(r[FB_TP('Changed at')]) || 0; if (!id || (o[id] && o[id].ts > ts)) return;
+    let d; try { d = JSON.parse(String(r[FB_TP('Data')])); } catch (e) { return; }
+    o[id] = { id: id, ts: ts, who: String(r[FB_TP('Who')]), del: String(r[FB_TP('Removed')]) === 'Yes' ? 1 : 0, d: d };
+  });
+  return { rev: l, items: o };
+}
+function fbpClean_(it, now, tags) {
+  const id = String((it && it.id) || ''), s = it && it.d, who = fbText_(it && it.who, 80), num = (v, a, b, n) => { const x = Number(v); if (!(x >= a && x <= b)) throw new Error('Bad ' + n + '.'); return x; }, long = (v, n) => String(v || '').replace(/[\u0000-\u0009\u000b-\u001f]+/g, ' ').trim().slice(0, n), key = v => { if (!/^[a-z0-9]{3,20}$/.test(String(v))) throw new Error('Bad species.'); return String(v); };
+  if (!/^N[A-Z0-9]{4,40}$/.test(id)) throw new Error('Bad ID.');
+  if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('Nothing to save.');
+  if (who.length < 2) throw new Error('Put your name in first.');
+  const d = { nm: long(s.nm, 60).replace(/\n/g, ' '), st: String(s.st), wh: long(s.wh, 80), m2: Math.round(num(s.m2, 10, 200000, 'size')), look: String(s.look), wet: String(s.wet || 'ok'), yr: num(s.yr, 2024, 2045, 'year'), nt: long(s.nt, 2000), sun: s.sun === 0 ? 0 : 1, tight: num(s.tight || 1, .3, 3, 'spacing'), grass: num(s.grass || 0, 0, 10, 'grass') };
+  if (d.nm.length < 2) throw new Error('Give the plan a name.'); if (!Object.prototype.hasOwnProperty.call(FBP_ST, d.st)) throw new Error('Bad status.'); if (!/^(wood|screen|clump|under)$/.test(d.look)) throw new Error('Bad look.'); if (!/^(dry|ok|wet)$/.test(d.wet)) throw new Error('Bad ground.');
+  if (!Array.isArray(s.p) || !s.p.length || s.p.length > 40) throw new Error('Trace the area again.'); let n = 0;
+  d.p = s.p.map(r => { if (!Array.isArray(r) || r.length < 3) throw new Error('Trace the area again.'); n += r.length; if (n > 1500) throw new Error('That outline is too detailed. Trace it again.'); return r.map(q => [num(q[0], -38.1265, -38.1145, 'spot'), num(q[1], 145.2355, 145.2532, 'spot')]); });
+  d.rm = (Array.isArray(s.rm) ? s.rm : []).slice(0, 600).map(Number); if (!d.rm.every(g => tags[String(g)])) throw new Error('No tree has that tag.');
+  d.mix = (Array.isArray(s.mix) ? s.mix : []).slice(0, 40).map(m => ({ k: key(m.k), n: Math.round(num(m.n, 1, 100000, 'number')), s: fbText_(m.s, 60) }));
+  d.dots = (Array.isArray(s.dots) ? s.dots : []).slice(0, 700).map(q => [key(q[0]), num(q[1], -38.1265, -38.1145, 'spot'), num(q[2], 145.2355, 145.2532, 'spot')]);
+  if (d.st === 'done') { if (!/^20\d\d-\d\d-\d\d$/.test(String(s.on)) || isNaN(Date.parse(s.on)) || Date.parse(s.on) > now + 864e5) throw new Error('Check the planting date.'); d.on = String(s.on); }
+  if (JSON.stringify(d).length > 48000) throw new Error('That plan is too big to keep as one. Split the area in two.');
+  let ts = Math.round(Number(it.ts)) || now; if (ts > now + 60000) ts = now;
+  return { id: id, d: d, who: who, ts: ts, del: it.del ? 'Yes' : '', cid: String(it.cid || '').slice(0, 60) };
+}
+function fbpSave_(b, role) {
+  if (role !== 'staff') throw new Error('Planting plans are for course staff.');
+  const list = Array.isArray(b.items) ? b.items : [], now = Date.now(), ok = [], bad = [], done = []; if (!list.length || list.length > 20) throw new Error('Send between 1 and 20 plans at a time.');
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const tags = {}; fbtAudit_().forEach(r => { tags[String(r[0])] = 1; }); const sh = fbTab_('Planting plans'), H = FB_HEAD['Planting plans'], l0 = sh.getLastRow(), seen = {};
+    if (l0 > 1) sh.getRange(2, FB_TP('Client ID') + 1, l0 - 1, 1).getValues().forEach(r => { if (r[0]) seen[String(r[0])] = 1; });
+    list.forEach(it => { try { ok.push(fbpClean_(it, now, tags)); } catch (err) { bad.push({ cid: String((it && it.cid) || ''), error: msg_(err) }); } });
+    const at = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), rows = [];
+    ok.forEach(o => { done.push(o.cid); if (o.cid && seen[o.cid]) return; if (o.cid) seen[o.cid] = 1; const d = o.d;
+      rows.push([o.ts, at, o.id, fbText_(d.nm, 60), FBP_ST[d.st], o.who, fbText_(d.wh, 80), d.m2, d.st === 'done' ? d.on : 'Winter ' + d.yr, fbText_(d.rm.join(', '), 3000), fbText_(d.mix.map(m => m.n + ' ' + (m.s || m.k)).join(', '), 3000), fbText_(d.nt, 2000), o.del, JSON.stringify(d), o.cid, fbText_(b.ua, 160)]); });
+    if (rows.length) { const l = sh.getLastRow(), need = l + rows.length - sh.getMaxRows(), num = ['Changed at', 'Size m2']; if (need > 0) sh.insertRowsAfter(sh.getMaxRows(), need + 200); const g = sh.getRange(l + 1, 1, rows.length, H.length); g.setNumberFormats(rows.map(() => H.map(h => (num.indexOf(h) < 0 ? '@' : 'General')))); g.setValues(rows); SpreadsheetApp.flush(); }
+    return { ok: true, done: done, bad: bad, prev: sh.getLastRow() };
+  } finally { lock.releaseLock(); }
+}
+
 /* ---- check it from the editor: saves one sighting, one survey and one photo, reads them back, then takes its own rows and file out ---- */
 function fbSelfTest() {
   const post = o => JSON.parse(doPost({ postData: { contents: JSON.stringify(o) } }).getContent()), get = p => JSON.parse(doGet({ parameter: p }).getContent()), out = [];
@@ -438,11 +487,16 @@ function fbSelfTest() {
   const mine = tk => post({ action: 'fbtData', token: tk }).items.filter(x => x.id.indexOf(X) === 0), tc = mine(ct), tf = mine(t); say('trees: contractor sees no staff names', tc.length === 3 && tc.filter(x => x.who === 'Course staff').length === 2 && tf.filter(x => x.who === 'Self Test').length === 2);
   say("trees: contractor can't change a staff entry", tsv(ct, [te(1, { del: 1 })]).bad.length === 1); say('trees: contractor can undo their own', tsv(ct, [te(3, { del: 1, d: { g: 1054, k: 'limb', on: day, n: 'self test' } })]).done.length === 1 && mine(ct).filter(x => x.id === X + 3)[0].del === 1);
   say('trees: bad ones refused', tsv(t, [te(4, { d: { g: 9999, k: 'note', on: day, n: 'self test' } }), te(5, { d: { g: 1, k: 'nope', on: day, n: 'self test' } }), te(6, { d: { g: 1, k: 'move', on: day, la: -37.8, lo: 145 } }), te(7, { d: { g: 1, k: 'fine', on: '2031-01-01' } })]).bad.length === 4);
-  say("trees: not on the members' address or in the public feed", ['fbtLogin', 'fbtData', 'fbtSave', 'fbtPhoto', 'fbtGetPhotos'].every(x => mp({ action: x, token: t, code: code }).error === 'Not available.') && !/TTESTTEST|self test/.test(JSON.stringify(get({ action: 'fbPublic' }))));
+  const pln = (i, o, who) => Object.assign({ id: 'NTESTTEST' + i, cid: 'NTESTTEST' + i + Math.random(), who: who || 'Self Test', ts: Date.now(), d: { nm: 'Self test', st: 'idea', wh: 'Hole 8', m2: 400, look: 'wood', yr: 2027, p: [[[-38.12, 145.244], [-38.12, 145.245], [-38.121, 145.245]]], rm: [1054], mix: [{ k: 'sheoak', n: 4, s: 'Drooping She-oak' }], dots: [['sheoak', -38.1203, 145.2447]], nt: 'self test' } }, o || {}), ps = (tk, items) => post({ action: 'fbpSave', token: tk, ua: 'self test', items: items }), pd = tk => post({ action: 'fbtData', token: tk, prev: '' });
+  say('plans: staff save', ps(t, [pln(1)]).done.length === 1); const pb = (pd(t).plans || []).filter(x => x.id === 'NTESTTEST1')[0]; say('plans: reads back', pb && pb.d.mix[0].n === 4 && pb.d.p[0].length === 3 && pb.d.rm[0] === 1054);
+  say('plans: contractor gets none and saves none', !('plans' in pd(ct)) && !('prev' in pd(ct)) && !ps(ct, [pln(2)]).ok); say('plans: no passcode, nothing', post({ action: 'fbpSave', items: [pln(3)] }).locked === true);
+  say('plans: bad ones refused', ps(t, [pln(4, { d: {} }), pln(5, { d: Object.assign({}, pln(5).d, { rm: [99999] }) }), pln(6, { d: Object.assign({}, pln(6).d, { p: [[[-37.8, 145], [-37.8, 145.1], [-37.9, 145]]] }) }), pln(7, { d: Object.assign({}, pln(7).d, { st: 'done', on: '2031-01-01' }) })]).bad.length === 4);
+  say('plans: taken out but kept in the sheet', ps(t, [pln(1, { del: 1 })]).done.length === 1 && pd(t).plans.filter(x => x.id === 'NTESTTEST1')[0].del === 1);
+  say("trees: not on the members' address or in the public feed", ['fbtLogin', 'fbtData', 'fbtSave', 'fbtPhoto', 'fbtGetPhotos', 'fbpSave'].every(x => mp({ action: x, token: t, code: code }).error === 'Not available.') && !/TTESTTEST|self test/.test(JSON.stringify(get({ action: 'fbPublic' }))));
   fbBinPhoto_(PT); fbBinPhoto_('PTEST1'); fbBinPhoto_('P' + M + 1);
-  const MINE = /^([SVCP]TEST\d|[SAP]?MTESTTESTTEST\d|TTESTTEST\d|PTR-TESTTEST\d)$/;   // only rows this test made
-  const wipe = (tab, col) => { const n = tab.getLastRow(); for (let i = n; i > Math.max(1, n - 40); i--) if (MINE.test(String(tab.getRange(i, col, 1, 1).getValues()[0][0]))) tab.deleteRows(i, 1); }, has = (tab, col) => { const n = tab.getLastRow(); return n > 1 && tab.getRange(2, col, n - 1, 1).getValues().some(r => MINE.test(String(r[0]))); }, F = fbTab_('Member finds'), TL = fbTab_('Tree log');
-  [[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3]].forEach(q => wipe(q[0], q[1])); say('cleared up', ![[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3]].some(q => has(q[0], q[1])));
+  const MINE = /^([SVCP]TEST\d|[SAP]?MTESTTESTTEST\d|TTESTTEST\d|PTR-TESTTEST\d|NTESTTEST\d)$/;   // only rows this test made
+  const wipe = (tab, col) => { const n = tab.getLastRow(); for (let i = n; i > Math.max(1, n - 40); i--) if (MINE.test(String(tab.getRange(i, col, 1, 1).getValues()[0][0]))) tab.deleteRows(i, 1); }, has = (tab, col) => { const n = tab.getLastRow(); return n > 1 && tab.getRange(2, col, n - 1, 1).getValues().some(r => MINE.test(String(r[0]))); }, F = fbTab_('Member finds'), TL = fbTab_('Tree log'), PP = fbTab_('Planting plans');
+  [[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3], [PP, 3]].forEach(q => wipe(q[0], q[1])); say('cleared up', ![[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3], [PP, 3]].some(q => has(q[0], q[1])));
   say('ping', get({ action: 'ping' }).ok); say('clip log', get({ action: 'clipData' }).ok); say('survey tool', get({ action: 'surveyData' }).ok);
   Logger.log(out.join('\n') + '\n' + (out.some(x => /^FAIL/.test(x)) ? 'SOMETHING FAILED' : 'ALL GOOD'));
 }
