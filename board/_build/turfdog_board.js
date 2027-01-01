@@ -4,9 +4,10 @@
 //   TDB.read(date)            all three shifts as rows [date, slot, job, person, machines, direction, card note, just for them]
 //   TDB.want(date, board)     turns rows of the job board's Board tab (its columns, as read) into the same rows, with TurfDog's own job and machine names
 //   TDB.same(rows, want)      {ok, missing, extra}: person, job, machines and direction. TDB.notes(rows, want) = card notes that differ
-//   TDB.apply(date, want, last) makes TurfDog's day match `want`: adds cards, moves people, machines, direction, notes for today only. Log in TDB.log
-//                             `last` = the rows we put there last time. Only people in `last` are ever taken off; anyone else on TurfDog was put there by hand: left, and listed in `kept`
-//                             gives {ok, rows, kept, noMach}. Check with a fresh load: TDB.check(read rows, rows, kept)
+//   TDB.isSet(date)           what is already on TurfDog for that day, any shift: [] = empty
+//   TDB.apply(date, want)     fills an EMPTY TurfDog day from `want`. Andy, 1 Jan 2027: "If a TurfDog board is already set, don't edit it please". A day with any card on it is refused and not touched.
+//                             gives {ok, rows, noMach}, or {ok:false, set:true}. Check with a fresh load: TDB.check(read rows, rows)
+//   TDB.apply(date, want, rows) only to finish a copy this same run started: `rows` = what it put there. Refused if anyone else is on the day by then
 window.TDB = (() => {
   const W = ms => new Promise(r => setTimeout(r, ms)), T = e => ((e && e.innerText) || '').replace(/\s+/g, ' ').trim(), K = s => String(s || '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim(), J = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const DAY = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), /, LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], X = 'M18 6', log = [];
@@ -74,8 +75,10 @@ window.TDB = (() => {
   }
   async function unnote(job) { const c = box(job), b = c && [...c.querySelectorAll('button')].find(x => T(x) === 'Delete'); if (!b) return 'no note'; if (!/Today only/i.test(T(noteBox(c)))) return 'saved note, left'; b.click(); await W(1500); return noteOf(box(job)) ? 'NOTE STILL THERE' : 'note off'; }
   async function off(job) { const c = box(job); if (!c) return 'not there'; if (c.querySelector(RM)) return 'still has people on it, left'; c.querySelector('button').click(); await W(1200); return box(job) ? 'still there' : 'removed'; }
+  async function isSet(d) { const got = await go(d); if (got !== want1(d)) return ['page shows ' + got]; const o = []; for (const n of [1, 2, 3]) { await shift(n); const r = await settled(d, n); r.forEach(q => o.push([String(n), q[2], q[3]])); [...document.querySelectorAll('h3')].map(T).filter(j => box(j) && !r.some(q => q[2] === j)).forEach(j => o.push([String(n), j, ''])); } await shift(1); return o; }
   async function apply(d, w, last) {
-    log.length = 0; last = last || []; const say = (...a) => log.push(a.join(' ')), got = await go(d), fin = [], kept = [], noMach = []; if (got !== want1(d)) return { ok: false, stop: 'page shows ' + got };
+    log.length = 0; const say = (...a) => log.push(a.join(' ')), there = await isSet(d), fin = [], kept = [], noMach = []; if (/^page shows/.test(there[0])) return { ok: false, stop: there[0] };
+    if (there.length && !(last && last.length && there.every(t => !t[2] || last.some(r => r[1] === t[0] && K(r[3]) === K(t[2]))))) return { ok: false, set: true, stop: 'TurfDog already has a board for this day: left alone', there }; last = last || [];
     for (const n of ['1', '2', '3']) {
       const R = w.filter(r => r[1] === n), P = last.filter(r => r[1] === n); await shift(+n); await settled(d, n); const before = [...cards().keys()].map(c => T(c.querySelector('h3'))); if (!R.length && !before.length) continue; const jobs = [...new Set(R.map(r => r[2]))], miss = {};
       for (const j of jobs) { const a = await add(j); if (a !== 'there') say(n, j, a); if (a === 'NOT ADDED') return { ok: false, stop: j + ' could not be added' }; }
@@ -96,5 +99,5 @@ window.TDB = (() => {
   const check = (rows, fin, kept) => { const k = (kept || []).map(r => r[1] + '|' + K(r[3])), a = rows.filter(r => k.indexOf(r[1] + '|' + K(r[3])) < 0).map(r => fin.some(f => f[1] === r[1] && J(f[2]) === J(r[2]) && !f[5]) ? [...r.slice(0, 5), '', ...r.slice(6)] : r), z = same(a, fin), n = notes(a, fin).filter(q => fin.some(r => r[1] + '|' + J(r[2]) === q && r[6])); return { ok: z.ok && !n.length, missing: z.missing, extra: z.extra, notes: n }; };
   /* run something long without the 45 s limit: TDB.bg('apply', d, w), then look at TDB.res.apply until it is filled */
   const res = {}; function bg(f, ...a) { res[f] = null; api[f](...a).then(r => { res[f] = r || {}; }).catch(e => { res[f] = { error: String(e && e.stack || e).slice(0, 400) }; }); return 'started'; }
-  const api = { go, read, who, want, same, notes, check, apply, tasks, add, assign, mach, dir, note, unnote, off, on, cards, shift, shown, log, res, bg }; return api;
+  const api = { go, read, isSet, who, want, same, notes, check, apply, tasks, add, assign, mach, dir, note, unnote, off, on, cards, shift, shown, log, res, bg }; return api;
 })(); 'TDB ready';
