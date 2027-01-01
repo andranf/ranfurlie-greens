@@ -391,8 +391,9 @@ function vBoard(){const d=V.date,x=ctx(d),e=builder();let h="";
 /* TurfDog is still the crew's board: this says whether the day has got there */
 const stampOf=ts=>{const q=melb(new Date(ts));return q.d+" "+q.t},COPY=["17:22","20:22","04:22"];
 function tdLine(d,x){if(d<today())return"";const c=(DB.copies||{})[d];if(!isOut(d))return"";const last=Math.max(0,...items().filter(q=>q.kind==="card"&&q.d.date===d).map(q=>q.ts||0)),when=a=>(a.slice(0,10)===today()?"":JB.dShort(a.slice(0,10))+" ")+JB.clock(a.slice(11,16)),done=c&&/^done/i.test(c.res),chg=done&&last&&stampOf(last)>c.at;
+  const late=d===today()&&now().t>"04:22";if(late&&!c)return"";   /* today is only copied before the crew start */
   const nx=COPY.map(t=>t).sort().find(t=>t>now().t)||COPY.slice().sort()[0];
-  return '<p class="td'+(c&&!done?" o":"")+'">'+(done&&!chg?ic("ok"):"")+esc(done&&!chg?"On TurfDog since "+when(c.at):done?"Changed since it went to TurfDog. The change goes over at "+JB.clock(nx):c?"Not on TurfDog yet: "+(c.note||c.res):"Goes to TurfDog at "+JB.clock(nx))+".</p>"}
+  return '<p class="td'+(c&&!done?" o":"")+'">'+(done&&!chg?ic("ok"):"")+esc(done&&!chg?"On TurfDog since "+when(c.at)+(c.note?". "+c.note.replace(/\.$/,""):""):done?"Changed since it went to TurfDog. "+(late?"Today isn't copied again, so change it there too":"The change goes over at "+JB.clock(nx)):c?"Not on TurfDog yet: "+(c.note||c.res):"Goes to TurfDog at "+JB.clock(nx))+".</p>"}
 function todayLine(d){if(d!==today())return"";const q=dryNow(),w=waterNow(),z=sandNow(),o=[];if(q)o.push("Driest greens: "+q.g.slice(0,3).map(g=>g[0]+" ("+Math.round(g[1])+"%)").join(", "));if(z)o.push(sandT(z));if(w)o.push("Heads that failed last night: "+some(w.bad,8));return o.length?'<p class="td">'+esc(o.join(". "))+".</p>":""}
 /* the bunker, irrigation, drainage and grounds lists. A job already on a board from here on doesn't show twice */
 const SRC={bunkers:["Bunkers","Bunker repairs","Bunkers"],irrigation:["Irrigation","Irrigation repairs","Irrigation"],drainage:["Drainage","Drainage Works","Course"],grounds:["Grounds","Grounds jobs","Grounds"]};
