@@ -1,14 +1,14 @@
 {
  "build_label": "week of 2 January 2027",
- "built": "2027-01-02T05:41+1100",
- "asof": "2026-12-31",
- "asof_label": "Thu 31 Dec",
- "asof_long": "Thursday 31 December 2026",
+ "built": "2027-01-02T06:19+1100",
+ "asof": "2027-01-01",
+ "asof_label": "Fri 1 Jan",
+ "asof_long": "Friday 1 January 2027",
  "latest": {
-  "t": 14.0,
-  "cool": 0.558,
-  "warm": 0.0524,
-  "label": "Thu 31 Dec"
+  "t": 17.1,
+  "cool": 0.873,
+  "warm": 0.1392,
+  "label": "Fri 1 Jan"
  },
  "model": {
   "cool_opt": 20.0,
@@ -18,13 +18,6 @@
   "crossover": 24.84
  },
  "hist": [
-  {
-   "d": "2026-12-02",
-   "lab": "2 Dec",
-   "t": 22.8,
-   "c": 0.881,
-   "w": 0.5035
-  },
   {
    "d": "2026-12-03",
    "lab": "3 Dec",
@@ -227,15 +220,22 @@
    "t": 14.0,
    "c": 0.558,
    "w": 0.0524
+  },
+  {
+   "d": "2027-01-01",
+   "lab": "1 Jan",
+   "t": 17.1,
+   "c": 0.873,
+   "w": 0.1392
   }
  ],
  "stats": {
-  "cool14": 0.712,
-  "cool14_prev": 0.872,
-  "warm14": 0.38562840979576507,
-  "warm14_prev": 0.2315805458083223,
-  "clip14": 7.97,
-  "gvx21": 28.7
+  "cool14": 0.715,
+  "cool14_prev": 0.862,
+  "warm14": 0.3869656248231532,
+  "warm14_prev": 0.2256869571285612,
+  "clip14": 7.8,
+  "gvx21": 27.4
  },
  "headline_hist": "Heat has <em>eased</em> greens GP",
  "forecast": {
@@ -245,84 +245,84 @@
     "d": "2027-01-02",
     "dow": "Sat",
     "lab": "2 Jan",
-    "tmax": 23.3,
-    "tmin": 12.2,
-    "t": 17.8,
-    "c": 0.9197,
-    "w": 0.1667,
+    "tmax": 23.8,
+    "tmin": 12.7,
+    "t": 18.2,
+    "c": 0.9506,
+    "w": 0.1904,
     "hot": false
    },
    {
     "d": "2027-01-03",
     "dow": "Sun",
     "lab": "3 Jan",
-    "tmax": 23.3,
-    "tmin": 12.0,
+    "tmax": 23.4,
+    "tmin": 11.8,
     "t": 17.6,
-    "c": 0.9128,
-    "w": 0.1623,
+    "c": 0.9092,
+    "w": 0.1601,
     "hot": false
    },
    {
     "d": "2027-01-04",
     "dow": "Mon",
     "lab": "4 Jan",
-    "tmax": 24.6,
-    "tmin": 12.2,
-    "t": 18.4,
-    "c": 0.9586,
-    "w": 0.1979,
+    "tmax": 23.9,
+    "tmin": 12.6,
+    "t": 18.2,
+    "c": 0.9506,
+    "w": 0.1904,
     "hot": false
    },
    {
     "d": "2027-01-05",
     "dow": "Tue",
     "lab": "5 Jan",
-    "tmax": 30.0,
-    "tmin": 11.7,
-    "t": 20.9,
-    "c": 0.9881,
-    "w": 0.3495,
+    "tmax": 30.6,
+    "tmin": 11.4,
+    "t": 21.0,
+    "c": 0.9836,
+    "w": 0.3604,
     "hot": false
    },
    {
     "d": "2027-01-06",
     "dow": "Wed",
     "lab": "6 Jan",
-    "tmax": 29.8,
-    "tmin": 14.2,
-    "t": 22.0,
-    "c": 0.936,
-    "w": 0.4376,
+    "tmax": 27.6,
+    "tmin": 13.4,
+    "t": 20.5,
+    "c": 0.9959,
+    "w": 0.3247,
     "hot": false
    },
    {
     "d": "2027-01-07",
     "dow": "Thu",
     "lab": "7 Jan",
-    "tmax": 21.8,
-    "tmin": 11.3,
-    "t": 16.6,
-    "c": 0.8214,
-    "w": 0.1188,
+    "tmax": 22.3,
+    "tmin": 11.8,
+    "t": 17.1,
+    "c": 0.866,
+    "w": 0.1373,
     "hot": false
    },
    {
     "d": "2027-01-08",
     "dow": "Fri",
     "lab": "8 Jan",
-    "tmax": 32.4,
-    "tmin": 10.3,
-    "t": 21.4,
-    "c": 0.9703,
-    "w": 0.3867,
+    "tmax": 34.5,
+    "tmin": 11.2,
+    "t": 22.9,
+    "c": 0.8744,
+    "w": 0.5077,
     "hot": false
    }
   ]
  },
  "fc_band": [
-  16.6,
-  22.0
+  17.1,
+  22.9
  ],
  "headline_fc": "Close to <em>ideal</em> growing weather for the greens",
  "takeaways": [
@@ -334,7 +334,7 @@
   {
    "tone": "warm",
    "head": "Couch: waking up",
-   "detail": "Warm-season GP averages 26%, best on Wed at 44%. Couch recovers best once GP holds above 50%."
+   "detail": "Warm-season GP averages 27%, best on Fri at 51%. Couch recovers best once GP holds above 50%."
   },
   {
    "tone": "neutral",
