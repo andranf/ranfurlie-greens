@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Ranfurlie sprinklers in 3D: break a head apart, tap a part for its number, and follow the steps to fix it.">
+<title>Ranfurlie Sprinklers</title>
+<style>
+/* Sprinklers, 1 Jan 2027. Built by irrigation/sprinklers/build.py from data.js (numbers and words), geo.js (shapes), app.js and page.html. Do not edit the built page. */
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;--bg:#f2f2f7;--card:#fff;--fg:#1d1d1f;--sec:#5b5b62;--line:rgba(60,60,67,.14);--fill:rgba(120,120,128,.13);--blue:#0071e3;--tint:rgba(0,113,227,.1);--warn:#8a5200;--st1:#f6f8f8;--st2:#dfe5e6;--sh:0 1px 2px rgba(0,0,0,.05),0 10px 30px -18px rgba(0,0,0,.25);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--fg:#f5f5f7;--sec:#a9a9b0;--line:rgba(255,255,255,.12);--fill:rgba(120,120,128,.28);--blue:#409cff;--tint:rgba(64,156,255,.18);--warn:#ffb340;--st1:#d9dfe0;--st2:#aeb8ba;--sh:none;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--fg:#f5f5f7;--sec:#a9a9b0;--line:rgba(255,255,255,.12);--fill:rgba(120,120,128,.28);--blue:#409cff;--tint:rgba(64,156,255,.18);--warn:#ffb340;--st1:#d9dfe0;--st2:#aeb8ba;--sh:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body.lock{overflow:hidden}button,a{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}header{display:flex;align-items:center;gap:12px;margin:2px 0 12px}header h1{font-size:28px;letter-spacing:-.02em;line-height:1.1;margin:0;flex:1}header a{color:var(--blue);text-decoration:none;font-size:15px;min-height:44px;display:inline-flex;align-items:center}.embed header h1,.embed header a{display:none}.embed header{margin:0}
+#cnt{border:0;background:var(--blue);color:#fff;border-radius:99px;padding:0 16px;min-height:44px;font-weight:600;font-size:15px}
+#models{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px;position:relative}#models::-webkit-scrollbar{display:none}
+#models button{flex:none;border:0;background:var(--card);border-radius:16px;padding:9px 15px 10px;text-align:left;box-shadow:var(--sh)}#models b{display:block;font-size:18px;letter-spacing:-.01em;line-height:1.2}#models small{color:var(--sec);font-size:12.5px;white-space:nowrap}#models .on{background:var(--blue);color:#fff}#models .on small{color:rgba(255,255,255,.88)}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--sh)}.card h2{font-size:20px;letter-spacing:-.015em;margin:0 0 8px;line-height:1.2}
+.scard{padding:0;overflow:hidden}
+#stage{position:relative;height:clamp(460px,67svh,660px);background:radial-gradient(120% 90% at 50% 20%,var(--st1),var(--st2));touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#stage.big{position:fixed;inset:0;height:auto;z-index:50;touch-action:none}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:inherit;cursor:grab}#cv:active{cursor:grabbing}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#lead path{stroke:rgba(20,30,35,.55);stroke-width:1.2;fill:none}#lead circle{fill:#1d1d1f;stroke:#fff;stroke-width:1.2}
+.lb{position:absolute;transform:translateX(-50%);border:0;background:rgba(255,255,255,.94);color:#1d1d1f;border-radius:99px;font-size:12px;font-weight:600;line-height:20px;height:22px;padding:0 10px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.16)}.lb::after{content:"";position:absolute;inset:-9px -3px}.lb.st{transform:none;height:26px;line-height:26px;padding:0 6px;text-align:center}.sm .lb{font-size:11px;padding:0 7px}.sm .lb.st{padding:0 4px}.lb.on{background:#0071e3;color:#fff}
+.bar{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:7px;z-index:2;pointer-events:none}.bar>*{pointer-events:auto}.bar button{border:0;min-height:40px;border-radius:99px;padding:0 14px;font-size:14px;font-weight:600;background:rgba(255,255,255,.92);color:#1d1d1f;box-shadow:0 1px 5px rgba(0,0,0,.14);white-space:nowrap}.bar .pri{background:#0071e3;color:#fff}.bar .on{background:#1d1d1f;color:#fff}.bar #bF{margin-left:auto;padding:0;width:40px;display:grid;place-items:center}.bar svg{width:19px;height:19px}
+#stage.big .bar{top:max(12px,env(safe-area-inset-top))}
+#views{position:relative;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:11px 12px}#views::-webkit-scrollbar{display:none}#views button{flex:none;border:0;min-height:40px;border-radius:99px;background:var(--fill);padding:0 14px;font-size:14.5px;font-weight:600}#views .on{background:var(--blue);color:#fff}
+#part p{margin:8px 0 0}.sh{display:flex;gap:10px;align-items:flex-start}.sh>div,.step .sh>b{flex:1;min-width:0}.sh small{display:block;color:var(--sec);font-size:13px}.sh b{font-size:21px;letter-spacing:-.015em;line-height:1.2}.x{border:0;background:var(--fill);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative}.x::after{content:"";position:absolute;inset:-5px}.x svg{width:16px;height:16px}
+.nr{display:flex;align-items:center;gap:12px;background:var(--fill);border-radius:15px;padding:11px 12px 11px 14px;margin-top:10px}.nr>div{flex:1;min-width:0}.nr small{display:block;color:var(--sec);font-size:13px;line-height:1.3}.nr strong{font-size:22px;letter-spacing:.01em;font-variant-numeric:tabular-nums;line-height:1.25}.nr strong.none{font-size:17px;font-weight:600}.nr span{display:inline-block;margin-left:10px;color:var(--sec);font-size:14px}
+.add{border:0;background:var(--blue);color:#fff;font-weight:600;font-size:14.5px;border-radius:99px;min-height:36px;padding:0 15px;flex:none;position:relative}.add::after{content:"";position:absolute;inset:-4px}:root[data-theme=dark] .add,:root[data-theme=dark] .btn.pri{color:#00182f}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.add,.btn.pri,#views .on,#models .on,#models .on small,#cnt){color:#00182f}}:root[data-theme=dark] :is(#views .on,#models .on,#models .on small,#cnt){color:#00182f}
+.tip{background:var(--tint);border-radius:13px;padding:9px 12px;font-size:15px}.nt{color:var(--sec);font-size:14px}.wn{color:var(--warn);font-size:14.5px}.stk{font-size:15px}
+.step .need{color:var(--sec);font-size:14.5px}.step .big{font-size:20px;line-height:1.35;letter-spacing:-.01em;font-weight:600;min-height:5.4em}.dots{display:flex;gap:5px;margin:12px 0}.dots i{height:4px;flex:1;border-radius:9px;background:var(--fill)}.dots .on{background:var(--blue)}.dots .dn{background:var(--blue);opacity:.4}
+.sb{display:flex;align-items:center;gap:8px;margin-top:12px}.sb span{flex:1;text-align:center;color:var(--sec);font-size:14.5px;font-variant-numeric:tabular-nums}.btn{border:0;background:var(--fill);min-height:44px;border-radius:99px;padding:0 20px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.pri{background:var(--blue);color:#fff}.btn:disabled{opacity:.4}#list .sb .btn{flex:1}
+.sw{display:flex;flex-wrap:wrap;gap:7px}.sw button{border:2px solid transparent;background:var(--fill);border-radius:13px;min-height:44px;padding:0 12px 0 9px;display:flex;align-items:center;gap:8px;font-weight:600;font-variant-numeric:tabular-nums}.sw i,.rw i{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);flex:none}.sw .on{border-color:var(--blue);background:var(--tint)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums}th{text-align:left;font-size:13px;color:var(--sec);font-weight:500;padding:4px 0}td{padding:8px 0;border-top:1px solid var(--line)}#nz p,#tail p{margin:8px 0 0}
+.rows{margin-top:6px}.rw{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:7px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left}.rw:first-child{border-top:0}.rw>div{flex:1;min-width:0}.rw b{font-weight:600;font-size:16px;line-height:1.25}.rw small{display:block;color:var(--sec);font-size:13.5px}.rw code{font:600 15px var(--font);font-variant-numeric:tabular-nums}.rw svg{width:16px;height:16px;color:var(--sec);flex:none}.q{border:0;background:var(--fill);width:38px;height:38px;border-radius:50%;display:grid;place-items:center}.qn{min-width:22px;text-align:center}
+.foot{color:var(--sec);font-size:13.5px;margin:18px 2px 0;max-width:72ch}.foot a{color:var(--blue)}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:#1d1d1f;color:#fff;border-radius:99px;padding:11px 20px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}#toast.on{opacity:1;transform:translate(-50%,0)}
+.no3d::after{content:"This phone or browser cannot draw the 3D picture. The numbers and steps below still work.";position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:#1d1d1f}.no3d .bar{display:none}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.left,.right{display:grid;gap:14px}#stage{height:clamp(520px,calc(100svh - 236px),820px)}.embed #stage{height:clamp(480px,calc(100svh - 178px),820px)}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}.card{padding:18px}.scard{padding:0}.lb{font-size:13px;height:24px;line-height:24px}}
+@media (max-width:899px){#part.sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:55;max-height:47svh;overflow:auto;overscroll-behavior:contain;box-shadow:0 0 0 .5px var(--line),0 18px 50px -8px rgba(0,0,0,.45)}.step .big{font-size:18px;min-height:4.05em}.left,.right,.two{display:contents}.scard{order:1}#part{order:2}#list{order:3}#nz{order:4}#jobs{order:5}#flt{order:6}#tail{order:7}#tools{order:8}}
+@media (max-width:400px){.bar button{padding:0 12px;font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Sprinklers</h1><button id="cnt" hidden></button><a href="../ops/#irrigation">Irrigation</a></header>
+<nav id="models" aria-label="Sprinkler"></nav>
+<div class="grid">
+<div class="left">
+<section class="card scard"><div id="stage"><canvas id="cv" role="img" aria-label="3D picture of the sprinkler. Every part is listed by name and number below."></canvas><svg id="lead" aria-hidden="true"></svg><div id="labs"></div><div class="bar"><button id="bA" class="pri">Break apart</button><button id="bI">See inside</button><button id="bP">Run it</button><button id="bF" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button></div></div><div id="views" role="group" aria-label="What to break apart"></div></section>
+<div class="two"><section class="card" id="jobs"></section><section class="card" id="flt"></section></div>
+<section class="card" id="tools"></section>
+</div>
+<div class="right"><section class="card" id="part"></section><section class="card" id="list" hidden></section><section class="card" id="nz"></section><section class="card" id="tail"></section></div>
+</div>
+<p class="foot">Part numbers are from Rain Bird's <a href="https://www.rainbird.com/sites/default/files/media/documents/2024-07/golf_master_parts_book_2024.pdf" target="_blank" rel="noopener">Golf Master Parts Book, May 2024</a>. The steps and checks follow Rain Bird's <a href="https://rainbird.com/media/8563" target="_blank" rel="noopener">rotor manual</a> and <a href="https://rainbird.com/media/2441" target="_blank" rel="noopener">troubleshooting guide</a>. Parts are drawn from the book's drawings to show what goes where, so do not measure from them, and small parts are drawn bigger. Colours are only right where the book names one.</p>
+</div>
+<div id="toast" role="status"></div>
+<script src="../machinery/3d/three-r149.min.js"></script>
+<script>
+"use strict";
+/* Every number here is from Rain Bird's Golf Master Parts Book, May 2024 (catalogue pages 005 to 011 and 014 to 017). br = in brackets in the book: not sold by itself.
+   Throw and flow: Rain Bird 752 tech spec (2020), 2024 and 2019-2020 golf catalogues. Jobs and faults: Rain Bird golf rotor manual and troubleshooting guide, in our words. */
+const C={Beige:'#d9c7a0',Gray:'#9aa0a3',Grey:'#9aa0a3',Red:'#d22f2a',Plum:'#6d2f5b','Light green':'#8fd06a',White:'#f4f4f1',Blue:'#2366c9',Yellow:'#f2c419',Orange:'#f07c1e',Green:'#1f9a4a',Black:'#26282a','Dark brown':'#4f3422',Brown:'#6d4428'};
+/* nozzle: [size, colour, [throw m, L/s] at the first pressure, [..] at the second, stator at the two pressures] */
+const NZ={
+ 752:{bar:[4.8,5.5],l:[[18,'Beige',[9.1,.43],[9.5,.45]],[20,'Grey',[11.3,.53],[11.6,.57]],[22,'Red',[13.4,.64],[13.4,.68]],[24,'Plum',[14.3,.61],[14.6,.64]],[26,'Light green',[15.5,.69],[15.5,.73]],[28,'White',[17.7,1.11],[17.7,1.19]],[32,'Blue',[19.2,1.28],[19.2,1.37]],[36,'Yellow',[20.1,1.47],[20.7,1.56]],[40,'Orange',[20.4,1.66],[20.7,1.76]],[44,'Green',[21.0,1.80],[21.6,1.93]],[48,'Black',[23.2,1.99],[23.2,2.14]],[50,'Dark brown',[24.1,2.48],[24.7,2.64]]]},
+ 751:{bar:[4.8,5.5],l:[[20,'Grey',[11.9,.53],[12.5,.56],'S4','S4'],[22,'Red',[13.7,.64],[13.1,.68],'S8','S8'],[28,'White',[18.0,1.14],[18.0,1.22],'SPC','SPC'],[32,'Blue',[18.6,1.26],[18.6,1.35],'SPO','SPO'],[36,'Yellow',[19.8,1.43],[20.4,1.51],'SPO','SPO'],[40,'Orange',[21.0,1.62],[21.0,1.73],'SNP','SNP'],[44,'Green',[21.0,1.79],[21.6,1.92],'SNP','SNP'],[48,'Black',[21.0,1.98],[22.3,2.13],'SNP','SNP']]},
+ 700:{bar:[4.8,5.5],l:[[28,'White',[18.0,1.34],[18.6,1.44],'SPC','SPC'],[32,'Blue',[19.8,1.55],[19.8,1.73],'SPO','SPO'],[36,'Yellow',[19.8,1.73],[20.4,1.86],'SPO','SPO'],[40,'Orange',[21.6,1.88],[21.6,2.01],'SNP','SNP'],[44,'Green',[21.0,2.08],[21.6,2.22],'SNP','SNP'],[48,'Black',[22.3,2.33],[23.5,2.49],'SNP','SNP']]},
+ 750:{bar:[4.8,5.5],l:[[28,'White',0,0,'SPC','SPC'],[32,'Blue',0,0,'SPO','SPO'],[36,'Yellow',0,0,'SPO','SPO'],[40,'Orange',0,0,'SNP','SNP'],[44,'Green',0,0,'SNP','SNP'],[48,'Black',0,0,'SPR','SPR']]},
+ 550:{bar:[4.8,5.5],l:[[51,'Black',0,0,'S4','S4'],[52,'Beige',0,0,'S4','S4'],[53,'Grey',0,0,'S4','S4'],[54,'Red',0,0,'S8','S8']]},
+ 952:{bar:[4.8,5.5],l:[[44,'Blue',[21.6,1.34],[22.3,1.44]],[48,'Yellow',[23.8,1.87],[24.1,1.99]],[52,'Orange',[24.7,2.15],[25.3,2.29]],[56,'Green',[25.6,2.41],[26.5,2.59]],[60,'Black',[26.2,2.66],[26.8,2.83]],[64,'Red',[27.1,2.97],[28.3,3.07]]]},
+ 950:{bar:[5.0,5.5],l:[[18,'White',[22.1,1.37],[22.5,1.44],'SPC','SPC'],[20,'Grey',[22.7,1.61],[23.2,1.70],'SPC','SPC'],[22,'Blue',[23.5,1.85],[24.4,1.95],'SPC','SPC'],[24,'Yellow',[24.7,2.15],[25.6,2.27],'SPC','SPO'],[26,'Orange',[25.1,2.49],[25.6,2.61],'SPO','SPO'],[28,'Green',[25.8,2.78],[26.2,2.98],'SNP','SPR'],[30,'Black',[25.8,3.03],[26.2,3.18],'SNP','SPR'],[32,'Brown',[25.7,3.22],[25.9,3.35],'NR','SPR']]},
+ 900:{bar:[5.0,5.5],l:[[44,'Blue',[20.7,1.50],[21.6,1.55],'SPC','SPC'],[48,'Yellow',[22.4,2.00],[22.8,2.14],'SPC','SPC'],[52,'Orange',[24.2,2.22],[24.7,2.34],'SPO','SPO'],[56,'Green',[25.5,2.61],[25.9,2.74],'SNP','SNP'],[60,'Black',[26.8,2.78],[27.7,2.92],'SNP','SPR'],[64,'Red',[27.9,3.04],[28.3,3.21],'NR','SPR']]}};
+NZ.e700={bar:[4.8,5.5],l:NZ[700].l.map(a=>[a[0],a[1],0,0,a[4],a[5]])};
+const ST={S4:'4-hole stator',S8:'8-hole stator',SPC:'stator with the poppet closed (tight when snapped in)',SPO:'stator with the poppet open (loose when snapped in)',SNP:'stator with no poppet',SPR:'spacer and screen, no stator',NR:'not recommended at this pressure'};
+/* tail (rear) nozzles: number, colour, how far back at 4.8 bar on a 752 and a 952 */
+const TAIL=[['211417','Black','Black',[10.4,14.0],[11.8,13.0]],['211452','Black with diffuser','Black',[8.8,10.1],[9.6,10.6]],['211562','Blue','Blue',[10.4,14.6],[11.8,12.6]],['213705','Blue with diffuser','Blue',[9.8,10.4],[10.1,10.8]],['212291','Red','Red',[13.4,15.2],[15.2,15.8]],['213701','Green','Green',[12.8,15.8],[14.8,15.8]],['213702','Orange','Orange',[9.1,11.0],[9.8,10.6]]];
+const M={
+ 752:{t:'752',s:'Full and part circle',f:'s',hs:'new',st:'sas',arc:'fcpc',nz:44,turn:'Full circle, or part circle from 30 to 345°',size:['30.5 cm','15.9 cm','6.6 cm','1.25 in ACME'],int:n=>'215752'+n,
+  no:{scr:['215003',2],hous:['215760'],noz:[n=>(n<=26?'213751':'213750')+n],plug:['211593'],orng:['211236',2],lever:['214752'],stem:['210420'],guide:['211147'],goring:['211242'],rod:['214753'],riser:['21575200'],stator:['21500000'],pseal:['210399',1,1]}},
+ 751:{t:'751',s:'Full and part circle',f:'s',hs:'new',st:'kit',arc:'fcpc',nz:44,turn:'Full circle, or part circle from 30 to 345°',size:['','','6.6 cm','1.25 in ACME'],int:n=>'214751'+n,
+  no:{scr:['214754',2],hous:['213760'],noz:[n=>(n<=26?'213751':'213750')+n],plug:['211593'],orng:['211236',2],lever:['214752'],stem:['210420'],guide:['211147'],goring:['211242'],rod:['214753'],riser:['21475100',1,1],stator:['21040301'],pseal:['210399',1,1]}},
+ 750:{t:'750',s:'Part circle',f:'s',hs:'eagle',st:'kit',arc:'pc',nz:32,turn:'Part circle only, from 30 to 345°',size:['','','','1.25 in ACME'],int:n=>'214751'+n,intbr:1,up:'Rain Bird supplies the 751 drive in its place. It can be set to full or part circle.',
+  no:{scr:['210974',2],plate:[''],hous:['21198201'],noz:[n=>'213750'+n],orng:['211236',3],rseal:['210354'],horing:['210366'],stem:['210420'],guide:['211147'],goring:['211242'],riser:['21475100',1,1],stator:['21040301'],pseal:['210399']},
+  nt:{plate:'No number of its own. The book gives the one-piece 751 housing, 213760, to replace the cover and housing.',hous:'The book gives the 751 housing, 213760, as the replacement.'}},
+ 700:{t:'700',s:'Full circle',f:'s',hs:'new',st:'kit',arc:0,nz:40,turn:'Full circle only',size:['','','6.6 cm','1.25 in ACME'],int:n=>'214700'+n,intbr:1,
+  no:{scr:['214754',2],hous:['213710'],noz:[n=>'213700'+n],spread:[n=>n<=36?'211562':'211417'],close:['211452'],guide:['211147'],goring:['211242'],riser:['21470000',1,1],stator:['21040301'],pseal:['210399']}},
+ e700:{t:'Eagle 700',s:'Full circle, older',f:'s',hs:'eagle',st:'kit',arc:0,nz:40,turn:'Full circle only',size:['','','','1.25 in ACME'],int:n=>'214700'+n,intbr:1,up:'Rain Bird supplies the newer 700 drive in its place.',
+  no:{scr:['210974',2],plate:['213710'],hous:['213710'],noz:[n=>'213700'+n],spread:[n=>n<=36?'211562':'211417'],close:['211452'],orng:['211236',2],rseal:['210354'],horing:['210366'],guide:['211147'],goring:['211242'],riser:['21470000',1,1],stator:['21040301'],pseal:['210399']},
+  nt:{plate:'The book gives the newer one-piece housing for both the cover and the housing. It needs two of the newer screws, 214754.',hous:'The book gives the newer one-piece housing for both the cover and the housing. It needs two of the newer screws, 214754.'}},
+ 952:{t:'952',s:'Full and part circle',f:'l',hs:'new',st:'sas',arc:'fcpc',nz:60,turn:'Full circle, or part circle from 30 to 345°',size:['34.0 cm','17.8 cm','6.6 cm','1.5 in ACME'],int:n=>'2144'+n,
+  no:{cover:['211934',1,0,'White 21193403, purple 21193404. The 900 and 950 pages print the black one as 21193401.'],scr:['910952',2],hous:['216952'],noz:[n=>'213900'+n],plug:['211593'],spread:['213952'],orng:['211236',2],lever:['214952'],stem:['217952'],guide:['218952'],goring:['212383',2],rod:['214952'],riser:[''],stator:['21500000'],pseal:['209781']},
+  nt:{rod:'The book prints 214952 for both the full/part stem and this rod. Check which one you will get before ordering.',lever:'The book prints 214952 for both this stem and the trip rod. Check which one you will get before ordering.',riser:'The book gives no number. It comes as the whole drive.'}},
+ 950:{t:'950',s:'Part circle',f:'l',hs:'eagle',st:'kit',arc:'pc',nz:30,turn:'Part circle only, from 40 to 345°',size:['34.0 cm','17.8 cm','5.7 cm','1.5 in ACME'],int:n=>'211442'+n,
+  no:{scr:['210975',2],plate:['21282001',1,1],hous:['212822'],noz:[n=>'213950'+n],orng:['209778',2],rseal:['210231'],horing:['210436'],stem:['212893'],guide:['211460'],goring:['212383'],riser:['210439'],stator:['210232'],pseal:['209781']},
+  nt:{hous:'This housing and cover are for drives built from November 2006.',stem:'This is the one-piece arc adjust kit.'}},
+ 900:{t:'900',s:'Full circle',f:'l',hs:'eagle',st:'kit',arc:0,nz:56,turn:'Full circle only',size:['34.0 cm','17.8 cm','5.7 cm','1.5 in ACME'],int:n=>'210786'+n,
+  no:{scr:['210975',2],plate:['211966'],hous:['211967'],noz:[n=>'213900'+n],spread:[n=>n<=48?'213904':'213905'],orng:['209778',2],rseal:['210231'],horing:['210168'],guide:['211460'],goring:['212383'],riser:['209836'],stator:['210232'],pseal:['209781']},
+  nt:{hous:'For heads built after August 1999.'}},
+ 550:{t:'550',s:'Part circle, small',f:'s',hs:'eagle',st:'kit',arc:'pc',nz:53,turn:'Part circle only',size:['','','','1.25 in ACME'],int:n=>'214551'+n,intbr:1,
+  no:{case:['21246602C',1,0,'Use the 700 and 750 case and put the 550 valve in it. IC case: 21338902.'],valve:['212089S'],scr:['210974',2],plate:['211281',1,1],hous:['21035601'],noz:[n=>'213500'+n],orng:['211236',3],rseal:['210354'],horing:['210366'],stem:['210420'],guide:['211147'],goring:['211242'],riser:['210535',1,1],stator:['21040301'],pseal:['210399']}}};
+const ORDER=['752','751','750','700','e700','952','950','900','550'];
+/* the case, valve and selector: one set for the small heads, one for the big ones */
+const CASE={
+ s:{case:['21246602C',1,0,'IC case: 21338902. Both come set to 4.8 bar (70 psi).'],snaps:['210470',2],valve:['211468'],voring:['211238',2],vseal:['212328S'],vnut:['211174'],filter:['20609202'],rock:['21171401'],roring:['210366'],prsh:['211418'],prskit:['212150'],sseal:['212244'],tube:['211607',2,0,'Repair kit: 20 tubes with ferrules and metal barbs.'],solen:['213462C'],soring:['211237'],icm:['214010'],coil:['602118'],
+   cover:['21192101',1,0,'Yellow 21192102, white 21192103, purple 21192104.'],tool:{pl:'D02236',ins:'B41710',ext:'25 cm'}},
+ l:{case:['21247503C',1,0,'IC case: 21339003. Set to 5.5 bar (80 psi).'],snaps:['208396',2],valve:['211266'],voring:['20740201',1,0,'Probe with its O-ring. The O-ring alone is 211238.'],vseal:['212328S'],vnut:['211174'],filter:['20609202'],rock:['21171402'],roring:['210366'],prsh:['211418'],prskit:['212150'],sseal:['212244'],tube:['211607',2,0,'Repair kit: 20 tubes with ferrules and metal barbs.'],solen:['213462C'],soring:['211237'],icm:['214010'],coil:['602118'],
+   cover:['21193401',1,0,'Yellow 21193402, white 21193403, purple 21193404.'],tool:{pl:'D02203',ins:'B41730',ext:'30 cm'}}};
+/* name, short label, what it does, what goes wrong */
+const P={
+ cover:['Snap cover','Snap cover','The ring that locks the drive into the case.','Must sit flush all the way round. If it pops, the drive comes out under pressure.'],
+ case:['Case','Case','The body in the ground, with the inlet thread at the bottom. Comes with the valve, selector and solenoid fitted.','A cracked case, or a cracked elbow or tube on the side, is a new case. No tape or sealant on the ACME thread, and back it off a quarter turn from tight.'],
+ scr:['Nozzle housing screws','Screws','Hold the nozzle housing on the drive.','Check the snap cover is locked in before you undo them.'],
+ plate:['Housing cover','Cover','The lid on the nozzle housing.',''],
+ hous:['Nozzle housing','Nozzle housing','The turret you see at grass level. Holds the nozzles.','The arrow on top shows which way the main nozzle points.'],
+ noz:['Main nozzle','Main nozzle','Sets how far it throws and how much water it uses. Comes with its O-ring.','Must sit flush with the outside of the housing. If it does not throw right, check for a stone first.'],
+ plug:['Rear plug','Rear plug','Blanks off the back of the housing. Swap it for a tail nozzle to water behind the head.',''],
+ spread:['Spreader nozzle','Spreader','Waters the ground between the head and the main stream.',''],
+ close:['Close-in spreader','Close-in','Black with a white insert. Waters right beside the head.',''],
+ orng:['Small O-rings','O-rings','Seal the screws and the adjusting stems.','Easy to lose. Count them back in.'],
+ rseal:['Retract seal','Retract seal','Seals around the turret when it is down.',''],
+ horing:['Housing O-ring','Housing O-ring','Seals the nozzle housing to the riser.',''],
+ stem:['Arc screw','Arc screw','Turn it from the top to make the arc bigger or smaller.','Do not turn it past the stop. It breaks the drive.'],
+ lever:['Full or part circle screw','Full/part screw','The white arrow on top. Half circle is part circle, solid circle is full circle.','Turn it until it stops. Left halfway, the head can stall.'],
+ guide:['Bearing guide','Bearing guide','The collar the riser slides and turns in.','Sand between this and the riser stops the head coming up or going down.'],
+ goring:['Bearing guide O-ring','Guide O-ring','Seals the bearing guide to the case.','If it has swelled or stretched, let it dry or fit a new one.'],
+ spring:['Retract spring','Spring','Pulls the riser back down when the water stops.','A coil doubled over at the end stops the head going down.'],
+ pseal:['Pop-up seal','Pop-up seal','Seals the riser when it is up.',''],
+ rod:['Trip rod','Trip rod','Carries the full or part circle setting down to the gears.',''],
+ riser:['Riser and gear drive','Gear drive','The water spins a turbine, and the gears turn the nozzle.','Take the screen and stator off and turn the turbine with a finger. If it will not spin, fit a new drive.'],
+ stator:['Stator and screen','Stator, screen','The screen keeps grit out of the drive. The stator sets how fast it turns.','First place to look when a head will not turn.'],
+ snaps:['Lower snap rings','Lower snap rings','Two rings that hold the valve down in the case.','Put them in with the tabs on opposite sides.'],
+ valve:['Valve','Valve','Opens and shuts the water at the bottom of the case.','Check for cracks by the vent slots and around the side port.'],
+ voring:['Side port O-rings','Port O-rings','Seal the small port on the side of the valve.',''],
+ vseal:['Valve inlet seal','Inlet seal','The rubber that shuts the water off.','First part to check when a head weeps. It can be turned over if one side is worn.'],
+ vnut:['Seal nut','Seal nut','Holds the inlet seal on the valve.',''],
+ filter:['Valve filter','Filter','Small filter under the valve.','Blocked or broken, the head will not turn off.'],
+ rock:['Rock screen','Rock screen','Stops stones getting into the valve. The valve also seats on it.','If it is missing, or the seat is damaged, the head weeps or will not shut.'],
+ roring:['Rock screen O-ring','Screen O-ring','Seals the rock screen in the case.','Check it is there before the screen goes back in.'],
+ prsh:['Selector housing','Selector housing','Carries the selector, the solenoid and the two small tubes.',''],
+ prskit:['Selector and pressure regulator','Selector','On, off and auto, and the screw in the middle sets the pressure.','One full turn is about 0.7 bar. Blue paint is 4.8 bar (70 psi), white is 5.5 bar (80 psi) from the factory.'],
+ sseal:['Selector seal','Selector seal','Green seal in the bottom of the selector housing.','Must sit flat. Damaged, the head weeps.'],
+ tube:['Control tubes','Tubes','Carry water between the valve and the selector.','Pinched or blocked, the head will not come on or go off.'],
+ solen:['Solenoid, GBS25','Solenoid','Turns the head on and off when it gets power.','Check the plunger moves freely and there is no grit under it.'],
+ soring:['Solenoid O-ring','Solenoid O-ring','Seals the solenoid, or the IC module, to the selector housing.','Check it is there every time the solenoid comes off.'],
+ icm:['IC module','IC module','Takes the place of the solenoid on IC heads.','Only on IC heads.'],
+ coil:['Coil, older solenoid','Older coil','The coil on the older solenoid with the U-shaped metal frame.','Only on older heads.']};
+const VIEWS=[['all','Everything'],['top','Nozzle and top'],['drive','Drive'],['valve','Valve and case'],['sel','Selector and solenoid']];
+const TOOLS=[['D02236','Snap ring pliers, 550 to 752'],['D02203','Snap ring pliers, 900, 950 and 952'],['B41710','Valve tool, 550 to 752'],['B41730','Valve tool, 900, 950 and 952'],['D02237','Rock screen socket, all heads'],['B41720','Selector key and service tool'],['D02215','Selector key, 7 in'],['D02221','Selector key, 18 in']];
+/* jobs: [title, tools, steps]; a step = [words, view, parts] */
+function jobs(id){
+ const m=M[id],k=CASE[m.f].tool,eg=m.hs==='eagle',pc=!!m.arc,L=[];
+ const off=['Turn the selector to the middle, OFF, so it cannot come on.','sel',['prskit']],out=[off,['Clean around the top so nothing falls in.','in',['cover']],['Push the nozzle housing down and keep it down. Put a flat screwdriver in the slot and lift the snap cover out.','top',['cover']],['Lift the edge of the bearing guide with the screwdriver, then pull the whole drive up and out.','drive',['guide','riser']]];
+ const back=[...(pc?[['Turn the nozzle right until it trips, then left until it trips again. That is the left stop.','top',['hous']],['Point the arrow at the left edge of where you want water.','top',['hous','noz']]]:[]),['Lower the drive in and press until it sits evenly all the way round.','drive',['guide','goring']],['Clean the snap cover and lay it in the groove. Start at the end without the slot and work it round.','top',['cover']],['Press or tap it home until it is flush with the case.','top',['cover']],['Turn the selector back to AUTO.','sel',['prskit']]];
+ const need=[];if(m.st==='kit')need.push(['Check the stator suits the new nozzle. It is under the nozzle chart on this page.','drive',['stator']]);if(id==='752')need.push(['Nozzles 18 to 26 need the low-flow valve. Nozzles 28 and up need the standard one.','valve',['valve']]);
+ L.push(['Change the nozzle',['Phillips screwdriver','Flat screwdriver','Selector key'],eg?[off,['Check the snap cover is locked in, then clean the top.','top',['cover']],['Undo the two screws and lift the cover off.','top',m.no.plate?['scr','plate']:['scr']],['Lever the nozzle housing out with the flat screwdriver.','top',['hous']],['Press the old nozzle out. Push the new one in, with its O-ring, until it is flush.','top',['noz']],...need,['Put it back together and turn the selector to AUTO.','top',['hous','scr']]]:[off,['Check the snap cover is locked in, then clean the top.','top',['cover']],['Loosen the two screws, hold them and lift the nozzle housing off.','top',['scr','hous']],['Press the old nozzle out. Push the new one in, with its O-ring, until it is flush.','top',['noz']],...need,['Put the housing back, do the screws up and turn the selector to AUTO.','top',['hous','scr']]]]);
+ if(pc)L.push(['Set the arc',['Flat screwdriver','Selector key'],[['The left side is fixed. Only the right side moves.','top',['hous']],['Turn the head on. Watch where it trips on each side.','in',['hous']],['If you move it by hand, go slowly and only the way it is already turning.','top',['hous']],[(id==='950'?'Turn the arc screw clockwise for more arc, anticlockwise for less. ':'Turn the arc screw anticlockwise for more arc, clockwise for less. ')+(id==='752'?'One full turn is about 20°. ':'')+'Stop when it stops.','top',['stem']],['Let it run through both sides to check.','in',['hous']]]]);
+ if(m.arc==='fcpc')L.push(['Switch full or part circle',['Flat screwdriver'],[['Turn the white arrow to the solid circle for full circle, or the half circle for part circle. Turn it until it stops.','top',['lever']],['It keeps the arc you set, so part circle comes back as it was.','top',['lever','stem']]]]);
+ L.push(['Take the drive out',['Flat screwdriver','Selector key'],[...out,['Check the bearing guide O-ring. If it has swelled or stretched, let it dry or fit a new one.','drive',['goring']]]]);
+ L.push(['Put the drive in',['Flat screwdriver','Selector key'],back]);
+ const vout=[['Shut the isolation valve for this line.','in',['valve']],['Take the drive out and get the water out of the case.','drive',['riser']],['Push down on the valve with the blunt end of a hammer or screwdriver to let the pressure off.','valve',['valve']],['Squeeze the top snap ring with the pliers ('+k.pl+') and lift it out. Do the second one the same way.','valve',['snaps']],['Lift the valve out with the pliers.','valve',['valve']]];
+ const vin=[['Put both snap rings on the valve tool ('+k.ins+'), tabs on opposite sides. Load the valve with its side port in the big notch.','valve',['snaps','valve']],['Check the rock screen is in the case.','valve',['rock','roring']],['Lower the tool with the port on the selector side. Push down hard, then check both rings are locked in.','valve',['valve','snaps']],['Put the drive back, turn the water on and run it by hand.','sel',['prskit']]];
+ L.push(['Change the valve',['Snap ring pliers '+k.pl,'Valve tool '+k.ins,'Flat screwdriver'],[...vout,...vin]]);
+ L.push(['Clean the rock screen',['Snap ring pliers '+k.pl,'Socket D02237','3/8 extension, '+k.ext+' or longer','Valve tool '+k.ins],[...vout,['Drop the socket onto the slots in the screen. Anticlockwise takes it out.','valve',['rock']],['Wash it, check the O-ring is there, and screw it back in clockwise.','valve',['rock','roring']],...vin.filter((a,i)=>i!==1)]]);
+ L.push(['Clean the selector',['Selector key B41720'],[['Shut the isolation valve, then turn the head on by hand to let the pressure off.','sel',['prskit']],['Clean the dirt and grass off the selector.','sel',['prskit']],['Put the hex end of the key in the cap. Anticlockwise undoes it.','sel',['prskit']],['Lift the stem out and rinse it.','sel',['prskit']],['Check the green seal is flat in the bottom and nothing has fallen in.','sel',['sseal']],['Put the stem back pointing to OFF. Push down hard and tighten the cap.','sel',['prskit']]]]);
+ L.push(['Change the solenoid',['Shovel','Waterproof wire connectors'],[['Turn the water off.','sel',['solen']],['Dig down to the solenoid and the wire joins, and wash around them.','sel',['solen']],['Unscrew it anticlockwise.','sel',['solen']],['Check the O-ring is there and the new plunger moves freely.','sel',['soring','solen']],['Screw the new one in clockwise and join the wires with new waterproof connectors.','sel',['solen']]]]);
+ L.push(['Run it by hand or set the pressure',['Selector key','Flat screwdriver'],[['Stand to the left of the arrow. It flushes as it comes up.','in',['hous']],['Turn the selector clockwise for ON, middle for OFF, anticlockwise for AUTO.','sel',['prskit']],['The screw in the middle sets the pressure. Clockwise is more. One full turn is about 0.7 bar.','sel',['prskit']],['Leave it on AUTO.','sel',['prskit']]]]);
+ return L}
+/* faults: [title, [[words, view, parts]...]] in the order Rain Bird checks them */
+function faults(id){const sas=M[id].st==='sas',pc=!!M[id].arc;return [
+ ['Will not come on',[['Is there water at the head? Check the isolation valve is open.','in',['case']],['Is the selector on AUTO?','sel',['prskit']],['Is there power at the head? Check the wiring, then the solenoid.','sel',['solen','icm']],['Turn it on by hand. If it runs, clean the selector.','sel',['prskit']],['Water off, take the solenoid out and check the plunger is not stuck.','sel',['solen']],['Blow out the two small tubes.','sel',['tube']],['Fit a new valve.','valve',['valve']]]],
+ ['Will not turn off',[['Check the power really is off at the controller.','sel',['solen']],['Turn the selector to OFF. If it stops, clean the selector and solenoid.','sel',['prskit','solen']],['If it keeps running, shut the water, take the valve out and check the filter.','valve',['filter']],['Check the inlet seal is not torn and the rock screen is there.','valve',['vseal','rock']],['Fit a new valve.','valve',['valve']]]],
+ ['Weeps when it is off',[['Is the selector cap tight?','sel',['prskit']],['Inlet seal on the valve: turn it over or fit a new one.','valve',['vseal']],['Look for damage on the seat of the rock screen.','valve',['rock']],['Look for cracks in the valve, by the vent slots and the side port.','valve',['valve']],['Green selector seal.','sel',['sseal']],['Take the solenoid off. Flush out grit and check the O-ring and spring.','sel',['solen','soring']],['Dig around it and look for a cracked elbow or tube. That is a new case.','valve',['case']]]],
+ ['Will not turn',[['Check the line pressure while it is running.','in',['case']],['Take the drive out and clean the screen. Check the nozzles for stones.','drive',['stator','noz']],...(sas?[]:[['Check the stator suits the nozzle.','drive',['stator']]]),...(pc?[['Check the arc is not set too small or left between settings.','top',['stem']]]:[]),['Turn the turbine with a finger. If it is stiff, fit a new drive.','drive',['riser']],['Check the rock screen is not full of stones.','valve',['rock']]]],
+ ['Will not come up or go down',[['Clean the sand out between the bearing guide and the riser.','drive',['guide','riser']],['Check the pressure.','sel',['prskit']],['If it stays up, check the end coil of the spring is not doubled over.','drive',['spring']],['Check the selector and the small tubes are clear.','sel',['prskit','tube']]]],
+ ['Short throw',[['Nozzle blocked, or the wrong one.','top',['noz']],['Pressure set too low at the selector.','sel',['prskit']],['Drive screen or rock screen blocked.','drive',['stator']],['Valve filter or small tubes blocked.','valve',['filter']],...(sas?[]:[['Wrong stator for the nozzle.','drive',['stator']]])]]]}
+/* Shapes, in millimetres. y = 0 is grass level. Overall sizes are Rain Bird's; the inside is drawn from its parts drawings. */
+const T=THREE,PI=Math.PI;
+if('enabled'in T.ColorManagement)T.ColorManagement.enabled=true;if('legacyMode'in T.ColorManagement)T.ColorManagement.legacyMode=false;
+const mat=(c,r=.55,m=0,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o||{}));
+const MT={black:mat('#34393d',.48),soft:mat('#50565b',.52),grey:mat('#8d9498',.5),lgrey:mat('#c9ced0',.45),white:mat('#f3f3ef',.45),steel:mat('#b9bfc4',.3,.85),brass:mat('#c29a45',.35,.8),rubber:mat('#1d1f21',.8),yel:mat('#e9c02c',.6),green:mat('#2a9d55',.55),amber:mat('#d98a2b',.45),dark:mat('#111314',.9),cutA:mat('#5b6268',.75),blue:mat('#2366c9',.45),red:mat('#c8382f',.5),copper:mat('#c07a48',.35,.8),lead:mat('#e8e4da',.6)};
+const colMat={};const cm=c=>colMat[c]||(colMat[c]=mat(C[c]||c,.42));
+class B{
+ constructor(cut){this.cut=!!cut;this.g=new Map()}
+ put(m,geo,mx){if(!geo)return this;geo=geo.index?geo.toNonIndexed():geo;if(mx)geo.applyMatrix4(mx);const e=this.g.get(m)||[[],[]];e[0].push(geo.attributes.position.array);e[1].push(geo.attributes.normal.array);this.g.set(m,e);return this}
+ mesh(id){const G=new T.Group();for(const [m,[p,n]] of this.g){const L=p.reduce((a,b)=>a+b.length,0),P=new Float32Array(L),N=new Float32Array(L);let o=0;p.forEach((a,i)=>{P.set(a,o);N.set(n[i],o);o+=a.length});const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));const k=new T.Mesh(g,m);k.userData.pid=id;G.add(k)}return G}
+ /* closed outline [[r,y],...] spun round the upright through (x,z); with cut on, the front right quarter is left out and the faces are closed */
+ lathe(m,pr,o={}){const x0=o.x||0,z0=o.z||0,cut=this.cut&&!o.whole&&!x0,seg=o.seg||64;let A=0;for(let i=0;i<pr.length;i++){const a=pr[i],b=pr[(i+1)%pr.length];A+=a[0]*b[1]-b[0]*a[1]}if(A<0)pr=pr.slice().reverse();
+  const a0=o.a0!=null?o.a0:cut?PI/2:0,al=o.al!=null?o.al:cut?PI*1.5:PI*2,n=Math.max(6,Math.round(seg*al/(2*PI))),P=[],N=[],E=pr.map((a,i)=>{const b=pr[(i+1)%pr.length],dr=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dr,dy)||1;return[dy/l,-dr/l]}),K=pr.length;
+  const mix=(i,j)=>{const d=E[i][0]*E[j][0]+E[i][1]*E[j][1];if(d<.8)return E[i];const a=E[i][0]+E[j][0],b=E[i][1]+E[j][1],l=Math.hypot(a,b);return[a/l,b/l]};
+  const V=(p,q,n2)=>{const s=Math.sin(q),c=Math.cos(q);P.push(x0+p[0]*s,p[1],z0+p[0]*c);N.push(n2[0]*s,n2[1],n2[0]*c)};
+  for(let i=0;i<K;i++){const a=pr[i],b=pr[(i+1)%K];if(a[0]<.01&&b[0]<.01)continue;const na=mix(i,(i+K-1)%K),nb=mix(i,(i+1)%K);for(let j=0;j<n;j++){const q=a0+al*j/n,w=a0+al*(j+1)/n;V(a,q,na);V(a,w,na);V(b,q,nb);V(a,w,na);V(b,w,nb);V(b,q,nb)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));this.put(m,g);
+  if(al<PI*1.99){const sh=new T.Shape(pr.map(p=>new T.Vector2(p[0],p[1]))),cm2=o.cap||(cut?MT.cutA:m);
+   for(const [q,f] of [[a0,-1],[a0+al,1]]){const s=new T.ShapeGeometry(sh),t=s.toNonIndexed(),p=t.attributes.position.array,nn=t.attributes.normal.array,sn=Math.sin(q),c=Math.cos(q);for(let i=0;i<p.length;i+=3){const r=p[i],y=p[i+1];p[i]=x0+r*sn;p[i+1]=y;p[i+2]=z0+r*c;nn[i]=f*c;nn[i+1]=0;nn[i+2]=-f*sn}
+    for(let i=0;i<p.length;i+=9){const ux=p[i+3]-p[i],uy=p[i+4]-p[i+1],uz=p[i+5]-p[i+2],vx=p[i+6]-p[i],vy=p[i+7]-p[i+1],vz=p[i+8]-p[i+2],cx=uy*vz-uz*vy,cz=ux*vy-uy*vx;if(cx*nn[i]+cz*nn[i+2]<0)for(let k=0;k<3;k++){const h=p[i+3+k];p[i+3+k]=p[i+6+k];p[i+6+k]=h}}
+    this.put(cm2,t)}}
+  return this}
+ gone(x,z){return this.cut&&x>-.5&&z>-.5}
+ cyl(m,r,y0,y1,o={}){return this.lathe(m,[[0,y0],[r-(o.c||0),y0],[r,y0+(o.c||0)],[r,y1-(o.c||0)],[r-(o.c||0),y1],[0,y1]],o)}
+ ring(m,ri,ro,y0,y1,o={}){const c=o.c||0;return this.lathe(m,[[ri,y0],[ro-c,y0],[ro,y0+c],[ro,y1-c],[ro-c,y1],[ri,y1]],o)}
+ tor(m,R,r,y,o={}){const p=[];for(let i=0;i<12;i++)p.push([R+r*Math.cos(i*PI/6),y+r*Math.sin(i*PI/6)]);return this.lathe(m,p,o)}
+ box(m,x,y,z,w,h,d,ry=0,rx=0,rz=0){if(this.gone(x,z))return this;return this.put(m,new T.BoxGeometry(w,h,d),new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),new T.Vector3(1,1,1)))}
+ teeth(m,n,R,y,w,h,d,skip){for(let i=0;i<n;i++){const a=i*2*PI/n+.05;if(skip&&skip(a))continue;this.box(m,R*Math.sin(a),y,R*Math.cos(a),w,h,d,a)}return this}
+ tube(m,pts,r,o={}){const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),false,'catmullrom',o.t==null?.5:o.t);return this.put(m,new T.TubeGeometry(c,o.n||60,r,o.k||10,false))}
+ along(m,pr,mx,seg=40){const b=new B(false);b.lathe(m,pr,{seg});for(const [k,[p,n]] of b.g)p.forEach((a,i)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('normal',new T.BufferAttribute(n[i],3));this.put(k,g,mx)});return this}
+}
+const mxAt=(x,y,z,ex,ey,ez)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(ex,ey,ez,'YXZ')),new T.Vector3(1,1,1));
+const KF={s:{H:305,fR:79.5,fx:-21,Rc:53,Rin:48.5,vr:42,io:31,ii:26.5,co:48,ci:30,tu:28,sk:43,bo:39.5,hr:28.5,sx:-67,sr:19,up:66},
+ l:{H:340,fR:89,fx:-22,Rc:62,Rin:57,vr:50,io:37,ii:32,co:56,ci:36,tu:33.5,sk:50,bo:46.5,hr:34,sx:-77,sr:20,up:60}};
+function build(pid,id,cut,nzCol){
+ const m=M[id],K=KF[m.f],b=new B(cut),L=m.f==='l',dy=L?-20:0,eg=m.hs==='eagle',nc=cm(nzCol);
+ const colY=-128+dy*.6,bot=-184+dy; /* collar, bottom of the gear drive */
+ switch(pid){
+ case'cover':b.lathe(MT.black,[[K.ci+1,-1.5],[K.ci+3,0],[K.co-3,0],[K.co,-2.5],[K.co,-8],[K.ci+4,-8],[K.ci+1,-5]],cut?{}:{a0:-.45,al:2*PI-.12,cap:MT.black});b.box(MT.dark,-(K.co+K.ci)/2*Math.sin(.95),.1,(K.co+K.ci)/2*Math.cos(.95),9,.6,4,-.95);break;
+ case'case':{
+  const sh=new T.Shape(),R=K.fR,cx=K.fx,ho=K.co+1;
+  if(!cut){sh.absarc(cx,0,R,0,2*PI,false);const h=new T.Path();h.absarc(0,0,ho,0,2*PI,true);sh.holes.push(h)}
+  else{const yo=-Math.sqrt(R*R-cx*cx),a1=Math.atan2(yo,-cx)+2*PI;const p=[];p.push([ho,0]);for(let i=0;i<=90;i++){const a=a1*i/90;p.push([cx+R*Math.cos(a),R*Math.sin(a)])}for(let i=0;i<=60;i++){const a=1.5*PI*(1-i/60);p.push([ho*Math.cos(a),ho*Math.sin(a)])}sh.setFromPoints(p.map(q=>new T.Vector2(q[0],q[1])))}
+  const h2=new T.Path();h2.absarc(K.sx,0,K.sr-3,0,2*PI,true);sh.holes.push(h2);
+  b.put(MT.black,new T.ExtrudeGeometry(sh,{depth:5,bevelEnabled:true,bevelThickness:1.6,bevelSize:1.6,bevelOffset:-1.6,bevelSegments:3,curveSegments:72}),new T.Matrix4().makeRotationX(-PI/2).setPosition(0,-6.6,0));
+  const y2=-K.H+52;b.lathe(MT.black,[[K.Rc,-5],[K.Rc,y2+6],[K.io+4,y2-6],[K.io,y2-10],[K.io,-K.H],[K.ii,-K.H],[K.ii,y2-10],[K.ii-4,y2-7],[K.vr+.8,y2-2],[K.vr+.8,y2+44],[K.Rin,y2+50],[K.Rin,-5]]);
+  for(let i=0;i<5;i++)b.ring(MT.black,K.ii-1.6,K.ii+.5,-K.H+4+i*7,-K.H+7+i*7);
+  b.teeth(MT.black,34,K.Rc+2,(y2+2)/2,2.6,-y2-14,5.5,a=>{const s=Math.sin(a);return s<-.86});
+  b.box(MT.black,-K.Rc-3,-34,0,16,52,24);b.box(MT.black,-K.Rc-2,y2+20,0,10,26,22);b.ring(MT.soft,K.sr-5,K.sr-3,-6,.2,{x:K.sx});break}
+ case'scr':for(const s of[-1,1]){const X=s*13,Z=-7;b.cyl(MT.steel,2.1,-46,-3,{x:X,z:Z,seg:16});b.cyl(MT.steel,4.6,-3.2,.3,{x:X,z:Z,seg:28,c:.8});b.box(MT.dark,X,.35,Z,5.4,.3,1.2,.5);b.box(MT.dark,X,.36,Z,1.2,.3,5.4,.5)}break;
+ case'plate':b.cyl(MT.black,K.hr,-3.6,0,{c:.8});for(const s of[-1,1])b.cyl(MT.dark,5,-.3,.15,{x:s*13,z:-7,seg:28});b.box(MT.lgrey,0,.2,K.hr*.52,2.4,.4,13);b.box(MT.lgrey,2.6,.2,K.hr*.72,2,.4,6.5,-.75);b.box(MT.lgrey,-2.6,.2,K.hr*.72,2,.4,6.5,.75);if(m.arc)b.cyl(MT.dark,3.6,-.2,.15,{x:0,z:-K.hr*.62,seg:24});break;
+ case'hous':{const h=K.hr;if(eg){b.lathe(MT.soft,[[h,-4.2],[h,-34],[h-3,-42],[K.tu-3,-42],[K.tu-3,-38],[h-3.2,-32],[h-3.2,-4.2]]);b.ring(MT.soft,8,h-3,-34,-30);b.cyl(MT.soft,6,-32,-5,{x:13,z:-7,seg:20});b.cyl(MT.soft,6,-32,-5,{x:-13,z:-7,seg:20})}
+  else{b.lathe(MT.black,[[0,0],[h-1.5,0],[h,-1.5],[h,-30],[h-5,-43],[0,-43]]);for(const s of[-1,1])b.cyl(MT.dark,5.6,-.4,.15,{x:s*13,z:-7,seg:28});b.box(MT.lgrey,0,.2,h*.5,2.4,.4,13);b.box(MT.lgrey,2.6,.2,h*.7,2,.4,6.5,-.75);b.box(MT.lgrey,-2.6,.2,h*.7,2,.4,6.5,.75);if(m.arc){b.cyl(MT.dark,4.4,-.3,.16,{x:-7,z:-h*.64,seg:24});b.cyl(MT.dark,4.4,-.3,.16,{x:7,z:-h*.64,seg:24})}}
+  const q=mxAt(0,-22,h-4,PI/2-.44,0,0);b.along(eg?MT.soft:MT.black,[[9.4,-10],[12.4,-10],[12.4,5],[9.4,5]],q,36);b.along(MT.dark,[[0,-9],[9.4,-9],[9.4,-7],[0,-7]],q,30);break}
+ case'noz':{const q=mxAt(0,-22,K.hr-4,PI/2-.44,0,0),s=L?1.12:1;b.along(nc,[[5.2*s,-20],[7.4*s,-20],[8.9*s,-15],[8.9*s,3],[7.6*s,4.6],[5.2*s,4.6],[4.6*s,-4]],q,40);b.along(MT.rubber,[[8.4*s,-12],[9.6*s,-11.4],[9.6*s,-10],[8.4*s,-9.4]],q,40);for(let i=0;i<4;i++)b.put(nc,new T.BoxGeometry(.9,18,5),q.clone().multiply(new T.Matrix4().makeRotationY(i*PI/2).setPosition(3.6*Math.sin(i*PI/2),-9,3.6*Math.cos(i*PI/2))));break}
+ case'plug':case'spread':case'close':{const two=pid!=='plug'&&!(L&&pid==='spread'&&id==='952'),c=pid==='plug'?MT.soft:pid==='close'?MT.black:(id==='900'?(nzSel<=48?MT.blue:MT.black):id==='952'?MT.black:(nzSel<=36?MT.blue:MT.black)),a=pid==='plug'?PI:pid==='close'?.95:-.95,q=mxAt((K.hr-4)*Math.sin(a),-20,(K.hr-4)*Math.cos(a),0,a,0).multiply(new T.Matrix4().makeRotationX(PI/2-.3)),w=L?1.25:1;b.along(c,[[pid==='plug'?0:2.6,-12],[4.6*w,-12],[5.8*w,-9],[5.8*w,2],[4.8*w,3.4],[pid==='plug'?0:2.6,3.4]],q,30);if(pid==='close')b.along(MT.white,[[1.4,2.6],[4,2.6],[4,4.4],[1.4,4.4]],q,24);break}
+ case'orng':{const n=m.no.orng[1];for(let i=0;i<n;i++)b.tor(MT.rubber,3.6,1.15,-46+0*i,{x:(i-(n-1)/2)*14,z:-7,seg:32});break}
+ case'rseal':b.lathe(MT.rubber,[[K.hr-2.5,-36],[K.hr+1.6,-36],[K.hr+2.4,-33],[K.hr+.6,-30.5],[K.hr-2.5,-31]]);break;
+ case'horing':b.tor(MT.rubber,K.tu-1.5,1.2,-43);break;
+ case'stem':b.cyl(MT.lgrey,3,-58,-1,{x:7,z:-K.hr*.64,seg:22,c:.4});b.cyl(MT.lgrey,4,-50,-44,{x:7,z:-K.hr*.64,seg:22});b.box(MT.dark,7,-.9,-K.hr*.64,5,.4,1.1,.4);break;
+ case'lever':b.cyl(MT.white,3.2,-58,-1,{x:-7,z:-K.hr*.64,seg:22,c:.4});b.box(MT.white,-1.5,-54,-K.hr*.64,15,5,5.5);b.cyl(MT.white,2.4,-64,-50,{x:3.5,z:-K.hr*.64,seg:18});b.box(MT.dark,-7,-.9,-K.hr*.64,4.6,.4,1.2,1);break;
+ case'rod':b.cyl(MT.steel,1.5,-150,-58,{x:3.5,z:-K.hr*.64,seg:14});break;
+ case'guide':b.lathe(MT.lgrey,[[K.tu+1.2,-10],[K.tu+6,-8.4],[K.co-7,-8.4],[K.co-6,-13],[K.co,-13],[K.co,-17],[K.co-2.4,-17],[K.co-2.4,-21.5],[K.co,-21.5],[K.co,-29],[K.tu+1.2,-29]]);b.teeth(MT.grey,6,K.co-3,-12,9,1.6,4);break;
+ case'goring':{const n=m.no.goring[1]||1;for(let i=0;i<n;i++)b.tor(MT.rubber,K.co-1.2,1.9,-19.3-i*4.6);break}
+ case'spring':{const p=[],n=7.5,R=K.tu+7;for(let i=0;i<=n*28;i++){const a=i/28*2*PI;p.push([R*Math.sin(a),-31-(i/(n*28))*(-31-colY-3),R*Math.cos(a)])}b.tube(MT.steel,p,1.5,{n:n*56,k:8});break}
+ case'pseal':b.lathe(MT.white,[[K.tu+1,colY+8],[K.tu+5,colY+8],[K.tu+9,colY+3],[K.tu+9,colY+1],[K.tu+1,colY+1]]);break;
+ case'riser':{const t=K.tu;b.lathe(MT.lgrey,[[t,-46],[t,colY+1],[t-3,colY+1],[t-3,-46]]);b.lathe(MT.soft,[[t-3,colY+1],[K.sk-5,colY+1],[K.sk-4,colY-3],[K.sk-4,colY-15],[K.bo,colY-18],[K.bo,bot],[K.bo-3,bot],[K.bo-3,colY-14],[t-3,colY-6]]);b.teeth(MT.soft,26,K.sk-3,colY-8,4.4,12,6);
+  for(let i=0;i<4;i++)b.ring(MT.soft,K.bo-.5,K.bo+1.5,bot+2+i*4,bot+4+i*4);b.teeth(MT.dark,5,K.bo+.1,(colY+bot)/2-6,5,22,.8);
+  b.lathe(MT.white,[[5,bot+12],[K.bo-5,bot+12],[K.bo-5,bot+5],[5,bot+5]],{whole:1});b.teeth(MT.lgrey,18,K.bo-11,bot+4.4,1.6,2.4,12);
+  const gr=(mt,x,R,y,h,n)=>{b.cyl(mt,R,y,y+h,{x,z:-1,seg:36,whole:1});for(let i=0;i<n;i++){const a=i*2*PI/n;const X=x+R*Math.sin(a),Z=-1+R*Math.cos(a);b.put(mt,new T.BoxGeometry(2,h,2.4),mxAt(X,y+h/2,Z,0,a,0))}};
+  b.cyl(MT.steel,2.4,-50,bot+12,{x:.01,z:0,seg:16,whole:1});gr(MT.amber,-9,14,bot+15,5,18);gr(MT.brass,9,13,bot+22,5,16);gr(MT.amber,-9,13,bot+29,5,16);gr(MT.brass,8,12,bot+36,4,16);b.cyl(MT.red,7,-66,-46,{x:.01,seg:28,whole:1,c:1});b.cyl(MT.green,10,colY-4,-92,{x:.01,seg:30,whole:1,c:2});
+  if(m.arc)b.cyl(MT.steel,2.6,-48,-40,{x:8,z:6,seg:14});b.cyl(MT.steel,2.6,-48,-38,{x:-8,z:6,seg:14});break}
+ case'stator':if(m.st==='sas'){b.ring(MT.black,12,K.bo+.6,bot-10,bot-1,{c:1});b.teeth(MT.soft,12,K.bo-10,bot-1.4,4,2.4,12);b.lathe(MT.black,[[K.bo+1.6,bot-13],[K.bo+1.6,bot-21],[K.bo-5,bot-25],[9,bot-29],[0,bot-29],[0,bot-25],[9,bot-25],[K.bo-8,bot-21],[K.bo-4,bot-13]]);b.teeth(MT.dark,24,K.bo-14,bot-25.4,1.3,1.6,15)}
+  else{b.ring(MT.white,4,11,bot+1,bot+3,{seg:30});b.cyl(MT.white,3.4,bot-6,bot+3,{seg:20,x:.01});b.ring(MT.lgrey,8,K.bo+.4,bot-8,bot-3,{c:.8});for(let i=0;i<10;i++){const a=i*PI/5;b.cyl(MT.dark,3.4,bot-3.1,bot-2.8,{x:(K.bo-10)*Math.sin(a)+.02,z:(K.bo-10)*Math.cos(a),seg:18})}b.lathe(MT.black,[[K.bo+1,bot-11],[K.bo+1,bot-20],[9,bot-25],[0,bot-25],[0,bot-21],[9,bot-21],[K.bo-4,bot-17],[K.bo-4,bot-11]]);b.teeth(MT.dark,24,K.bo-14,bot-20.6,1.3,1.6,15)}break;
+ case'snaps':{const y=-K.H+104;for(const [d,a]of[[0,.25],[-5.5,PI+.25]])b.ring(L?MT.white:MT.black,K.vr+1.5,K.Rin-.4,y+d-4,y+d,cut?{}:{a0:a,al:2*PI-.5,cap:L?MT.white:MT.black});break}
+ case'valve':{const y=-K.H+96,V=K.vr;b.lathe(MT.grey,[[0,y+2],[V*.5,y+2],[V*.58,y-3],[V*.72,y-6],[V,y-8],[V,y-24],[V*.6,y-28],[V*.52,y-38],[0,y-38]]);b.teeth(MT.grey,26,V-1.2,y-15,3,17,5);b.cyl(MT.lgrey,5,y+1,y+7,{x:.01,seg:24,c:1});b.box(MT.grey,-V*.82,y-30,0,11,12,9);b.cyl(MT.lgrey,3.4,y-44,y-34,{x:-V*.82,seg:18});break}
+ case'voring':for(const d of[0,5])b.tor(MT.yel,4,1.1,-K.H+54-d,{x:-K.vr*.82,seg:26});break;
+ case'vseal':b.ring(MT.rubber,7,K.vr*.62,-K.H+52,-K.H+57,{c:1});break;
+ case'vnut':b.lathe(MT.white,[[4.4,-K.H+46],[13,-K.H+46],[14,-K.H+48],[14,-K.H+52],[4.4,-K.H+52]],{seg:6});break;
+ case'filter':b.cyl(MT.white,3.2,-K.H+22,-K.H+47,{x:.01,seg:20,c:.8});for(let i=0;i<5;i++)b.ring(MT.lgrey,3,3.7,-K.H+25+i*3.4,-K.H+26.4+i*3.4,{x:.01,seg:20});break;
+ case'rock':{const y=-K.H+46,R=K.ii-1,w=L?MT.lgrey:MT.white;b.ring(w,R-8,R+4,y-4,y,{c:.8});b.ring(w,R-7,R,y-16,y-4);for(let i=0;i<2;i++)b.ring(w,R-1,R+1.6,y-8-i*5,y-6-i*5);for(let i=0;i<12;i++){const a=i*PI/6;if(b.gone(Math.sin(a),Math.cos(a)))continue;b.tube(w,[[(R-4)*Math.sin(a),y-15,(R-4)*Math.cos(a)],[(R*.6)*Math.sin(a),y-28,(R*.6)*Math.cos(a)],[(R*.34)*Math.sin(a),y-40,(R*.34)*Math.cos(a)]],1.3,{n:12,k:6})}b.tor(w,R*.72,1.2,y-24);b.tor(w,R*.5,1.2,y-33);b.cyl(w,R*.38,y-43,y-39,{c:1});for(const s of[-1,1])b.box(MT.dark,s*(R-2),y+.1,0,5,.5,5);break}
+ case'roring':b.tor(L?MT.grey:MT.yel,K.ii+1.5,1.5,-K.H+40);break;
+ case'prsh':{const x=K.sx,r=K.sr-3.6;b.lathe(MT.soft,[[r,-9],[r,-58],[r-4,-62],[3,-62],[3,-54],[r-4,-52],[r-3.4,-9]],{x});for(let i=0;i<3;i++)b.ring(MT.soft,r-.5,r+1.4,-20-i*12,-17-i*12,{x});b.along(MT.soft,[[8,0],[13,0],[13,17],[8,17]],mxAt(x-r+3,-44,0,0,0,PI/2),30);b.cyl(MT.soft,5,-72,-60,{x:x+6,seg:20});b.cyl(MT.soft,5,-76,-60,{x:x-6,seg:20});break}
+ case'prskit':{const x=K.sx,r=K.sr-7;b.lathe(MT.black,[[4,0],[r+2,0],[r+3.4,-2],[r+3.4,-5],[r,-6],[r,-16],[4,-16]],{x});for(let i=0;i<3;i++)b.ring(MT.black,r-.4,r+1,-9-i*3,-7.6-i*3,{x});b.lathe(MT.dark,[[0,-.6],[7.4,-.6],[7.4,.15],[0,.15]],{x,seg:6});b.cyl(MT.blue,2.4,-.5,.9,{x,seg:20});{const p=[];for(let i=0;i<=5*20;i++){const a=i/20*2*PI;p.push([x+7.6*Math.sin(a),-17-i/100*15,7.6*Math.cos(a)])}b.tube(MT.steel,p,.9,{n:200,k:6})}
+  b.cyl(MT.soft,3.2,-48,-16,{x,seg:20});b.cyl(MT.soft,9.4,-36,-32,{x,seg:36,c:.6});b.cyl(MT.soft,6,-42,-36,{x,seg:30});b.cyl(MT.soft,9.4,-48,-43,{x,seg:36,c:.6});b.tor(MT.rubber,9,1,-38.5,{x,seg:36});break}
+ case'sseal':{const x=K.sx;for(let i=0;i<3;i++){const a=i*2*PI/3+.3;b.ring(MT.green,1.6,4.6,-52,-49,{x:x+5*Math.sin(a),z:5*Math.cos(a),seg:22,c:.6})}b.cyl(MT.green,3,-52,-49.4,{x,seg:16});break}
+ case'tube':{const x=K.sx,y=-K.H+56;b.tube(MT.soft,[[x+6,-72,0],[x+6,-120,0],[x+6,y+24,0],[x+12,y+2,0],[-K.Rc-2,y,0]],3.1,{n:80});b.tube(MT.grey,[[x-6,-76,0],[x-6,-130,0],[x-6,y+6,0],[x,y-14,0],[-K.Rc+2,y-16,0]],3.1,{n:80});break}
+ case'solen':case'icm':{const q=mxAt(K.sx-K.sr-10,-44,0,0,0,PI/2);const x0=K.sx-K.sr-10;if(pid==='solen'){b.along(MT.black,[[0,-2],[15.5,-2],[17,0],[17,42],[15,45],[0,45]],q,44);for(let i=0;i<14;i++){const a=i*2*PI/14;b.put(MT.soft,new T.BoxGeometry(2,36,2),q.clone().multiply(mxAt(17*Math.sin(a),21,17*Math.cos(a),0,a,0)))}}else{b.put(MT.grey,new T.BoxGeometry(44,34,34),new T.Matrix4().setPosition(x0-22,-44,0));b.along(MT.black,[[0,-3],[15,-3],[15,0],[0,0]],q,40)}
+  b.along(MT.steel,[[0,-14],[6.5,-14],[7.4,-12],[7.4,-2],[0,-2]],q,30);for(const s of[-1,1])b.tube(s<0?MT.lead:MT.black,[[x0-44,-44,s*7],[x0-60,-45,s*9],[x0-78,-54,s*13]],1.5,{n:24,k:7});for(const s of[-1,1])b.tube(MT.copper,[[x0-78,-54,s*13],[x0-82,-56.5,s*13.9],[x0-85,-59,s*14.5]],.8,{n:6,k:6});break}
+ case'soring':b.along(MT.rubber,[[11,-1.2],[13.4,-1.2],[13.4,1.2],[11,1.2]],mxAt(K.sx-K.sr-4,-44,0,0,0,PI/2),40);break;
+ case'coil':{const q=mxAt(K.sx-K.sr-12,-44,0,0,0,PI/2),x0=K.sx-K.sr-12;b.along(MT.soft,[[5.5,4],[14,4],[15,6],[15,32],[14,34],[5.5,34]],q,44);b.put(MT.steel,new T.BoxGeometry(2,34,24),new T.Matrix4().setPosition(x0-1,-44,0));b.put(MT.steel,new T.BoxGeometry(2,34,24),new T.Matrix4().setPosition(x0-37,-44,0));b.put(MT.steel,new T.BoxGeometry(38,2,24),new T.Matrix4().setPosition(x0-19,-62,0));b.along(MT.brass,[[0,-10],[5,-10],[5,42],[3,44],[0,44]],q,26);for(const s of[-1,1])b.tube(s<0?MT.red:MT.black,[[x0-30,-40,s*14],[x0-50,-40,s*18],[x0-70,-50,s*20]],1.5,{n:20,k:7});break}
+ }
+ return b.mesh(pid)}
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const QP=new URLSearchParams(location.search),LS={get(k,d){try{const v=localStorage.getItem('spk.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('spk.'+k,JSON.stringify(v))}catch(e){}}};
+if(QP.get('embed')==='1')document.documentElement.classList.add('embed');
+const th=QP.get('theme');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={id:M[QP.get('m')]?QP.get('m'):'752',view:'all',apart:false,inside:false,pop:false,sel:null,job:null,foot:14,list:LS.get('list',[]),stock:null};
+let nzSel=0;const nzOf=()=>NZ[S.id].l.find(a=>a[0]===nzSel)||NZ[S.id].l[0];
+/* ---- numbers */
+const spec=(id,p)=>{const v=M[id].no[p]||CASE[M[id].f][p];if(p==='spring')return['',1,0,'Comes with the whole drive. The book gives it no number.'];if(!v)return null;return v};
+const has=(id,p)=>!!spec(id,p);
+function num(id,p,n){const v=spec(id,p);if(!v)return'';const x=v[0];return typeof x==='function'?x(n):x}
+const qty=(id,p)=>(spec(id,p)||[])[1]||1,brk=(id,p)=>!!(spec(id,p)||[])[2];
+const note=(id,p)=>[(M[id].nt||{})[p],(spec(id,p)||[])[3]].filter(Boolean).join(' ');
+const PIDS=id=>Object.keys(P).filter(p=>has(id,p));
+/* ---- which parts go in which column of each view */
+function cols(v,id){const f=a=>a.map(r=>Array.isArray(r)?r.filter(p=>has(id,p)):r).filter(r=>Array.isArray(r)?r.length:has(id,r));
+ const A={all:[['cover','case'],['scr','plate',['plug','hous','noz'],['spread','close'],['lever','stem','orng'],['rseal','horing'],'guide','goring','spring','pseal'],['riser','rod','stator','snaps','valve',['voring','vseal','vnut','filter'],'rock','roring'],['prskit','sseal','prsh','tube',['solen','soring'],'icm','coil']],
+  top:[['cover','scr','plate','hous'],['noz','plug','spread','close'],['lever','stem','orng','rseal','horing']],
+  drive:[['guide','goring','spring','pseal'],['riser'],['stator','rod']],
+  valve:[['case'],['snaps','valve','rock','roring'],['voring','vseal','vnut','filter']],
+  sel:[['prskit','sseal','prsh'],['tube'],['solen','soring','icm','coil']]};
+ if(W&&W<560)Object.assign(A,{all:[['cover',['case','tube'],['prskit','sseal'],'prsh',['solen','soring'],['icm','coil']],['scr','plate',['hous','noz'],['plug','spread','close','lever','stem','orng'],['rseal','horing'],'guide','goring','spring','pseal'],['riser','rod','stator','snaps','valve',['voring','vseal','vnut','filter'],'rock','roring']],
+  top:[['cover','scr','plate','hous'],['noz',['plug','spread'],'close',['lever','stem'],['orng','rseal'],'horing']],
+  drive:[['guide','goring','spring','pseal'],['riser','stator','rod']],
+  valve:[['case'],['snaps','valve',['vseal','vnut'],['voring','filter'],['rock','roring']]]});if(W&&W<350)A.top=[['cover','scr','plate','hous','noz'],['plug','spread','close','lever','stem','orng','rseal','horing']];return A[v].map(f).filter(c=>c.length)}
+const MAIN=new Set(['cover','case','hous','noz','guide','spring','riser','stator','valve','rock','prskit','solen','tube']),HIDE=new Set(['icm','coil']),RISE=new Set(['scr','plate','hous','noz','plug','spread','close','orng','rseal','horing','stem','lever','rod','pseal','riser','stator']),CUT=new Set(['cover','case','guide','goring','riser','snaps']);
+/* ---- 3D */
+const P2=.36;let R,scene,cam,W=0,H=0,parts={},raf=0,dirty=true,spin=0,jet=null;
+const A={t:0,tt:0,pop:0,popT:0,yaw:.5,yawT:.5,pit:.36,zoom:1,px:0,py:0,mix:1,from:null,to:{}};
+function init3d(){const cv=$('#cv');R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1;scene=new T.Scene();cam=new T.OrthographicCamera(-1,1,1,-1,-4000,4000);cam.position.z=10;
+ const e=new T.Scene();e.background=new T.Color('#3a4044');const pl=(c,i,x,y,z,w,h)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};pl('#ffffff',3.2,0,9,1,7,4);pl('#ffffff',2.6,-9,2,4,2.4,9);pl('#ffffff',1.5,9,1,3,1.6,9);pl('#23282b',1,0,-8,0,14,14);
+ const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(e,.03).texture;const d=new T.DirectionalLight('#ffffff',1.5);d.position.set(-300,620,700);scene.add(d);const d2=new T.DirectionalLight('#dfe9ff',.5);d2.position.set(600,100,300);scene.add(d2);size()}
+const col=()=>nzOf()[1];
+function load(){for(const k in parts)scene.remove(parts[k].g);parts={};const id=S.id;for(const p of PIDS(id)){mk(p)}layout(true)}
+function mk(p){const id=S.id,cut=S.inside&&CUT.has(p),old=parts[p];const G=build(p,id,cut,col()),bx=new T.Box3().setFromObject(G),c=bx.getCenter(new T.Vector3()),h=bx.getSize(new T.Vector3()).multiplyScalar(.5);let lo=1e9,hi=-1e9;const q1=Math.cos(P2),q2=Math.sin(P2);G.children.forEach(m=>{m.geometry.translate(-c.x,-c.y,-c.z);m.userData.m0=m.material;const a=m.geometry.attributes.position.array;for(let i=0;i<a.length;i+=9){const y=a[i+1]*q1-a[i+2]*q2;if(y<lo)lo=y;if(y>hi)hi=y}});if(cut&&old){/* keep the middle of the whole part */}
+ if(old){scene.remove(old.g);G.position.copy(old.g.position);G.quaternion.copy(old.g.quaternion);G.scale.copy(old.g.scale)}scene.add(G);parts[p]={g:G,c,h,hh:(hi-lo)/2,mid:(hi+lo)/2,op:old?old.op:1,e:old&&old.e||{x:0,y:0,s:1},vis:true};paint()}
+function size(){const r=$('#stage').getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);cam.left=-W/2;cam.right=W/2;cam.top=H/2;cam.bottom=-H/2;if(Object.keys(parts).length)layout(true);dirty=true}
+let LB=[];
+let mc;const LWC={};function lw(p){const t=P[p][1],sm=W&&W<350,k=t+(innerWidth>=900)+sm;if(LWC[k])return LWC[k];mc=mc||document.createElement('canvas').getContext('2d');mc.font=`600 ${innerWidth>=900?13:sm?11:12}px ${getComputedStyle(document.body).fontFamily}`;return LWC[k]=Math.ceil(mc.measureText(t).width)+(sm?15:21)}
+/* stacks each column so that no part and no name can land on another */
+function layout(now,full){if(full===undefined&&S.view==='all'&&W>=700){const a=lay(now,false),b=lay(now,true);return b>a*.72?b:lay(now,false)}return lay(now,!!full)}
+function lay(now,full){const id=S.id,v=S.view==='in'?'all':S.view,cs=cols(v,id),all=v==='all',no=new Set(W<560?['noz','tube']:['noz']),lab=p=>!all||full||MAIN.has(p)&&!no.has(p),top=W<560?58:62,foot=S.foot,HH=H-top-foot,WW=W-16;
+ const item=(p,s)=>{const q=parts[p].h,hw=Math.max(q.x,Math.min(q.z,q.x*1.1)),hh=parts[p].hh,big=2*Math.max(hw,hh)*s,min=all?(W<560?13:20):(W<560?34:46),m=Math.min(all?2.6:3.4,Math.max(1,min/big));return{p,w:2*hw*s*m,h:2*hh*s*m,s:s*m,l:lab(p)}};
+ const plan=s=>{const C=cs.map(c=>c.map(r=>{const I=(Array.isArray(r)?r:[r]).map(p=>item(p,s));const gp=W<560?6:10,one=all&&!full;if(one)I.forEach(i=>i.u=1);return{I,w:Math.max(one?Math.max(...I.map(i=>i.l?lw(i.p):0)):0,I.reduce((a,i)=>a+(one?i.w:Math.max(i.w,i.l?lw(i.p):0))+gp,-gp)),rw:I.reduce((a,i)=>a+(one?i.w:Math.max(i.w,i.l?lw(i.p):0))+gp,-gp),h:Math.max(...I.map(i=>i.h+(i.l?25:0)))}}));return{C,w:C.reduce((a,c)=>a+Math.max(...c.map(r=>r.w))+(W<350?4:W<560?8:26),0),h:Math.max(...C.map(c=>c.reduce((a,r)=>a+r.h+(all?6:12),0)))}};
+ if(all&&!full)while(plan(.25).w>WW){const t=[...MAIN].filter(p=>!no.has(p)&&has(id,p)).sort((a,b)=>lw(b)-lw(a))[0];if(!t)break;no.add(t)}$('#labs').classList.toggle('sm',W<350);let a=.05,b=6;for(let i=0;i<26;i++){const m=(a+b)/2,q=plan(m);if(q.w<=WW&&q.h<=HH)a=m;else b=m}const q=plan(a),gap=(WW-q.C.reduce((n,c)=>n+Math.max(...c.map(r=>r.w)),0))/(q.C.length);let x=-WW/2+gap/2;const E={};LB=[];
+ for(const c of q.C){const w=Math.max(...c.map(r=>r.w)),tot=c.reduce((n,r)=>n+r.h,0),g=Math.min(all?34:60,(HH-tot)/c.length);let y=H/2-top-(HH-tot-g*(c.length-1))/2;for(const r of c){let xx=x+w/2-r.rw/2;for(const i of r.I){const iw=i.u?i.w:Math.max(i.w,i.l?lw(i.p):0);const k=r.h-(i.l?25:0);E[i.p]={x:xx+iw/2,y:y-k/2-parts[i.p].mid*i.s,s:i.s,h:i.h,b:y-k/2-i.h/2};if(i.l)LB.push(i.p);xx+=iw+(W<560?6:10)}y-=r.h+g}x+=w+gap}
+ for(const p in parts){const o=parts[p];o.vis=p in E;if(E[p])o.e=E[p]}
+ const K=KF[M[id].f],fit=h=>Math.min((H-(W<560?58:60)-S.foot)/h,(W-20)/(S.inside?330:300));A.s0T=fit(K.H+52);A.s1T=fit(K.H+K.up+44);A.oyT=(S.foot-14)/2;if(!A.s0||now===true||still){A.s0=A.s0T;A.s1=A.s1T;A.oy=A.oyT}A.cx=S.inside?(W<560?14:-8):-30;A.K=K;
+ dirty=true;if(now)labels();return a}
+const Q=new T.Quaternion(),E3=new T.Euler(),V3=new T.Vector3(),Qs=new T.Quaternion(),UP=new T.Vector3(0,1,0);
+const FACE={soring:1,noz:.75,plug:-2.4,spread:1.5,close:-.4};
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function pose(){const t=ease(A.t),id=S.id,K=KF[M[id].f],pit=(S.inside&&!S.apart?.2:.34)*(1-t)+P2*t;E3.set(pit,A.yaw*(1-t)+(A.yaw-.5)*t,0,'XYZ');Q.setFromEuler(E3);A.sA=A.s0+(A.s1-A.s0)*A.pop;A.cy=-K.H/2+(K.up*.5+6)*A.pop+22;const up=K.up*A.pop,f=M[id].f==='l',colY=-128+(f?-12:0),L0=-31-colY-3;
+ for(const p in parts){const o=parts[p],g=o.g;let cy=o.c.y,sy=1;if(p==='spring'){sy=(L0-up)/L0;cy=-31-(L0*sy)/2;sy=1+(sy-1)*(1-t);cy=o.c.y+(cy-o.c.y)*(1-t)}else if(RISE.has(p))cy+=up;
+  V3.set(o.c.x,cy,o.c.z);const sp=RISE.has(p)&&spin&&t<.02;if(sp){V3.x=o.c.x*Math.cos(spin)+o.c.z*Math.sin(spin);V3.z=-o.c.x*Math.sin(spin)+o.c.z*Math.cos(spin)}
+  V3.x-=A.cx;V3.y-=A.cy;V3.multiplyScalar(A.sA).applyQuaternion(Q);const gone=!o.vis;const sE=o.e.s;
+  V3.y+=A.oy;g.position.set(V3.x+(o.e.x-V3.x)*(gone?0:t),V3.y+(o.e.y-V3.y)*(gone?0:t),V3.z*(1-t));const s=A.sA+(sE-A.sA)*(gone?0:t);g.scale.set(s,s*sy,s);g.quaternion.copy(Q);if(FACE[p]&&t>0)g.quaternion.multiply(Qs.setFromAxisAngle(UP,FACE[p]*t));if(sp)g.quaternion.multiply(Qs.setFromAxisAngle(UP,spin));
+  g.visible=!(HIDE.has(p)&&t<.05)&&!(gone&&t>.25)&&!(S.inside&&t<.5&&(p==='plate'&&0))}
+ if(jet){jet.visible=A.pop>.96&&t<.02;if(jet.visible){V3.set(-A.cx,-A.cy,0).multiplyScalar(A.sA).applyQuaternion(Q);V3.y+=A.oy;jet.position.copy(V3);jet.scale.setScalar(A.sA);jet.quaternion.copy(Q).multiply(Qs.setFromAxisAngle(UP,spin))}}
+ cam.zoom=A.zoom;cam.position.x=A.px;cam.position.y=A.py;cam.updateProjectionMatrix()}
+function mkJet(){if(jet)scene.remove(jet);const K=KF[M[S.id].f],b=new B(false),m=new T.MeshStandardMaterial({color:'#9fd4ff',transparent:true,opacity:.42,roughness:.15,depthWrite:false});for(let i=-1;i<=1;i++){const p=[];for(let k=0;k<=8;k++){const d=k*22;p.push([i*d*.05,K.up-22+d*.47-d*d*.0011,K.hr+d])}b.tube(m,p,i?1.4:2.4,{n:30,k:8})}jet=b.mesh('');jet.visible=false;scene.add(jet)}
+const near=(a,b,k)=>Math.abs(a-b)<.0015?b:a+(b-a)*k;
+let last=0;function tick(now){raf=requestAnimationFrame(tick);const dt=Math.min(50,now-last||16);last=now;const k=still?1:1-Math.pow(.0025,dt/1000);
+ if(A.t!==A.tt){const d=still?1:dt/850;A.t=A.tt>A.t?Math.min(A.tt,A.t+d):Math.max(A.tt,A.t-d);dirty=true}
+ for(const [a,b] of[['pop','popT'],['yaw','yawT'],['s0','s0T'],['s1','s1T'],['oy','oyT']])if(A[a]!==A[b]){A[a]=near(A[a],A[b],k);dirty=true}
+ if(S.pop&&!S.inside&&A.pop>.97&&A.t<.02&&!still&&!document.hidden){spin+=dt*.00045;dirty=true}
+ if(dirty&&W){dirty=false;pose();R.render(scene,cam);labels()}}
+/* ---- names on the picture */
+const scr=(x,y)=>[(x-A.px)*A.zoom+W/2,H/2-(y-A.py)*A.zoom];
+function labels(){const box=$('#labs'),sv=$('#lead');if(!box)return;const mid=A.t>.02&&A.t<.98;let h='',l='';
+ if(!mid&&A.t>=.98){for(const p of LB){const o=parts[p];if(!o)continue;const [x,y]=scr(o.e.x,o.e.b);h+=`<button class="lb${S.sel===p?' on':''}" data-p="${p}" style="left:${x.toFixed(1)}px;top:${(y+3).toFixed(1)}px">${esc(P[p][1])}</button>`}}
+ else if(!mid&&S.inside&&A.pop<.03||!mid&&S.inside&&A.pop>.97){const want=['cover','hous','guide','spring','riser','stator','snaps','valve','rock','prskit','solen'].filter(p=>parts[p]),side={l:[],r:[]};for(const p of want){const g=parts[p].g,lft=p==='prskit'||p==='solen';const [x,y]=scr(g.position.x+(lft?0:parts[p].h.x*.45*A.sA),g.position.y+(p==='riser'?parts[p].h.y*-.42*A.sA:0));side[lft?'l':'r'].push({p,x,y})}
+  for(const q of side.l){const w=lw(q.p),up=q.p==='prskit',X=Math.max(8,Math.min(q.x-w/2,W-w-8)),Y=up?Math.max(60,q.y-54):q.y+34;h+=`<button class="lb st${S.sel===q.p?' on':''}" data-p="${q.p}" style="left:${X.toFixed(1)}px;top:${Y.toFixed(1)}px;width:${w}px">${esc(P[q.p][1])}</button>`;l+=`<path d="M${(X+w/2).toFixed(1)} ${(Y+(up?26:0)).toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="2.6"/>`}
+  {const L=side.r.sort((a,b)=>a.y-b.y);let y=60;for(const q of L){q.ty=Math.max(y,q.y-13);y=q.ty+30}y=H-4;for(let i=L.length-1;i>=0;i--){L[i].ty=Math.min(L[i].ty,y-26);y=L[i].ty-4}for(const q of L){const w=lw(q.p),X=W-8-w;h+=`<button class="lb st${S.sel===q.p?' on':''}" data-p="${q.p}" style="left:${X}px;top:${q.ty.toFixed(1)}px;width:${w}px">${esc(P[q.p][1])}</button>`;l+=`<path d="M${X} ${(q.ty+13).toFixed(1)}L${q.x.toFixed(1)} ${q.y.toFixed(1)}"/><circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="2.6"/>`}}}
+ if(box._h!==h){box.innerHTML=h;box._h=h}if(sv._h!==l){sv.innerHTML=l;sv._h=l}}
+const HL=new Map(),GH=new Map();
+function paint(){const st=S.job?new Set(S.job.s[S.job.i][2]):null;for(const p in parts)for(const m of parts[p].g.children){const b=m.userData.m0;if(!b)continue;const on=st?st.has(p):S.sel===p;let u=b;if(on){u=HL.get(b);if(!u){u=b.clone();u.emissive=new T.Color('#0a6cff');u.emissiveIntensity=.42;HL.set(b,u)}}else if(st&&S.apart){u=GH.get(b);if(!u){u=b.clone();u.transparent=true;u.opacity=.3;u.depthWrite=true;GH.set(b,u)}}m.material=u}dirty=true}
+/* ---- state changes */
+function setApart(v,view){if(view)S.view=view;S.apart=v;if(v){S.pop=false;A.popT=0;if(S.inside)setInside(false)}A.tt=v?1:0;A.zoom=1;A.px=A.py=0;layout();ui()}
+function setInside(v){if(S.inside===v)return;S.inside=v;for(const p of CUT)if(parts[p])mk(p);A.yawT=v?-.72:.5;if(v&&S.apart){S.apart=false;A.tt=0}layout();ui()}
+function setPop(v){if(v&&S.apart)setApart(false);S.pop=v;A.popT=v?1:0;if(!v)spin=0;if(v&&!S.inside)A.yawT=.5;dirty=true;ui()}
+function setView(v){S.view=v;if(!S.apart)setApart(true);else{A.from=null;tween(()=>layout())}ui()}
+/* moving between two broken-apart views: slide the parts, do not jump */
+function tween(fn){const o={};for(const p in parts)o[p]={...parts[p].e,vis:parts[p].vis};fn();const n={};for(const p in parts)n[p]={...parts[p].e};if(still)return;A.tw=1;const t0=performance.now(),run=()=>{const k=Math.min(1,(performance.now()-t0)/420),q=ease(k);for(const p in parts){const a=o[p]&&o[p].vis?o[p]:{...n[p],s:n[p].s*.2},b=n[p];parts[p].e={x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q,s:a.s+(b.s-a.s)*q,h:b.h,b:b.b}}A.zoom=A.zoom+(1-A.zoom)*q;A.px*=1-q;A.py*=1-q;dirty=true;if(k<1)requestAnimationFrame(run);else A.tw=0};run()}
+const VOF={};for(const v of['top','drive','valve','sel'])VOF[v]=1;
+function viewOf(p){for(const v of['top','drive','valve','sel'])if(cols(v,S.id).flat(2).includes(p))return v;return'all'}
+/* on a phone the card sits over the bottom of the picture, so the parts move up clear of it */
+function foot(){const e=$('#part');let f=14;if(e.classList.contains('sheet')&&innerWidth<900){const r=$('#stage').getBoundingClientRect(),b=S.job&&!$('#stage').classList.contains('big')?10+H:r.bottom;f=Math.max(14,Math.min(H-(W<560?300:340),b-(innerHeight-e.offsetHeight-8)+8))}if(Math.abs(f-S.foot)>6){S.foot=f;tween(()=>layout())}}
+function pick(p,go){S.sel=p;if(go&&p){const v=viewOf(p);if(S.view!==v||!S.apart)setView(v)}paint();panel();foot();url()}
+function setModel(id){S.id=id;S.sel=null;S.job=null;S.foot=14;nzSel=LS.get('nz.'+id,M[id].nz);if(!NZ[id].l.some(a=>a[0]===nzSel))nzSel=M[id].nz;S.pop=false;A.popT=A.pop=0;spin=0;if(S.view==='in')S.view='all';load();mkJet();ui();url();LS.set('m',id)}
+function setNz(n){nzSel=n;LS.set('nz.'+S.id,n);for(const p of['noz','spread'])if(parts[p])mk(p);layout();panel();cards()}
+function url(){const u=new URL(location);u.searchParams.set('m',S.id);if(S.sel)u.searchParams.set('part',S.sel);else u.searchParams.delete('part');try{history.replaceState(null,'',u)}catch(e){}}
+/* ---- words */
+const fmtNo=n=>n?esc(n):'No number';const clr=a=>a[1].toLowerCase();
+function addBtn(no,name,q){return no?`<button class="add" data-add="${esc(no)}" data-name="${esc(name)}" data-q="${q||1}" aria-label="Add ${esc(name)} to the list">Add</button>`:''}
+function stockOf(names){const L=S.stock;if(!L)return'';for(const n of names){const r=L.find(x=>String(x.part).toLowerCase()===n.toLowerCase());if(r&&r.onHand!=null)return`<p class="stk">On hand: <b>${esc(r.onHand)}</b></p>`}return''}
+function panel(){const e=$('#part'),id=S.id,m=M[id],n=nzSel,a=nzOf();e.classList.toggle('sheet',!!(S.job||S.sel));
+ if(S.job){const j=S.job,s=j.s[j.i];e.innerHTML=`<div class="step"><div class="sh"><b>${esc(j.t)}</b><button class="x" data-endjob aria-label="Close">${IC.x}</button></div>${j.i===0&&j.k?`<p class="need">You need: ${j.k.map(esc).join(', ')}.</p>`:''}<p class="big" aria-live="polite">${esc(s[0])}</p><div class="dots">${j.s.map((_,i)=>`<i class="${i===j.i?'on':i<j.i?'dn':''}"></i>`).join('')}</div><div class="sb"><button class="btn" data-step="-1" ${j.i?'':'disabled'}>Back</button><span>${j.i+1} of ${j.s.length}</span><button class="btn pri" data-step="1">${j.i===j.s.length-1?'Done':'Next'}</button></div></div>`;return}
+ if(S.sel){const p=S.sel,no=num(id,p,n),q=qty(id,p),nm=p==='noz'?`${P.noz[0]}, ${a[0]} ${clr(a)}`:P[p][0],nt=note(id,p);
+  e.innerHTML=`<div class="sh"><div><small>${esc(m.t)}</small><b>${esc(nm)}</b></div><button class="x" data-close aria-label="Close">${IC.x}</button></div><div class="nr"><div><small>Rain Bird part number</small><strong class="${no?'':'none'}">${fmtNo(no)}</strong>${q>1?`<span>${q} per head</span>`:''}</div>${addBtn(no,`${nm} (${m.t})`,q)}</div>${brk(id,p)?'<p class="wn">Not sold by itself. It comes in a kit or with the whole drive.</p>':''}<p>${esc(P[p][2])}</p>${P[p][3]?`<p class="tip">${esc(P[p][3])}</p>`:''}${nt?`<p class="nt">${esc(nt)}</p>`:''}${stockOf(p==='noz'?[`${m.t} ${clr(a)} nozzle`,`${a[1]} nozzle`]:p==='case'?['Case']:p==='solen'?['Solenoid']:p==='coil'?['Coil']:[])}`;return}
+ const cs=spec(id,'case');e.innerHTML=`<div class="sh"><div><small>${esc(m.s)}</small><b>${esc(m.t)}</b></div></div><p>${esc(m.turn)}.${m.size[0]?` ${m.size[0]} deep and ${m.size[1]} across the top.`:''} ${m.size[2]?`Comes up ${m.size[2]}. `:''}${m.size[3]} inlet.</p>${m.up?`<p class="nt">${esc(m.up)}</p>`:''}
+ <div class="nr"><div><small>Whole drive with ${a[0]} ${clr(a)} nozzle</small><strong>${esc(m.int(n))}</strong></div>${addBtn(m.int(n),`Whole drive, ${m.t}, nozzle ${a[0]} ${clr(a)}`,1)}</div>${m.intbr?'<p class="wn">In brackets in the parts book, so check with the supplier that it is sold by itself.</p>':''}${id==='952'?'<p class="nt">Shown as the 952 page of the book prints it, 2144xx with the nozzle size on the end.</p>':''}
+ <div class="nr"><div><small>Case with valve and solenoid</small><strong>${esc(cs[0])}</strong></div>${addBtn(cs[0],`Case, ${m.t}`,1)}</div><p class="nt">${esc(cs[3]||'')}</p>${stockOf([`${m.t} head`])}<p class="tip">Tap a part, or a name on the picture, for its number.</p>`}
+function cards(){const id=S.id,m=M[id],z=NZ[id],a=nzOf(),f=v=>v?`${v[0].toFixed(1)} m, ${Math.round(v[1]*60)} L/min`:'',st=a[4];
+ $('#nz').innerHTML=`<h2>Nozzles</h2><div class="sw" role="group" aria-label="Nozzle">${z.l.map(q=>`<button data-nz="${q[0]}" class="${q[0]===a[0]?'on':''}" aria-pressed="${q[0]===a[0]}"><i style="background:${C[q[1]]}"></i>${q[0]}</button>`).join('')}</div>
+ <div class="nr"><div><small>${a[0]} ${clr(a)}</small><strong>${esc(num(id,'noz',a[0]))}</strong></div>${addBtn(num(id,'noz',a[0]),`Nozzle ${a[0]} ${clr(a)} (${m.t})`,1)}</div>
+ ${a[2]?`<table><tr><th>Pressure</th><th>Throws</th><th>Uses</th></tr>${[0,1].map(i=>`<tr><td>${z.bar[i].toFixed(1)} bar</td><td>${a[2+i][0].toFixed(1)} m</td><td>${Math.round(a[2+i][1]*60)} L/min</td></tr>`).join('')}</table><p class="nt">Rain Bird's test figures with no wind.</p>`:`<p class="nt">No throw chart on file for the ${esc(m.t)}.</p>`}
+ ${st?`<p class="tip">Stator for this nozzle: ${st===a[5]?esc(ST[st]):`${esc(ST[st])} at 4.8 bar, ${esc(ST[a[5]])} at 5.5 bar`}.</p>`:`<p class="tip">The stator adjusts itself, so any nozzle can go in without changing it.</p>`}${id==='752'?`<p class="tip">${a[0]<=26?'This nozzle needs the low-flow valve.':'This nozzle needs the standard valve.'}</p>`:''}`;
+ const tl=['751','752','952'].includes(id);$('#tail').hidden=!tl;if(tl)$('#tail').innerHTML=`<h2>Tail nozzles</h2><p class="nt">Go in place of the rear plug to water behind the head.</p><div class="rows">${TAIL.map(t=>{const d=id==='752'?t[3]:id==='952'?t[4]:null;return`<div class="rw"><i style="background:${C[t[2]]}"></i><div><b>${esc(t[1])}</b>${d?`<small>${d[0].toFixed(1)} to ${d[1].toFixed(1)} m behind, at 4.8 bar</small>`:''}</div><code>${t[0]}</code>${addBtn(t[0],`Tail nozzle, ${t[1].toLowerCase()}`,1)}</div>`}).join('')}</div>`;
+ $('#jobs').innerHTML=`<h2>How to</h2><div class="rows">${jobs(id).map((j,i)=>`<button class="rw go" data-job="${i}"><div><b>${esc(j[0])}</b><small>${j[2].length} steps</small></div>${IC.r}</button>`).join('')}</div>`;
+ $('#flt').innerHTML=`<h2>What is wrong?</h2><p class="nt">Checks are in the order Rain Bird does them.</p><div class="rows">${faults(id).map((j,i)=>`<button class="rw go" data-flt="${i}"><div><b>${esc(j[0])}</b><small>${j[1].length} checks</small></div>${IC.r}</button>`).join('')}</div>`;
+ $('#tools').innerHTML=`<h2>Tools</h2><div class="rows">${TOOLS.map(t=>`<div class="rw"><div><b>${esc(t[1])}</b></div><code>${t[0]}</code>${addBtn(t[0],t[1],1)}</div>`).join('')}</div>`;basket()}
+function basket(){const L=S.list,e=$('#list');e.hidden=!L.length;$('#cnt').hidden=!L.length;$('#cnt').textContent=L.length?`Parts list, ${L.reduce((a,b)=>a+b.q,0)}`:'';if(L.length)e.innerHTML=`<h2>Parts list</h2><div class="rows">${L.map((t,i)=>`<div class="rw"><div><b>${esc(t.n)}</b><small>${esc(t.no)}</small></div><button class="q" data-q-="${i}" aria-label="One less">${IC.m}</button><b class="qn">${t.q}</b><button class="q" data-qp="${i}" aria-label="One more">${IC.p}</button></div>`).join('')}</div><div class="sb"><button class="btn" data-clear>Clear</button><button class="btn" data-copy>Copy</button><a class="btn pri" href="mailto:?subject=${encodeURIComponent('Irrigation parts, Ranfurlie')}&body=${encodeURIComponent(listText())}">Email</a></div>`}
+const listText=()=>'Irrigation parts for Ranfurlie Golf Club\n\n'+S.list.map(t=>`${t.q} x ${t.no}  ${t.n}`).join('\n')+'\n';
+function saveList(){LS.set('list',S.list);basket()}
+function ui(){$$('#models button').forEach(b=>{const on=b.dataset.m===S.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on){const c=b.parentNode;c.scrollLeft=b.offsetLeft-c.clientWidth/2+b.offsetWidth/2}});
+ $('#bA').innerHTML=S.apart?'Put together':'Break apart';$('#bA').classList.toggle('pri',!S.apart);$('#bI').setAttribute('aria-pressed',S.inside);$('#bI').classList.toggle('on',S.inside);$('#bP').setAttribute('aria-pressed',S.pop);$('#bP').classList.toggle('on',S.pop);$('#bP').textContent=S.pop?'Stop':'Run it';
+ $$('#views button').forEach(b=>{const on=S.apart&&b.dataset.v===S.view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on){const c=b.parentNode;c.scrollLeft=b.offsetLeft-c.clientWidth/2+b.offsetWidth/2}});panel();cards();foot()}
+function startJob(t,k,s){S.job={t,k,s,i:0};S.sel=null;goStep()}
+function goStep(){const s=S.job.s[S.job.i],v=s[1];if(v==='in'){if(S.apart)setApart(false)}else if(!S.apart||S.view!==v){S.view=v;if(!S.apart)setApart(true,v);else tween(()=>layout())}ui();paint();const st=$('#stage').getBoundingClientRect();if(!$('#stage').classList.contains('big')&&(innerWidth<900?Math.abs(st.top-10)>24:st.top<-40||st.top>innerHeight*.5))scrollTo({top:scrollY+st.top-10,behavior:still?'auto':'smooth'})}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1900)}
+const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,IC={x:ic('<path d="M6 6l12 12M18 6L6 18"/>'),r:ic('<path d="M9 5l7 7-7 7"/>'),p:ic('<path d="M12 5v14M5 12h14"/>'),m:ic('<path d="M5 12h14"/>')};
+/* ---- hands */
+function hands(){const st=$('#stage'),pt=new Map();let mv=0,pd=0,dn=null;const rc=new T.Raycaster(),v=new T.Vector2();
+ const hit=(x,y)=>{const r=st.getBoundingClientRect();v.set((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);rc.setFromCamera(v,cam);const L=rc.intersectObjects(Object.values(parts).filter(o=>o.g.visible).map(o=>o.g),true);if(L.length)return L[0].object.userData.pid;if(A.t>.98){const X=(x-r.left-W/2)/A.zoom+A.px,Y=(H/2-(y-r.top))/A.zoom+A.py;let b=null,d=22/A.zoom;for(const p in parts){const e=parts[p].e;if(!parts[p].vis)continue;const q=Math.hypot(Math.max(0,Math.abs(X-e.x)-parts[p].h.x*e.s),Math.max(0,Math.abs(Y-e.y)-e.h/2));if(q<d){d=q;b=p}}return b}return null};
+ const cv=$('#cv');cv.addEventListener('pointerdown',e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);dn=[e.clientX,e.clientY];mv=0;if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+ cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom(d/(pd||d),(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;A.px-=dx/2/A.zoom;A.py+=dy/2/A.zoom;clampPan();mv=99;return}mv+=Math.abs(dx)+Math.abs(dy);if(mv>6){if(A.zoom>1.05&&A.t>.5){A.px-=dx/A.zoom;A.py+=dy/A.zoom;clampPan()}else{A.yaw+=dx*.0095;A.yawT=A.yaw}dirty=true}});
+ const up=e=>{const was=pt.size;pt.delete(e.pointerId);if(e.type==='pointerup'&&was===1&&mv<=6&&dn){const p=hit(e.clientX,e.clientY);if(S.job)return;if(p)pick(p,!S.apart&&!S.inside?false:S.view==='all'&&S.apart);else if(S.sel)pick(null)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!document.fullscreenElement&&!st.classList.contains('big')&&A.zoom<=1&&!e.altKey)return;e.preventDefault();zoom(Math.exp(-e.deltaY*.002),e.clientX,e.clientY)},{passive:false});
+ cv.addEventListener('dblclick',e=>{A.zoom>1.2?(A.zoom=1,A.px=A.py=0):zoom(2.2,e.clientX,e.clientY);dirty=true})}
+function zoom(f,cx,cy){const r=$('#stage').getBoundingClientRect(),z=Math.max(1,Math.min(6,A.zoom*f)),x=(cx-r.left-W/2),y=(H/2-(cy-r.top));A.px+=x/A.zoom-x/z;A.py+=y/A.zoom-y/z;A.zoom=z;clampPan();dirty=true}
+function clampPan(){const mx=W/2*(1-1/A.zoom),my=H/2*(1-1/A.zoom);A.px=Math.max(-mx,Math.min(mx,A.px));A.py=Math.max(-my,Math.min(my,A.py));dirty=true}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+ if(d.m)return setModel(d.m);if(d.p){if(S.job)return;return pick(d.p,S.apart)}if(d.v)return S.job=null,setView(d.v),paint();if(d.nz)return setNz(+d.nz);
+ if(b.id==='bA'){S.job=null;setApart(!S.apart,S.apart?null:'all');return paint()}if(b.id==='bI'){S.job=null;S.sel=null;setInside(!S.inside);return paint()}if(b.id==='bP'){S.job=null;setPop(!S.pop);return paint()}
+ if(b.id==='bF'){const s=$('#stage');s.classList.toggle('big');document.body.classList.toggle('lock',s.classList.contains('big'));b.setAttribute('aria-label',s.classList.contains('big')?'Small':'Full screen');return size()}
+ if(b.id==='cnt')return $('#list').scrollIntoView({behavior:still?'auto':'smooth',block:'start'});
+ if('close'in d)return pick(null);if('endjob'in d){S.job=null;ui();return paint()}
+ if(d.step){const j=S.job,n=j.i+ +d.step;if(n>=j.s.length){S.job=null;ui();return paint()}if(n>=0){j.i=n;goStep()}return}
+ if(d.job){const j=jobs(S.id)[+d.job];return startJob(j[0],j[1],j[2])}if(d.flt){const j=faults(S.id)[+d.flt];return startJob(j[0],null,j[1])}
+ if(d.add){const q=S.list.find(x=>x.no===d.add);if(q)q.q+=+d.q;else S.list.push({no:d.add,n:d.name,q:+d.q});saveList();return toast('Added to the parts list')}
+ if(d.qp){S.list[+d.qp].q++;return saveList()}if(d['q-']!==undefined){const t=S.list[+d['q-']];if(--t.q<1)S.list.splice(+d['q-'],1);return saveList()}
+ if('clear'in d){S.list=[];return saveList()}if('copy'in d){const t=listText();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(x){}a.remove()})}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#stage').classList.contains('big'))$('#bF').click();else if(S.job){S.job=null;ui();paint()}else if(S.sel)pick(null)}});
+function boot(){$('#models').innerHTML=ORDER.map(i=>`<button data-m="${i}"><b>${esc(M[i].t)}</b><small>${esc(M[i].s)}</small></button>`).join('');$('#views').innerHTML=VIEWS.map(v=>`<button data-v="${v[0]}">${v[1]}</button>`).join('');
+ try{init3d()}catch(x){$('#stage').classList.add('no3d')}
+ const m0=QP.get('m')||LS.get('m','752');const p0=QP.get('part');S.id=M[m0]?m0:'752';
+ if(R){setModel(S.id);hands();new ResizeObserver(size).observe($('#stage'));requestAnimationFrame(tick)}else{parts={};ui()}
+ if(p0&&has(S.id,p0)){setView(viewOf(p0));pick(p0)}else if(QP.get('apart')==='1')setApart(true,'all');
+ fetch('../irrigation/data.json').then(r=>r.json()).then(d=>{S.stock=d.stock||[];panel()}).catch(()=>{});$('#stage').classList.add('ready')}
+window.SPK={S,A,parts:()=>parts,hitpt:p=>{const r=$('#stage').getBoundingClientRect(),o=parts[p],[x,y]=scr(o.e.x,o.e.y),rc=new T.Raycaster(),G=Object.values(parts).filter(q=>q.g.visible).map(q=>q.g);for(let k=0;k<90;k++){const d=k*1.1,a=k*2.4,X=x+d*Math.cos(a),Y=y+d*Math.sin(a);rc.setFromCamera(new T.Vector2(X/W*2-1,1-Y/H*2),cam);const h=rc.intersectObjects(G,true)[0];if(h&&h.object.userData.pid===p&&!document.elementFromPoint(X+r.left,Y+r.top)?.closest('.lb'))return[X+r.left,Y+r.top]}return[x+r.left,y+r.top]},settled:()=>!A.tw&&A.oy===A.oyT&&A.s0===A.s0T&&A.t===A.tt&&A.pop===A.popT&&A.yaw===A.yawT,at:p=>{const o=parts[p];if(!o)return null;const r=$('#stage').getBoundingClientRect(),[x,y]=scr(o.g.position.x,o.g.position.y);return[x+r.left,y+r.top]},setModel,setView,setApart,setInside,setPop,pick,cols,jobs,faults,num,has};
+boot();
+
+</script>
+</body>
+</html>

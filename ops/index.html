@@ -818,6 +818,8 @@ body.bigembed #view,body.bigembed #view.enter{animation:none;transform:none}/* t
   body.nohero .mapcard iframe{height:calc(100svh - 300px)}body.nohero .mapcard[data-embed="roster"] iframe,body.nohero .mapcard[data-embed="rough"] iframe,body.nohero .mapcard[data-embed="spray"] iframe{height:max(520px,calc(100svh - 215px))}body.nohero .mapcard[data-embed="safety"] iframe{height:max(560px,calc(100svh - 190px))}
 }
 @media (prefers-reduced-motion: reduce){#view.enter,#view.enter .viz .sb,#view.enter .viz .fill,#view.enter .bw .b,.townbar.on{animation:none!important}}
+.spk{display:flex;gap:16px;align-items:stretch}.spkimg{flex:none;width:clamp(112px,31%,190px);border:0;padding:8px;border-radius:16px;background:radial-gradient(120% 90% at 50% 20%,#f6f8f8,#dfe5e6);display:grid;place-items:center;cursor:pointer}.spkimg img{width:100%;height:auto;max-height:190px;object-fit:contain;display:block}.spktx{flex:1;min-width:0}.spk .head{flex-wrap:wrap;gap:8px;margin-bottom:4px}.spk .sub{margin:0 0 10px}.spk .chips{display:flex;flex-wrap:wrap;gap:7px}.spk .chip{min-height:40px;padding:0 13px;font-size:15px}
+@media (max-width:560px){.spk .head .btn{display:none}.spkimg{align-self:stretch}}
 </style>
 </head>
 <body data-area="irrigation">
@@ -1204,6 +1206,10 @@ function pinsSvg(area,pins){const ord={High:0,Medium:1,Low:2};pins=pins.slice().
 function mapHead(k,title){return `<div class="mhead"><b>${esc(title)}</b><button class="btn small mexp" data-big="e:${k}">${ICON.expand}Full screen</button><button class="btn small primary mdone" data-bigdone>Done</button></div>`}
 function viewEmbed(k){const a=AREAS[k],th=document.documentElement.dataset.theme,src=a.embed+(k==="rough"&&th?"&theme="+th:"");return `<div class="card mapcard" data-embed="${k}" data-mc="${k}">${mapHead(k,k==="safety"?"SWPs and sign-offs":k==="spray"?"Spray sheets":k==="roster"?"Weekend roster":a.label+" map")}<iframe src="${src}" title="${esc(a.embedTitle)}" allow="geolocation"></iframe></div><p class="note" style="margin:-6px 4px 0"><a href="${a.open||a.embed}" target="_blank" rel="noopener">Open on its own page</a></p>`}
 function viewMap(){return `<div class="card mapcard" data-mc="map">${mapHead("map","Course map")}<iframe src="../hardware/?embed=1" title="Course map: hardware, problems and the mainline" allow="geolocation"></iframe></div><p class="note" style="margin:-6px 4px 0">Problems and hardware pinned by the crew, and the mainline with its valves: tap Mainline, then Find valves to shut. <a href="../hardware/" target="_blank" rel="noopener">Open full screen</a></p>`}
+/* Sprinklers that break apart (sprinklers/index.html, 1 Jan 2027): opens over the page so the tab behind it is kept as it was */
+const SPK=["752","751","750","700","952","950","900"];
+function spkCard(){return `<div class="card in spk"><button class="spkimg" data-spk="" aria-label="Open the sprinklers"><img src="../sprinklers/inside.webp" alt="Inside a 752 sprinkler" width="496" height="760" loading="lazy"></button><div class="spktx"><div class="head"><h2>Sprinklers</h2><button class="btn small primary" data-spk="">Break one apart</button></div><p class="sub">Tap a part for its number, or follow the steps to fix a head.</p><div class="chips">${SPK.map(m=>`<button class="chip" data-spk="${m}">${m}</button>`).join("")}</div></div></div>`}
+function openSpk(m){const u="../sprinklers/?"+(m?"m="+m+"&":""),th=document.documentElement.dataset.theme;$("#fullTitle").textContent="Sprinklers";$("#fullOpen").href=u.slice(0,-1);$("#fullFrame").src=u+"embed=1&apart=1"+(th?"&theme="+th:"");$("#full").hidden=false;document.body.style.overflow="hidden"}
 function viewIrrigation(){
   const d=S.data.irrigation;if(!d)return noData("irrigation");const jobs=jobsOf("irrigation");const open=jobs.filter(isOpen);
   const flow=(d.flow||[]).map(f=>f.reported);const fixed30=jobs.filter(j=>j.status==="Done"&&daysAgo(j.done)!=null&&daysAgo(j.done)<=30).length;
@@ -1213,6 +1219,7 @@ function viewIrrigation(){
   const alerts=(d.alerts||[]).slice(0,10);
   return `${kpiTiles([{k:"Open jobs",v:open.length,viz:spark(flow),cls:"acc"},{k:"High priority",v:hi,viz:meter(hi,Math.max(open.length,1)),cls:hi?"hi":""},{k:"Waiting on parts",v:wait,viz:meter(wait,Math.max(open.length,1))},{k:"Fixed, 30 days",v:fixed30,viz:spark((d.flow||[]).map(f=>f.fixed),{c:"var(--ok)"})}])}
   <div class="grid2"><div class="stack"><div class="card in"><div class="head"><h2>Where the jobs are</h2>${fullBtn("irrigation")}</div>${mapCard("irrigation",inner,{hint:"Tap a pin",legend:'<span><i style="background:var(--hi)"></i>High</span><span><i style="background:var(--med)"></i>Medium</span><span><i style="background:var(--lo-map)"></i>Low</span>'})}</div>
+  ${spkCard()}
   ${alerts.length?`<div class="card in gw gw-alerts"><div class="head"><h2>Cirrus alarms</h2><span class="sub">last 14 days</span></div><div class="alerts">${alerts.map(a=>`<div class="alert"><b>${esc(a.station)}</b><div>${esc(a.text)}${a.job?` · <a href="#" data-pickjob="IRR-${a.job}">IRR-${a.job}</a>`:""}</div><span>${shortDate(a.at)} ${esc(a.at.slice(11,16))}</span></div>`).join("")}</div></div>`:""}</div>
   <div class="stack">${jobsCard("irrigation",jobs,{ch:AREAS.irrigation.ch,chName:"#irrigation"})}${stockCard("irrigation",{title:"Parts on hand"})}</div></div>`}
 
@@ -1527,7 +1534,7 @@ function wire(){
   $$("[data-dofirst]").forEach(b=>{const f=()=>{pickJob(S.tab,b.dataset.dofirst,true)};b.onclick=f;b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
   $$("[data-act=stocktake]").forEach(b=>b.onclick=()=>stocktakeSheet(b.dataset.area));
   $$("[data-act=delivery]").forEach(b=>b.onclick=()=>deliverySheet(b.dataset.area));
-  $$("[data-act=full]").forEach(b=>b.onclick=()=>openFull(b.dataset.area));
+  $$("[data-act=full]").forEach(b=>b.onclick=()=>openFull(b.dataset.area));$$("[data-spk]").forEach(b=>b.onclick=()=>openSpk(b.dataset.spk));
   $$("[data-big]").forEach(b=>b.onclick=()=>setBig(b.dataset.big));$$(".mapcard [data-bigdone]").forEach(b=>b.onclick=closeBig);
   $$("[data-sub]").forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;history.replaceState(null,"","#grounds-"+S.sub);LS.set("sub",S.sub);render()});
   $$("[data-pickjob]").forEach(a=>a.onclick=e=>{e.preventDefault();pickJob(S.tab,a.dataset.pickjob)});
