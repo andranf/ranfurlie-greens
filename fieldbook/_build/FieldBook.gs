@@ -22,6 +22,13 @@
  * PLANTING PLANS (2 Jan 2027), same page, staff passcode ONLY: a contractor's passcode is refused and is never sent a plan.
  *   POST fbpSave {token, items}   plans come back with fbtData when the page sends prev. "Planting plans" tab is ADD ONLY: every save is a new row, the last one counts.
  *
+ * PLANTING CARE (2 Jan 2027), same page, staff passcode only. "Planting care" tab is ADD ONLY: waterings, orders sent, counts of what's alive.
+ *   POST fbcSave {token, items}   POST fbcPost {token, id} puts a plan's summary in Slack   care comes back with fbtData when the page sends crev.
+ *   vegMorning runs daily between 5 and 6 am: reads the rain gauge feed and the forecast, and on weekdays posts in Slack when a planted area needs water,
+ *   when it's time to order, spray or plant a Planned area, and when to count what's alive. Nothing planted or planned = nothing posted.
+ *   It posts through Slack's own incoming webhook ("Trees Slack address" in the Settings tab). Blank, or "Tree reminders" on Off = no posts.
+ *   setup() in Code.gs clears every timer in this project. Run fbSetup afterwards, or save a planting, and this one comes back.
+ *
  * MEMBER FINDS come in through a SEPARATE web address, the deployment "Field book members inbox". It is made from a version saved with
  * FB_GATE = 'members', and that version answers fbmSend and fbmStatus and NOTHING ELSE in this project, so the address on the
  * members page can't be used to reach staff names, keys, the survey or the safety register. Always put FB_GATE back to 'off' afterwards.
@@ -39,7 +46,8 @@ const FB_HEAD = {
   Settings: ['Setting', 'Value', 'What it does'],
   'Trees 2024': ['Tag', 'Area', 'Position', 'Botanical name', 'Common name', 'Origin', 'Height m', 'Canopy radius m', 'Trunk width cm', 'Age', 'Health', 'Structure', 'What was seen', 'Arborist comments', 'Priority', 'Recommended work', 'Work detail', 'Useful life', 'Audit map', 'Casey register no', 'Latitude', 'Longitude', 'Position from'],
   'Tree log': ['Changed at', 'Saved at', 'ID', 'Tag', 'What', 'Date', 'Who', 'From', 'Species', 'Area', 'Work done', 'Priority now', 'Note', 'Photos', 'Latitude', 'Longitude', 'Removed', 'Data', 'Client ID', 'Device'],
-  'Planting plans': ['Changed at', 'Saved at', 'ID', 'Plan', 'Status', 'Who', 'Where', 'Size m2', 'Plant in', 'Trees coming out', 'What goes in', 'Notes', 'Removed', 'Data', 'Client ID', 'Device']
+  'Planting plans': ['Changed at', 'Saved at', 'ID', 'Plan', 'Status', 'Who', 'Where', 'Size m2', 'Plant in', 'Trees coming out', 'What goes in', 'Notes', 'Removed', 'Data', 'Client ID', 'Device'],
+  'Planting care': ['Changed at', 'Saved at', 'ID', 'What', 'Date', 'Who', 'Plans', 'Plan IDs', 'Numbers', 'Nursery', 'Note', 'Removed', 'Data', 'Client ID', 'Device']
 };
 const FB_HIDE = ['bandicoot', 'orchid'];   // where these are never leaves the staff side
 const FB_MAX = 60;
@@ -51,7 +59,7 @@ const FB_LIMIT = { day: 150, hour: 50, phone: 12, waiting: 300 };   // member fi
   const g = globalThis, prevGet = g.doGet, prevPost = g.doPost;
   if (typeof prevGet !== 'function' || typeof prevPost !== 'function') return;
   const act = { fbLogin: b => fbLogin_(b), fbData: b => fbData_(b), fbSave: b => fbSave_(b), fbPhoto: b => fbPhoto_(b), fbGetPhotos: b => fbGetPhotos_(b), fbPending: b => fbPending_(), fbDecide: b => fbDecide_(b) };
-  const tree = { fbtLogin: b => fbtLogin_(b), fbtData: fbtData_, fbtSave: fbtSave_, fbtPhoto: fbtPhoto_, fbtGetPhotos: fbtGetPhotos_, fbpSave: fbpSave_ };
+  const tree = { fbtLogin: b => fbtLogin_(b), fbtData: fbtData_, fbtSave: fbtSave_, fbtPhoto: fbtPhoto_, fbtGetPhotos: fbtGetPhotos_, fbpSave: fbpSave_, fbcSave: fbcSave_, fbcPost: fbcPost_ };
   if (FB_GATE === 'members') { g.doGet = fbMemGet_; g.doPost = fbMemPost_; return; }
   g.doGet = function (e) {
     const p = (e && e.parameter) || {};
@@ -113,7 +121,10 @@ function fbSetup() {
   if (!('Review passcode' in have)) add.push(['Review passcode', fbCode_(), "Yours only. Type it in place of the staff one to approve or deny members' finds."]);
   if (!('Member finds' in have)) add.push(['Member finds', 'On', 'Put Off here to stop members sending finds in.']);
   if (!('Tree contractor passcode' in have)) add.push(['Tree contractor passcode', fbCode_(), 'For tree contractors. Opens the trees page and nothing else. Change it when a job is finished to shut them out.']);
+  if (!('Trees Slack address' in have)) add.push(['Trees Slack address', '', 'The Slack incoming webhook for #trees-course (starts https://hooks.slack.com/). Blank = no planting reminders go to Slack.']);
+  if (!('Tree reminders' in have)) add.push(['Tree reminders', 'On', 'Put Off here to stop the watering and planting reminders in Slack.']);
   if (add.length) st.getRange(st.getLastRow() + 1, 1, add.length, 3).setNumberFormat('@').setValues(add);
+  fbcTimer_();
   Logger.log('Field book sheet: ' + ss.getUrl());
 }
 
@@ -353,6 +364,7 @@ function fbtData_(b, role) {
   const out = { ok: true, role: role };
   if (b.chk) { const a = fbtAudit_(), h = sha_(JSON.stringify(a)).slice(0, 16); out.arev = h; if (String(b.arev || '') !== h) { out.head = FB_HEAD['Trees 2024']; out.trees = a; } }
   if (role === 'staff' && b.prev !== undefined) { const pl = fbTab_('Planting plans').getLastRow(); out.prev = pl; if (String(b.prev || '') !== String(pl)) { const q = fbpRows_().items; out.plans = Object.keys(q).map(k => q[k]); } }
+  if (role === 'staff' && b.crev !== undefined) { const cl = fbTab_('Planting care').getLastRow(); out.crev = cl; if (String(b.crev || '') !== String(cl)) { const q = fbcRows_().items; out.care = Object.keys(q).map(k => q[k]); } out.wx = fbcWx_(); out.slack = !!fbcHook_(); }
   const last = fbTab_('Tree log').getLastRow();
   if (String(b.rev || '') === String(last)) { out.same = true; out.rev = last; return out; }
   const r = fbtRows_(); out.rev = r.rev;
@@ -428,6 +440,8 @@ function fbpClean_(it, now, tags) {
   d.rm = (Array.isArray(s.rm) ? s.rm : []).slice(0, 600).map(Number); if (!d.rm.every(g => tags[String(g)])) throw new Error('No tree has that tag.');
   d.mix = (Array.isArray(s.mix) ? s.mix : []).slice(0, 40).map(m => ({ k: key(m.k), n: Math.round(num(m.n, 1, 100000, 'number')), s: fbText_(m.s, 60) }));
   d.dots = (Array.isArray(s.dots) ? s.dots : []).slice(0, 700).map(q => [key(q[0]), num(q[1], -38.1265, -38.1145, 'spot'), num(q[2], 145.2355, 145.2532, 'spot')]);
+  if (s.wl !== undefined) d.wl = Math.round(num(s.wl, 0, 500000, 'water')); if (Array.isArray(s.c)) d.c = [0, 1, 2].map(i => Math.round(num(s.c[i] || 0, 0, 200000, 'number')));
+  if (Array.isArray(s.tl)) d.tl = s.tl.slice(0, 10).map(x => { if (!/^20\d\d-\d\d-\d\d$/.test(String(x[0]))) throw new Error('Bad date.'); return [String(x[0]), fbText_(x[1], 60)]; });
   if (d.st === 'done') { if (!/^20\d\d-\d\d-\d\d$/.test(String(s.on)) || isNaN(Date.parse(s.on)) || Date.parse(s.on) > now + 864e5) throw new Error('Check the planting date.'); d.on = String(s.on); }
   if (JSON.stringify(d).length > 48000) throw new Error('That plan is too big to keep as one. Split the area in two.');
   let ts = Math.round(Number(it.ts)) || now; if (ts > now + 60000) ts = now;
@@ -445,8 +459,113 @@ function fbpSave_(b, role) {
     ok.forEach(o => { done.push(o.cid); if (o.cid && seen[o.cid]) return; if (o.cid) seen[o.cid] = 1; const d = o.d;
       rows.push([o.ts, at, o.id, fbText_(d.nm, 60), FBP_ST[d.st], o.who, fbText_(d.wh, 80), d.m2, d.st === 'done' ? d.on : 'Winter ' + d.yr, fbText_(d.rm.join(', '), 3000), fbText_(d.mix.map(m => m.n + ' ' + (m.s || m.k)).join(', '), 3000), fbText_(d.nt, 2000), o.del, JSON.stringify(d), o.cid, fbText_(b.ua, 160)]); });
     if (rows.length) { const l = sh.getLastRow(), need = l + rows.length - sh.getMaxRows(), num = ['Changed at', 'Size m2']; if (need > 0) sh.insertRowsAfter(sh.getMaxRows(), need + 200); const g = sh.getRange(l + 1, 1, rows.length, H.length); g.setNumberFormats(rows.map(() => H.map(h => (num.indexOf(h) < 0 ? '@' : 'General')))); g.setValues(rows); SpreadsheetApp.flush(); }
+    if (ok.some(o => o.d.st !== 'idea')) fbcTimer_();
     return { ok: true, done: done, bad: bad, prev: sh.getLastRow() };
   } finally { lock.releaseLock(); }
+}
+/* ---- CARE: when a new planting needs water. The same lines sit in FieldBook.gs, which sends the Slack reminders, and build.py stops if the two differ ----
+   First four weeks: every 14 days. First summer (Nov to Mar): every 14 days, and ahead of any day of 35 or more. Rest of the first year: every 28 days. Second summer: every 28 days. Then they're on their own.
+   20 mm of rain inside three days counts as a soaking: that's the same 10 L on the half square metre round each plant. */
+const CARE = (() => {
+  const D = 864e5, t = s => Date.parse(s + 'T00:00:00Z'), ymd = n => new Date(n).toISOString().slice(0, 10), gap = (a, b) => Math.round((t(b) - t(a)) / D), add = (d, n) => ymd(t(d) + n * D);
+  const rain = days => { const m = {}; days.forEach(x => { m[x.d] = Number(x.mm) || 0; }); return Object.keys(m).sort().filter(d => m[d] > 0 && m[d] + (m[add(d, -1)] || 0) + (m[add(d, -2)] || 0) >= 20); };
+  const ends = on => { let y = Number(on.slice(0, 4)); while (gap(on, y + '-04-30') < 120) y++; return [y + '-04-30', (y + 1) + '-04-30']; };
+  const every = (on, d) => { const e = ends(on), m = Number(d.slice(5, 7)), dry = m >= 11 || m <= 3; return d > e[1] || d < on ? 0 : d > e[0] ? (dry ? 28 : 0) : gap(on, d) < 28 || dry ? 14 : 28; };
+  /* on = planting date, water = dates somebody watered, soaks = dates of a good rain, hot = [date, degrees] of the next hot day or null */
+  const state = (on, water, soaks, today, hot) => {
+    const e = ends(on), all = [[on, 'planted']].concat(soaks.filter(d => d > on).map(d => [d, 'rain']), water.filter(d => d >= on).map(d => [d, 'watered'])).filter(x => x[0] <= today).sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0), last = all.length ? all[all.length - 1] : [on, 'planted'], since = gap(last[0], today), now = every(on, today);
+    const heat = !!(hot && now && today <= e[0] && since >= 5); let next = '';
+    for (let i = 0; i < 420; i++) { const d = add(today, i), v = every(on, d); if (d > e[1]) break; if (v && gap(last[0], d) >= v) { next = d; break; } }
+    return { last: last[0], by: last[1], since: since, heat: heat, due: heat || next === today, next: heat ? today : next, ends: e[1], first: e[0], over: today > e[1] };
+  };
+  return { rain: rain, ends: ends, every: every, state: state, gap: gap, add: add };
+})();
+/* ---- end of CARE ---- */
+
+/* ---- planting care, staff only ---- */
+const FBC_KIND = { water: 'Watered', order: 'Order sent', count: 'Counted' }, FB_TC = n => FB_HEAD['Planting care'].indexOf(n), FBC_PAGE = 'https://andranf.github.io/ranfurlie-greens/vegetation/';
+function fbcRows_() {
+  const sh = fbTab_('Planting care'), l = sh.getLastRow(), o = {};
+  if (l > 1) sh.getRange(2, 1, l - 1, FB_HEAD['Planting care'].length).getValues().forEach(r => {
+    const id = String(r[FB_TC('ID')] || ''), ts = Number(r[FB_TC('Changed at')]) || 0; if (!id || (o[id] && o[id].ts > ts)) return;
+    let d; try { d = JSON.parse(String(r[FB_TC('Data')])); } catch (e) { return; }
+    o[id] = { id: id, ts: ts, who: String(r[FB_TC('Who')]), del: String(r[FB_TC('Removed')]) === 'Yes' ? 1 : 0, d: d };
+  });
+  return { rev: l, items: o };
+}
+function fbcClean_(it, now, plans) {
+  const id = String((it && it.id) || ''), s = it && it.d, who = fbText_(it && it.who, 80);
+  if (!/^E[A-Z0-9]{4,40}$/.test(id)) throw new Error('Bad ID.');
+  if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('Nothing to save.');
+  if (who.length < 2) throw new Error('Put your name in first.');
+  if (!Object.prototype.hasOwnProperty.call(FBC_KIND, String(s.k))) throw new Error('Pick what happened.');
+  const p = (Array.isArray(s.p) ? s.p : []).map(String).filter((x, i, a) => a.indexOf(x) === i).slice(0, 40); if (!p.length || !p.every(x => plans[x])) throw new Error('That planting plan is not in the sheet yet. Save the plan first.');
+  if (!/^20\d\d-\d\d-\d\d$/.test(String(s.on)) || isNaN(Date.parse(s.on)) || Date.parse(s.on) > now + 864e5) throw new Error('Check the date.');
+  const d = { k: String(s.k), p: p, on: String(s.on), nt: String(s.nt || '').replace(/[\u0000-\u0009\u000b-\u001f]+/g, ' ').trim().slice(0, 600) };
+  if (d.k !== 'water') d.m = (Array.isArray(s.m) ? s.m : []).slice(0, 60).map(m => { const n = Number(m.n); if (!/^[a-z0-9]{3,20}$/.test(String(m.k)) || !(n >= 0 && n <= 100000)) throw new Error('Check the numbers.'); return { k: String(m.k), n: Math.round(n), s: fbText_(m.s, 60) }; });
+  if (d.k === 'order') { d.to = fbText_(s.to, 80); if (!d.m.length) throw new Error('There is nothing on that order.'); }
+  if (d.k === 'count' && p.length !== 1) throw new Error('Count one area at a time.');
+  let ts = Math.round(Number(it.ts)) || now; if (ts > now + 60000) ts = now;
+  return { id: id, d: d, who: who, ts: ts, del: it.del ? 'Yes' : '', cid: String(it.cid || '').slice(0, 60) };
+}
+function fbcSave_(b, role) {
+  if (role !== 'staff') throw new Error('Planting plans are for course staff.');
+  const list = Array.isArray(b.items) ? b.items : [], now = Date.now(), ok = [], bad = [], done = []; if (!list.length || list.length > 30) throw new Error('Send between 1 and 30 at a time.');
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const plans = fbpRows_().items, sh = fbTab_('Planting care'), H = FB_HEAD['Planting care'], l0 = sh.getLastRow(), seen = {};
+    if (l0 > 1) sh.getRange(2, FB_TC('Client ID') + 1, l0 - 1, 1).getValues().forEach(r => { if (r[0]) seen[String(r[0])] = 1; });
+    list.forEach(it => { try { ok.push(fbcClean_(it, now, plans)); } catch (err) { bad.push({ cid: String((it && it.cid) || ''), error: msg_(err) }); } });
+    const at = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), rows = [];
+    ok.forEach(o => { done.push(o.cid); if (o.cid && seen[o.cid]) return; if (o.cid) seen[o.cid] = 1; const d = o.d;
+      rows.push([o.ts, at, o.id, FBC_KIND[d.k], d.on, o.who, fbText_(d.p.map(x => plans[x].d.nm).join(', '), 1000), d.p.join(', '), fbText_((d.m || []).map(m => m.n + (d.k === 'count' ? ' dead ' : ' ') + (m.s || m.k)).join(', '), 3000), d.to || '', fbText_(d.nt, 600), o.del, JSON.stringify(d), o.cid, fbText_(b.ua, 160)]); });
+    if (rows.length) { const l = sh.getLastRow(), need = l + rows.length - sh.getMaxRows(); if (need > 0) sh.insertRowsAfter(sh.getMaxRows(), need + 200); const g = sh.getRange(l + 1, 1, rows.length, H.length); g.setNumberFormats(rows.map(() => H.map(h => (h === 'Changed at' ? 'General' : '@')))); g.setValues(rows); SpreadsheetApp.flush(); }
+    return { ok: true, done: done, bad: bad, crev: sh.getLastRow() };
+  } finally { lock.releaseLock(); }
+}
+/* ---- rain and heat, read once a day. Rain is the 6th hole gauge, from the feed the members page uses. If that's missing, the Open-Meteo model for our spot ---- */
+function fbcWx_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('VEG_WX') || 'null') || { day: '', soaks: [], hot: null, wet: 0, mm7: null }; } catch (e) { return { day: '', soaks: [], hot: null, wet: 0, mm7: null }; } }
+const fbcToday_ = () => Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+function fbcRead_() {
+  const pr = PropertiesService.getScriptProperties(), today = fbcToday_(), old = fbcWx_(), rain = {}, get = u => { const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true }); if (r.getResponseCode() !== 200) throw new Error('HTTP ' + r.getResponseCode()); return JSON.parse(r.getContentText()); };
+  (old.days || []).forEach(x => { rain[x[0]] = x[1]; }); let gauge = 0, hot = null, wet = 0;
+  try { (get('https://andranf.github.io/ranfurlie-greens/members/day.json').gauge.days || []).forEach(x => { if (/^20\d\d-\d\d-\d\d$/.test(x.d) && Number(x.mm) >= 0) { rain[x.d] = Number(x.mm); if (CARE.gap(x.d, today) <= 3) gauge = 1; } }); } catch (e) { console.warn('rain gauge feed: ' + e); }
+  try { const f = get('https://api.open-meteo.com/v1/forecast?latitude=-38.1203&longitude=145.2444&daily=temperature_2m_max,precipitation_sum&past_days=7&forecast_days=4&timezone=Australia%2FMelbourne').daily;
+    f.time.forEach((d, i) => { const g = CARE.gap(today, d); if (g < 0 && !gauge && rain[d] === undefined) rain[d] = Math.round(10 * (Number(f.precipitation_sum[i]) || 0)) / 10; if (g >= 0 && g <= 3 && !hot && f.temperature_2m_max[i] >= 35) hot = [d, Math.round(f.temperature_2m_max[i])]; if (g === 0 || g === 1) wet += Number(f.precipitation_sum[i]) || 0; }); } catch (e) { console.warn('forecast: ' + e); }
+  const days = Object.keys(rain).sort().filter(d => CARE.gap(d, today) <= 70 && d <= today), wk = days.filter(d => CARE.gap(d, today) <= 7 && d < today);
+  const soaks = (old.soaks || []).concat(CARE.rain(days.map(d => ({ d: d, mm: rain[d] })))).filter((d, i, a) => a.indexOf(d) === i && CARE.gap(d, today) <= 400).sort();
+  const w = { day: today, days: days.map(d => [d, rain[d]]), soaks: soaks, hot: hot, wet: Math.round(wet), mm7: wk.length ? Math.round(10 * wk.reduce((a, d) => a + rain[d], 0)) / 10 : null };
+  pr.setProperty('VEG_WX', JSON.stringify(w)); return w;
+}
+/* ---- what today's post says, or nothing. memo = what has been said already, so nobody is told the same thing every day ---- */
+function fbcDraft_(today, wx, plans, care, memo) {
+  const n_ = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ','), nice = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', ''), sl = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), pl = (n, w) => n_(n) + ' ' + w + (n === 1 ? '' : 's');
+  const m = Object.assign({}, memo), lines = [], ev = care.filter(e => !e.del), live = plans.filter(p => !p.del), on = (k, id) => ev.filter(e => e.d.k === k && e.d.p.indexOf(id) >= 0).map(e => e.d.on), what = d => { const c = d.c || [0, d.mix.reduce((a, x) => a + x.n, 0), 0]; return [c[0] && pl(c[0], 'tree'), c[1] && pl(c[1], 'shrub'), c[2] && n_(c[2]) + ' grasses'].filter(Boolean).join(', '); };
+  const due = live.filter(p => p.d.st === 'done' && p.d.on <= today).map(p => ({ p: p, s: CARE.state(p.d.on, on('water', p.id), wx.soaks || [], today, wx.hot) })).filter(x => x.s.due && x.s.by !== '' && !(x.s.last === today)), hold = wx.wet >= 20 && !wx.hot;
+  if (due.length && !hold && due.some(x => !m['w' + x.p.id] || m['w' + x.p.id] <= x.s.last || CARE.gap(m['w' + x.p.id], today) >= 3)) {
+    lines.push(':droplet: *' + (due.length > 1 ? n_(due.length) + ' new plantings need' : 'New planting needs') + ' a soak*'); due.forEach(x => { m['w' + x.p.id] = today; const l = x.p.d.wl; lines.push('• *' + sl(x.p.d.nm) + '*: ' + what(x.p.d) + (l ? '. About ' + n_(l) + ' L' : '') + '. ' + (x.s.by === 'rain' ? 'Last good rain ' : x.s.by === 'watered' ? 'Last watered ' : 'Planted ') + nice(x.s.last)); });
+    if (wx.hot) lines.push(':thermometer: ' + wx.hot[1] + '° ' + (wx.hot[0] === today ? 'today' : 'on ' + nice(wx.hot[0])) + '. Get it on before then.'); lines.push('<' + FBC_PAGE + '?water=1|Tick it off when it\'s done>');
+  }
+  live.forEach(p => { const d = p.d, link = '<' + FBC_PAGE + '?plan=' + p.id + '|' + sl(d.nm) + '>', once = (k, t) => { const q = k + p.id; if (m[q]) return; m[q] = today; lines.push(t); };
+    if (d.st === 'plan') (d.tl || []).forEach(x => { const g = CARE.gap(x[0], today); if (g < 0 || g > 6 || x[0] < Utilities.formatDate(new Date(p.ts), TZ, 'yyyy-MM-dd')) return; if (/^Order/.test(x[1]) && on('order', p.id).length) return; if (/^(First summer|Fill)/.test(x[1])) return; once('t' + x[1].slice(0, 6).replace(/\W/g, '') + x[0], ':seedling: *' + sl(x[1]) + '*: ' + link + ', ' + what(d)); });
+    if (d.st === 'done') { const e = CARE.ends(d.on), c = on('count', p.id); [Number(e[0].slice(0, 4)) - 1 + '-11-01', e[0]].forEach(q => { const g = CARE.gap(q, today); if (q > d.on && CARE.gap(d.on, q) >= 60 && g >= 0 && g <= 6 && !c.some(z => CARE.gap(z, today) < 45)) once('c' + q, ':seedling: *Count what\'s alive*: ' + link + '. Losses go on the next order.'); }); } });
+  return { text: lines.join('\n'), memo: m };
+}
+function vegMorning() {   // daily, between 5 and 6 am
+  const wx = fbcRead_(), today = wx.day, wd = new Date(today + 'T12:00:00Z').getUTCDay(), s = fbSet_(), hook = fbcHook_(); if (wd === 0 || wd === 6 || !hook || /^off$/i.test(s['Tree reminders'] || '')) return 'quiet';
+  const pr = PropertiesService.getScriptProperties(), q = fbpRows_().items, c = fbcRows_().items; let memo = {}; try { memo = JSON.parse(pr.getProperty('VEG_SAID') || '{}'); } catch (e) { memo = {}; }
+  Object.keys(memo).forEach(k => { if (CARE.gap(memo[k], today) > 400) delete memo[k]; });
+  const r = fbcDraft_(today, wx, Object.keys(q).map(k => q[k]), Object.keys(c).map(k => c[k]), memo); if (!r.text) return 'nothing due';
+  const bad = fbcSlack_(r.text); if (bad) { console.warn(bad); return bad; } pr.setProperty('VEG_SAID', JSON.stringify(r.memo)); return 'posted';
+}
+function fbcTimer_() { try { if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'vegMorning')) ScriptApp.newTrigger('vegMorning').timeBased().atHour(5).everyDays(1).inTimezone(TZ).create(); } catch (e) { console.warn('planting timer: ' + e); } }
+function fbcHook_() { const u = fbSet_()['Trees Slack address'] || ''; return /^https:\/\/hooks\.slack\.com\//.test(u) ? u : ''; }
+function fbcSlack_(text) { const u = fbcHook_(); if (!u) return 'Slack is not connected yet.'; const r = UrlFetchApp.fetch(u, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ text: String(text).slice(0, 3500), unfurl_links: false, unfurl_media: false }), muteHttpExceptions: true }); return r.getResponseCode() === 200 ? '' : 'Slack did not take the post (' + r.getResponseCode() + ').'; }
+/* a saved plan's summary, put in the channel because somebody pressed the button */
+function fbcPost_(b, role) {
+  if (role !== 'staff') throw new Error('Planting plans are for course staff.'); const p = fbpRows_().items[String(b.id || '')], who = fbText_(b.who, 80); if (!p || p.del) throw new Error('Save the plan first.'); if (who.length < 2) throw new Error('Put your name in first.');
+  const sl = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), d = p.d, top = d.mix.slice(0, 12).map(m => m.n + ' ' + sl(m.s || m.k)), ca = CacheService.getScriptCache(); if (ca.get('fbcPost' + p.id)) throw new Error('That one was just posted.');
+  const bad = fbcSlack_([':seedling: *' + sl(d.nm) + '* · ' + (d.st === 'done' ? 'planted ' + d.on : (d.st === 'plan' ? 'planned for' : 'an idea for') + ' winter ' + d.yr), top.join(', ') + (d.mix.length > 12 ? ' and ' + (d.mix.length - 12) + ' more kinds' : ''), d.nt ? '>' + sl(d.nt).replace(/\n+/g, ' ').slice(0, 300) : '', '<' + FBC_PAGE + '?plan=' + p.id + '|See it on the map> · from ' + sl(who)].filter(Boolean).join('\n')); if (bad) throw new Error(bad); ca.put('fbcPost' + p.id, '1', 120); return { ok: true };
 }
 
 /* ---- check it from the editor: saves one sighting, one survey and one photo, reads them back, then takes its own rows and file out ---- */
@@ -492,11 +611,19 @@ function fbSelfTest() {
   say('plans: contractor gets none and saves none', !('plans' in pd(ct)) && !('prev' in pd(ct)) && !ps(ct, [pln(2)]).ok); say('plans: no passcode, nothing', post({ action: 'fbpSave', items: [pln(3)] }).locked === true);
   say('plans: bad ones refused', ps(t, [pln(4, { d: {} }), pln(5, { d: Object.assign({}, pln(5).d, { rm: [99999] }) }), pln(6, { d: Object.assign({}, pln(6).d, { p: [[[-37.8, 145], [-37.8, 145.1], [-37.9, 145]]] }) }), pln(7, { d: Object.assign({}, pln(7).d, { st: 'done', on: '2031-01-01' }) })]).bad.length === 4);
   say('plans: taken out but kept in the sheet', ps(t, [pln(1, { del: 1 })]).done.length === 1 && pd(t).plans.filter(x => x.id === 'NTESTTEST1')[0].del === 1);
-  say("trees: not on the members' address or in the public feed", ['fbtLogin', 'fbtData', 'fbtSave', 'fbtPhoto', 'fbtGetPhotos', 'fbpSave'].every(x => mp({ action: x, token: t, code: code }).error === 'Not available.') && !/TTESTTEST|self test/.test(JSON.stringify(get({ action: 'fbPublic' }))));
+  const cr = (i, o, x) => Object.assign({ id: 'ETESTTEST' + i, cid: 'ETESTTEST' + i + Math.random(), who: 'Self Test', ts: Date.now(), d: Object.assign({ k: 'water', p: ['NTESTTEST1'], on: fbcToday_() }, o || {}) }, x || {}), cs = (tk, items) => post({ action: 'fbcSave', token: tk, ua: 'self test', items: items }), cd = tk => post({ action: 'fbtData', token: tk, crev: '' });
+  say('care: staff save', cs(t, [cr(1), cr(2, { k: 'order', to: 'Self test nursery', m: [{ k: 'sheoak', n: 5, s: 'Drooping She-oak' }] })]).done.length === 2); say('care: reads back', (cd(t).care || []).filter(x => x.id === 'ETESTTEST2')[0].d.to === 'Self test nursery');
+  say('care: contractor gets none and saves none', !('care' in cd(ct)) && !('wx' in cd(ct)) && !cs(ct, [cr(3)]).ok && !post({ action: 'fbcPost', token: ct, id: 'NTESTTEST1', who: 'X Y' }).ok); say('care: bad ones refused', cs(t, [cr(4, { p: ['NNOTTHERE'] }), cr(5, { on: '2031-01-01' }), cr(6, { k: 'burn' }), cr(7, { k: 'order', m: [] })]).bad.length === 4);
+  { const P = [{ id: 'NA', ts: 1, d: { nm: 'A & B', st: 'done', on: '2027-06-20', yr: 2027, c: [3, 10, 0], wl: 80, mix: [{ k: 'sheoak', n: 3 }] } }], W = (s, h, w) => ({ soaks: s, hot: h || null, wet: w || 0 }), q = (d, w, e, m, p) => fbcDraft_(d, w, p || P, e || [], m || {}), wt = on => [{ id: 'E', d: { k: 'water', p: ['NA'], on: on } }];
+    say('reminders: due a fortnight after planting, litres shown', /A &amp; B.*3 trees, 10 shrubs\. About 80 L/.test(q('2027-07-04', W([])).text) && !q('2027-07-02', W([])).text); say('reminders: rain or a watering puts it off', !q('2027-07-04', W(['2027-07-01'])).text && !q('2027-07-04', W([]), wt('2027-07-03')).text);
+    say('reminders: not the same thing every day', !q('2027-07-05', W([]), [], q('2027-07-04', W([])).memo).text && !!q('2027-07-07', W([]), [], q('2027-07-04', W([])).memo).text); say('reminders: ahead of heat, held for rain', /38°/.test(q('2028-01-12', W(['2028-01-05'], ['2028-01-13', 38])).text) && !q('2028-01-20', W(['2028-01-05'], null, 30)).text && !!q('2028-01-20', W(['2028-01-05'])).text);
+    say('reminders: stop after the second summer, nothing planted = silent', !q('2029-07-01', W([])).text && !q('2027-07-04', W([]), [], {}, []).text); const O = [{ id: 'NB', ts: Date.parse('2027-01-02'), d: { nm: 'B', st: 'plan', yr: 2027, tl: [['2027-02-01', 'Order the plants'], ['2027-07-10', 'Plant']], mix: [{ k: 'sheoak', n: 3 }] } }];
+    say('reminders: order and plant dates, once, for Planned only', /Order the plants/.test(q('2027-02-01', W([]), [], {}, O).text) && !q('2027-02-02', W([]), [], q('2027-02-01', W([]), [], {}, O).memo, O).text && !q('2027-02-01', W([]), [{ id: 'E', d: { k: 'order', p: ['NB'], on: '2027-01-20' } }], {}, O).text && !q('2027-02-01', W([]), [], {}, [{ id: 'NB', ts: O[0].ts, d: Object.assign({}, O[0].d, { st: 'idea' }) }]).text); }
+  say("trees: not on the members' address or in the public feed", ['fbtLogin', 'fbtData', 'fbtSave', 'fbtPhoto', 'fbtGetPhotos', 'fbpSave', 'fbcSave', 'fbcPost'].every(x => mp({ action: x, token: t, code: code }).error === 'Not available.') && !/TTESTTEST|self test/.test(JSON.stringify(get({ action: 'fbPublic' }))));
   fbBinPhoto_(PT); fbBinPhoto_('PTEST1'); fbBinPhoto_('P' + M + 1);
-  const MINE = /^([SVCP]TEST\d|[SAP]?MTESTTESTTEST\d|TTESTTEST\d|PTR-TESTTEST\d|NTESTTEST\d)$/;   // only rows this test made
-  const wipe = (tab, col) => { const n = tab.getLastRow(); for (let i = n; i > Math.max(1, n - 40); i--) if (MINE.test(String(tab.getRange(i, col, 1, 1).getValues()[0][0]))) tab.deleteRows(i, 1); }, has = (tab, col) => { const n = tab.getLastRow(); return n > 1 && tab.getRange(2, col, n - 1, 1).getValues().some(r => MINE.test(String(r[0]))); }, F = fbTab_('Member finds'), TL = fbTab_('Tree log'), PP = fbTab_('Planting plans');
-  [[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3], [PP, 3]].forEach(q => wipe(q[0], q[1])); say('cleared up', ![[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3], [PP, 3]].some(q => has(q[0], q[1])));
+  const MINE = /^([SVCP]TEST\d|[SAP]?MTESTTESTTEST\d|TTESTTEST\d|PTR-TESTTEST\d|[NE]TESTTEST\d)$/;   // only rows this test made
+  const wipe = (tab, col) => { const n = tab.getLastRow(); for (let i = n; i > Math.max(1, n - 40); i--) if (MINE.test(String(tab.getRange(i, col, 1, 1).getValues()[0][0]))) tab.deleteRows(i, 1); }, has = (tab, col) => { const n = tab.getLastRow(); return n > 1 && tab.getRange(2, col, n - 1, 1).getValues().some(r => MINE.test(String(r[0]))); }, F = fbTab_('Member finds'), TL = fbTab_('Tree log'), PP = fbTab_('Planting plans'), PC = fbTab_('Planting care');
+  [[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3], [PP, 3], [PC, 3]].forEach(q => wipe(q[0], q[1])); say('cleared up', ![[L, 4], [P, 1], [C, 1], [F, 2], [TL, 3], [PP, 3], [PC, 3]].some(q => has(q[0], q[1])));
   say('ping', get({ action: 'ping' }).ok); say('clip log', get({ action: 'clipData' }).ok); say('survey tool', get({ action: 'surveyData' }).ok);
   Logger.log(out.join('\n') + '\n' + (out.some(x => /^FAIL/.test(x)) ? 'SOMETHING FAILED' : 'ALL GOOD'));
 }
