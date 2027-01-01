@@ -26,9 +26,12 @@ window.TDB = (() => {
   const on = name => { let z = null; cards().forEach((l, c) => l.forEach(q => { if (K(q.name) === K(name)) z = { ...q, c, job: T(c.querySelector('h3')) }; })); return z; };
   const dirOf = c => { const b = [...c.querySelectorAll('button[aria-label^="Edit mow direction"]')][0], m = b && /(\d+)\u00b0/.exec(b.getAttribute('aria-label')); return m ? DIR[(+m[1] % 180) / 30] || '' : ''; };
   const noteOf = c => { const e = [...c.querySelectorAll('button')].find(b => T(b) === 'Edit'), d = [...c.querySelectorAll('button')].find(b => T(b) === 'Delete'); if (!e || !d) return ''; let p = e.parentElement; while (p && !p.contains(d)) p = p.parentElement; p = p.parentElement; const k = [...p.querySelectorAll('div,p,span')].filter(x => !x.children.length && T(x) && !/^(edit|delete|today only|saved to this task)$/i.test(T(x))).sort((a, b) => T(b).length - T(a).length)[0]; return k ? k.innerText.trim() : ''; };
+  const look = (d, n) => { const rows = []; cards().forEach((l, c) => l.forEach(q => { const per = q.chip.querySelector('button[aria-label^="Edit note for"]'); rows.push([d, String(n), T(c.querySelector('h3')), q.name, split(q.b.getAttribute('title')).join(', '), dirOf(c), noteOf(c), per ? per.getAttribute('title') || '' : '']); })); return rows; };
+  /* directions and notes come in after the cards do (seen 1 Jan 2027: a saved direction read as blank on a fresh load), so look until three readings in a row agree */
+  async function settled(d, n) { let a = '', same = 0, r = []; for (let i = 0; i < 12 && same < 2; i++) { r = look(d, n); const b = JSON.stringify(r); same = b === a ? same + 1 : 0; a = b; if (same < 2) await W(1300); } return r; }
   async function read(d) {
     const got = await go(d); if (got !== want1(d)) return { error: 'asked for ' + want1(d) + ', page shows ' + got }; const rows = [];
-    for (const n of [1, 2, 3]) { await shift(n); cards().forEach((l, c) => l.forEach(q => { const per = q.chip.querySelector('button[aria-label^="Edit note for"]'); rows.push([d, String(n), T(c.querySelector('h3')), q.name, split(q.b.getAttribute('title')).join(', '), dirOf(c), noteOf(c), per ? per.getAttribute('title') || '' : '']); })); }
+    for (const n of [1, 2, 3]) { await shift(n); rows.push(...await settled(d, n)); }
     await shift(1); return { day: shown(), rows };
   }
   /* our job names that TurfDog calls something else. Anything else it doesn't have goes on "Misc Course Management" with its own name on the first line of the note */
@@ -70,7 +73,7 @@ window.TDB = (() => {
   async function apply(d, w, last) {
     log.length = 0; last = last || []; const say = (...a) => log.push(a.join(' ')), got = await go(d), fin = [], kept = [], noMach = []; if (got !== want1(d)) return { ok: false, stop: 'page shows ' + got };
     for (const n of ['1', '2', '3']) {
-      const R = w.filter(r => r[1] === n), P = last.filter(r => r[1] === n); await shift(+n); const before = [...cards().keys()].map(c => T(c.querySelector('h3'))); if (!R.length && !before.length) continue; const jobs = [...new Set(R.map(r => r[2]))], miss = {};
+      const R = w.filter(r => r[1] === n), P = last.filter(r => r[1] === n); await shift(+n); await settled(d, n); const before = [...cards().keys()].map(c => T(c.querySelector('h3'))); if (!R.length && !before.length) continue; const jobs = [...new Set(R.map(r => r[2]))], miss = {};
       for (const j of jobs) { const a = await add(j); if (a !== 'there') say(n, j, a); if (a === 'NOT ADDED') return { ok: false, stop: j + ' could not be added' }; }
       for (const r of R) { const z = on(r[3]); if (!z || z.job !== r[2]) { let a = await assign(r[3], r[2], r[5]); if (/WRONG CARD|DID NOT/.test(a)) a += ', again: ' + await assign(r[3], r[2], r[5]); say(n, r[3], '->', r[2], a); } }
       for (const r of R) { const m = await mach(r[3], split(r[4])); if (m.miss.length) { miss[r[3]] = m.miss; noMach.push(r[3] + ': ' + m.miss.join(', ')); say(n, r[3], 'not offered:', m.miss.join(', ')); } }
