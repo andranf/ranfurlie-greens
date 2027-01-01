@@ -3450,6 +3450,7 @@ function stopTour() { if (!tour) return; clearInterval(tour.t); tour = null; var
 // ------------------------------------------------------------------ header: fleet machines + live strip
 function pickUnit() { var U = unitsOf(S.id); if (S.unit && U.some(function (u) { return u.fleet === S.unit; })) return; var a = U.filter(function (u) { return u.status === 'Active'; }); S.unit = (a[0] || U[0] || {}).fleet || null; }
 function stateCls(u) { var s = String(u.state || '').toLowerCase(); return s === 'fault' ? 'fault' : s === 'overdue' ? 'overdue' : s === 'due' ? 'due' : s === 'soon' ? 'soon' : (u.status !== 'Active' ? 'none' : ''); }
+function recalled(u) { return /^RECALL/i.test((u && u.notes) || ''); }   // 1 Jan 2027: a note that starts with RECALLED
 function hoursTxt(u) { if (u.hours == null) return u.km ? num(u.km, 0) + ' km' : 'no hour meter'; return (u.hours_est ? '~' : '') + num(u.hours, 1) + ' h'; }
 function drawHead() {
   var box = head.querySelector('.x3-units'), strip = head.querySelector('.x3-strip'), U = unitsOf(S.id); box.replaceChildren(); strip.replaceChildren();
@@ -3658,7 +3659,7 @@ function one(pid, k, v, hd) {
 function drawOverview() {
   var u = S.unit ? DB.fleet[S.unit] : null, m = md(), x = X(); panel.replaceChildren();
   var hd = el('div', 'x3-ph'), ht = el('div'); ht.appendChild(el('div', 'x3-psys', u ? (u.cat || 'Machine') : 'Machine')); ht.appendChild(el('h3', 'x3-pt', u ? u.fleet : CUR.title)); hd.appendChild(ht); panel.appendChild(hd);
-  if (u) { var pl = el('div', 'x3-pills'); var sc = stateCls(u); pl.appendChild(pill(sc === 'fault' ? 'overdue' : (sc && sc !== 'none' ? sc : 'ok'), u.status !== 'Active' ? 'Parked' : (u.state || 'OK'))); if (u.tele) pl.appendChild(pill('ok', 'Hours live from Intelli360')); panel.appendChild(pl); }
+  if (u) { var pl = el('div', 'x3-pills'); var sc = stateCls(u); if (recalled(u)) pl.appendChild(pill('overdue', 'Recalled, do not use')); pl.appendChild(pill(sc === 'fault' ? 'overdue' : (sc && sc !== 'none' ? sc : 'ok'), u.status !== 'Active' ? 'Parked' : (u.state || 'OK'))); if (u.tele) pl.appendChild(pill('ok', 'Hours live from Intelli360')); panel.appendChild(pl); }
   panel.appendChild(el('p', 'x3-pn', (window.MX_CUT || {})[S.id] ? 'Tap any part in the picture, or a line in the list below, for its numbers and service.' : 'Click any part on the photo, a number, or a line in the list below for its detail. ' + L.length + ' parts are outlined on the photo and ' + Object.keys(COMP).length + ' components are listed.'));
   if (S.no && !S.pid) panel.appendChild(el('p', 'x3-pn', 'Part ' + S.no + ' is not tied to one component on this photo. It is in the parts list below.'));
   if (u) {
@@ -3676,10 +3677,10 @@ function drawOverview() {
     if (h && h.openLJ) { var b2 = el('button', 'x3-btn', 'Log a job'); b2.type = 'button'; b2.addEventListener('click', function () { h.openLJ(u.fleet); }); acts.appendChild(b2); }
     if (acts.firstChild) { acts.style.marginBottom = '.7rem'; panel.appendChild(acts); }
     var its = DB.items.filter(function (i) { return i.fleet === u.fleet; }), act = its.filter(function (i) { return i.status !== 'ok'; }), fts = DB.faults.filter(function (f) { return f.fleet === u.fleet; });
-    var a = sec2('To do on ' + u.fleet, (act.length + fts.length) || 'nothing', true);
+    var a = sec2('To do on ' + u.fleet, (act.length + fts.length) || (recalled(u) ? 'recalled' : 'nothing'), true);
     fts.forEach(function (f) { a.b.appendChild(faultRow(f)); });
     act.sort(function (p, q) { return (RANK[q.status] || 0) - (RANK[p.status] || 0) || ((p.to_go_h == null ? 1e9 : p.to_go_h) - (q.to_go_h == null ? 1e9 : q.to_go_h)); }).forEach(function (it) { a.b.appendChild(jobRow(it)); });
-    if (!act.length && !fts.length) a.b.appendChild(el('p', 'x3-pn', 'Nothing overdue or due soon, and no open faults.'));
+    if (!act.length && !fts.length) a.b.appendChild(el('p', 'x3-pn', recalled(u) ? 'Recalled: do not use it. The note above says who to call.' : 'Nothing overdue or due soon, and no open faults.'));
     panel.appendChild(a.d);
     var later = its.filter(function (i) { return i.status === 'ok'; }).sort(function (p, q) { return String(p.due_date || '9').localeCompare(String(q.due_date || '9')); });
     if (later.length) { var lt = sec2('Coming up later', later.length, false); later.forEach(function (it) { lt.b.appendChild(jobRow(it)); }); panel.appendChild(lt.d); }
@@ -6952,8 +6953,9 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var c = window.MX3D && MX3D.care ? MX3D.care() : null, old = box.querySelector('.mxc-fl'); if (old) old.remove(); if (!c || !c.unit) return; var J = {}, O = [];
     c.comps.forEach(function (p) { c.faults(p).forEach(function (f) { var k = 'f' + f.id; if (!J[k]) { J[k] = { bad: 1, t: f.job, s: f.safety ? 'Safety fault' : 'Open fault', p: [] }; O.push(J[k]); } J[k].p.push(p); }); c.items(p).forEach(function (i) { if (!TONE[i.status]) return; var k = 'i' + i.id; if (!J[k]) { J[k] = { t: i.label, s: i.status === 'overdue' ? (i.to_go_h < 0 ? Math.round(-i.to_go_h) + ' h over' : 'Overdue') : 'Due', o: i.status === 'overdue' ? 1 : 0, p: [] }; O.push(J[k]); } J[k].p.push(p); }); });
     R('m_faults').forEach(function (f) { if ((f.fleet || f.machine) === c.unit && !J['f' + f.id]) O.push({ bad: 1, t: f.job, s: f.safety ? 'Safety fault' : 'Open fault', p: [] }); });
+    var rc = R('m_fleet').filter(function (u) { return u.fleet === c.unit; })[0]; if (rc && /^RECALL/i.test(rc.notes || '')) O.push({ bad: 1, rc: 1, o: 2, t: 'Recalled: do not use it', s: 'The note on this machine says who to call', p: [] });   // 1 Jan 2027: never a green line on a recalled machine
     O.sort(function (a, b) { return (b.bad || 0) - (a.bad || 0) || (b.o || 0) - (a.o || 0); }); var d = el('div', 'mxc-fl'), hd = el('p', 'mxc-key'); if (!O.length) { hd.appendChild(el('i', 'ok')); hd.appendChild(document.createTextNode('Nothing broken and nothing due on ' + c.unit + '.')); d.appendChild(hd); box.appendChild(d); return; }
-    if (O.some(function (x) { return x.bad; })) { hd.appendChild(el('i', 'bad')); hd.appendChild(document.createTextNode('Open fault ')); } if (O.some(function (x) { return !x.bad; })) { hd.appendChild(el('i', 'warn')); hd.appendChild(document.createTextNode('Service due ')); } hd.appendChild(el('span', null, 'on ' + c.unit)); d.appendChild(hd);
+    if (O.some(function (x) { return x.bad; })) { hd.appendChild(el('i', 'bad')); hd.appendChild(document.createTextNode(O.some(function (x) { return x.bad && !x.rc; }) ? 'Open fault ' : 'Recall ')); } if (O.some(function (x) { return !x.bad; })) { hd.appendChild(el('i', 'warn')); hd.appendChild(document.createTextNode('Service due ')); } hd.appendChild(el('span', null, 'on ' + c.unit)); d.appendChild(hd);
     var all = false, L = el('div', 'mxc-fll'); function rows() { L.replaceChildren(); (all ? O : O.slice(0, 4)).forEach(function (x) { var b = btn('mxc-fr ' + (x.bad ? 'bad' : 'warn'), '', x.p.length ? function () { MX3D.select(x.p[0]); } : null); b.appendChild(el('i')); var t = el('span'); t.appendChild(el('b', null, x.t)); t.appendChild(el('em', null, x.s + (x.p.length ? '. ' + x.p.slice(0, 2).map(c.name).join(', ') + (x.p.length > 2 ? ' and ' + (x.p.length - 2) + ' more' : '') : ''))); b.appendChild(t); if (!x.p.length) b.disabled = true; L.appendChild(b); }); if (!all && O.length > 4) L.appendChild(btn('mxc-fm', 'Show all ' + O.length, function () { all = true; rows(); })); } rows(); d.appendChild(L); box.appendChild(d);
   }
 
