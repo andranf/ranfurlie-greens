@@ -99,6 +99,12 @@ html.embed body{background:transparent}html.embed .wrap{max-width:none}html.embe
 .rcv .rseg button[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
 .rcv [hidden]{display:none!important}
 .arrp{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:12px;padding:10px 14px;margin:12px 0 4px}.arrp h3{margin:0 0 2px;font-size:15px}.arrp ul{margin:6px 0 0;padding-left:18px}.arrp li{margin:3px 0}.arrp .m{color:var(--muted);font-size:13px}.last.just{color:var(--ok);font-weight:600}
+/* ---- SDS and label on every item (1 Jan 2027) ---- */
+.docs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;align-items:center}
+.docs a,.docs span{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:18px;font-size:13.5px;font-weight:600;text-decoration:none;color:var(--fg);background:var(--chip,rgba(120,120,128,.14))}
+.docs a.sds{background:#b3261e;color:#fff}.docs a small{font-weight:500;font-size:12px;opacity:.85;margin-left:6px}
+.docs span{background:none;color:var(--muted);font-weight:500;padding:0 2px}
+#walk .docs a,#walk .docs span{min-height:44px;border-radius:22px;padding:0 16px;font-size:15px}#walk .docs span{padding:0 4px;font-size:14px}
 /* ---- One at a time (26 Dec 2026) ---- */
 .tbtns{margin-left:auto;display:flex;gap:8px;flex:0 0 auto}.tbtns .rcvb{margin-left:0;justify-content:center}
 @media (max-width:640px){.top{flex-wrap:wrap}.tbtns{flex:1 1 100%;margin-left:0}.tbtns .rcvb{flex:1 1 0;min-width:0;white-space:nowrap}html.house[data-fam="stock"]:not(.hs-in) .top{row-gap:28px;margin-bottom:14px}}
@@ -267,13 +273,21 @@ function metaHtml(i){const out=[];const since=D.use_since?dmy(D.use_since):'29 J
     if(i.price_pack){const m=String(i.price_src||'').match(/^(.*) (\d{4})-(\d{2})-\d{2}$/);p+=` · ${esc(i.price_pack)}`+(m?` (${esc(m[1])}, ${MON[+m[3]-1]} ${m[2]})`:'')}else p+=' (GreenKeeper price)';out.push(p)}
   return out.map(x=>`<div class="meta">${x}</div>`).join('')}
 function pills(i){const g=grpOf(i);if(!g)return'';let p='';if(g.pick===i.id&&i.used>0)p+='<span class="pill use">Most used lately</span>';if(g.cheapest===i.id)p+='<span class="pill cheap">Cheapest per kg active</span>';return p?`<div>${p}</div>`:''}
+/* SDS and label: stock-docs/index.json, kept by automation/stock_docs.py. Our own copy when we hold one, else the maker's or supplier's file. */
+let DOCS={};
+const dOk=u=>/^stock-docs\/[\w.-]+\.pdf$/.test(u||'')||/^https:\/\/[^\s"'<>]+$/.test(u||'');
+const dWhen=d=>{const m=/^(20\d\d)(?:-(\d\d))?/.exec(d||'');return m?(m[2]?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+' ':'')+m[1]:''};
+function docsHtml(i){const d=DOCS[i.id]||{},a=(e,c,t)=>`<a class="${c}" href="${esc(e.u)}" target="_blank" rel="noopener">${t}${[dWhen(e.d),e.n].filter(Boolean).length?`<small>${esc([dWhen(e.d),e.n].filter(Boolean).join(' · '))}</small>`:''}</a>`,o=[];
+  if(d.sds&&dOk(d.sds.u))o.push(a(d.sds,'sds','SDS'));if(d.label&&dOk(d.label.u))o.push(a(d.label,'lab',esc(d.label.t||'Label')));if(d.page&&dOk(d.page.u))o.push(a(d.page,'pg','Supplier page'));if(!(d.sds&&dOk(d.sds.u)))o.push('<span>No SDS on file</span>');return o.join('')}
+const docsFill=()=>document.querySelectorAll('.docs[data-d]').forEach(e=>{const i=BY[e.dataset.d];if(i)e.innerHTML=docsHtml(i)});
+fetch('stock-docs/index.json?x='+Date.now()).then(r=>r.ok?r.json():{}).then(x=>{DOCS=x||{};docsFill()}).catch(()=>{});
 let k=0;
 function cardEl(i,inG){
   const s=state[i.id]||{};const c=document.createElement('div');c.className='card'+(s.st==='ok'?' ok':s.st==='diff'?' diff':'')+(!inG&&isLow(i,s)?' low':'');if(!inG)c.style.animationDelay=Math.min(k++,14)*25+'ms';
   /* 20 Nov 2026 (Andy): every item shows when its stock was last adjusted (a count or a delivery), and who did it */
   const a=i.adj,cl=i.last_count?`<div class="last">Last counted ${dmy(i.last_count.date)} by ${esc(i.last_count.by)}: ${fmt(i.last_count.counted)} ${i.unit}</div>`:'',rl=i.recv?`<div class="last">Received ${dmy(i.recv.date)} by ${esc(i.recv.by)}: +${fmt(i.recv.qty)} ${i.unit}</div>`:'';
   const last=a?`<div class="last adj">Last adjusted <b>${dmyY(a.date)}${hm(a.time)}</b> by <b>${esc(a.by||'?')}</b> · ${a.kind==='arrived'?'stock arrived, +'+fmt(a.qty):'counted '+fmt(a.qty)} ${i.unit}</div>`+(a.kind==='arrived'?cl:rl):cl+rl;
-  c.innerHTML=`<div class="row"><div>${aiLine(i,inG)}<div class="nm"></div><div class="exp">${expTxt(i)}</div>${i.flag?`<div class="flag">⚠ ${esc(i.flag)}</div>`:''}${arrJust(i)}${last}${metaHtml(i)}${inG?pills(i):''}<div class="lvl"></div>${i.reorder?'<button class="ro req" disabled>✓ On re-order list</button>':`<button class="ro" aria-pressed="${!!s.ro}">${s.ro?'✓ Re-order':'Re-order'}</button>`}</div>
+  c.innerHTML=`<div class="row"><div>${aiLine(i,inG)}<div class="nm"></div><div class="exp">${expTxt(i)}</div>${i.flag?`<div class="flag">⚠ ${esc(i.flag)}</div>`:''}${arrJust(i)}${last}${metaHtml(i)}${inG?pills(i):''}<div class="docs" data-d="${i.id}">${docsHtml(i)}</div><div class="lvl"></div>${i.reorder?'<button class="ro req" disabled>✓ On re-order list</button>':`<button class="ro" aria-pressed="${!!s.ro}">${s.ro?'✓ Re-order':'Re-order'}</button>`}</div>
     <div class="btns"><button class="b okb" aria-pressed="${s.st==='ok'}" aria-label="Matches">✓</button><button class="b dfb" aria-pressed="${s.st==='diff'}" aria-label="Different">≠</button></div></div>
     <div class="edit">${i.cont?`<label>Full ${fmt(i.cont)} ${i.unit} containers<input type="number" inputmode="decimal" min="0" step="1" class="full" value="${s.full??''}"></label>`:''}
     <label>${i.cont?'Plus part container':'Amount'} (${i.unit})<input type="number" inputmode="decimal" min="0" step="0.1" class="part" value="${s.part??''}"></label>
@@ -551,7 +565,7 @@ function tot(){const i=BY[cur.id],s=inp(),t=body_.querySelector('.wk-tot'),ok=fi
   const v=r3(total(i,s)),d=r3(v-i.expected),big=i.expected>0&&(v>=2*i.expected||v<=.5*i.expected)&&Math.abs(d)*(i.price||0)>=600;
   t.innerHTML=`= <b>${q3(v)} ${i.unit}</b> <span class="var ${d<0?'neg':'pos'}">${d===0?'same as the record':(d>0?'+':'−')+q3(Math.abs(d))+' on the record'}</span>${big?'<br><span class="flag">⚠ Big difference. Check the container size and count again.</span>':''}`}
 function card(id,o){o=o||{};const i=BY[id];if(!i)return next();cur={id,via:o.via||'walk',ret:o.ret||null,auto:!!o.auto};view='card';foot.hidden=false;const d=o.inp||(S.draft&&S.draft.id===id?S.draft:{full:'',part:'',note:''});
-  body_.innerHTML=`<div class="wk-img"></div><div class="wk-n" tabindex="-1">${esc(i.name)}</div><div class="wk-t">${esc(i.type)}</div>${aiLine(i,false)}<div class="wk-bd" style="margin-top:8px"></div><ul class="wk-l"></ul>
+  body_.innerHTML=`<div class="wk-img"></div><div class="wk-n" tabindex="-1">${esc(i.name)}</div><div class="wk-t">${esc(i.type)}</div>${aiLine(i,false)}<div class="docs" data-d="${i.id}">${docsHtml(i)}</div><div class="wk-bd" style="margin-top:8px"></div><ul class="wk-l"></ul>
     <form class="wk-q" novalidate><div class="two">${i.cont?`<label class="fld">Full ${fmt(i.cont)} ${i.unit} containers<input type="number" inputmode="decimal" min="0" step="1" class="full" enterkeyhint="done"></label>`:''}<label class="fld">${i.cont?'Plus part container':'Amount'} (${i.unit})<input type="number" inputmode="decimal" min="0" step="0.1" class="part" enterkeyhint="done"></label></div>
     <div class="wk-tot"></div><label class="fld">Note (optional)<input type="text" class="note" maxlength="200" autocomplete="off"></label><button type="submit" hidden></button></form><div class="wk-bc"></div>`;
   ['full','part','note'].forEach(k=>{const e=body_.querySelector('.'+k);if(!e)return;e.value=d[k]||'';e.oninput=()=>{S.draft=Object.assign({id},inp());wr();tot()}});
@@ -597,8 +611,8 @@ function foundCard(r){const sh=sheet(r.name,`<span class="bdg fo">Found on shelf
 
 /* ---------- audit list and the end of the queue ---------- */
 let aF='open',aQ='';
-const FIL=[['all','All'],['open','Not yet checked this cycle'],['never','Never checked'],['skip','Skipped / Flagged'],['found','Found on shelf'],['done','Checked']];
-const inF={all:()=>true,open:i=>!st(i).in14,never:i=>!st(i).last,skip:i=>!!st(i).skip,found:()=>false,done:i=>st(i).in14};
+const FIL=[['all','All'],['open','Not yet checked this cycle'],['never','Never checked'],['skip','Skipped / Flagged'],['found','Found on shelf'],['done','Checked'],['nopic','No photo'],['nosds','No SDS']];
+const inF={all:()=>true,open:i=>!st(i).in14,never:i=>!st(i).last,skip:i=>!!st(i).skip,found:()=>false,done:i=>st(i).in14,nopic:i=>!IDX[i.id]&&!PHO[i.id],nosds:i=>!(DOCS[i.id]&&DOCS[i.id].sds)};
 function row(i){const s=st(i),l=s.last;return `<button type="button" class="wk-row" data-id="${i.id}"><span><span class="nm">${esc(i.name)}</span><span class="m"><br>${q3(i.expected)} ${i.unit} on record · ${l?`checked ${dmy(l.d)} by ${esc(l.by)}`:'never checked'}${s.skip?`<br>${esc(s.skip.reason)}${s.skip.note?', '+esc(s.skip.note):''} (${esc(s.skip.by)})`:''}</span></span><span class="bs">${badges(i)}</span></button>`}
 const fRow=r=>`<button type="button" class="wk-row" data-f="${r.uid}"><span><span class="nm">${esc(r.name)}</span><span class="m"><br>${esc(fTxt(r))||'no amount'} · ${esc(r.by)}</span></span><span class="bs"><span class="bdg fo">Found on shelf</span></span></button>`;
 function wireRows(e){e.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>card(b.dataset.id,{ret:back()}));e.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const r=FND.find(x=>x.uid===b.dataset.f);if(r)foundCard(r)})}
