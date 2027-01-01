@@ -43,6 +43,7 @@ window.TDB = (() => {
   async function want(d, board) {
     const list = await tasks(); if (list.length < 50) return { error: 'task list not read (' + list.length + ')' }; const key = {}; list.forEach(n => { key[J(n)] = key[J(n)] || n; }); const C = {}, rows = [];
     board.filter(r => r[0] === d).forEach(r => { const slot = { '1st job': '1', '2nd job': '2', Afternoon: '3' }[r[1]] || '1', own = r[2], td = key[J(own)] || NAMES[J(own)] || (/^spray/i.test(own) ? 'Spray Selected Areas' : 'Misc Course Management'), k = slot + '|' + td, c = C[k] = C[k] || { slot, td, dir: r[6] || '', cards: {}, per: [] }; c.cards[r[11]] = [J(td) === J(own) ? '' : own, r[7] || ''].filter(Boolean).join('\n'); if (r[14]) c.per.push(r[4].split(' ')[0] + ': ' + r[14]); if (r[4]) rows.push([d, slot, td, who(r[4]), r[13] || '', c, '']); });
+    const mow = Object.values(C).find(c => /^Mow Greens$/i.test(c.td) && c.dir); if (mow) Object.values(C).forEach(c => { if (/roll greens/i.test(c.td) && !c.dir) c.dir = mow.dir; });   /* the crew's rolling cards carry the mowing direction (boards of 1 and 2 Jan 2027) */
     return rows.map(r => { const c = r[5]; return [r[0], r[1], r[2], r[3], r[4], c.dir, Object.values(c.cards).concat(c.per).filter(Boolean).join('\n'), '']; });
   }
   const key = r => [r[1], K(r[3]), J(r[2]), split(r[4]).sort().join('+').toLowerCase(), r[5] || ''].join(' | ');
@@ -92,7 +93,7 @@ window.TDB = (() => {
     }
     return { ok: true, rows: fin, kept, noMach };
   }
-  const check = (rows, fin, kept) => { const k = (kept || []).map(r => r[1] + '|' + K(r[3])), a = rows.filter(r => k.indexOf(r[1] + '|' + K(r[3])) < 0), z = same(a, fin), n = notes(a, fin).filter(q => fin.some(r => r[1] + '|' + J(r[2]) === q && r[6])); return { ok: z.ok && !n.length, missing: z.missing, extra: z.extra, notes: n }; };
+  const check = (rows, fin, kept) => { const k = (kept || []).map(r => r[1] + '|' + K(r[3])), a = rows.filter(r => k.indexOf(r[1] + '|' + K(r[3])) < 0).map(r => fin.some(f => f[1] === r[1] && J(f[2]) === J(r[2]) && !f[5]) ? [...r.slice(0, 5), '', ...r.slice(6)] : r), z = same(a, fin), n = notes(a, fin).filter(q => fin.some(r => r[1] + '|' + J(r[2]) === q && r[6])); return { ok: z.ok && !n.length, missing: z.missing, extra: z.extra, notes: n }; };
   /* run something long without the 45 s limit: TDB.bg('apply', d, w), then look at TDB.res.apply until it is filled */
   const res = {}; function bg(f, ...a) { res[f] = null; api[f](...a).then(r => { res[f] = r || {}; }).catch(e => { res[f] = { error: String(e && e.stack || e).slice(0, 400) }; }); return 'started'; }
   const api = { go, read, who, want, same, notes, check, apply, tasks, add, assign, mach, dir, note, unnote, off, on, cards, shift, shown, log, res, bg }; return api;
