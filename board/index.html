@@ -240,7 +240,7 @@ function checks(L,date,x){   /* x: cards (that day), all, roster, away, blacks, 
   if(C.length&&x.blacks.k==="out"&&!C.some(c=>has(jobOf(L,c.job),"S")))o.push({k:"medal",tone:"bad",t:"It's a medal and there is no set-up or markers job to put the blacks on"});
   if(x.blacks.k==="check")o.push({k:"blacks",tone:"warn",t:x.blacks.t});
   (x.sheets||[]).forEach(s=>{if(s.date===date&&!s.done&&!C.some(c=>c.sheet===s.id||(jobOf(L,c.job).g==="Spraying"&&c.who.some(q=>q.n===s.app))))o.push({k:"sheet",tone:"warn",t:"Spray sheet with no job: "+s.t+(s.app?" ("+K(s.app)+")":""),sheet:s.id})});
-  if(x.tdb&&C.length&&!sameAs(C,x.tdb.cards||[]))o.push({k:"tdb",tone:"warn",t:"TurfDog has a different board for this day"});
+  if(x.tdb&&C.length&&!sameAs(C,x.tdb.cards||[]))o.push({k:"tdb",tone:"warn",t:"TurfDog has a different board for this day"+(x.day&&x.day.st==="out"?"":". Putting this one out changes TurfDog to match it")});
   if(L.gate==="block"){const g={};C.forEach(c=>c.who.forEach(q=>(q.m||[]).forEach(m=>{const s=machOf(L,m).swp;if(s&&!(x.okd||{})[q.n+"|"+s])(g[s]=g[s]||{m,n:[]}).n.indexOf(K(q.n))<0&&g[s].n.push(K(q.n))})));Object.keys(g).sort().forEach(s=>o.push({k:"okd",tone:"warn",t:"Not signed off on the "+(machOf(L,g[s].m).type||M(g[s].m))+": "+list(g[s].n)}))}
   const S={};C.forEach(c=>c.who.forEach(q=>(q.m||[]).forEach(m=>{const v=swpOf(L,q.n,m);if(v&&v.k!=="due"){const k=v.code+" "+v.m.g;(S[k]=S[k]||{code:v.code,m:v.m,n:[]}).n.indexOf(K(q.n))<0&&S[k].n.push(K(q.n))}})));
   const sk=Object.keys(S);if(sk.length)o.push({k:"swp",tone:"swp",t:sk.length===1?"SWP not signed":sk.length+" SWPs not signed",sub:sk.sort().map(k=>({t:S[k].code+", "+(S[k].m.type||S[k].m.k),n:S[k].n}))});
