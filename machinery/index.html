@@ -1488,6 +1488,15 @@ body.mm #dash-root #x3 .x3-lvh{margin:6px 0 -4px;font:600 14px/1.3 var(--m-f);co
 @media (max-width:700px){body.mm #dash-root #x3.has-lv:not(.has-pid) .x3-panel{display:flex}}
 @media (max-width:700px){body.mm:not(:has(#x3.has-pid)) .mm-3d.lv:not(.full) .v3-stage{height:min(122vw,64svh)}}
 @media (max-width:700px){body.mm:has(.mm-3d.full) #dash-root #x3.has-pid .x3-panel{min-height:min(58svh,560px);box-sizing:border-box}}
+/* 1 Jan 2027: Service kit beside Break it apart, two buttons on a part that is short, and the choices on the "We have it" form */
+.mm-big{display:grid;gap:9px}.mm-apart.kit .mm-apart-t span{overflow-wrap:anywhere}
+.mm-two{display:flex;flex:none;flex-direction:column;gap:6px;padding:8px 0}.mm-two .mm-order{min-height:38px;min-width:104px}body.mm #dash-root .mx .mxd-srow .mm-two .mm-order{margin-right:0}
+.mm-chip.ok{background:rgba(48,209,88,.16);color:#1c7c3a}@media(prefers-color-scheme:dark){.mm-chip.ok{color:#5fe08a}}
+.mxd-pick{display:grid;gap:8px}.mxd-pk{appearance:none;display:grid;gap:1px;width:100%;padding:11px 14px 11px 44px;position:relative;border:0;border-radius:16px;background:var(--m-card,#fff);box-shadow:inset 0 0 0 1px var(--m-ln,#d5d7de);color:inherit;font-family:var(--m-f);text-align:left;cursor:pointer}.mxd-pk b{font-size:16.5px;font-weight:600;letter-spacing:-.015em}.mxd-pk span{font-size:14px;font-weight:500;color:var(--m-mut)}
+.mxd-pk::before{content:"";position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;box-sizing:border-box;border-radius:50%;border:2px solid var(--m-mut)}.mxd-pk[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--m-blue)}.mxd-pk[aria-checked=true]::before{border:6px solid var(--m-blue)}.mxd-pk:focus-visible{outline:3px solid var(--m-blue);outline-offset:2px}
+.mxd-dlg .mxd-f[hidden]{display:none}
+@media(min-width:700px){.mm-big{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}.mm-big .mm-apart{max-width:none}.mm-big .mm-apart:only-child{max-width:560px}}
+@media(max-width:600px){.mm-r.two,body.mm #dash-root .mx .mxd-srow.two{flex-wrap:wrap}.mm-r.two .mm-rm{flex:1 1 100%;padding-bottom:4px}.mm-two{flex:1 1 100%;flex-direction:row;gap:8px;padding:2px 14px 12px 71px}.mm-two .mm-order{flex:0 1 128px;margin-right:0;min-height:42px}.mxd-srow.two .mm-two{padding:4px 0 2px}}
 </style>
 <script>
 /* mx-inplace.js (7 Dec 2026). Sending from the Claude copy of the dashboard without leaving it.
@@ -2972,6 +2981,7 @@ body.mm #dash-root #x3 .x3-lvh{margin:6px 0 -4px;font:600 14px/1.3 var(--m-f);co
   // ---------- draw loop
   var DRAW = { today: drawToday, plan: drawPlan, fleet: drawFleet, usage: drawUsage, cutting: drawCutting, parts: drawParts, explore: function () {}, workshop: function () {}, leases: function () {}, costs: drawCosts, history: drawHistory, checks: drawChecks };
   function draw() {
+    try { if (window.MXD && MXD.sync) MXD.sync(); } catch (e) { console.error(e); }   // the order list, less what people have just said we have (mx-desk.js, 1 Jan 2027)
     try { drawHeader(); } catch (e) { console.error(e); }
     try { DRAW[state.page](); } catch (e) { console.error(e); }
     try { if (window.MXV) MXV.draw(state.page); } catch (e) { console.error(e); }   // extra graphics (mx-viz.js)
@@ -3674,6 +3684,7 @@ function drawOverview() {
     panel.appendChild(dl);
     var acts = el('div', 'x3-acts'), h = H();
     if (h && h.openMachine) { var b1 = el('button', 'x3-btn', 'Full machine sheet'); b1.type = 'button'; b1.addEventListener('click', function () { h.openMachine(u.fleet); }); acts.appendChild(b1); }
+    if (window.MXC && MXC.kits && MXC.kits(u.fleet).length) { var b3 = el('button', 'x3-btn', 'Service kit'); b3.type = 'button'; b3.addEventListener('click', function () { MXC.kitSheet(u.fleet); }); acts.appendChild(b3); }
     if (h && h.openLJ) { var b2 = el('button', 'x3-btn', 'Log a job'); b2.type = 'button'; b2.addEventListener('click', function () { h.openLJ(u.fleet); }); acts.appendChild(b2); }
     if (acts.firstChild) { acts.style.marginBottom = '.7rem'; panel.appendChild(acts); }
     var its = DB.items.filter(function (i) { return i.fleet === u.fleet; }), act = its.filter(function (i) { return i.status !== 'ok'; }), fts = DB.faults.filter(function (f) { return f.fleet === u.fleet; });
@@ -4920,7 +4931,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   var PUBLIC = 'https://andranf.github.io/ranfurlie-greens/machinery/';
   var DESK = [], sigs = {}, PEND = [], ws = { open: false, tab: 'jobs', more: false }, OPENI = {}, seenDone = {};
   try { PEND = (JSON.parse(localStorage.getItem('mxd_pend') || '[]') || []).filter(function (p) { return Date.now() - Date.parse(p.at) < 36 * 3600e3; }); } catch (e) { PEND = []; }
-  function savePend() { try { localStorage.setItem('mxd_pend', JSON.stringify(PEND)); } catch (e) {} }
+  function savePend() { IX = null; try { localStorage.setItem('mxd_pend', JSON.stringify(PEND)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s); }
   function f1(v) { return H.f1(v); } function f0(v) { return H.f0(v); }
   function when(at) { var d = new Date(at); if (isNaN(d)) return ''; var t = new Date(); var hm = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); return (d.toDateString() === t.toDateString() ? 'today ' + hm : d.toLocaleDateString([], { day: 'numeric', month: 'short' })); }
@@ -4936,7 +4947,57 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function of(type, fleet) { return all().filter(function (e) { return e.type === type && (fleet == null || e.fleet === fleet); }); }
   function jobState(j) { var st = 'open', t = 0; of('jobstate').forEach(function (s) { var a = Date.parse(s.at) || 0; if (s.data && s.data.ref === j.id && a >= t) { t = a; st = s.data.status; } }); return st; }
   function openJobs(fleet) { return of('job', fleet).filter(function (j) { return jobState(j) === 'open'; }).sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); }); }
-  function stockDelta(key) { var d = 0, set = null, last = null; of('stock').forEach(function (e) { if (e.applied || !e.data || e.data.key !== key) return; last = e; if (e.data.mode === 'count') { set = +e.data.qty; d = 0; } else d += +e.data.qty || 0; }); return last ? { d: d, set: set, last: last } : null; }
+  function stockDelta(key) {
+    var d = 0, set = null, last = null, me = sid(R('m_stock').filter(function (s) { return s.key === key; })[0]);
+    byTime(of('stock')).forEach(function (e) {
+      var x = e.data; if (e.applied || !x || x.mode === 'new' || !x.key) return; if (x.key !== key || me !== sid(x)) { if (me !== sid(x)) return; var k = R('m_stock').filter(function (s) { return s.key === x.key; })[0]; if (k && sid(k) === me) return; }
+      last = e; if (x.mode === 'count') { set = +x.qty; d = 0; } else d += +x.qty || 0; });
+    return last ? { d: d, set: set, last: last } : null;
+  }
+  function sid(x) { return x ? nk(x.part_no) + '|' + nk(x.name) : ''; }   // a stock line's key is only its place in the list, so match on the part as well
+  function byTime(L) { return L.slice().sort(function (a, b) { return (Date.parse(a.at) || 0) - (Date.parse(b.at) || 0); }); }
+
+  // ---------- 1 Jan 2027: what we have of a part, and what is still to order. Andy: parts we already had kept coming up as "to order" with no
+  // way to say so. have() adds up the shelf for the number AND the numbers that do the same job (m_stock also), plus whatever has been sent in
+  // since the last refresh. A line can also be cleared without stock: a desk stock entry, mode new, quantity 0, note
+  //   SKIP once|never|off for <machine>; <machine>      once = until that service is next done, never = wrong part for that machine, off = put it back
+  //   SKIP want <DK-id>                                 a "part we may need" that is not needed any more
+  // build_machinery.py (order list) and machinery_log.py (desk-pull) follow the same rules: change all three together.
+  function nk(t) { return String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function cleanNo(no) { return String(no || '').replace(/^TORO /i, '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); }
+  function pk(no, name) { var k = nk(cleanNo(no)); return k.length > 3 && /\d/.test(k) ? k : 'N' + nk(name); }
+  var IX = null, SKP = {}, WGONE = {}, SKRE = /^SKIP (once|never|off|want)(?: (?:for )?(.*?))?(?: \| .*)?$/;
+  function index() {
+    IX = {}; SKP = {}; WGONE = {}; var at = function (k) { return IX[k] = IX[k] || { own: [], eq: [], add: 0, by: null }; };
+    R('m_stock').forEach(function (s) { if (!s.name || s.key === 'none') return; var me = pk(s.part_no, s.name); at(me).own.push(s); (s.also || []).forEach(function (n) { var k = pk(n, ''); if (k !== me && at(k).eq.indexOf(s) < 0) at(k).eq.push(s); }); });
+    byTime(of('stock')).forEach(function (e) {
+      var x = e.data || {}, m = SKRE.exec(x.note || ''); if (x.mode !== 'new') return;
+      if (m) { if (m[1] === 'want') WGONE[m[2]] = e; else { var k = pk(x.part_no, x.name); (SKP[k] = SKP[k] || []).push({ e: e, how: m[1], who: m[2] && m[2] !== 'all' ? m[2].split('; ') : null }); } return; }
+      if (e.applied || !(+x.qty > 0) && !/^COUNT/.test(x.note || '')) return; if (/^WANT/.test(x.note || '')) return; var a = at(pk(x.part_no, x.name)); a.add = /^COUNT/.test(x.note || '') ? +x.qty : a.add + (+x.qty); a.by = e; });
+  }
+  function have(no, name) {   // {n: how many in all, own: under this number, eq: [[other number, how many]]}
+    if (!IX) index(); var x = IX[pk(no, name)], o = { n: 0, own: 0, eq: [], row: null, by: null }; if (!x) return o; o.row = x.own[0] || null; o.by = x.by;
+    x.own.forEach(function (s) { o.own += Math.max(0, onHand(s)); }); if (!x.own.length) o.own = x.add; x.eq.forEach(function (s) { var n = Math.max(0, onHand(s)); if (n > 0) o.eq.push([s.part_no || s.name, n, s]); });
+    o.n = o.eq.reduce(function (a, q) { return a + q[1]; }, o.own); return o;
+  }
+  function nz(v) { return String(Math.round(v * 100) / 100); }
+  function haveText(h) {
+    var e = h.eq.reduce(function (a, q) { return a + q[1]; }, 0), t = h.eq.length && h.eq.length < 4 && h.eq.every(function (q) { return q[2].part_no; }) ? h.eq.map(function (q) { return nz(q[1]) + ' \u00d7 ' + q[0]; }).join(' and ') : '';
+    return h.own > 0 ? nz(h.own) + ' on the shelf' + (e ? ', and ' + (t || nz(e)) + ' that ' + (e === 1 ? 'does' : 'do') + ' the same job' : '') : e ? (t || nz(e)) + ' on the shelf, same job' : '';
+  }
+  function dayOf(at) { var d = new Date(at), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  function skipOf(no, name, fleet, lastDone) {   // the clear that covers this part on this machine, if there is one
+    if (!IX) index(); var L = (SKP[pk(no, name)] || []).filter(function (s) { return !s.who || s.who.indexOf(fleet) >= 0; }), s = L[L.length - 1]; if (!s || s.how === 'off') return null; if (s.how === 'once' && lastDone && lastDone >= dayOf(s.e.at)) return null; return s;
+  }
+  function sync() {   // before every draw: bring the order list up to date with what people have just sent
+    index(); R('m_order').forEach(function (o) {
+      if (!o.need) return; if (o._q == null) o._q = o.qty; var q = 0; o.skips = []; o.need.forEach(function (x) { var s = skipOf(o.part_no, o.name, x[0], x[2]); if (s) o.skips.push([x[0], s]); else q += +x[1] || 0; });
+      var h = have(o.part_no, o.name); o.have = h; o.on_hand = h.n; o.to_order = Math.max(0, Math.round((q - h.n) * 1000) / 1000); o.still = o.need.filter(function (x) { return !o.skips.some(function (s) { return s[0] === x[0]; }); }).map(function (x) { return x[0]; });
+      ['line_g', 'line_am', 'line_aud'].forEach(function (k, i) { var v = [o.g_price, o.am_price, o.price][i]; o[k] = v != null && o.to_order > 0 ? Math.round(v * o.to_order * 100) / 100 : null; }); });
+  }
+  function toOrder(fleet) { return R('m_order').filter(function (o) { return o.to_order > 0 && (fleet == null || (o.still || o.machines || []).indexOf(fleet) >= 0); }); }
+  function covered(fleet) { return R('m_order').filter(function (o) { return !(o.to_order > 0) && (fleet == null || (o.machines || []).indexOf(fleet) >= 0); }); }
+  function whyClear(o) { var s = o.skips && o.skips[0] && o.skips[0][1]; if (s && !(o.have && o.have.n > 0)) return (s.how === 'never' ? 'Wrong part for it, ' : 'Not needed this time, ') + s.e.by + ' ' + when(s.e.at); return haveText(o.have || have(o.part_no, o.name)) || ''; }
   function lastReorder(partNo, name) { var best = null; of('reorder').forEach(function (e) { ((e.data || {}).lines || []).forEach(function (l) { if ((partNo && l.part_no === partNo) || (!partNo && l.name === name)) { if (!best || Date.parse(e.at) > Date.parse(best.at)) best = e; } }); }); return best && Date.now() - Date.parse(best.at) < 45 * 864e5 ? best : null; }
 
   // ---------- reading the live files (shared link). Only redraw when something changed.
@@ -4949,7 +5010,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     if (!CAN || document.hidden) return;
     pull('desk.json', function (ch, t) {
       if (!ch) return; var d = null; try { d = JSON.parse(t); } catch (e) {}
-      DESK = d && Array.isArray(d.entries) ? d.entries : [];
+      DESK = d && Array.isArray(d.entries) ? d.entries : []; IX = null;
       var n = PEND.length; PEND = PEND.filter(function (p) { return !DESK.some(function (e) { return e.id === p.id; }); }); if (PEND.length !== n) savePend();
       if (!busy()) H.redraw();
     });
@@ -4973,37 +5034,40 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var hd = el('div', 'mxd-h'); hd.appendChild(el('h2', null, title)); hd.appendChild(btn('mxd-x', 'Close', close)); box.appendChild(hd);
     if (sub) box.appendChild(el('p', 'mxd-sub', sub));
     var body = el('div', 'mxd-b'); box.appendChild(body); var inputs = {};
+    var go = el('button', 'mx-ubtn', goLabel); go.type = 'submit';
     fields.concat([{ k: '_name', label: 'Your name', value: H.store('mx_upd_name') || '', req: true }]).forEach(function (f) {
-      var w = el('label', 'mxd-f' + (f.half ? ' half' : '')); w.appendChild(el('span', null, f.label)); var i;
+      var w = el(f.type === 'pick' ? 'div' : 'label', 'mxd-f' + (f.half ? ' half' : '')); w.appendChild(el('span', null, f.label)); var i;
       if (f.type === 'area') { i = document.createElement('textarea'); i.rows = f.rows || 3; }
       else if (f.type === 'select') { i = document.createElement('select'); f.opts.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; i.appendChild(op); }); }
       else if (f.type === 'check') { i = document.createElement('input'); i.type = 'checkbox'; w.classList.add('chk'); }
+      else if (f.type === 'pick') { i = el('div', 'mxd-pick'); i.setAttribute('role', 'radiogroup'); i.setAttribute('aria-label', f.label); f.opts.forEach(function (o) { var b = btn('mxd-pk', '', function () { i.set(o[0]); }); b.setAttribute('role', 'radio'); b.dataset.v = o[0]; b.appendChild(el('b', null, o[1])); b.appendChild(el('span', null, o[2])); i.appendChild(b); }); i.set = function (v) { i.value = v; Array.prototype.forEach.call(i.children, function (c) { c.setAttribute('aria-checked', c.dataset.v === v ? 'true' : 'false'); }); if (f.on) f.on(v, inputs, go); }; }
       else if (f.type === 'lines') { i = el('div', 'mxd-lines'); i._rows = f.value.map(function (l) { var r = el('div', 'mxd-line'); var q = document.createElement('input'); q.type = 'text'; q.inputMode = 'decimal'; q.value = l.qty; q.setAttribute('aria-label', 'Quantity of ' + l.name); r.appendChild(q); var t = el('div'); t.appendChild(el('b', null, (l.part_no ? l.part_no + '  ' : '') + l.name)); if (l.info) t.appendChild(el('span', 'mxc-in', l.info)); else if (l.for) t.appendChild(el('span', null, 'for ' + l.for)); var pk = null; if (l.opts) { pk = document.createElement('select'); pk.setAttribute('aria-label', 'Which one to order: ' + l.name); l.opts.forEach(function (o, n) { var op = document.createElement('option'); op.value = n; op.textContent = o.t; pk.appendChild(op); }); t.appendChild(pk); } var z = function () { r.classList.toggle('zero', !(+String(q.value).replace(',', '.') > 0)); }; if (l.info) { z(); q.addEventListener('input', z); } r.appendChild(t); i.appendChild(r); return { l: l, q: q, pk: pk }; }); }
       else { i = document.createElement('input'); i.type = f.type === 'date' ? 'date' : 'text'; if (f.type === 'num') i.inputMode = 'decimal'; }
-      if (f.type !== 'lines') { if (f.ph) i.placeholder = f.ph; if (f.type === 'check') i.checked = !!f.value; else if (f.value != null) i.value = f.value; }
+      if (f.type !== 'lines' && f.type !== 'pick') { if (f.ph) i.placeholder = f.ph; if (f.type === 'check') i.checked = !!f.value; else if (f.value != null) i.value = f.value; }
       w.appendChild(i); if (f.help) w.appendChild(el('em', null, f.help)); body.appendChild(w); inputs[f.k] = { f: f, i: i };
     });
-    var ft = el('div', 'mxd-ft'); var msg = el('div', 'mxd-msg'); var go = el('button', 'mx-ubtn', goLabel); go.type = 'submit'; ft.appendChild(msg); ft.appendChild(go); box.appendChild(ft);
+    var ft = el('div', 'mxd-ft'); var msg = el('div', 'mxd-msg'); fields.forEach(function (f) { if (f.type === 'pick') inputs[f.k].i.set(f.value); }); ft.appendChild(msg); ft.appendChild(go); box.appendChild(ft);
     box.addEventListener('submit', function (e) {
       e.preventDefault(); var v = {}, bad = '';
       Object.keys(inputs).forEach(function (k) { var o = inputs[k], f = o.f;
         if (f.type === 'lines') { v[k] = o.i._rows.map(function (r) { var q = +String(r.q.value).replace(',', '.'); return q > 0 ? Object.assign({}, r.l, r.pk ? { part_no: r.l.opts[r.pk.value].part_no, name: r.l.opts[r.pk.value].name, supplier: r.l.opts[r.pk.value].supplier } : {}, { qty: q }) : null; }).filter(Boolean); if (!v[k].length) bad = bad || 'Set a quantity on at least one line.'; return; }
-        v[k] = f.type === 'check' ? o.i.checked : String(o.i.value || '').trim();
+        v[k] = f.type === 'check' ? o.i.checked : String(o.i.value || '').trim(); if (o.i.closest('.mxd-f').hidden) return;
         if (f.req && !v[k]) bad = bad || 'Fill in: ' + f.label.toLowerCase() + '.';
         if (f.type === 'num' && v[k] && !/^\d{1,6}([.,]\d{1,2})?$/.test(v[k])) bad = bad || f.label + ' should be a number.';
       });
       if (!bad && onGo.check) bad = onGo.check(v) || '';
       if (bad) { msg.className = 'mxd-msg bad'; msg.textContent = bad; return; }
       go.disabled = true; msg.className = 'mxd-msg'; msg.textContent = 'Sending…';
-      onGo.go(v, function (ok, text) { if (ok) { msg.className = 'mxd-msg ok'; msg.textContent = text || 'Sent.'; setTimeout(function () { close(); H.redraw(); }, 900); } else { go.disabled = false; msg.className = 'mxd-msg bad'; msg.textContent = 'Could not send. Check your signal and try again.'; } });
+      onGo.go(v, function (ok, text) { if (ok) { msg.className = 'mxd-msg ok'; msg.textContent = text || 'Sent.'; setTimeout(function () { if (!dlg.isConnected) return H.redraw(); shutIt(); H.redraw(); if (onGo.after) onGo.after(); }, Math.min(3000, 700 + String(text || '').length * 24)); } else { go.disabled = false; msg.className = 'mxd-msg bad'; msg.textContent = 'Could not send. Check your signal and try again.'; } });
     });
-    function close() { dlg.remove(); document.removeEventListener('keydown', key); }
+    function shutIt() { dlg.remove(); document.removeEventListener('keydown', key); }
+    function close() { shutIt(); if (onGo.after) onGo.after(); }   // opened from a kit or a job: closing it goes back there
     function key(e) { if (e.key === 'Escape') close(); }
     dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); }); document.addEventListener('keydown', key);
     document.body.appendChild(dlg); var first = body.querySelector('input:not([type=checkbox]),textarea,select'); if (first && !(window.matchMedia && matchMedia('(max-width:600px)').matches)) first.focus();
   }
-  function ask(title, sub, fields, goLabel, type, fleet, shape, okText, check) {
-    sheet(title, sub, fields, goLabel, { check: check, go: function (v, done) { send(type, fleet, shape(v), v._name, function (ok) { done(ok, okText); }); } });
+  function ask(title, sub, fields, goLabel, type, fleet, shape, okText, check, after) {
+    sheet(title, sub, fields, goLabel, { check: check, after: after, go: function (v, done) { send(type, fleet, shape(v), v._name, function (ok) { done(ok, okText); }); } });
   }
   var num = function (s) { return s ? +String(s).replace(',', '.') : null; };
 
@@ -5026,23 +5090,45 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     ask(cnt ? 'Shelf count' : 'How many arrived', (s.part_no ? s.part_no + '  ' : '') + s.name, [{ k: 'qty', label: cnt ? 'How many are on the shelf now' : 'How many arrived', type: 'num', req: true, half: true }, { k: 'supplier', label: 'Supplier (optional)', half: true, value: s.vendor || '' }, { k: 'note', label: 'Note (optional)' }],
       cnt ? 'Save count' : 'Add to stock', 'stock', '', function (v) { return { mode: mode, key: s.key, part_no: s.part_no || '', name: s.name, qty: num(v.qty), supplier: v.supplier, note: v.note }; }, cnt ? 'Count saved.' : 'Added to stock.');
   }
+  function stockIs(r) {   // the count for any part on the parts list, whether it has a stock line yet or not
+    var h = have(r.part_no, r.name); if (h.row) return stockIn(h.row, 'count'); var no = cleanNo(r.part_no), nm = String(r.name || no).replace(/ [\u2013\u2014] /g, ', '), u = r.units || r.machines;
+    ask('Shelf count', (no ? no + '  ' : '') + nm, [{ k: 'qty', label: 'How many are on the shelf now', type: 'num', req: true, half: true, value: h.own > 0 ? String(h.own) : '' }], 'Save count', 'stock', '', function (v) { return { mode: 'new', key: '', part_no: no, name: nm, qty: num(v.qty), supplier: (r.genuine && r.genuine.supplier) || r.supplier || '', note: 'COUNT, already on our shelf' + (Array.isArray(u) && u.length ? ', fits ' + u.slice(0, 2).join(', ') : '') }; }, 'Count saved.');
+  }
+  function fixCount(o) { var h = have(o.part_no, o.name); if (!(h.own > 0) && h.eq.length) return stockIn(h.eq[0][2], 'count'); stockIs(o); }   // a covered line: the count to fix is the one that covers it
   // parts we may need: not in stock, maybe no number yet. Sent as a new stock line with quantity 0 and a note starting WANT,
   // so the hourly task finds the number, genuine and aftermarket options, prices and where to buy, and adds it to the parts list.
-  function wants(fleet) { return of('stock').filter(function (e) { var x = e.data || {}; return !e.applied && x.mode === 'new' && !(+x.qty > 0) && /^WANT/.test(x.note || '') && (fleet == null || e.fleet === fleet || (x.note || '').indexOf('for ' + fleet) >= 0); }).sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); }); }
-  function wantPart(fleet) {
+  function wants(fleet) { return of('stock').filter(function (e) { var x = e.data || {}; if (!IX) index(); return !e.applied && !WGONE[e.id] && x.mode === 'new' && !(+x.qty > 0) && /^WANT/.test(x.note || '') && (fleet == null || e.fleet === fleet || (x.note || '').indexOf('for ' + fleet) >= 0); }).sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); }); }
+  function wantPart(fleet, after) {
     var ms = R('m_fleet').filter(function (r) { return r.status === 'Active'; }).map(function (r) { return [r.fleet, r.fleet]; });
     ask('A part we may need', 'Put in what you know. The part number, price and where to buy it get filled in on the parts list.', [{ k: 'name', label: 'What is it', req: true, ph: 'e.g. Deck spindle bearing' }, { k: 'fleet', label: 'Machine', type: 'select', opts: [[fleet || '', fleet || 'Not sure / several']].concat(ms.filter(function (m) { return m[0] !== fleet; })) }, { k: 'part_no', label: 'Part number, if known', half: true }, { k: 'supplier', label: 'Where from, if known', half: true }, { k: 'note', label: 'Anything else (size, where on the machine, how soon)', type: 'area', rows: 2 }],
-      'Add to the list', 'stock', fleet || '', function (v) { return { mode: 'new', key: '', part_no: v.part_no || '', name: v.name, qty: 0, supplier: v.supplier || '', note: 'WANT' + (v.fleet ? ' for ' + v.fleet : '') + (v.note ? ': ' + v.note : '') }; }, 'Added. The number and suppliers will be filled in.');
+      'Add to the list', 'stock', fleet || '', function (v) { return { mode: 'new', key: '', part_no: v.part_no || '', name: v.name, qty: 0, supplier: v.supplier || '', note: 'WANT' + (v.fleet ? ' for ' + v.fleet : '') + (v.note ? ': ' + v.note : '') }; }, 'Added. The number and suppliers will be filled in.', null, after);
   }
   function wantRow(e) {
     var x = e.data, m = /^WANT for ([^:]+)/.exec(x.note || ''), row = partRow({ name: x.name, part_no: x.part_no }, [x.part_no ? '' : 'number to find', e.fleet || (m ? m[1] : ''), (x.note || '').replace(/^WANT( for [^:]*)?:?\s*/, ''), x.supplier, 'added by ' + e.by + ' ' + when(e.at)].filter(Boolean).join(' \u00b7 '));
-    if (CAN && x.part_no) row.appendChild(btn('mxd-ghost', 'Reorder', function () { reorder([{ part_no: x.part_no, name: x.name, qty: 1, supplier: x.supplier || '', for: e.fleet || (m ? m[1] : '') }]); }));
+    if (CAN) { if (x.part_no) row.appendChild(btn('mxd-ghost', 'Order', function () { reorder([{ part_no: x.part_no, name: x.name, qty: 1, supplier: x.supplier || '', for: e.fleet || (m ? m[1] : '') }]); })); row.appendChild(btn('mxd-ghost', 'We have it', function () { gotIt({ part_no: x.part_no, name: x.name, qty: 1, machines: [e.fleet || (m ? m[1] : '')].filter(Boolean), supplier: x.supplier, want: e.id }); })); }
     return row;
   }
+  // "We have it": put the count on the shelf and the line goes. Or clear it without any stock.
+  function gotIt(o, after) {   // {part_no, name, qty needed, machines, supplier, want}
+    var h = have(o.part_no, o.name), need = Math.max(1, Math.ceil((+o.qty || 1) - 1e-6)), no = cleanNo(o.part_no), ms = o.machines || [], who = ms.length ? ms.slice(0, 2).join(', ') + (ms.length > 2 ? ' and ' + (ms.length - 2) + ' more' : '') : '', nm = String(o.name || no).replace(/ [\u2013\u2014] /g, ', ');
+    var opts = [['have', 'We have it', 'Saves the count and takes it off the list'], ['once', 'Not needed this time', o.want ? 'Takes it off the list' : 'Comes back when that service is next due']]; if (!o.want && ms.length) opts.push(['never', ms.length > 1 ? 'Wrong part for these machines' : 'Wrong part for this machine', 'Never lists it for ' + (ms.length > 1 ? 'them' : 'it') + ' again']);
+    sheet('Already have it?', (no ? no + '  ' : '') + nm + (who ? ', for ' + who : '') + '. ' + (o.want ? '' : 'Needs ' + nz(+o.qty || 1) + '. ') + (h.n > 0 ? 'The list says ' + haveText(h) + '.' : 'The list says none on the shelf.'),
+      [{ k: 'how', label: 'Which is it?', type: 'pick', opts: opts, value: 'have', on: function (v, I, go) { if (I.qty) I.qty.i.closest('.mxd-f').hidden = v !== 'have'; go.textContent = v === 'have' ? 'Save the count' : 'Take it off the list'; } }, { k: 'qty', label: 'How many are on the shelf now', type: 'num', req: true, half: true, value: String(Math.max(need, h.own || 0)) }], 'Save the count',
+      { after: after, go: function (v, done) {
+        var q = num(v.qty), list = ms.join('; '), skip = function (note, cb) { send('stock', ms.length === 1 ? ms[0] : '', { mode: 'new', key: '', part_no: no, name: nm, qty: 0, supplier: '', note: note }, v._name, cb); };
+        if (v.how !== 'have') return skip(o.want ? 'SKIP want ' + o.want : 'SKIP ' + v.how + ' for ' + (ms.length && list.length < 270 ? list : 'all'), function (ok) { done(ok, 'Off the list.'); });
+        var left = Math.max(0, Math.ceil((+o.qty || 1) - q - h.eq.reduce(function (a, x) { return a + x[1]; }, 0) - 1e-6)), say = left > 0 && !o.want ? 'Saved. Still ' + left + ' short, so it stays on the list for ' + left + '.' : 'Saved. ' + nz(q) + ' on the shelf, and it is off the list.';
+        send('stock', '', h.row ? { mode: 'count', key: h.row.key, part_no: h.row.part_no || '', name: h.row.name, qty: q, supplier: '', note: 'COUNT from the order list' } : { mode: 'new', key: '', part_no: no, name: nm, qty: q, supplier: o.supplier || '', note: 'COUNT, already on our shelf' + (who ? ', fits ' + who : '') }, v._name, function (ok) { if (ok && o.want) skip('SKIP want ' + o.want, function (k2) { done(k2, say); }); else done(ok, say); });
+      } });
+  }
+  function putBack(o, after) {   // a line that was cleared as not needed goes back on
+    var ms = (o.skips || []).map(function (s) { return s[0]; }), no = cleanNo(o.part_no);
+    ask('Put it back on the list', (no ? no + '  ' : '') + o.name + (ms.length ? ', for ' + ms.slice(0, 2).join(', ') : ''), [], 'Put it back', 'stock', ms.length === 1 ? ms[0] : '', function () { var l = ms.join('; '); return { mode: 'new', key: '', part_no: no, name: o.name, qty: 0, supplier: '', note: 'SKIP off for ' + (l && l.length < 270 ? l : 'all') }; }, 'Back on the list.', null, after);
+  }
   function stockNew(pre) { pre = pre || {}; ask(pre.name ? 'How many arrived' : 'Add a part to stock', pre.name ? (pre.part_no ? pre.part_no + '  ' : '') + pre.name : 'A part that is not in the list yet.', [{ k: 'name', label: 'Part name', req: true, value: pre.name || '' }, { k: 'part_no', label: 'Part number', half: true, value: pre.part_no || '' }, { k: 'qty', label: 'How many', type: 'num', req: true, half: true }, { k: 'supplier', label: 'Supplier (optional)', value: pre.supplier || '' }, { k: 'note', label: 'Fits / note (optional)', value: pre.note || '' }], 'Add part', 'stock', '', function (v) { return { mode: 'new', key: '', part_no: v.part_no, name: v.name, qty: num(v.qty), supplier: v.supplier, note: v.note }; }, 'Added. It shows in the list now.'); }
-  function reorder(lines, title) {
+  function reorder(lines, title, after) {
     ask(title || 'Reorder', 'Emails mechanic@ranfurlie.com.au (cc Andy) so it can be ordered from the workshop computer.', [{ k: 'lines', label: lines.length === 1 ? 'Quantity' : 'Lines (set a quantity to 0 to leave one out)', type: 'lines', value: lines }, { k: 'note', label: 'Note for whoever orders (optional)', type: 'area', rows: 2 }, { k: 'urgent', label: 'Urgent', type: 'check' }],
-      'Send order', 'reorder', '', function (v) { return { lines: v.lines.map(function (l) { return { part_no: l.part_no || '', name: l.name || '', qty: l.qty, supplier: l.supplier || '', for: l.for || '' }; }), note: v.note, urgent: v.urgent }; }, 'Order emailed.');
+      'Send order', 'reorder', '', function (v) { return { lines: v.lines.map(function (l) { return { part_no: l.part_no || '', name: l.name || '', qty: l.qty, supplier: l.supplier || '', for: l.for || '' }; }), note: v.note, urgent: v.urgent }; }, 'Order emailed.', null, after);
   }
   function onShared(text, hash) { var a = el('a', 'mx-ubtn sm mxd-link', text); a.href = PUBLIC + (hash || ''); a.target = '_blank'; a.rel = 'noopener'; return a; }
 
@@ -5069,7 +5155,8 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     if (r.hoc != null) facts.appendChild(fact('Height of cut', r.hoc + ' mm'));
     facts.appendChild(fact(r.lease_end ? 'Leased to' : 'Owned', r.lease_end ? H.fmtD(r.lease_end).replace(/^\d+ /, '') : (r.year ? 'since ' + r.year : (r.own || ''))));
     top.appendChild(facts);
-    if (H.xHas && H.xHas(r.slug)) { var bx = btn('mm-apart', '', function () { MX3D.openFor({ slug: r.slug, fleet: r.fleet }); }); var bi = el('span', 'mm-apart-i'); bi.appendChild(svg('M12 2.5 20 7v10l-8 4.5L4 17V7zM4 7l8 4.5L20 7M12 11.5v10')); bx.appendChild(bi); var bt = el('span', 'mm-apart-t'); bt.appendChild(el('b', null, 'Break it apart')); bt.appendChild(el('span', null, 'Tap a part to get its number and order it')); bx.appendChild(bt); bx.dataset.slug = r.slug; top.appendChild(bx); }
+    if (H.xHas && H.xHas(r.slug)) { var bx = btn('mm-apart', '', function () { MX3D.openFor({ slug: r.slug, fleet: r.fleet }); }); var bi = el('span', 'mm-apart-i'); bi.appendChild(svg('M12 2.5 20 7v10l-8 4.5L4 17V7zM4 7l8 4.5L20 7M12 11.5v10')); bx.appendChild(bi); var bt = el('span', 'mm-apart-t'); bt.appendChild(el('b', null, 'Break it apart')); bt.appendChild(el('span', null, 'Tap a part to get its number and order it')); bx.appendChild(bt); bx.dataset.slug = r.slug; var big = el('div', 'mm-big'); big.appendChild(bx); top.appendChild(big); }
+    var kb = window.MXC && MXC.kitTile && MXC.kitTile(r); if (kb) { var bg = top.querySelector('.mm-big'); if (!bg) { bg = el('div', 'mm-big'); top.appendChild(bg); } bg.appendChild(kb); }
     var acts = el('div', 'mm-acts'), act = function (d, t, fn) { var b = btn('mm-act', '', fn); b.appendChild(svg(d)); b.appendChild(el('span', null, t)); acts.appendChild(b); };
     if (CAN) {
       if (H.openLJ) act('M20 6 9 17l-5-5', 'Log work', function () { H.openLJ(fl); });
@@ -5131,7 +5218,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function paneParts(p, r) {   // 24 Dec 2026: the parts you order most first, one filter box, then the shelf, the order list and the rest
     loadPhotos(); if (ws.pf !== r.fleet) { ws.pf = r.fleet; ws.pq = ''; }
     var seen = {}, cat = R('m_catalog').filter(function (c) { var k = c.part_no + '|' + c.name; if (c.slug !== r.slug || seen[k]) return false; seen[k] = 1; return true; });
-    var stk = R('m_stock').filter(function (s) { return (s.fleets || []).indexOf(r.fleet) >= 0; }), od = R('m_order').filter(function (o) { return String(o.machines || '').indexOf(r.fleet) >= 0; }), wn = wants(r.fleet);
+    var stk = R('m_stock').filter(function (s) { return (s.fleets || []).indexOf(r.fleet) >= 0; }), od = toOrder(r.fleet), cv = covered(r.fleet), wn = wants(r.fleet);
     var md = R('m_models').filter(function (m) { return m.slug === r.slug; })[0], host = el('div');
     if (cat.length + stk.length > 6) { var q = document.createElement('input'); q.type = 'search'; q.className = 'mm-in'; q.placeholder = 'Find a part on this machine'; q.setAttribute('aria-label', q.placeholder); q.value = ws.pq || ''; q.addEventListener('input', function () { ws.pq = q.value; list(); }); p.appendChild(q); }
     p.appendChild(host); list();
@@ -5139,6 +5226,10 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     function group(t) { host.appendChild(el('h3', null, t)); var g = el('div', 'mm-grp'); host.appendChild(g); return g; }
     function list() {
       host.replaceChildren(); var any = false;
+      var O = od.filter(function (o) { return hit([o.name, o.part_no]); });
+      if (O.length) { any = true; var g2 = group('To order for the next 30 days'); O.forEach(function (o) { var lr = lastReorder(o.part_no, o.name), row = partRow(o, ['need ' + nz(o.to_order), haveText(o.have || have(o.part_no, o.name)), lr ? 'ordered ' + when(lr.at) : ''].filter(Boolean).join(', ')); if (CAN) { var tw = el('div', 'mm-two'); tw.appendChild(btn('mm-order' + (lr ? ' alt' : ''), lr ? 'Again' : 'Order', function () { reorder([{ part_no: o.part_no, name: o.name, qty: Math.max(1, Math.ceil(o.to_order - 1e-6)), supplier: o.supplier, for: r.fleet }], 'Order this part'); })); tw.appendChild(btn('mm-order alt', 'We have it', function () { gotIt(Object.assign({}, o, { qty: o.to_order + (o.have ? o.have.n : 0), machines: o.still || o.machines })); })); row.classList.add('two'); row.appendChild(tw); } g2.appendChild(row); }); }
+      var C = cv.filter(function (o) { return hit([o.name, o.part_no]); });
+      if (C.length) { any = true; var g5 = group('Needed soon, already covered'); C.forEach(function (o) { var row = partRow(o, whyClear(o)); if (CAN && o.skips && o.skips.length) row.appendChild(btn('mm-order alt', 'Put back', function () { putBack(o); })); g5.appendChild(row); }); }
       [['service', 'Service parts'], ['wear', 'Wear parts']].forEach(function (k) {
         var L = cat.filter(function (c) { return c.kind === k[0] && hit([c.name, c.part_no, c.alt]); }); if (!L.length) return; any = true; var g = group(k[1]);
         L.forEach(function (c) {
@@ -5148,8 +5239,6 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
       });
       var S = stk.filter(function (s) { return hit([s.name, s.part_no, s.fits]); });
       if (S.length) { any = true; var g1 = group('On the shelf'); S.forEach(function (s) { var row = partRow(s, f0(onHand(s)) + ' on the shelf'); row.classList.add('mxd-tapr'); row.addEventListener('click', function () { partSheet(s); }); if (CAN) row.appendChild(btn('mm-order alt', 'Reorder', function () { reorder([{ part_no: s.part_no, name: s.name, qty: 1, supplier: s.vendor, for: r.fleet }]); })); g1.appendChild(row); }); }
-      var O = od.filter(function (o) { return hit([o.name, o.part_no]); });
-      if (O.length) { any = true; var g2 = group('Needed in the next 30 days'); O.forEach(function (o) { var row = partRow(o, 'need ' + o.qty + ', ' + f0(o.on_hand || 0) + ' on the shelf'); if (CAN && o.to_order > 0) row.appendChild(btn('mm-order alt', 'Order', function () { reorder([{ part_no: o.part_no, name: o.name, qty: o.to_order, supplier: o.supplier, for: r.fleet }]); })); g2.appendChild(row); }); }
       if (!any) host.appendChild(empty(ws.pq ? 'No part on this machine matches that.' : 'No parts are listed for this machine yet.'));
       if (ws.pq) return;
       if (wn.length || CAN) { var g3 = group('Parts we may need'); wn.forEach(function (e) { g3.appendChild(wantRow(e)); }); if (CAN) { var ab = btn('mm-addrow', 'Add a part we may need', function () { wantPart(r.fleet); }); g3.appendChild(ab); } }
@@ -5182,7 +5271,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function drawParts(sec) {
     loadPhotos();
     var bar = document.getElementById('mxd-pbar'); if (!bar) { bar = el('div', 'mx-card mxd-pbar'); bar.id = 'mxd-pbar'; var first = sec.querySelector(':scope > .mx-card'); sec.insertBefore(bar, first); }
-    bar.replaceChildren(); var t = el('div'); t.appendChild(el('h3', null, 'Parts desk')); var lines = R('m_order').filter(function (o) { return o.to_order > 0; });
+    bar.replaceChildren(); var t = el('div'); t.appendChild(el('h3', null, 'Parts desk')); var lines = toOrder();
     var ro = of('reorder').sort(function (a, b) { return Date.parse(b.at) - Date.parse(a.at); })[0];
     t.appendChild(el('p', null, 'Tap any part to see it and order it. Stock lines can also be received or counted.' + (ro ? ' Last order emailed ' + when(ro.at) + ' by ' + ro.by + ' (' + ro.data.lines.length + ' line' + (ro.data.lines.length === 1 ? '' : 's') + ').' : ''))); bar.appendChild(t);
     var a = el('div', 'mxd-acts');
@@ -5238,24 +5327,24 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function orderLine(r, fleet) { var u = r.units || r.machines || r.fleets; return { part_no: r.part_no || '', name: r.name || r.part_no || '', qty: r.to_order > 0 ? r.to_order : 1, supplier: (r.genuine && r.genuine.supplier) || r.supplier || r.vendor || '', for: fleet || (Array.isArray(u) ? u.join(', ') : String(u || '')) }; }
   function orderPart(r, fleet) { if (r && CAN) reorder([orderLine(r, fleet)], 'Order this part'); }
   function gPrice(c) { var g = c.genuine; return g && g.price != null ? g.price : (c.g_price != null ? c.g_price : (c.price != null && c.price_kind !== 'equivalent' ? c.price : null)); }
-  function priceBit(c) { var gp = gPrice(c); return [gp != null ? 'genuine ' + aud(gp) : 'genuine: quote', c.am_price != null ? 'aftermarket from ' + aud(c.am_price) : '', c.on_hand > 0 ? f0(c.on_hand) + ' on the shelf' : ''].filter(Boolean).join(' · '); }
-  function openPart(row, fleet) {
+  function priceBit(c) { var gp = gPrice(c); return [gp != null ? 'genuine ' + aud(gp) : 'genuine: quote', c.am_price != null ? 'aftermarket from ' + aud(c.am_price) : '', c.noShelf ? '' : haveText(have(c.part_no, c.name))].filter(Boolean).join(' · '); }
+  function openPart(row, fleet, after) {
     var r = catRow(row); if (!r) return; loadPhotos();
     var old = document.querySelector('.mxd-dlg'); if (old) old.remove();
     var title = r.name || r.part_no || 'Part', dlg = el('div', 'mxd-dlg mxd-part'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', title); var box = el('div', 'mxd-box'); dlg.appendChild(box);
-    var shut = function () { dlg.remove(); document.removeEventListener('keydown', esc); }, esc = function (e) { if (e.key === 'Escape') shut(); }; document.addEventListener('keydown', esc);
-    var hd = el('div', 'mxd-h'); hd.appendChild(el('h2', null, title)); hd.appendChild(btn('mxd-x', 'Close', shut)); box.appendChild(hd);
+    var shut = function () { dlg.remove(); document.removeEventListener('keydown', esc); }, bye = function () { shut(); if (after) after(); }, esc = function (e) { if (e.key === 'Escape') bye(); }; document.addEventListener('keydown', esc);
+    var hd = el('div', 'mxd-h'); hd.appendChild(el('h2', null, title)); hd.appendChild(btn('mxd-x', 'Close', bye)); box.appendChild(hd);
     var b = el('div', 'mxd-b'), ph = photo(r.part_no, r.name);
     if (ph) { var fg = el('figure', 'mxd-fig'); fg.appendChild(thumb(r.part_no, r.name, true)); fg.appendChild(el('figcaption', null, 'Catalog photo' + (ph.s ? ' from ' + ph.s : '') + '. Check the number on the part before ordering.')); b.appendChild(fg); }
     var g = r.genuine, gp = gPrice(r), facts = el('div', 'mxd-facts');
     if (r.part_no) facts.appendChild(fact('Part no.', r.part_no));
     facts.appendChild(fact('Genuine', (g && g.shown) || (gp != null ? aud(gp) + ' ex' : 'Quote')));
     if (r.am_price != null) facts.appendChild(fact('Aftermarket from', aud(r.am_price) + ' ex'));
-    facts.appendChild(fact('On the shelf', f0(r.on_hand || 0)));
+    var hv = have(r.part_no, r.name); facts.appendChild(fact('On the shelf', nz(hv.own)));
     if (r.intervals && r.intervals.length) facts.appendChild(fact('Changed every', r.intervals.join(', ') + ' h'));
     b.appendChild(facts);
     var u = r.units || r.machines, fits = Array.isArray(u) ? u.join(', ') : (r.fits || ''), sup = (g && g.supplier) || r.supplier || r.vendor;
-    if (fits) b.appendChild(el('p', 'mxd-sub', 'Fits: ' + fits));
+    if (fits) b.appendChild(el('p', 'mxd-sub', 'Fits: ' + fits)); if (hv.eq.length) b.appendChild(el('p', 'mxd-sub', 'Also on the shelf: ' + hv.eq.map(function (q) { return nz(q[1]) + ' \u00d7 ' + q[0]; }).join(', ') + ', which does the same job.'));
     if (sup) b.appendChild(el('p', 'mxd-sub', 'Genuine from: ' + sup + (g && g.src ? ' (price: ' + g.src + ')' : '')));
     var am = r.aftermarket || [];
     if (am.length) {
@@ -5273,11 +5362,11 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     if (r.verified === 'no') b.appendChild(el('p', 'mxd-sub mxd-warn', 'This number is not confirmed in a parts book. Confirm it with the dealer before ordering.'));
     box.appendChild(b);
     var ft = el('div', 'mxd-ft');
-    if (CAN) ft.appendChild(btn('mx-ubtn', 'Order this part', function () { orderPart(r, fleet); })); else ft.appendChild(onShared('Order on the shared link', '#parts'));
+    if (CAN) { ft.appendChild(btn('mx-ubtn', 'Order this part', function () { orderPart(r, fleet); })); ft.appendChild(btn('mx-ubtn sm', 'Update stock', function () { stockIs(r); })); } else ft.appendChild(onShared('Order on the shared link', '#parts'));
     if (r.slug && window.MX3D && MX3D.has && MX3D.has(r.slug)) ft.appendChild(btn('mx-ubtn sm', 'See it on the machine', function () { shut(); MX3D.openFor({ slug: r.slug, part_no: r.part_no }); }));
     var lk = (g && g.url) || r.link || r.url; if (lk && /^https?:\/\//.test(lk)) ft.appendChild(ext(lk, usOnly(lk) ? (/deere/.test(lk) ? 'John Deere US page (details only)' : 'Toro US page (details only)') : 'Supplier page'));
     if (r.part_no) { var cp = btn('mxd-ghost', 'Copy part no.', function () { try { navigator.clipboard.writeText(r.part_no).then(function () { cp.textContent = 'Copied'; }); } catch (e) { } }); ft.appendChild(cp); }
-    box.appendChild(ft); dlg.addEventListener('click', function (e) { if (e.target === dlg) shut(); }); document.body.appendChild(dlg);
+    box.appendChild(ft); dlg.addEventListener('click', function (e) { if (e.target === dlg) bye(); }); document.body.appendChild(dlg);
   }
 
   // ---------- Today: finished jobs leave the list; jobs added on the dashboard show under it
@@ -5336,7 +5425,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     plan: ['Service plan', function (s) { return s.items_overdue + ' services overdue, ' + s.items_due7 + ' due in the next 7 days'; }],
     fleet: ['Machines', function (s) { return s.active + ' in service, ' + s.units_overdue + ' overdue, ' + s.need_reading + ' need an hour reading'; }],
     usage: ['Usage', function (s) { return f0(s.fleet_hours_week) + ' fleet hours a week'; }], cutting: ['Cutting units', function () { return 'Heights of cut, bedknives, backlap and grind'; }],
-    parts: ['Parts', function (s) { return s.order_lines + ' lines to order in the next 30 days'; }], explore: ['Parts explorer', function () { return 'Tap a part on the photo to get its number'; }],
+    parts: ['Parts', function () { var n = toOrder().length; return n + (n === 1 ? ' line' : ' lines') + ' to order in the next 30 days'; }], explore: ['Parts explorer', function () { return 'Tap a part on the photo to get its number'; }],
     workshop: ['Workshop', function () { return 'How we set up, grind, grease and look after the gear'; }], leases: ['Leases and CapEx', function (s) { return s.leased + ' leased machines'; }],
     costs: ['Costs', function () { return 'Leases, repairs, fuel and cost per machine'; }], history: ['History', function () { return 'Every job closed, newest first'; }], checks: ['Checks and sources', function () { return 'Records to confirm and where the numbers come from'; }]
   };
@@ -5379,7 +5468,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   }
   window.MXD = { draw: function (page) { draw(page); deepLink(); }, openMachine: openMachine, linkButton: linkButton, canSend: function () { return CAN; }, entries: all, _poll: poll, order: function (lines) { reorder(lines, 'Order a part'); }, want: wantPart, part: openPart, orderPart: orderPart, stock: partSheet,
     // 24 Dec 2026: what mx-map.js builds the Today, Parts and Machines pages from
-    ws: ws, of: of, when: when, openJobs: openJobs, jobState: jobState, lastEdit: lastEdit, lastReorder: lastReorder, stockDelta: stockDelta, onHand: onHand, wants: wants, wantRow: wantRow,
+    ws: ws, of: of, when: when, openJobs: openJobs, jobState: jobState, lastEdit: lastEdit, lastReorder: lastReorder, stockDelta: stockDelta, sync: sync, have: have, haveText: haveText, skipOf: skipOf, toOrder: toOrder, covered: covered, whyClear: whyClear, gotIt: gotIt, putBack: putBack, stockIs: stockIs, fixCount: fixCount, pk: pk, cleanNo: cleanNo, onHand: onHand, wants: wants, wantRow: wantRow,
     addJob: addJob, addNote: addNote, editJob: editJob, closeJob: closeJob, stockIn: stockIn, stockNew: stockNew, reorder: reorder, thumb: thumb, loadPhotos: loadPhotos, priceBit: priceBit, aud: aud, sharedLink: onShared, ask: ask, send: send };
   if (CAN && !CFG.inplace) { poll(); setInterval(poll, 30e3); document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); }); }
 })();
@@ -6521,7 +6610,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var w = el('p', 'mm-why ' + (o.tone || '')); w.textContent = [o.m, o.why].filter(Boolean).join(', '); d.b.appendChild(w);
     var c = chipOf(o.job, o.key, o.upd && o.upd.status === 'Done' ? null : o.upd); if (c) d.b.appendChild(c); if (o.note) d.b.appendChild(el('p', 'mm-p', tidy(o.note)));
     if (o.tasks && o.tasks.length) { d.b.appendChild(el('h3', null, 'What to do')); var ul = el('ul', 'mm-ul'); o.tasks.forEach(function (t) { ul.appendChild(el('li', null, tidy(t))); }); d.b.appendChild(ul); }
-    if (o.parts && o.parts.length) { d.b.appendChild(el('h3', null, 'Parts')); d.b.appendChild(grp(o.parts.map(function (p) { return partRow({ name: p.name, pn: p.part_no, row: p, on: p.on_hand, qty: p.qty }, o.m); }))); }
+    if (o.parts && o.parts.length) { d.b.appendChild(el('h3', null, 'Parts')); d.b.appendChild(grp(o.parts.map(function (p) { return partRow({ name: p.name, pn: p.part_no, row: p, on: p.on_hand, qty: p.qty }, o.m, null, { need: +p.qty || 1, last: p._last, ms: o.card && o.card.machines, back: function () { jobSheet(o); } }); }))); }
     else if (o.ptext && o.ptext.length) { d.b.appendChild(el('h3', null, 'Parts')); d.b.appendChild(el('p', 'mm-p', o.ptext.map(tidy).join('. '))); }
     if (o.stock && o.stock.length) { d.b.appendChild(el('h3', null, 'In the workshop')); var u2 = el('ul', 'mm-ul'); o.stock.forEach(function (t) { u2.appendChild(el('li', null, tidy(t))); }); d.b.appendChild(u2); }
     if (o.meta) d.b.appendChild(el('p', 'mm-p mute', o.meta));
@@ -6533,7 +6622,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   }
   function faultSheet(x) { var f = x.f; jobSheet({ title: x.t, m: x.m, why: (x.safety ? 'safety, ' : '') + days(f.days_open), tone: 'bad', job: x.job, key: x.key, upd: f.upd, note: f.note, stock: f.stock, meta: f.id }); }
   function cardSheet(c) {
-    var job = H.jobFromCard(c), I = {}; R('m_items').forEach(function (i) { I[i.id] = i; }); var P = [], seen = {}; (c.items || []).forEach(function (x) { ((I[x.id] || {}).parts || []).forEach(function (p) { var k = p.part_no + p.name; if (!seen[k]) { seen[k] = 1; P.push(p); } }); });
+    var job = H.jobFromCard(c), I = {}; R('m_items').forEach(function (i) { I[i.id] = i; }); var P = [], seen = {}; (c.items || []).forEach(function (x) { ((I[x.id] || {}).parts || []).forEach(function (p) { var k = p.part_no + p.name; if (!seen[k]) { seen[k] = Object.assign({}, p, { qty: +p.qty || 1, _last: (I[x.id] || {}).last_date }); P.push(seen[k]); } else seen[k].qty += +p.qty || 1; }); });
     jobSheet({ title: strip(c.machine, c.job), m: (c.machines && c.machines.length > 1) ? c.machine : c.machine, why: c.why, tone: /overdue|reported/.test(c.why) ? 'bad' : 'warn', job: job, key: 'wl:' + (c.ref || job.ref), upd: c.upd, note: c.note, tasks: c.tasks, parts: P, ptext: c.parts, stock: c.stock, card: c, item: c.items && c.items[0] && c.items[0].id, meta: [c.labour_h ? 'About ' + c.labour_h + ' h' : '', c.hours_now ? 'machine at ' + ((c.flags || []).indexOf('est') >= 0 ? '~' : '') + f0(c.hours_now) + ' h' : '', (c.flags || []).indexOf('est') >= 0 ? 'read the meter before starting' : '', c.kind === 'fault' ? c.ref : ''].filter(Boolean).join(', ') });
   }
 
@@ -6541,7 +6630,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   function host(sec, id) { var b = $(id); if (!b) { b = el('div', 'mm-page'); b.id = id; sec.insertBefore(b, sec.firstChild); } return b; }
   function today(sec) {
     var b = host(sec, 'mm-home'), s = R('m_summary')[0]; if (!s) return; if (V.q && document.activeElement && document.activeElement.id === 'mm-q') return;
-    var F = faults(), O = overdue(), U = due7(), N = needRead(), od = R('m_order').filter(function (o) { return o.to_order > 0; }), wait = F.filter(function (x) { return !x.dk && /^(Waiting on parts|Needs approval)/.test(stText(x.job, x.key, x.upd)); }), saf = F.filter(function (x) { return x.safety; });
+    var F = faults(), O = overdue(), U = due7(), N = needRead(), od = D.toOrder(), wait = F.filter(function (x) { return !x.dk && /^(Waiting on parts|Needs approval)/.test(stText(x.job, x.key, x.upd)); }), saf = F.filter(function (x) { return x.safety; });
     b.replaceChildren(); var ld = el('p', 'mm-lead'); ld.textContent = !F.length && !O.length ? 'Nothing is broken and nothing is overdue.' : [F.length ? pl(F.length, 'fault') + ' to fix' : '', O.length ? pl(O.length, 'machine') + ' overdue for a service' : ''].filter(Boolean).join(' and ') + '.'; b.appendChild(ld);
     if (saf.length) b.appendChild(el('p', 'mm-lead2 bad', (saf.length === 1 ? 'One is safety: ' : saf.length + ' are safety: ') + saf.slice(0, 2).map(function (x) { return x.m + ', ' + x.t.charAt(0).toLowerCase() + x.t.slice(1); }).join('; ') + '.'));
     var res = el('div', 'mm-res'), rest = el('div', 'mm-rest'); b.appendChild(search('Find a machine or a part', V.q, function (q) { V.q = q; found(); }, 'mm-q')); b.appendChild(res); b.appendChild(rest);
@@ -6577,16 +6666,19 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     A.forEach(function (o) { o.units = Object.keys(o.u); o.lo = [o.name, o.pn, o.x, o.units.join(' ')].join(' ').toLowerCase(); o.nl = String(o.name).toLowerCase(); o.nn = norm(o.pn); }); PI = A; return A;
   }
   function qn(o) { return Math.max(1, Math.ceil((+o.to_order || 0) - 1e-6)); }   // you cannot buy a third of a tin
-  function shelf(o) { return o.stock ? D.onHand(o.stock) : (o.row && o.row.on_hand) || o.on || 0; }
+  function shelf(o) { return D.have(o.pn, o.name).n; }
+  // two buttons on a part that is short: order it, or say we already have it
+  function two(a, b) { var w = el('div', 'mm-two'); w.appendChild(a); w.appendChild(b); return w; }
+  function row2(o) { var r = row(o); if (o.side && o.side.className === 'mm-two') r.classList.add('two'); return r; }
   function find(q) { var W = words(q), nq = norm(q); return pidx().filter(function (o) { return has(o.lo, W); }).map(function (o) { var s = o.src * 6; if (nq.length > 3 && o.nn === nq) s -= 40; else if (nq.length > 3 && o.nn.indexOf(nq) === 0) s -= 20; if (W.every(function (w) { return o.nl.indexOf(w) >= 0; })) s -= 5; if (o.nl.indexOf(W[0]) === 0) s -= 3; if (shelf(o) > 0) s -= 1; return [s, o]; }).sort(function (a, b) { return a[0] - b[0] || a[1].nl.localeCompare(b[1].nl); }).map(function (x) { return x[1]; }); }
   function fits(o) { var u = o.units || []; return u.length ? 'Fits ' + u.slice(0, 2).join(', ') + (u.length > 2 ? ' and ' + (u.length - 2) + ' more' : '') : ''; }
-  function price(o) { var c = o.row; if (c) { var t = D.priceBit(Object.assign({}, c, { on_hand: 0 })); if (/^genuine: quote$/.test(t)) return o.paid && o.paid.price != null ? 'last paid ' + D.aud(o.paid.price) : 'price on request'; return t.replace(' \u00b7 ', ', ').replace('genuine: quote, ', ''); } return o.paid && o.paid.price != null ? 'last paid ' + D.aud(o.paid.price) : o.stock && o.stock.price ? D.aud(+o.stock.price) : ''; }
+  function price(o) { var c = o.row; if (c) { var t = D.priceBit(Object.assign({}, c, { noShelf: 1 })); if (/^genuine: quote$/.test(t)) return o.paid && o.paid.price != null ? 'last paid ' + D.aud(o.paid.price) : 'price on request'; return t.replace(' \u00b7 ', ', ').replace('genuine: quote, ', ''); } return o.paid && o.paid.price != null ? 'last paid ' + D.aud(o.paid.price) : o.stock && o.stock.price ? D.aud(+o.stock.price) : ''; }
   function openP(o, m) { if (o.stock && !o.row) return D.stock(o.stock); if (o.row) return D.part(o.row, m); var p = o.paid, d = dlg(o.name); d.b.appendChild(el('p', 'mm-p', [o.pn ? 'Part no. ' + o.pn : '', p && p.price != null ? 'last paid ' + D.aud(p.price) + ' ex GST' : '', p && p.supplier ? 'from ' + p.supplier : '', p && p.date ? 'on ' + H.fmtD(p.date) : ''].filter(Boolean).join(', ') + '.')); var fu = fits(o); if (fu) d.b.appendChild(el('p', 'mm-p', fu + '.')); if (o.xm && window.MX3D) { d.b.appendChild(btn('mx-ubtn alt', 'See it on the machine', function () { d.shut(); var g = 0, go = function () { if (document.querySelector('.mxd-dlg') || LK.pushed || SKIP) { if (g++ < 40) setTimeout(go, 40); return; } explore(o.xm, { no: o.pn }); }; go(); })); } if (CAN) { d.ft.appendChild(btn('mx-ubtn alt', 'It arrived', function () { arrive(o); })); d.ft.appendChild(btn('mx-ubtn', 'Order this part', function () { ord(o, m); })); } d.open(); }
   function ord(o, m) { if (o.row) return D.orderPart(o.row, m); D.reorder([{ part_no: o.pn || '', name: o.name, qty: 1, supplier: (o.stock && o.stock.vendor) || (o.paid && o.paid.supplier) || '', for: m || (o.units && o.units.length === 1 ? o.units[0] : '') }], 'Order this part'); }
   function arrive(o) { if (o.stock) return D.stockIn(o.stock, 'received'); D.stockNew({ name: o.name, part_no: o.pn || '', supplier: (o.paid && o.paid.supplier) || (o.row && o.row.genuine && o.row.genuine.supplier) || '', note: o.units && o.units.length ? 'Fits ' + o.units.slice(0, 3).join(', ') : '' }); }
   function partRow(o, m, mode, x) {
-    x = x || {}; var n = shelf(o), s = [o.pn && !/^match/i.test(o.pn) ? o.pn : '', price(o)].filter(Boolean).join(', ');
-    return row({ lead: x.lead || pthumb(o.pn, o.name), t: tidy(o.name) + (o.qty > 1 ? ' \u00d7 ' + f0(o.qty) : ''), s: s, s2: [n > 0 ? f0(n) + ' on the shelf' : '', m ? '' : fits(o)].filter(Boolean).join('. '), on: x.on || function () { openP(o, m); }, side: CAN ? (mode === 'in' ? btn('mm-order', 'Arrived', function () { arrive(o); }) : btn('mm-order', 'Order', function () { ord(o, m); })) : null });
+    x = x || {}; var hv = D.have(o.pn, o.name), ms = x.ms && x.ms.length ? x.ms : [m], sk = x.need ? D.skipOf(o.pn, o.name, ms[0], x.last) : null, lack = x.need && !sk && x.need - hv.n > 0.001, s = [o.pn && !/^match/i.test(o.pn) ? o.pn : '', price(o)].filter(Boolean).join(', ');
+    return row2({ lead: x.lead || pthumb(o.pn, o.name), t: tidy(o.name) + (o.qty > 1 ? ' \u00d7 ' + f0(o.qty) : ''), s: s, s2: [sk ? 'taken off the list by ' + sk.e.by : hv.n > 0 ? D.haveText(hv) : lack ? 'none on the shelf' : '', m ? '' : fits(o)].filter(Boolean).join('. '), on: x.on || function () { openP(o, m); }, side: CAN ? (mode === 'in' ? btn('mm-order', 'Arrived', function () { arrive(o); }) : lack ? two(btn('mm-order', 'Order', function () { ord(o, m); }), btn('mm-order alt', 'We have it', function () { D.gotIt({ part_no: o.pn, name: o.name, qty: x.need, machines: ms, supplier: o.row && o.row.supplier }, x.back); })) : btn('mm-order' + (x.need ? ' alt' : ''), 'Order', function () { ord(o, m); })) : null });
   }
   function results(box, q, machines) {
     box.replaceChildren(); var W = words(q), any = false;
@@ -6598,7 +6690,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
   var QUICK = [['Filters', 'filter'], ['Belts', 'belt'], ['Blades', 'blade'], ['Bedknives', 'bedknife'], ['Tines', 'tine'], ['Bearings', 'bearing'], ['Tyres', 'tyre'], ['Batteries', 'battery'], ['Spark plugs', 'spark plug'], ['Oil', 'oil'], ['Grease', 'grease']];
   function parts(sec) {
     var b = host(sec, 'mm-parts'); D.loadPhotos(); if (/^mm-(pq|aq|sq)$/.test((document.activeElement || {}).id || '')) return;
-    var od = R('m_order').filter(function (o) { return o.to_order > 0; }); b.replaceChildren();
+    var od = D.toOrder(); b.replaceChildren();
     b.appendChild(seg([['find', 'Find'], ['in', 'Arrived'], ['order', 'To order', od.length || null], ['shelf', 'Shelf']], V.parts, part, 'Parts'));
     sec.classList.toggle('mm-pmore', V.parts === 'order'); ({ find: pFind, 'in': pIn, order: pOrder, shelf: pShelf }[V.parts] || pFind)(b, od);
   }
@@ -6614,21 +6706,23 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     function go(q) { V.aq = q; var on = q.trim().length > 1; res.hidden = !on; rest.hidden = on; if (!on) return; var A = find(q); res.replaceChildren(); if (A.length) res.appendChild(grp(A.slice(0, 80).map(function (o) { return function () { return partRow(o, null, 'in'); }; }), 'ra' + q, 12)); else res.appendChild(el('p', 'mm-p', 'Not in the lists yet.')); if (CAN) res.appendChild(grp([row({ lead: lead('plus'), t: 'Add \u201c' + q.trim() + '\u201d as a new part', s: 'Name, number and how many', on: function () { D.stockNew(/^[\d-]+$/.test(q.trim()) ? { part_no: q.trim() } : { name: cap(q.trim()) }); } })])); }
     b.appendChild(search('Name or number on the box', V.aq, go, 'mm-aq')); b.appendChild(res); b.appendChild(rest);
     if (!CAN) rest.appendChild(D.sharedLink('Book it in on the shared link', '#parts'));
-    var got = D.of('stock').filter(function (e) { return e.data && (e.data.mode === 'received' || (e.data.mode === 'new' && +e.data.qty > 0)); }), X = {}, exp = [], P = pidx(), byN = {}; P.forEach(function (o) { if (o.nn) byN[o.nn] = o; });
+    var got = D.of('stock').filter(function (e) { return e.data && (e.data.mode === 'received' || /^COUNT/.test(e.data.note || '') || (e.data.mode === 'new' && +e.data.qty > 0)); }), X = {}, exp = [], P = pidx(), byN = {}; P.forEach(function (o) { if (o.nn) byN[o.nn] = o; });
     D.of('reorder').filter(function (e) { return Date.now() - Date.parse(e.at) < 60 * 864e5; }).sort(function (a, c) { return Date.parse(c.at) - Date.parse(a.at); }).forEach(function (e) { (e.data.lines || []).forEach(function (l) { var k = norm(l.part_no) || norm(l.name); if (!k || X[k]) return; X[k] = 1; if (got.some(function (g) { return (norm(g.data.part_no) || norm(g.data.name)) === k && Date.parse(g.at) > Date.parse(e.at); })) return; exp.push({ l: l, e: e, o: byN[norm(l.part_no)] || { name: l.name, pn: l.part_no, units: [] } }); }); });
     if (exp.length) { rest.appendChild(h('On order')); rest.appendChild(grp(exp.map(function (x) { return row({ lead: pthumb(x.o.pn, x.o.name), t: tidy(x.o.name) + (x.l.qty > 1 ? ' \u00d7 ' + f0(x.l.qty) : ''), s: [x.o.pn, 'ordered ' + D.when(x.e.at)].filter(Boolean).join(', '), on: function () { openP(x.o); }, side: CAN ? btn('mm-order', 'Arrived', function () { arrive(x.o); }) : null }); }), 'exp', 8)); }
     var need = od.filter(function (o) { return !X[norm(o.part_no)]; }); if (need.length) { rest.appendChild(h('On the order list')); rest.appendChild(grp(need.map(function (o) { var p = byN[norm(o.part_no)] || { name: o.name, pn: o.part_no, row: o, units: o.machines || [] }; return function () { return row({ lead: pthumb(o.part_no, o.name), t: tidy(o.name), s: [o.part_no, 'need ' + qn(o)].filter(Boolean).join(', '), on: function () { openP(p); }, side: CAN ? btn('mm-order alt', 'Arrived', function () { arrive(p); }) : null }); }; }), 'need', 6)); }
     if (CAN) rest.appendChild(grp([row({ lead: lead('plus'), t: 'Something that is not listed', s: 'Add it with a name and how many', on: function () { D.stockNew(); } })]));
-    var L = got.map(function (e) { return { t: tidy(e.data.name), n: +e.data.qty, at: Date.parse(e.at), by: e.by, how: e.pending ? 'sending' : D.when(e.at) }; }).concat(R('m_stock').filter(function (s) { return s.counted && s.counted_how; }).map(function (s) { return { t: tidy(s.name), n: s.on_hand, at: Date.parse(s.counted + 'T12:00:00'), by: '', how: (/photo/i.test(s.counted_how) ? 'from a photo, ' : s.counted_how + ', ') + H.fmtDs(s.counted), sh: 1 }; })).sort(function (a, c) { return c.at - a.at; });
+    var L = got.map(function (e) { return { sh: /^COUNT/.test(e.data.note || ''), t: tidy(e.data.name), n: +e.data.qty, at: Date.parse(e.at), by: e.by, how: (/^COUNT/.test(e.data.note || '') ? 'counted, ' : '') + (e.pending ? 'sending' : D.when(e.at)) }; }).concat(R('m_stock').filter(function (s) { return s.counted && s.counted_how; }).map(function (s) { return { t: tidy(s.name), n: s.on_hand, at: Date.parse(s.counted + 'T12:00:00'), by: '', how: (/photo/i.test(s.counted_how) ? 'from a photo, ' : s.counted_how + ', ') + H.fmtDs(s.counted), sh: 1 }; })).sort(function (a, c) { return c.at - a.at; });
     if (L.length) { rest.appendChild(h('Lately')); rest.appendChild(grp(L.slice(0, 30).map(function (x) { return row({ lead: el('i', 'mm-dot ok'), t: x.t, s: [x.by, x.how].filter(Boolean).join(', '), right: (x.sh ? '' : '+') + f0(x.n) }); }), 'late', 5)); }
     rest.appendChild(el('p', 'mm-p mute', 'A photo of the delivery posted in #machinery is read in for you too.')); go(V.aq);
   }
   function pOrder(b, od) {
     var tot = od.reduce(function (a, o) { return a + (o.line_g != null ? o.line_g : o.line_aud || 0); }, 0), un = od.filter(function (o) { return o.line_g == null && !o.line_aud; }).length;
-    b.appendChild(el('p', 'mm-lead', od.length ? pl(od.length, 'part') + ' needed for services in the next 30 days.' : 'Nothing to order for the next 30 days.')); if (!od.length) return;
+    b.appendChild(el('p', 'mm-lead', od.length ? pl(od.length, 'part') + ' needed for services in the next 30 days.' : 'Nothing to order for the next 30 days.')); if (od.length) {
     b.appendChild(el('p', 'mm-lead2', '$' + f0(tot) + ' ex GST at genuine prices' + (un ? ', ' + un + ' not priced yet' : '') + '.'));
-    if (CAN) b.appendChild(btn('mx-ubtn mm-wide', 'Email the whole list to order', function () { D.reorder(od.map(function (o) { return { part_no: o.part_no, name: tidy(o.name), qty: qn(o), supplier: o.supplier, for: String(o.machines || '') }; }), 'Email the order list'); }));
-    b.appendChild(grp(od.map(function (o) { var lr = D.lastReorder(o.part_no, o.name); return row({ lead: pthumb(o.part_no, o.name), t: tidy(o.name) + (qn(o) > 1 ? ' \u00d7 ' + qn(o) : ''), s: [o.part_no, o.g_price != null ? 'genuine ' + D.aud(o.g_price) : 'genuine: quote', o.am_price != null ? 'aftermarket ' + D.aud(o.am_price) : ''].filter(Boolean).join(', '), s2: [(o.machines || []).slice(0, 2).join(', ') + ((o.machines || []).length > 2 ? ' and ' + (o.machines.length - 2) + ' more' : ''), o.first_due ? 'due ' + H.fmtDs(o.first_due) : ''].filter(Boolean).join(', ') + (lr ? '. Ordered ' + D.when(lr.at) : ''), on: function () { D.part(o); }, side: CAN ? btn('mm-order' + (lr ? ' alt' : ''), lr ? 'Again' : 'Order', function () { D.reorder([{ part_no: o.part_no, name: tidy(o.name), qty: qn(o), supplier: o.supplier, for: String(o.machines || '') }], 'Order this part'); }) : null }); }), 'od', 0));
+    if (CAN) b.appendChild(btn('mx-ubtn mm-wide', 'Email the whole list to order', function () { D.reorder(od.map(function (o) { return { part_no: o.part_no, name: tidy(o.name), qty: qn(o), supplier: o.supplier, for: String(o.still || o.machines || '') }; }), 'Email the order list'); }));
+    b.appendChild(grp(od.map(function (o) { var lr = D.lastReorder(o.part_no, o.name), ms = o.still || o.machines || []; return row2({ lead: pthumb(o.part_no, o.name), t: tidy(o.name) + (qn(o) > 1 ? ' \u00d7 ' + qn(o) : ''), s: [o.part_no, o.g_price != null ? 'genuine ' + D.aud(o.g_price) : 'genuine: quote', o.am_price != null ? 'aftermarket ' + D.aud(o.am_price) : ''].filter(Boolean).join(', '), s2: [ms.slice(0, 2).join(', ') + (ms.length > 2 ? ' and ' + (ms.length - 2) + ' more' : ''), o.first_due ? 'due ' + H.fmtDs(o.first_due) : ''].filter(Boolean).join(', ') + (o.have && o.have.n > 0 ? '. ' + D.haveText(o.have) : '') + (lr ? '. Ordered ' + D.when(lr.at) : ''), on: function () { D.part(o); }, side: CAN ? two(btn('mm-order' + (lr ? ' alt' : ''), lr ? 'Again' : 'Order', function () { D.reorder([{ part_no: o.part_no, name: tidy(o.name), qty: qn(o), supplier: o.supplier, for: String(ms) }], 'Order this part'); }), btn('mm-order alt', 'We have it', function () { D.gotIt(Object.assign({}, o, { qty: o.to_order + (o.have ? o.have.n : 0), machines: ms })); })) : null }); }), 'od', 0));
+    }
+    var cv = D.covered(); if (cv.length) { b.appendChild(h('Needed soon, already covered')); b.appendChild(grp(cv.map(function (o) { var sk = o.skips && o.skips.length; return row({ lead: pthumb(o.part_no, o.name), t: tidy(o.name), s: [o.part_no, (o.machines || []).slice(0, 2).join(', ')].filter(Boolean).join(', '), s2: D.whyClear(o), on: function () { D.part(o); }, side: CAN ? (sk ? btn('mm-order alt', 'Put back', function () { D.putBack(o); }) : btn('mm-order alt', 'Fix count', function () { D.fixCount(o); })) : null }); }), 'cv', 5)); }
     var wn = D.wants(); if (wn.length) { b.appendChild(h('Parts we may need')); var g = el('div', 'mm-grp'); wn.forEach(function (e) { g.appendChild(D.wantRow(e)); }); b.appendChild(g); }
     if (CAN) b.appendChild(grp([row({ lead: lead('plus'), t: 'Add a part we may need', s: 'The number, price and supplier get filled in for you', on: function () { D.want(''); } })]));
   }
@@ -6736,7 +6830,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     try { lists(sec); } catch (e) { console.error(e); }
     if (R('m_summary').length) sync();
   }
-  window.MXM = { three: function () { return !!(X3.v && X3.on); }, partOf: function (q) { var i = q.info || {}, r = q.row ? (q.qty > 1 ? Object.assign({}, q.row, { to_order: q.qty }) : q.row) : { to_order: q.qty || 1, part_no: q.no, name: i.name || q.no, g_price: i.kind === 'equivalent' ? null : i.price, am_price: i.kind === 'equivalent' ? i.price : null, on_hand: i.onHand || 0, supplier: i.supplier, link: i.url, note: i.note, units: q.fleet ? [q.fleet] : [] }, o = pidx().filter(function (x) { return x.nn && x.nn === norm(q.no); })[0]; return partRow({ name: r.name || q.no, pn: q.no, row: r, on: i.onHand, stock: o && o.stock, paid: o && o.paid, units: [] }, q.fleet || ' ', null, { lead: q.lead }); },
+  window.MXM = { row: row, grp: grp, pthumb: pthumb, tidy: tidy, three: function () { return !!(X3.v && X3.on); }, partOf: function (q) { var i = q.info || {}, r = q.row ? (q.qty > 1 ? Object.assign({}, q.row, { to_order: q.qty }) : q.row) : { to_order: q.qty || 1, part_no: q.no, name: i.name || q.no, g_price: i.kind === 'equivalent' ? null : i.price, am_price: i.kind === 'equivalent' ? i.price : null, on_hand: i.onHand || 0, supplier: i.supplier, link: i.url, note: i.note, units: q.fleet ? [q.fleet] : [] }, o = pidx().filter(function (x) { return x.nn && x.nn === norm(q.no); })[0]; return partRow({ name: r.name || q.no, pn: q.no, row: r, on: i.onHand, stock: o && o.stock, paid: o && o.paid, units: [] }, q.fleet || ' ', null, { lead: q.lead }); },
     pieceRow: function (x, q) { var i = (q && q.info) || {}, r = q ? Object.assign({}, q.row || { part_no: q.no, name: i.name || q.no, supplier: i.supplier, units: q.fleet ? [q.fleet] : [] }, { to_order: x.qty }) : null; if (x.lead) { x.lead.classList.add('mm-pc'); } return row({ lead: x.lead, t: x.t, s: x.s, s2: x.s2, on: x.on, side: r && CAN ? btn('mm-order', 'Order', function () { D.orderPart(r, q.fleet); }) : null }); },
     thumbOf: function (k) { var c = X3.v && X3.v.thumb && X3.v.thumb({ castor: 'castor', froller: 'cs_roller' }[k] || k, 46), w = el('span', 'mm-th part mm-pc'); if (c) w.appendChild(c); else w.classList.add('none'); return w; },
     leveled: leveled, find: function (q) { V.mq = q; V.mf = 'all'; D.ws.open = false; H.show('fleet'); },
@@ -6749,7 +6843,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
 <script>
 /* mx-care.js (1 Jan 2027): looking after a machine. Loads last, after mx-map.js, and hangs six things on the pages that are already there:
    1. what is wrong, on the picture: red for an open fault, amber for a service that is due, with the jobs listed under it (mx-cut.js does the colouring)
-   2. service kits: "Order everything for this service" fills the order form with every filter, plug and litre of oil it takes, less what is on the shelf
+   2. service kits: the Service kit button at the top of a machine's page. Every filter, plug and belt the service takes, what is on the shelf, order the lot
    3. a QR sticker for each machine, 24 to an A4 sheet; scanning it opens that machine's page on the shared link (#m=<machine>)
    4. a "photograph the plate" job on every machine and tool with no serial on file, until there is one
    5. the O-ring reminder wherever a liquid filter or strainer comes out
@@ -6783,20 +6877,17 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     ['Fuel filter', /fuel[^.;]*(filter|element|canister)|water[- ]separator/i, /fuel|separator/i], ['Engine oil filter', /^(?!.*(hydraulic|transmission|transaxle|hst))[^.;]*\boil\b[^.;]*filter/i, /^(?!.*(hyd|transm|hst)).*oil filter/i],
     ['Spark plug', /spark plug/i, /plug/i], ['Belt', /\bbelts?\b/i, /belt/i], ['Carbon-canister filter', /carbon/i, /carbon|canister/i], ['Blades', /\bblades?\b/i, /blade/i], ['Cutting line', /cutting line/i, /line/i]];
   var MAYBE = /\(if |if needed|only if|if damaged|as needed|if fitted|instead of|if worn/i, DO = /^(also )?(replace|change|renew|fit new)\b/i;
-  function shelf(no, slug, hand) {
-    var n = norm(no); if (!n) return 0; var s = R('m_stock').filter(function (x) { return x.key !== 'none' && (norm(x.part_no) === n || (Array.isArray(x.equiv) ? x.equiv : String(x.equiv || '').split(/[,;]/)).some(function (e) { return norm(e) === n; })); });
-    return s.length ? s.reduce(function (a, x) { return a + Math.max(0, D.onHand(x)); }, 0) : +hand || 0;
-  }
   function kit(it) {
-    if (it._kit && it._kitS === R('m_stock').length + D.of('stock').length) return it._kit;
+    var sg = D.of('stock').map(function (e) { return e.id + (e.applied ? 1 : 0); }).join() + R('m_stock').length; if (it._kit && it._kitS === sg) return it._kit;
     var m = machine(it.fleet) || {}, cat = R('m_catalog').filter(function (c) { return c.slug === m.slug; }), L = [], used = {}, todo = (it.tasks || []).filter(function (t) { return DO.test(t) && !/only if/i.test(t); });
     function add(o) {   // o: name, no, need, maybe, cat, hand, sup
       var br = /^(.*?\S)\s*\((.*)\)\s*$/.exec(o.no || ''); if (br) { o.no = br[1]; if (/confirm|conflict|ref/i.test(br[2])) o.why = ['check the number first', o.why].filter(Boolean).join(', '); }
-      var c = o.cat || by(cat, 'part_no', o.no) || {}, on = o.no ? shelf(o.no, m.slug, o.hand) : 0, q = o.maybe ? 0 : Math.max(0, o.need < 0.3 ? 0 : Math.ceil(o.need - on - 0.001)), g = c.genuine, opts = [];
+      if (!o.no && m.model) o.name += ', ' + [m.make, m.model].filter(Boolean).join(' ');   // no number: say which machine it is off, so one air filter is never taken for another
+      var c = o.cat || by(cat, 'part_no', o.no) || {}, hv = D.have(o.no, o.name), on = hv.n, sk = D.skipOf(o.no, o.name, it.fleet, it.last_date), q = o.maybe || sk ? 0 : Math.max(0, o.need < 0.3 ? 0 : Math.ceil(o.need - on - 0.001)), g = c.genuine, opts = [];
       if (o.no) opts.push({ part_no: o.no, name: o.name, supplier: o.sup || c.supplier || '', price: g && g.price != null ? g.price : o.g, t: 'Genuine ' + o.no + ', ' + (g && g.shown ? g.shown : o.g != null ? D.aud(o.g) + ' ex' : 'price on quote') });
       (c.aftermarket || []).forEach(function (a) { opts.push({ part_no: a.part_no || '', name: o.name + (a.brand ? ' (' + a.brand + ')' : ''), supplier: a.supplier || '', price: a.price, t: [a.brand, a.part_no].filter(Boolean).join(' ') + ', ' + (a.shown || (a.price != null ? D.aud(a.price) + ' ex' : 'price on quote')) + (a.supplier ? ', ' + a.supplier : '') + (a.fit === 'direct' ? '' : ' (same spec, check fit)') }); });
-      var info = [o.need < 0.3 ? 'Only a smear, check the tub' : 'Takes ' + n2(o.need), o.no ? (on ? n2(on) + ' on the shelf' : 'none on the shelf') : 'no number on file, read it off the old one', o.why].filter(Boolean).join(', ') + '.';
-      L.push({ part_no: o.no || '', name: o.name, qty: q, need: o.need, on: on, supplier: o.sup || c.supplier || '', for: it.fleet + ', ' + it.label, info: info, opts: opts.length > 1 ? opts : null, price: opts[0] ? opts[0].price : null, maybe: !!o.maybe });
+      var info = [o.need < 0.3 ? 'Only a smear, check the tub' : 'Takes ' + n2(o.need), on ? D.haveText(hv) : 'none on the shelf', o.no ? '' : 'no number on file, read it off the old one', sk ? 'cleared as not needed' : '', o.why].filter(Boolean).join(', ') + '.';
+      L.push({ part_no: o.no || '', name: o.name, qty: q, need: o.need, on: on, supplier: o.sup || c.supplier || '', for: it.fleet + ', ' + it.label, info: info, opts: opts.length > 1 ? opts : null, price: opts[0] ? opts[0].price : null, maybe: !!o.maybe, hv: hv, sk: sk, smear: o.need < 0.3 });
       used[norm(o.no) || o.name] = 1;
     }
     (it.parts || []).forEach(function (p) { add({ name: p.name, no: /\d/.test(p.part_no || '') && !/^generic/i.test(p.part_no) ? p.part_no : '', need: p.qty || 1, maybe: MAYBE.test(p.name), hand: p.on_hand, sup: p.supplier, g: p.g_price, why: MAYBE.test(p.name) ? 'left at 0' : '' }); });
@@ -6805,18 +6896,62 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
       var got = L.some(function (l) { return !l.maybe && w[2].test(l.name); }); add({ name: c.name, no: /\d{3}/.test(c.part_no || '') ? c.part_no : '', need: 1, cat: c, hand: c.on_hand, sup: c.supplier, maybe: got || MAYBE.test(c.name), why: got ? 'another choice, left at 0' : '' });
     });
     NEED.forEach(function (n) { if (todo.some(function (t) { return n[1].test(t.split(/; |\. /)[0]); }) && !L.some(function (l) { return n[2].test(l.name); })) add({ name: n[0], need: 1 }); });   // asked for, but no part on file
-    (it.fluids || []).forEach(function (f) { if (!f.qty_l || !todo.some(function (t) { return /oil|fluid|coolant|flush/i.test(t); }) && !/change|flush|drain/i.test((it.tasks || []).join(' '))) return; var sp = String(f.spec || '').split(/[;(]/)[0].trim(), mb = MAYBE.test(f.what); L.push({ part_no: '', name: f.what + (sp && !/^as /i.test(sp) ? ', ' + sp : '') + ' (litres)', maybe: mb, qty: mb ? 0 : f.qty_l, need: f.qty_l, on: 0, supplier: '', for: it.fleet + ', ' + it.label, info: 'Takes ' + n2(f.qty_l) + ' L. ' + (mb ? 'Left at 0.' : 'Set to 0 if the drum covers it.'), oil: 1 }); });
-    it._kitS = R('m_stock').length + D.of('stock').length; it._kit = L; return L;
+    (it.fluids || []).forEach(function (f) { if (!f.qty_l || !todo.some(function (t) { return /oil|fluid|coolant|flush/i.test(t); }) && !/change|flush|drain/i.test((it.tasks || []).join(' '))) return; var sp = String(f.spec || '').split(/[;(]/)[0].trim(), mb = MAYBE.test(f.what); L.push({ part_no: '', name: f.what + (sp && !/^as /i.test(sp) ? ', ' + sp : '') + ' (litres)', maybe: mb, qty: 0, need: f.qty_l, on: 0, supplier: '', for: it.fleet + ', ' + it.label, info: 'Takes ' + n2(f.qty_l) + ' L. ' + 'Left at 0: put the litres in if the drum is low.', oil: 1 }); });
+    it._kitS = sg; it._kit = L; return L;
   }
-  function orderKit(it) {
-    var L = kit(it), pr = L.filter(function (l) { return l.qty > 0 && l.price != null && !l.oil; }), sum = pr.reduce(function (a, l) { return a + l.qty * l.price; }, 0), np = L.filter(function (l) { return l.qty > 0 && l.price == null; }).length;
-    D.ask('Order for the ' + it.label.replace(/^\w/, function (c) { return /^[A-Z]{2}/.test(it.label) ? c : c.toLowerCase(); }), it.fleet + '. What is on the shelf has been taken off. ' + (pr.length ? 'Parts with a price come to ' + D.aud(sum) + ' ex GST' + (np ? ', ' + np + (np === 1 ? ' line has' : ' lines have') + ' no price yet' : '') + '. ' : '') + 'It emails the workshop, cc Andy.',
+  function orderKit(it, after, spare) {   // spare: a whole set, whatever is on the shelf
+    var L = kit(it); if (spare) L = L.map(function (l) { return l.maybe || l.oil || l.sk ? l : Object.assign({}, l, { qty: Math.max(1, Math.ceil(l.need - 0.001)) }); });
+    var pr = L.filter(function (l) { return l.qty > 0 && l.price != null && !l.oil; }), sum = pr.reduce(function (a, l) { return a + l.qty * l.price; }, 0), np = L.filter(function (l) { return l.qty > 0 && l.price == null; }).length;
+    D.ask('Order for the ' + it.label.replace(/^\w/, function (c) { return /^[A-Z]{2}|^[A-Z][a-z]+[A-Z]/.test(it.label) ? c : c.toLowerCase(); }), it.fleet + '. ' + (spare ? 'A full set, on top of what is on the shelf. ' : 'What is on the shelf has been taken off. ') + (pr.length ? 'Parts with a price come to ' + D.aud(sum) + ' ex GST' + (np ? ', ' + np + (np === 1 ? ' line has' : ' lines have') + ' no price yet' : '') + '. ' : '') + 'It emails the workshop, cc Andy.',
       [{ k: 'lines', label: 'Set a quantity to 0 to leave a line out', type: 'lines', value: L }, { k: 'note', label: 'Note for whoever orders (optional)', type: 'area', rows: 2 }, { k: 'urgent', label: 'Urgent', type: 'check' }], 'Send order', 'reorder', '',
-      function (v) { return { lines: v.lines.map(function (l) { return { part_no: l.part_no || '', name: l.name || '', qty: l.qty, supplier: l.supplier || '', for: l.for || '' }; }), note: v.note, urgent: v.urgent, kit: it.id }; }, 'Order emailed.');
+      function (v) { return { lines: v.lines.map(function (l) { return { part_no: l.part_no || '', name: l.name || '', qty: l.qty, supplier: l.supplier || '', for: l.for || '' }; }), note: v.note, urgent: v.urgent, kit: it.id }; }, 'Order emailed.', null, after);
+  }
+  // The kit itself (1 Jan 2027). Andy could not find it on the service rows, so every machine with a service has a Service kit button by Break it
+  // apart. It opens on the service that is due first: what to order, what is on the shelf, and "We have it" on anything the list has wrong.
+  function ordered(l) { var b = null; [{ part_no: l.part_no }].concat(l.opts || []).forEach(function (o) { var r = o.part_no || !l.part_no ? D.lastReorder(o.part_no || '', l.name) : null; if (r && (!b || Date.parse(r.at) > Date.parse(b.at))) b = r; }); return b; }
+  function kst(l) { return l.maybe ? 'maybe' : l.sk ? 'clear' : l.oil || l.smear && !(l.on > 0) ? 'oil' : l.qty > 0 ? (ordered(l) ? 'ordered' : 'short') : 'have'; }
+  function tally(it) { var o = { short: 0, ordered: 0, have: 0, clear: 0, oil: 0, maybe: 0 }; kit(it).forEach(function (l) { o[kst(l)]++; }); return o; }
+  var LOOSE = {};
+  function kits(fl) {   // every service on a machine that takes parts, the most pressing first
+    var RK = { overdue: 0, due: 1, soon: 2 }, rk = function (it) { var t = tally(it); return (RK[it.status] == null ? 3 : RK[it.status]) + (it.kind === 'practice' ? 0.5 : 0) + (t.short + t.ordered + t.have + t.clear ? 0 : 10); };
+    var L = R('m_items').filter(function (i) { return i.fleet === fl && kit(i).length; }); L = L.map(function (i) { return [rk(i), i.to_go_days == null ? 9999 : i.to_go_days, i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; }); if (L.length) return L;
+    var r = machine(fl) || {}, c = R('m_catalog').filter(function (x) { return x.slug === r.slug && x.kind === 'service'; }); if (!c.length) return []; var k = LOOSE[fl]; if (!k || k._c !== R('m_catalog')) k = LOOSE[fl] = { id: 'kit-' + fl, fleet: fl, label: 'Service parts', tasks: [], fluids: [], _c: R('m_catalog'), parts: c.map(function (x) { return { name: x.name, part_no: x.part_no, qty: 1, supplier: x.supplier, on_hand: x.on_hand, g_price: x.g_price }; }) }; return [k];
+  }
+  function soon(it) { return it.status === 'overdue' || it.status === 'due' || it.status === 'soon'; }
+  function say(t, it) {
+    var o = [], n = t.have; if (t.short) o.push(t.short + (soon(it) ? ' to order' : ' not in stock')); if (t.ordered) o.push(t.ordered + ' on order');
+    if (!o.length) return n ? (n === 1 ? 'the part is' : n === 2 ? 'both parts are' : 'all ' + n + ' parts are') + ' on the shelf' : t.clear ? 'nothing to order' : t.oil ? 'oil and grease only' : 'parts only if it needs them'; if (n) o.push(n + ' on the shelf'); return o.join(', ');
+  }
+  function shortL(t) { t = String(t || '').replace(/^(?:Stihl|Husqvarna|Honda)\b.* [-\u2013\u2014] /, '').replace(/^Intelli360: /, '').replace(/\s*\(.*?\)\s*$/, '').replace(/ [\u2013\u2014] /g, ', ').replace(/ - /g, ', '); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function kitTile(r) {
+    if (!R('m_items').some(function (i) { return i.fleet === r.fleet; }) && !kits(r.fleet).length) return null; var K = kits(r.fleet), b = btn('mm-apart kit', '', function () { kitSheet(r.fleet); }), i = el('span', 'mm-apart-i'), t = el('span', 'mm-apart-t'), v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('width', '18'); v.setAttribute('height', '18'); v.setAttribute('aria-hidden', 'true'); p.setAttribute('d', 'M4 9h16v10.5H4zM8.5 9V5.5h7V9M4 13.5h16M10.5 12v3h3v-3'); ['fill', 'none', 'stroke', 'currentColor', 'stroke-width', '2', 'stroke-linecap', 'round', 'stroke-linejoin', 'round'].forEach(function (a, n, A) { if (n % 2 === 0) p.setAttribute(a, A[n + 1]); }); v.appendChild(p); i.appendChild(v);
+    t.appendChild(el('b', null, 'Service kit')); t.appendChild(el('span', null, K.length ? shortL(K[0].label) + ': ' + say(tally(K[0]), K[0]) : 'No parts listed for it yet')); b.appendChild(i); b.appendChild(t); return b;
+  }
+  function kitSheet(fl, id) {
+    var K = kits(fl), it = K.filter(function (k) { return k.id === id; })[0] || K[0], d = dlg('Service kit'), M = window.MXM || {}, back = function () { kitSheet(fl, it && it.id); }; D.loadPhotos(); d.b.appendChild(el('p', 'mxc-sub', fl));
+    var more = function () { if (!CAN) return; var a = el('div', 'mm-grp'); a.appendChild(btn('mm-addrow', 'Add a part that is missing', function () { D.want(fl, back); })); d.b.appendChild(a); };
+    if (!it) { d.b.appendChild(el('p', 'mxc-none', 'No parts are listed for this machine\'s service yet. Add one and the number, price and supplier get filled in.')); more(); return d.open(); }
+    if (K.length > 1) { var ch = el('div', 'mxc-acts mxc-kch'); K.forEach(function (k) { var t = tally(k), c = btn('mxc-chip', shortL(k.label), function () { kitSheet(fl, k.id); }); c.setAttribute('aria-pressed', k === it ? 'true' : 'false'); if (t.short) c.appendChild(el('i', null, String(t.short))); ch.appendChild(c); }); d.b.appendChild(ch); }
+    var L = kit(it), T = tally(it), by2 = { short: [], ordered: [], have: [], clear: [], oil: [], maybe: [] }; L.forEach(function (l) { by2[kst(l)].push(l); });
+    var due = it.to_go_h != null ? (it.to_go_h < 0 ? Math.round(-it.to_go_h) + ' h over' : Math.round(it.to_go_h) + ' h to go') : it.due_date ? (it.status === 'overdue' ? 'was due ' : 'due ') + H.fmtDs(it.due_date) : '', pr = by2.short.filter(function (l) { return l.price != null; }), sum = pr.reduce(function (a, l) { return a + l.qty * l.price; }, 0), sy = say(T, it);
+    d.b.appendChild(el('p', 'mxc-khd', shortL(it.label) + (due ? ', ' + due : ''))); d.b.appendChild(el('p', 'mxc-sub', sy.charAt(0).toUpperCase() + sy.slice(1) + '.' + (pr.length ? ' ' + (pr.length < T.short ? 'The ones with a price come' : 'Comes') + ' to ' + D.aud(sum) + ' ex GST, genuine.' : '')));
+    function two(a, b) { var w = el('div', 'mm-two'); w.appendChild(a); if (b) w.appendChild(b); return w; }
+    function line(l, k) {
+      var r1 = { part_no: l.part_no, name: l.name, supplier: l.supplier, units: [fl], to_order: Math.max(1, l.qty) }, o = k === 'ordered' ? ordered(l) : null, one = function (q) { D.reorder([{ part_no: l.part_no, name: l.name, qty: Math.max(1, q), supplier: l.supplier, for: l.for }], 'Order this part', back); }, side = null, nm = M.tidy ? M.tidy(l.name) : l.name, n = k === 'short' || k === 'ordered' ? l.qty : Math.ceil(l.need - 0.001);
+      if (CAN) side = k === 'short' ? two(btn('mm-order', 'Order', function () { one(l.qty); }), btn('mm-order alt', 'We have it', function () { D.gotIt({ part_no: l.part_no, name: l.name, qty: l.need, machines: [fl], supplier: l.supplier }, back); }))
+        : k === 'ordered' ? two(btn('mm-order alt', 'Again', function () { one(l.qty); }), btn('mm-order alt', 'We have it', function () { D.gotIt({ part_no: l.part_no, name: l.name, qty: l.need, machines: [fl], supplier: l.supplier }, back); }))
+        : k === 'clear' ? btn('mm-order alt', 'Put back', function () { D.putBack({ part_no: l.part_no, name: l.name, skips: [[fl, l.sk]] }, back); }) : k === 'maybe' && !l.oil || k === 'oil' && !l.oil ? btn('mm-order alt', 'Order', function () { one(1); }) : null;
+      var s = [l.part_no, l.price != null ? D.aud(l.price) + ' ex' : l.oil ? '' : 'price on quote', l.opts && l.opts.length > 1 ? (l.opts.length - 1) + ' aftermarket' : ''].filter(Boolean).join(', '), s2 = l.oil ? 'Takes ' + n2(l.need) + ' L' : k === 'oil' ? 'Only a smear, check the tub' : k === 'ordered' ? 'Ordered ' + D.when(o.at) + ' by ' + o.by : k === 'clear' ? (l.sk.how === 'never' ? 'Wrong part for it, ' : 'Not needed this time, ') + l.sk.e.by + ' ' + D.when(l.sk.e.at) : l.hv && l.hv.n > 0 ? 'Needs ' + n2(l.need) + '. ' + D.haveText(l.hv) : l.part_no ? 'None on the shelf' : 'No number on file, read it off the old one';
+      var w = M.row({ lead: l.oil ? null : M.pthumb(l.part_no, l.name), t: (l.oil ? nm.replace(/ \(litres\)$/, '') : nm) + (n > 1 && !l.oil ? ' \u00d7 ' + n : ''), s: l.oil ? s2 : s, s2: l.oil ? '' : s2, chip: k === 'have' ? 'In stock' : '', chipTone: 'ok', on: l.oil || !l.part_no ? null : function () { D.part(r1, fl, back); }, side: side }); if (side && side.className === 'mm-two') w.classList.add('two'); return w;
+    }
+    [['short', soon(it) ? 'To order' : 'Not in stock'], ['ordered', 'On order'], ['have', 'On the shelf'], ['clear', 'Taken off the list'], ['oil', 'Oil, grease and fluids'], ['maybe', 'Only if it needs it']].forEach(function (g) { if (!by2[g[0]].length) return; d.b.appendChild(el('h3', null, g[1])); var x = el('div', 'mm-grp'); by2[g[0]].forEach(function (l) { x.appendChild(line(l, g[0])); }); d.b.appendChild(x); });
+    more(); var real = T.short + T.ordered + T.have; if (!CAN) d.ft.appendChild(D.sharedLink('Order it on the shared link', '#m=' + encodeURIComponent(fl)));
+    else { if (T.short) d.ft.appendChild(btn('mx-ubtn', 'Order the kit (' + T.short + (T.short === 1 ? ' part)' : ' parts)'), function () { orderKit(it, back); })); else if (real) d.ft.appendChild(btn('mx-ubtn alt', 'Order a spare set', function () { orderKit(it, back, true); })); }
+    d.open();
   }
   function kitBtn(it) {
-    var L = kit(it); if (!L.length) return null; if (!CAN) return D.sharedLink('Order everything for this service', '#m=' + encodeURIComponent(it.fleet));
-    var need = L.filter(function (l) { return l.qty > 0; }).length, b = btn('mxc-kit', need ? 'Order everything for this service' : L.some(function (l) { return !l.maybe; }) ? 'Everything is on the shelf' : 'Parts, if it needs them', function () { orderKit(it); }); if (need || L.some(function (l) { return !l.maybe; })) b.appendChild(el('i', null, need ? String(need) : '\u2713')); return b;
+    var L = kit(it); if (!L.length) return null; var t = tally(it), b = btn('mxc-kit', 'Service kit', function () { kitSheet(it.fleet, it.id); }); if (t.short) { b.appendChild(el('i', null, String(t.short))); b.setAttribute('aria-label', 'Service kit, ' + t.short + ' to order'); } else if (t.have + t.clear + t.ordered) b.appendChild(el('i', null, t.ordered ? 'on order' : '\u2713')); return b;
   }
 
   // ---------- 6. step by step. What is common to the job here, what is particular to the machine in FACT
@@ -6975,7 +7110,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     var q = el('div', 'mxc-sec'); q.appendChild(btn('mxc-chip', 'QR sticker for this machine', function () { stickers(r); })); box.insertBefore(q, ab);
   }
   function onFleet(b, before) { var a = el('div', 'mxc-acts'); a.appendChild(btn('mxc-chip', 'Print QR stickers', function () { stickers(); })); b.insertBefore(a, before); }
-  window.MXC = { kit: kit, kitBtn: kitBtn, orderKit: orderKit, acts: acts, item: item, wet: wet, liquid: liquid, oring: oring, panel: function (p, S) { panel(p, S); if (window.MXF) MXF.panel(p, S); }, machine: onMachine, fleet: onFleet, needPlate: needPlate, plateState: plateState, plate: plate, status: status, flags: flags, flagsNow: flagsNow, how: how, jobsFor: jobsFor, jobsOn: jobsOn, qr: qr, link: link, stickers: stickers, HOW: HOW, FACT: FACT };
+  window.MXC = { kit: kit, kits: kits, kitTile: kitTile, kitSheet: kitSheet, kitBtn: kitBtn, orderKit: orderKit, acts: acts, item: item, wet: wet, liquid: liquid, oring: oring, panel: function (p, S) { panel(p, S); if (window.MXF) MXF.panel(p, S); }, machine: onMachine, fleet: onFleet, needPlate: needPlate, plateState: plateState, plate: plate, status: status, flags: flags, flagsNow: flagsNow, how: how, jobsFor: jobsFor, jobsOn: jobsOn, qr: qr, link: link, stickers: stickers, HOW: HOW, FACT: FACT };
 
   var css = el('style'); css.textContent = [
     '.mxc-or{display:flex;gap:12px;align-items:flex-start;margin:10px 0 12px;padding:12px 14px;border-radius:16px;background:#ffd60a;color:#1d1d1f;box-shadow:inset 0 0 0 2px #1d1d1f}.mxc-or>i{flex:none;width:26px;height:26px;margin-top:1px;border-radius:50%;box-shadow:inset 0 0 0 6px #1d1d1f}.mxc-or b{display:block;font:800 19px/1.2 var(--m-f);letter-spacing:-.02em}.mxc-or span{display:block;margin-top:3px;font:600 14.5px/1.4 var(--m-f)}',
@@ -6989,6 +7124,7 @@ try { if (window.MXH && MXH.redraw) MXH.redraw(); } catch (e) {}
     '.mxc-qr{display:block;width:min(260px,70%);margin:0 auto 12px;border-radius:12px}.mxc-qn{text-align:center;font:700 19px/1.3 var(--m-f)}.mxc-lab{display:flex;align-items:center;gap:2mm;width:63.5mm;height:33.9mm;padding:1.5mm 2mm;box-sizing:border-box;background:#fff;color:#000;overflow:hidden;border-radius:3mm;font-family:var(--m-f)}.mxc-lab.off{visibility:hidden}.mxc-lab .mxc-qr{flex:none;width:29.5mm;margin:0;border-radius:0}.mxc-lab>div{min-width:0;display:grid;gap:.8mm}.mxc-lab b{font:700 9.6pt/1.14 var(--m-f);overflow-wrap:break-word}.mxc-lab span{font:500 7pt/1.2 var(--m-f);overflow-wrap:anywhere}.mxc-lab em{font:600 7pt/1.2 var(--m-f)}.mxd-box .mxc-lab{box-shadow:0 0 0 1px rgba(0,0,0,.2);margin:0 auto 12px}.mxc-print{display:none}',
     '@page{size:A4;margin:0}@media print{html.mxc-printing,html.mxc-printing body{background:#fff!important;margin:0!important;padding:0!important}html.mxc-printing body>*:not(.mxc-print){display:none!important}html.mxc-printing body::before,html.mxc-printing body::after{content:none!important}html.mxc-printing .mxc-print{display:block}.mxc-pg{box-sizing:border-box;width:210mm;height:296.8mm;padding:12.9mm 7.2mm 0;display:grid;grid-template-columns:repeat(3,63.5mm);grid-auto-rows:33.9mm;column-gap:2.5mm;align-content:start;break-after:page}.mxc-pg:last-child{break-after:auto}.mxc-pg .mxc-lab{border-radius:0}}',
     '.mxc-fl{padding:10px 16px 6px;background:var(--m-card);border-top:1px solid var(--m-ln)}.mm-3d.full .mxc-fl,.mm-3d.lv .mxc-fl{display:none}.mxc-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px;font:600 14px/1.3 var(--m-f);color:var(--m-fg)}.mxc-key span{font-weight:500;color:var(--m-mut)}.mxc-key i,.mxc-fr>i{flex:none;width:12px;height:12px;border-radius:50%;background:#30d158}.mxc-key i.bad,.mxc-fr.bad>i{background:#ff3b30}.mxc-key i.warn,.mxc-fr.warn>i{background:#ff9f0a}.mxc-key i+i{margin-left:8px}.mxc-fll{display:grid}body .mxc-fr{appearance:none;border:0;background:none;display:flex;gap:11px;align-items:center;padding:9px 0;text-align:left;color:var(--m-fg);font-family:var(--m-f);cursor:pointer;min-height:44px}.mxc-fr:disabled{cursor:default}.mxc-fr+.mxc-fr{border-top:1px solid var(--m-ln)!important}.mxc-fr b{display:block;font:600 15.5px/1.3 var(--m-f)}.mxc-fr em{display:block;font:500 13.5px/1.35 var(--m-f);color:var(--m-mut)}body .mxc-fm{border-radius:0;background:none;color:var(--m-bluet);border-top:1px solid var(--m-ln);padding:11px 0}',
+    '.mxc-b>h3{margin:16px 2px 8px!important}.mxc-khd{margin:2px 0 2px!important;font:700 20px/1.25 var(--m-f);letter-spacing:-.02em}.mxc-kch{margin:0 0 12px!important}body .mxc-kch .mxc-chip{display:inline-flex;align-items:center;gap:7px}.mxc-kch .mxc-chip>i{font-style:normal;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--m-blue);color:#fff;font-size:13px;text-align:center;box-sizing:border-box}.mxc-kch .mxc-chip[aria-pressed=true]>i{background:rgba(255,255,255,.28)}.mxc-b>.mm-grp .mm-two{margin:0}',
     '#dash-root .mx .mxd-job:has(>.mxd-edit) .mxd-job-t{padding-right:46px}',
     '.v3-lab.bad::before,.v3-lab.warn::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#ff3b30;vertical-align:.5px}.v3-lab.warn::before{background:#ff9f0a}',
     '.mxd-line .mxc-in{opacity:.75}.mxd-line select{margin-top:4px;max-width:100%;font:500 14px/1.3 var(--m-f);padding:7px 8px;border:1px solid #c9cdd8;border-radius:10px;background:transparent;color:inherit}.mxd-line.zero>div{opacity:.6}@media(prefers-color-scheme:dark){.mxd-line select{background:#12131f;border-color:#3a3c55}}'
