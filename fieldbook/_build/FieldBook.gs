@@ -438,7 +438,7 @@ function fbpClean_(it, now, tags) {
   if (!Array.isArray(s.p) || !s.p.length || s.p.length > 40) throw new Error('Trace the area again.'); let n = 0;
   d.p = s.p.map(r => { if (!Array.isArray(r) || r.length < 3) throw new Error('Trace the area again.'); n += r.length; if (n > 1500) throw new Error('That outline is too detailed. Trace it again.'); return r.map(q => [num(q[0], -38.1265, -38.1145, 'spot'), num(q[1], 145.2355, 145.2532, 'spot')]); });
   d.rm = (Array.isArray(s.rm) ? s.rm : []).slice(0, 600).map(Number); if (!d.rm.every(g => tags[String(g)])) throw new Error('No tree has that tag.');
-  d.mix = (Array.isArray(s.mix) ? s.mix : []).slice(0, 40).map(m => ({ k: key(m.k), n: Math.round(num(m.n, 1, 100000, 'number')), s: fbText_(m.s, 60) }));
+  d.mix = (Array.isArray(s.mix) ? s.mix : []).slice(0, 90).map(m => ({ k: key(m.k), n: Math.round(num(m.n, 1, 100000, 'number')), s: fbText_(m.s, 60) }));
   d.dots = (Array.isArray(s.dots) ? s.dots : []).slice(0, 700).map(q => [key(q[0]), num(q[1], -38.1265, -38.1145, 'spot'), num(q[2], 145.2355, 145.2532, 'spot')]);
   if (s.wl !== undefined) d.wl = Math.round(num(s.wl, 0, 500000, 'water')); if (Array.isArray(s.c)) d.c = [0, 1, 2].map(i => Math.round(num(s.c[i] || 0, 0, 200000, 'number')));
   if (Array.isArray(s.tl)) d.tl = s.tl.slice(0, 10).map(x => { if (!/^20\d\d-\d\d-\d\d$/.test(String(x[0]))) throw new Error('Bad date.'); return [String(x[0]), fbText_(x[1], 60)]; });
@@ -539,11 +539,11 @@ function fbcRead_() {
   const pr = PropertiesService.getScriptProperties(), today = fbcToday_(), old = fbcWx_(), rain = {}, get = u => { const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true }); if (r.getResponseCode() !== 200) throw new Error('HTTP ' + r.getResponseCode()); return JSON.parse(r.getContentText()); };
   (old.days || []).forEach(x => { rain[x[0]] = x[1]; }); let gauge = 0, hot = null, wet = 0;
   try { (get('https://andranf.github.io/ranfurlie-greens/members/day.json').gauge.days || []).forEach(x => { if (/^20\d\d-\d\d-\d\d$/.test(x.d) && Number(x.mm) >= 0) { rain[x.d] = Number(x.mm); if (CARE.gap(x.d, today) <= 3) gauge = 1; } }); } catch (e) { console.warn('rain gauge feed: ' + e); }
-  try { const f = get('https://api.open-meteo.com/v1/forecast?latitude=-38.1203&longitude=145.2444&daily=temperature_2m_max,precipitation_sum&past_days=7&forecast_days=4&timezone=Australia%2FMelbourne').daily;
-    f.time.forEach((d, i) => { const g = CARE.gap(today, d); if (g < 0 && !gauge && rain[d] === undefined) rain[d] = Math.round(10 * (Number(f.precipitation_sum[i]) || 0)) / 10; if (g >= 0 && g <= 3 && !hot && f.temperature_2m_max[i] >= 35) hot = [d, Math.round(f.temperature_2m_max[i])]; if (g === 0 || g === 1) wet += Number(f.precipitation_sum[i]) || 0; }); } catch (e) { console.warn('forecast: ' + e); }
-  const days = Object.keys(rain).sort().filter(d => CARE.gap(d, today) <= 70 && d <= today), wk = days.filter(d => CARE.gap(d, today) <= 7 && d < today);
+  try { const f = get('https://api.open-meteo.com/v1/forecast?latitude=-38.1203&longitude=145.2444&daily=temperature_2m_max,precipitation_sum&past_days=' + (old.back ? 7 : 92) + '&forecast_days=4&timezone=Australia%2FMelbourne').daily;   // the gauge feed is two weeks long, so the first read fills in the three months before it
+    f.time.forEach((d, i) => { const g = CARE.gap(today, d); if (g < 0 && (!gauge || !old.back) && rain[d] === undefined) rain[d] = Math.round(10 * (Number(f.precipitation_sum[i]) || 0)) / 10; if (g >= 0 && g <= 3 && !hot && f.temperature_2m_max[i] >= 35) hot = [d, Math.round(f.temperature_2m_max[i])]; if (g === 0 || g === 1) wet += Number(f.precipitation_sum[i]) || 0; }); } catch (e) { console.warn('forecast: ' + e); }
+  const days = Object.keys(rain).sort().filter(d => CARE.gap(d, today) <= 100 && d <= today), wk = days.filter(d => CARE.gap(d, today) <= 7 && d < today);
   const soaks = (old.soaks || []).concat(CARE.rain(days.map(d => ({ d: d, mm: rain[d] })))).filter((d, i, a) => a.indexOf(d) === i && CARE.gap(d, today) <= 400).sort();
-  const w = { day: today, days: days.map(d => [d, rain[d]]), soaks: soaks, hot: hot, wet: Math.round(wet), mm7: wk.length ? Math.round(10 * wk.reduce((a, d) => a + rain[d], 0)) / 10 : null };
+  const w = { back: days.length > 60 || old.back ? 1 : 0, day: today, days: days.map(d => [d, rain[d]]), soaks: soaks, hot: hot, wet: Math.round(wet), mm7: wk.length ? Math.round(10 * wk.reduce((a, d) => a + rain[d], 0)) / 10 : null };
   pr.setProperty('VEG_WX', JSON.stringify(w)); return w;
 }
 /* ---- what today's post says, or nothing. memo = what has been said already, so nobody is told the same thing every day ---- */
