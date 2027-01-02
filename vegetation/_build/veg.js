@@ -34,7 +34,7 @@ const show=()=>{const v=SEE[F.v][1];return T.filter(t=>(!F.a||t.a===F.a)&&(!F.s|
 const place=t=>t.a+(t.p&&POS[t.p]?", "+POS[t.p]:""),areaKey=a=>/^Hole/.test(a)?+a.slice(5):100;
 /* ---- planting plans ---- */
 const PST={idea:"Idea",plan:"Planned",done:"Planted"};
-function plans(){const cur=Object.assign({},S.plans);S.pout.forEach(o=>{const c=cur[o.id];if(!c||o.ts>=c.ts)cur[o.id]=o});return Object.values(cur).filter(x=>!x.del).sort((a,b)=>b.ts-a.ts)}
+function plans(){const cur=Object.assign({},S.plans);S.pout.forEach(o=>{const c=cur[o.id];if(!c||o.ts>=c.ts)cur[o.id]=o});return Object.values(cur).filter(x=>!x.del).map(x=>{const m=x.d.st==='done'?x.d.mix:ENG.weed(x.d.mix);return m===x.d.mix?x:{...x,d:{...x.d,mix:m}}}).sort((a,b)=>b.ts-a.ts)}
 /* ---- saving ---- */
 async function call(b,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||45000);try{const r=await fetch(API,{method:"POST",redirect:"follow",signal:c.signal,body:JSON.stringify({token:S.tok,...b})});return await r.json()}finally{clearTimeout(t)}}
 const noNet=x=>/abort|fetch|network|load failed/i.test(x.message);

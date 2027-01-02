@@ -1,5 +1,5 @@
 /* Vegetation, no-signal copy. The page and the course shapes come fresh from the web and fall back to the copy here; pictures come from the copy first. Saving (script.google.com) is never touched. */
-const C="vegetation-v2",KEEP=["./","leaflet.js","leaflet.css","jspdf.js","manifest.webmanifest","icon-192.png","../moisture/geo2.json","../rough/course.json",..."redgum mannagum sheoak blackwattle banksia".split(" ").map(a=>"../fieldbook/art/"+a+".webp")];
+const C="vegetation-v3",KEEP=["./","leaflet.js","leaflet.css","jspdf.js","manifest.webmanifest","icon-192.png","../moisture/geo2.json","../rough/course.json",..."redgum mannagum sheoak blackwattle banksia".split(" ").map(a=>"../fieldbook/art/"+a+".webp")];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(KEEP.map(u=>c.add(new Request(u,{cache:"reload"})).catch(()=>{})))))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("vegetation-")&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;const key=u.origin+u.pathname;

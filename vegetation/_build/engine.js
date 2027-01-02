@@ -28,8 +28,13 @@ SHRUBS=[
  {k:"cassinia",n:"Common Cassinia",b:"Cassinia aculeata",l:"mid",evc:1},{k:"teatree",n:"Prickly Tea-tree",b:"Leptospermum continentale",l:"mid",evc:1,wet:1,at4:1},{k:"hopgoodenia",n:"Hop Goodenia",b:"Goodenia ovata",l:"mid",evc:0,wet:1,at4:1},{k:"correa",n:"Common Correa",b:"Correa reflexa",l:"mid",evc:0,at4:1},
  {k:"hedgewattle",n:"Hedge Wattle",b:"Acacia paradoxa",l:"mid",evc:1,prick:1},{k:"goldenspray",n:"Golden Spray",b:"Viminaria juncea",l:"mid",evc:1,wet:2},
  {k:"riceflower",n:"Common Rice-flower",b:"Pimelea humilis",l:"low",evc:1,at4:1},{k:"guineaflower",n:"Erect Guinea-flower",b:"Hibbertia riparia",l:"low",evc:1,at4:1},{k:"bossiaea",n:"Creeping Bossiaea",b:"Bossiaea prostrata",l:"low",evc:1,at4:1},
- {k:"kangaroograss",n:"Kangaroo Grass",b:"Themeda triandra",l:"grass",evc:1},{k:"weepinggrass",n:"Weeping Grass",b:"Microlaena stipoides",l:"grass",evc:1,at4:1},{k:"matrush",n:"Spiny-headed Mat-rush",b:"Lomandra longifolia",l:"grass",evc:1,at4:1},{k:"tussock",n:"Common Tussock-grass",b:"Poa labillardierei",l:"grass",evc:1,wet:1}],
-ALL=Object.fromEntries(TREES.concat(SHRUBS).map(s=>[s.k,s]));
+ {k:"kangaroograss",n:"Kangaroo Grass",b:"Themeda triandra",l:"grass",evc:1},{k:"weepinggrass",n:"Weeping Grass",b:"Microlaena stipoides",l:"grass",evc:1,at4:1},{k:"tussock",n:"Common Tussock-grass",b:"Poa labillardierei",l:"grass",evc:1,wet:1}],
+/* not to be planted again: never suggested, never in the list to add, and taken out of any plan that isn't in the ground yet. Andy, 2 Jan 2027: no lomandras, any kind.
+   Kept here only so an old record can still show its name. FBP_NO in FieldBook.gs is the same list */
+NO=[{k:"matrush",n:"Spiny-headed Mat-rush",b:"Lomandra longifolia",l:"grass"}],
+ALL=Object.fromEntries(TREES.concat(SHRUBS,NO).map(s=>[s.k,s]));
+/* takes them out of a mix and shares their number between the others of the same layer, so the cover stays the same */
+const weed=mix=>{const out=mix.filter(m=>NO.some(s=>s.k===m.k));if(!out.length)return mix;const keep=mix.filter(m=>!out.includes(m)).map(m=>({...m}));out.forEach(x=>{const l=keep.filter(m=>(ALL[m.k]||{}).l===ALL[x.k].l);l.forEach((m,i)=>{m.n+=Math.floor((x.n+i)/l.length)})});return keep};
 /* the audit's names for our species, so what we have can be lined up with what we could plant */
 const SAME={"Eucalyptus radiata":"peppermint","Eucalyptus camaldulensis":"redgum","Eucalyptus pauciflora":"snowgum","Eucalyptus viminalis subsp. pryoriana":"gippsmanna","Eucalyptus viminalis":"mannagum","Eucalyptus ovata":"swampgum","Acacia melanoxylon":"blackwood","Allocasuarina verticillata":"sheoak","Allocasuarina littoralis":"blacksheoak","Banksia marginata":"banksia","Acacia implexa":"lightwood","Acacia mearnsii":"blackwattle","Acacia pycnantha":"goldenwattle","Melaleuca ericifolia":"paperbark"};
 /* plants to a hectare. wood = the state numbers for our vegetation type. The others are working figures of ours, set from the same scale */
@@ -152,6 +157,6 @@ function when(now,yr,o){o=o||{};const t=Date.parse(now),early=Date.UTC(yr,4,15),
 const SPARE=1.2,order=mix=>mix.map(m=>({...m,o:Math.ceil(m.n*SPARE)}));
 /* the course once the trees come out and the plan goes in */
 function after(C,plans,T){const S={};Object.entries(C.S).forEach(([k,o])=>{S[k]={n:o.n,name:o.name}});let live=C.live;const by=Object.fromEntries(T.map(t=>[t.g,t])),done=new Set();plans.forEach(p=>{(p.rm||[]).forEach(g=>{const t=by[g];if(!t||t.gone||done.has(g))return;done.add(g);const k=SAME[t.b]||t.b;S[k].n--;live--});(p.mix||[]).forEach(m=>{const s=ALL[m.k];if(!s||(s.l!=="big"&&s.l!=="small"))return;S[m.k]=S[m.k]||{n:0,name:s.n};S[m.k].n+=m.n;live+=m.n})});return {live,S}}
-return {TREES,SHRUBS,ALL,SAME,LOOK,inside,inRing,box,dRing,areaOf,thin,clean,join,near,spots,tally,removal,sick,lasts,whereIs,top,LAND,off,within,ground,lay,early,midday,rank,suggest,seasons,when,order,after,sun,shade,keepOff,SPARE};
+return {TREES,SHRUBS,NO,weed,ALL,SAME,LOOK,inside,inRing,box,dRing,areaOf,thin,clean,join,near,spots,tally,removal,sick,lasts,whereIs,top,LAND,off,within,ground,lay,early,midday,rank,suggest,seasons,when,order,after,sun,shade,keepOff,SPARE};
 })();
 if(typeof module!=="undefined")module.exports=ENG;

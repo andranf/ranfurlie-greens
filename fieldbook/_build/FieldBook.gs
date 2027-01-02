@@ -463,6 +463,15 @@ function fbpSave_(b, role) {
     return { ok: true, done: done, bad: bad, prev: sh.getLastRow() };
   } finally { lock.releaseLock(); }
 }
+/* Plants Andy doesn't want planted again (no lomandras, 2 Jan 2027), and what takes up their number. The page never offers them: NO in vegetation/_build/engine.js is the same list.
+   Run fbpRetire from the editor after adding one: it saves a new version of every plan that isn't in the ground yet, without it. Old rows stay */
+const FBP_NO = { matrush: ['kangaroograss', 'weepinggrass', 'tussock'] };
+function fbpRetire() {
+  const q = fbpRows_().items, items = Object.keys(q).map(k => q[k]).filter(p => !p.del && p.d.st !== 'done' && p.d.mix.some(m => FBP_NO[m.k])).map((p, i) => {
+    const d = JSON.parse(JSON.stringify(p.d)), keep = d.mix.filter(m => !FBP_NO[m.k]); d.mix.filter(m => FBP_NO[m.k]).forEach(x => { const l = keep.filter(m => FBP_NO[x.k].indexOf(m.k) >= 0); l.forEach((m, j) => { m.n += Math.floor((x.n + j) / l.length); }); }); d.mix = keep;
+    return { cid: 'RETIRE' + Date.now().toString(36).toUpperCase() + i, id: p.id, ts: Date.now(), who: 'Claude for ' + p.who, d: d }; });
+  const r = items.length ? fbpSave_({ items: items, ua: 'fbpRetire' }, 'staff') : { done: [] }; Logger.log(items.map(x => x.d.nm + ': ' + x.d.mix.map(m => m.n + ' ' + (m.s || m.k)).join(', ')).join('\n') || 'Nothing to change.'); if ((r.bad || []).length) throw new Error(JSON.stringify(r.bad)); return r.done.length;
+}
 /* ---- CARE: when a new planting needs water. The same lines sit in FieldBook.gs, which sends the Slack reminders, and build.py stops if the two differ ----
    First four weeks: every 14 days. First summer (Nov to Mar): every 14 days, and ahead of any day of 35 or more. Rest of the first year: every 28 days. Second summer: every 28 days. Then they're on their own.
    20 mm of rain inside three days counts as a soaking: that's the same 10 L on the half square metre round each plant. */

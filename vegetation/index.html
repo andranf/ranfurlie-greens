@@ -217,8 +217,13 @@ SHRUBS=[
  {k:"cassinia",n:"Common Cassinia",b:"Cassinia aculeata",l:"mid",evc:1},{k:"teatree",n:"Prickly Tea-tree",b:"Leptospermum continentale",l:"mid",evc:1,wet:1,at4:1},{k:"hopgoodenia",n:"Hop Goodenia",b:"Goodenia ovata",l:"mid",evc:0,wet:1,at4:1},{k:"correa",n:"Common Correa",b:"Correa reflexa",l:"mid",evc:0,at4:1},
  {k:"hedgewattle",n:"Hedge Wattle",b:"Acacia paradoxa",l:"mid",evc:1,prick:1},{k:"goldenspray",n:"Golden Spray",b:"Viminaria juncea",l:"mid",evc:1,wet:2},
  {k:"riceflower",n:"Common Rice-flower",b:"Pimelea humilis",l:"low",evc:1,at4:1},{k:"guineaflower",n:"Erect Guinea-flower",b:"Hibbertia riparia",l:"low",evc:1,at4:1},{k:"bossiaea",n:"Creeping Bossiaea",b:"Bossiaea prostrata",l:"low",evc:1,at4:1},
- {k:"kangaroograss",n:"Kangaroo Grass",b:"Themeda triandra",l:"grass",evc:1},{k:"weepinggrass",n:"Weeping Grass",b:"Microlaena stipoides",l:"grass",evc:1,at4:1},{k:"matrush",n:"Spiny-headed Mat-rush",b:"Lomandra longifolia",l:"grass",evc:1,at4:1},{k:"tussock",n:"Common Tussock-grass",b:"Poa labillardierei",l:"grass",evc:1,wet:1}],
-ALL=Object.fromEntries(TREES.concat(SHRUBS).map(s=>[s.k,s]));
+ {k:"kangaroograss",n:"Kangaroo Grass",b:"Themeda triandra",l:"grass",evc:1},{k:"weepinggrass",n:"Weeping Grass",b:"Microlaena stipoides",l:"grass",evc:1,at4:1},{k:"tussock",n:"Common Tussock-grass",b:"Poa labillardierei",l:"grass",evc:1,wet:1}],
+/* not to be planted again: never suggested, never in the list to add, and taken out of any plan that isn't in the ground yet. Andy, 2 Jan 2027: no lomandras, any kind.
+   Kept here only so an old record can still show its name. FBP_NO in FieldBook.gs is the same list */
+NO=[{k:"matrush",n:"Spiny-headed Mat-rush",b:"Lomandra longifolia",l:"grass"}],
+ALL=Object.fromEntries(TREES.concat(SHRUBS,NO).map(s=>[s.k,s]));
+/* takes them out of a mix and shares their number between the others of the same layer, so the cover stays the same */
+const weed=mix=>{const out=mix.filter(m=>NO.some(s=>s.k===m.k));if(!out.length)return mix;const keep=mix.filter(m=>!out.includes(m)).map(m=>({...m}));out.forEach(x=>{const l=keep.filter(m=>(ALL[m.k]||{}).l===ALL[x.k].l);l.forEach((m,i)=>{m.n+=Math.floor((x.n+i)/l.length)})});return keep};
 /* the audit's names for our species, so what we have can be lined up with what we could plant */
 const SAME={"Eucalyptus radiata":"peppermint","Eucalyptus camaldulensis":"redgum","Eucalyptus pauciflora":"snowgum","Eucalyptus viminalis subsp. pryoriana":"gippsmanna","Eucalyptus viminalis":"mannagum","Eucalyptus ovata":"swampgum","Acacia melanoxylon":"blackwood","Allocasuarina verticillata":"sheoak","Allocasuarina littoralis":"blacksheoak","Banksia marginata":"banksia","Acacia implexa":"lightwood","Acacia mearnsii":"blackwattle","Acacia pycnantha":"goldenwattle","Melaleuca ericifolia":"paperbark"};
 /* plants to a hectare. wood = the state numbers for our vegetation type. The others are working figures of ours, set from the same scale */
@@ -341,7 +346,7 @@ function when(now,yr,o){o=o||{};const t=Date.parse(now),early=Date.UTC(yr,4,15),
 const SPARE=1.2,order=mix=>mix.map(m=>({...m,o:Math.ceil(m.n*SPARE)}));
 /* the course once the trees come out and the plan goes in */
 function after(C,plans,T){const S={};Object.entries(C.S).forEach(([k,o])=>{S[k]={n:o.n,name:o.name}});let live=C.live;const by=Object.fromEntries(T.map(t=>[t.g,t])),done=new Set();plans.forEach(p=>{(p.rm||[]).forEach(g=>{const t=by[g];if(!t||t.gone||done.has(g))return;done.add(g);const k=SAME[t.b]||t.b;S[k].n--;live--});(p.mix||[]).forEach(m=>{const s=ALL[m.k];if(!s||(s.l!=="big"&&s.l!=="small"))return;S[m.k]=S[m.k]||{n:0,name:s.n};S[m.k].n+=m.n;live+=m.n})});return {live,S}}
-return {TREES,SHRUBS,ALL,SAME,LOOK,inside,inRing,box,dRing,areaOf,thin,clean,join,near,spots,tally,removal,sick,lasts,whereIs,top,LAND,off,within,ground,lay,early,midday,rank,suggest,seasons,when,order,after,sun,shade,keepOff,SPARE};
+return {TREES,SHRUBS,NO,weed,ALL,SAME,LOOK,inside,inRing,box,dRing,areaOf,thin,clean,join,near,spots,tally,removal,sick,lasts,whereIs,top,LAND,off,within,ground,lay,early,midday,rank,suggest,seasons,when,order,after,sun,shade,keepOff,SPARE};
 })();
 /* Vegetation: the 2024 tree audit plus everything logged since, and the planting planner. Course staff use the field book passcode. Tree contractors have
    their own, which opens the trees and not the planting plans. NO TREE RECORDS ARE IN THIS FILE: they come from the private Google Sheet once the passcode is in,
@@ -379,7 +384,7 @@ const show=()=>{const v=SEE[F.v][1];return T.filter(t=>(!F.a||t.a===F.a)&&(!F.s|
 const place=t=>t.a+(t.p&&POS[t.p]?", "+POS[t.p]:""),areaKey=a=>/^Hole/.test(a)?+a.slice(5):100;
 /* ---- planting plans ---- */
 const PST={idea:"Idea",plan:"Planned",done:"Planted"};
-function plans(){const cur=Object.assign({},S.plans);S.pout.forEach(o=>{const c=cur[o.id];if(!c||o.ts>=c.ts)cur[o.id]=o});return Object.values(cur).filter(x=>!x.del).sort((a,b)=>b.ts-a.ts)}
+function plans(){const cur=Object.assign({},S.plans);S.pout.forEach(o=>{const c=cur[o.id];if(!c||o.ts>=c.ts)cur[o.id]=o});return Object.values(cur).filter(x=>!x.del).map(x=>{const m=x.d.st==='done'?x.d.mix:ENG.weed(x.d.mix);return m===x.d.mix?x:{...x,d:{...x.d,mix:m}}}).sort((a,b)=>b.ts-a.ts)}
 /* ---- saving ---- */
 async function call(b,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||45000);try{const r=await fetch(API,{method:"POST",redirect:"follow",signal:c.signal,body:JSON.stringify({token:S.tok,...b})});return await r.json()}finally{clearTimeout(t)}}
 const noNet=x=>/abort|fetch|network|load failed/i.test(x.message);
@@ -554,7 +559,7 @@ function newPlan(R,at){const mid=inn=>{const a=inn.length?ENG.whereIs(inn):"";if
   const inn=T.filter(t=>!t.gone&&ENG.within(t,R)),wh=at||mid(inn),used=plans().map(p=>p.d.nm);let n=wh,i=2;while(used.includes(n))n=wh+" "+i++;const fence=ENG.ground(R,T,SURF,HEADS,"n").fence>.6,yr=ENG.seasons(today()).find(y=>!ENG.when(today(),y).tight);
   begin({id:uid("N"),isNew:true,dirty:true,touched:false,d:{nm:n,st:"idea",wh,m2:0,look:fence?"screen":"wood",wet:"ok",yr,nt:"",sun:1,tight:1,grass:0,p:outLL(R),rm:inn.filter(t=>ENG.removal(t)&&!t.reg).map(t=>t.g),mix:[],dots:[]}})}
 function openPlan(id){const p=plans().find(x=>x.id===id);if(!p)return;const d=JSON.parse(JSON.stringify(p.d));begin({id,isNew:false,dirty:false,touched:true,who:p.who,ts:p.ts,d})}
-function begin(e){if(!SURF.length)return toast("The course shapes haven't loaded. Try again with signal.",5000);tab="plant";sel=0;ED=Object.assign({grow:2,pick:false,all:false},e);site();if(!ED.d.mix.length&&!ED.touched)first_();else if(ED.d.dots.length||!ED.d.mix.length)ED.L={spots:ED.d.dots.map(q=>{const p=xy(q[1],q[2]);return {k:q[0],x:p[0],y:p[1]}}),miss:{}};else relay();lay.spot.clearLayers();editor(1);paint();edMap();fitR(ED.R)}
+function begin(e){if(!SURF.length)return toast("The course shapes haven't loaded. Try again with signal.",5000);tab="plant";sel=0;if(e.d.st!=="done")e.d.mix=ENG.weed(e.d.mix);ED=Object.assign({grow:2,pick:false,all:false},e);site();if(!ED.d.mix.length&&!ED.touched)first_();else if(ED.d.dots.length||!ED.d.mix.length)ED.L={spots:ED.d.dots.map(q=>{const p=xy(q[1],q[2]);return {k:q[0],x:p[0],y:p[1]}}),miss:{}};else relay();lay.spot.clearLayers();editor(1);paint();edMap();fitR(ED.R)}
 function site(){ED.R=inM(ED.d.p);ED.G=ENG.ground(ED.R,T,SURF,HEADS,ED.id);ED.d.m2=ED.G.m2;ED.C=counts();ED.rank=null}
 function first_(){const s=ENG.suggest(ED.G,opt(ED.d),ED.C);ED.d.mix=s.mix;ED.sg=s;ED.rank=s.rank;ED.touched=false;relay()}
 function relay(){ED.L=ENG.lay(ED.G,opt(ED.d));ED.d.dots=ED.L.spots.map(s=>[s.k,...ll([s.x,s.y]).map(r6)])}
@@ -733,7 +738,7 @@ async function shapes(){try{const [g,c]=await Promise.all([fetch("../moisture/ge
     Object.entries(g.greens).forEach(([h,p])=>s.push({k:"green",h,p}));Object.entries(g.extra||{}).forEach(([h,o])=>many(o.p).forEach(p=>s.push({k:"green",h,p})));g.course.forEach(o=>s.push({k:o.l==="Tee"?"tee":o.l==="Fairway"?"fairway":"surround",h:o.h,p:o.p}));g.other.forEach(o=>s.push({k:/nursery|green$/i.test(o.l)?"green":"fairway",h:o.l,p:o.p}));g.bunkers.forEach(o=>s.push({k:"bunker",h:o.h,p:o.p||o}));
     c.features.filter(f=>f.l==="water").forEach(f=>(f.g.type==="Polygon"?[f.g.coordinates]:f.g.coordinates).forEach(q=>s.push({k:"water",p:q[0].map(z=>xy(z[1],z[0]))})));s.push(ENG.off());SURF=s;HEADS=g.sprinklers||[];if(T.length)work();lines();return true}catch(e){return false}}
 /* the course photo at every zoom, so the map works where there's no signal */
-async function offline(){if(!("caches" in window)||location.protocol!=="https:")return;try{const c=await caches.open("vegetation-v2"),n=z=>2**z,at=(la,lo,z)=>[Math.floor((lo+180)/360*n(z)),Math.floor((1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n(z))],u=[];for(const z of [15,16,17,18,19]){const a=at(-38.1168,145.2379,z),b=at(-38.1245,145.2508,z);for(let i=a[0];i<=b[0];i++)for(let j=a[1];j<=b[1];j++)u.push(new URL("../moisture/tiles/"+z+"/"+i+"/"+j+".jpg",location.href).href)}
+async function offline(){if(!("caches" in window)||location.protocol!=="https:")return;try{const c=await caches.open("vegetation-v3"),n=z=>2**z,at=(la,lo,z)=>[Math.floor((lo+180)/360*n(z)),Math.floor((1-Math.asinh(Math.tan(la*Math.PI/180))/Math.PI)/2*n(z))],u=[];for(const z of [15,16,17,18,19]){const a=at(-38.1168,145.2379,z),b=at(-38.1245,145.2508,z);for(let i=a[0];i<=b[0];i++)for(let j=a[1];j<=b[1];j++)u.push(new URL("../moisture/tiles/"+z+"/"+i+"/"+j+".jpg",location.href).href)}
   let i=0;const one=async()=>{while(i<u.length){const k=u[i++];if(!(await c.match(k))){try{const r=await fetch(k);if(r.ok)await c.put(k,r)}catch(e){return}}}};await Promise.all([one(),one(),one(),one()])}catch(e){}}
 (async()=>{snap(1);home(false);draw();status();const sh0=shapes();if(!S.tok){lock();return}
   const [t,a,s,r,p,q,c,cr]=await Promise.all(["trees","arev","srv","rev","plans","prev","care","crev"].map(kept));if(t&&t.length){setTrees(t);S.arev=a||"";S.srv=s||{};S.rev=r||"";S.plans=p||{};S.prev=q||"";S.care=c||{};S.crev=cr||"";work();draw();paint()}
